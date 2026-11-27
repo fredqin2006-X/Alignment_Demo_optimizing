@@ -1,0 +1,5 @@
+- 这是对游戏Alignment-Demo进行的一个优化项目，旨在补足游戏在demo阶段道路建设功能的短板补齐
+- 游戏的路径在"F:\SteamLibrary\steamapps\common\ALIGNMENT_Demo"
+- 目标：不破坏游戏本体内容和美术资源的情况下，完成优化项目
+- 道路生成原则：严格按照中国道路国标的规范与限制生成
+- 未经在会话中允许，默认不使用computer use来接管我的电脑
