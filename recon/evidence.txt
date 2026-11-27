@@ -1,0 +1,95 @@
+Loose installation candidates (basename filter): []
+DSGame-Windows.pak magic @0x3a7dec9, version=12, index=(0x3a2d44a,69362), GUID=00000000000000000000000000000000, encrypted @0x3a7dec8=0, compression=b'Oodle'
+primary index SHA1=ff71e9a076c733d1bdc878ced8e9a820cd0861c5, mount='../../../', entries=4681, seed=0x30a0c6e7
+path hash index @0x3a3e33c, size=146271, SHA1=e598128499674a7105c8afdeabe8c205e86fa3c8
+full directory index @0x3a61e9b, size=114717, SHA1=376428d32d687ec6fbe7e22051d9e48ba3974d6f
+encoded entry data @0x3a2d4b8, bytes=69248, (encrypted bit 22, method bits 23..28) counts={(0, 0): 3062, (0, 1): 1619}
+DSGame-Windows.utoc version @0x10=8, header=144, chunks=8310, blocks=78460, partitions=1, block bytes=65536, flags @0x50=0x09, GUID=00000000000000000000000000000000, seeds=4155, overflow=0, methods=b'Oodle', dir=(0x116990,289157)
+mount='../../../', directories=809, files=6791, string table=7124
+global.utoc version @0x10=8, header=144, chunks=1, blocks=58, partitions=1, block bytes=65536, flags @0x50=0x00, GUID=00000000000000000000000000000000, seeds=1, overflow=0, methods=b'', dir=(0x362,0)
+DSGame.exe PE @0x110, machine=0x8664, type=0x20b; imports @0x200fc=['KERNEL32.dll', 'USER32.dll', 'ADVAPI32.dll', 'SHELL32.dll', 'SHLWAPI.dll', 'VERSION.dll']; delay @0x0=[]; exports @0x0 count=0 sample=[]
+  RSDS @0x1eabc, size=65, PDB=BootstrapPackagedGame-Win64-Shipping.pdb
+DSGame.exe	0x1ead4	ascii	BootstrapPackagedGame-Win64-Shipping.pdb
+DSGame.exe	0x5c9a8	utf-16le	DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe
+DSGame.exe	0x5cbc0	utf-16le	++UE5+Release-5.8-CL-58902052
+DSGame.exe	0x5cd1c	utf-16le	BootstrapPackagedGame
+DSGame.exe	0x5ce60	utf-16le	BootstrapPackagedGame-Win64-Shipping.exe
+DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe PE @0x240, machine=0x8664, type=0x20b; imports @0xabc6d18=['dxgi.dll', 'abseil_dll.dll', 'DSOUND.dll', 'WS2_32.dll', 'WINMM.dll', 'KERNEL32.dll', 'USER32.dll', 'GDI32.dll', 'COMDLG32.dll', 'ADVAPI32.dll', 'SHELL32.dll', 'ole32.dll', 'OLEAUT32.dll', 'IPHLPAPI.DLL', 'SETUPAPI.dll', 'api-ms-win-core-synch-l1-2-0.dll', 'dwmapi.dll', 'IMM32.dll', 'CRYPT32.dll', 'UIAutomationCore.DLL', 'api-ms-win-shcore-scaling-l1-1-1.dll', 'WINHTTP.dll', 'OPENGL32.dll', 'MSVCP140.dll', 'VERSION.dll', 'tbs.dll', 'bcrypt.dll', 'UxTheme.dll', 'VCRUNTIME140.dll', 'VCRUNTIME140_1.dll', 'api-ms-win-crt-heap-l1-1-0.dll', 'api-ms-win-crt-convert-l1-1-0.dll', 'api-ms-win-crt-math-l1-1-0.dll', 'api-ms-win-crt-string-l1-1-0.dll', 'api-ms-win-crt-utility-l1-1-0.dll', 'api-ms-win-crt-runtime-l1-1-0.dll', 'api-ms-win-crt-stdio-l1-1-0.dll', 'api-ms-win-crt-locale-l1-1-0.dll', 'api-ms-win-crt-environment-l1-1-0.dll', 'api-ms-win-crt-conio-l1-1-0.dll', 'api-ms-win-crt-filesystem-l1-1-0.dll', 'api-ms-win-crt-time-l1-1-0.dll', 'api-ms-win-crt-multibyte-l1-1-0.dll']; delay @0xabbb6e4=['d3d11.dll', 'd3d12.dll', 'XINPUT1_4.dll', 'libvorbis_64.dll', 'libvorbisfile_64.dll', 'GFSDK_Aftermath_Lib.x64.dll', 'libcef.dll', 'SDL2.dll', 'dll.dll', 'gdal.dll', 'fmod.dll', 'fmodstudio.dll', 'steam_api64.dll', 'opencv_world455.dll', 'libxell.dll', 'libxess_fg.dll', 'DirectML.dll', 'dbghelp.dll', 'MFPlat.DLL', 'XAudio2_9.dll', 'MFReadWrite.dll', 'SHLWAPI.dll', 'MF.dll']; exports @0xabc23c0 count=226 sample=['??$?5V?$TMemoryTrackingAllocatorWrapper@V?$TSizedDefaultAllocator@$0CA@@@UFImageMemoryCounter@MemoryCounters@Private@Mutable@UE@@@Private@Mutable@UE@@@Private@Mutable@UE@@YAXAEAVFInputArchive@012@AEAV?$TArray@EV?$TMemoryTrackingAllocatorWrapper@V?$TSizedDefaultAllocator@$0CA@@@UFImageMemoryCounter@MemoryCounters@Private@Mutable@UE@@@Private@Mutable@UE@@@@@Z', '??$?5V?$TMemoryTrackingAllocatorWrapper@V?$TSizedDefaultAllocator@$0CA@@@UFMeshMemoryCounter@MemoryCounters@Private@Mutable@UE@@@Private@Mutable@UE@@@Private@Mutable@UE@@YAXAEAVFInputArchive@012@AEAV?$TArray@EV?$TMemoryTrackingAllocatorWrapper@V?$TSizedDefaultAllocator@$0CA@@@UFMeshMemoryCounter@MemoryCounters@Private@Mutable@UE@@@Private@Mutable@UE@@@@@Z', '??$?5V?$TSizedDefaultAllocator@$0CA@@@@Private@Mutable@UE@@YAXAEAVFInputArchive@012@AEAV?$TArray@EV?$TSizedDefaultAllocator@$0CA@@@@@@Z']
+  RSDS @0xa576034, size=50, PDB=DSGame-Win64-Shipping.pdb
+DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe	0x87d3778	ascii	PakFile_SerializePrunedDirectoryIndex
+DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe	0x87d37a0	ascii	PakFile_LoadDirectoryIndex
+DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe	0x87d37c0	ascii	PakFile_HashDirectoryIndex
+DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe	0x87d37e0	ascii	PakFile_SerializeDirectoryIndex
+DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe	0x8a981f0	ascii	ConsoleClass
+DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe	0x8a982d0	ascii	ConsoleClassName
+DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe	0x8f0f420	ascii	ConsoleKeys
+DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe	0x972fd88	ascii	SavedActorRecords
+DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe	0x978de48	ascii	/Script/DSGame
+DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe	0xa167a68	ascii	XInputInterface
+DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe	0xa26c9e0	ascii	XINPUT1_4.dll
+DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe	0xa57604c	ascii	DSGame-Win64-Shipping.pdb
+DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe	0xabbc7dc	ascii	XInputGetState
+DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe	0xabbc7ee	ascii	XInputSetState
+DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe	0xabc2cbc	ascii	DSGame-Win64-Shipping.exe
+DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe	0xabcc228	ascii	dwmapi.dll
+DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe	0x8713428	utf-16le	++UE5+Release-5.8
+DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe	0x8713468	utf-16le	++UE5+Release-5.8-CL-58902052
+DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe	0x87d3830	utf-16le	DirectoryIndexKeepFiles
+DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe	0x87d3870	utf-16le	DirectoryIndexKeepEmptyDirectories
+DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe	0x938ae50	utf-16le	[AddDevice] "%s" skipped: XInput device (PlayerIndex=%d, UE5 handles it)
+DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe	0x9757d00	utf-16le	/Script/DSGame
+DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe	0x98013e0	utf-16le	/Script/DSGame.DSGameUserSettings
+DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe	0x9801920	utf-16le	DSRecord
+DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe	0x9802df0	utf-16le	/Script/DSGame.RoadGeomDataAsset'/Game/Blueprints/DataAsset/Road/DA_RoadGeom.DA_RoadGeom'
+DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe	0x9802eb0	utf-16le	/Script/DSGame.BridgeAsset'/Game/Blueprints/DataAsset/Road/DA_BridgeAsset.DA_BridgeAsset'
+DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe	0x9809980	utf-16le	/Script/DSGame.GradeSeparatedDataAsset'/Game/Blueprints/DataAsset/Road/DA_GradeSeparated.DA_GradeSeparated'
+DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe	0x9809d90	utf-16le	/Script/DSGame.RoadGeomDataAsset'/Game/Blueprints/DataAsset/Road/DA_RoadOther.DA_RoadOther'
+DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe	0x980a020	utf-16le	/Script/DSGame.RoadGeomDataAsset'/Game/Blueprints/DataAsset/Road/DA_SlopeData.DA_SlopeData'
+DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe	0x980b110	utf-16le	/Script/DSGame.DSTerrainDataAsset'/Game/Blueprints/DataAsset/DA_Terrain.DA_Terrain'
+DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe	0x980d730	utf-16le	/Script/DSGame.DTGameLevelDataAsset'/Game/Blueprints/DataAsset/DA_Engin.DA_Engin'
+DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe	0x980da60	utf-16le	/Script/DSGame.DTGameLevelDataAsset'/Game/Blueprints/DataAsset/DA_GameInstance.DA_GameInstance'
+DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe	0x980dbb8	utf-16le	*.dsarchive
+DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe	0x980dc40	utf-16le	%s.dsarchive
+DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe	0x980de70	utf-16le	dsarchive
+DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe	0x980e1c0	utf-16le	/Script/DSGame.DTGameLevelDataAsset'/Game/Blueprints/DataAsset/DA_GameLevel.DA_GameLevel'
+DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe	0x980e390	utf-16le	/Script/DSGame.DTMissionDataAsset'/Game/Blueprints/DataTables/Mission/DA_MissionConfig.DA_MissionConfig'
+DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe	0xa08ec10	utf-16le	PythonScriptPluginPreload
+DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe	0xa1678f8	utf-16le	XInputDevice
+DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe	0xa167970	utf-16le	Force XInput refresh of controller state on each frame.
+DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe	0xa167a20	utf-16le	XInput.ForceControllerStateUpdate
+DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe	0xa167b10	utf-16le	XInput
+DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe	0xb542d94	utf-16le	DSGame-Win64-Shipping.exe
+DSGame\Binaries\Win64\D3D12\x64\D3D12Core.dll	0x3fac70	ascii	C:\__w\1\s\build\windows\x64\D3DCore\LinkDLL\MobileCore\RelWithDebInfo\D3D12Core.pdb
+DSGame\Binaries\Win64\D3D12\x64\d3d12SDKLayers.dll	0x430534	ascii	C:\__w\1\s\build\windows\x64\D3DSDKLayers\Mobilecore\RelWithDebInfo\d3d12SDKLayers.pdb
+DSGame\Binaries\Win64\dll.dll PE @0x110, machine=0x8664, type=0x20b; imports @0x6e284=['KERNEL32.dll', 'MSVCP140.dll', 'VCRUNTIME140_1.dll', 'VCRUNTIME140.dll', 'api-ms-win-crt-heap-l1-1-0.dll', 'api-ms-win-crt-runtime-l1-1-0.dll', 'api-ms-win-crt-convert-l1-1-0.dll', 'api-ms-win-crt-stdio-l1-1-0.dll', 'api-ms-win-crt-string-l1-1-0.dll', 'api-ms-win-crt-math-l1-1-0.dll', 'api-ms-win-crt-locale-l1-1-0.dll']; delay @0x0=[]; exports @0x6db10 count=36 sample=['??0CClothoid@dll@@QEAA@XZ', '??0TTriRecursionLimit@dll@@QEAA@PEBDHH@Z', '??0TTriangulateio@dll@@QEAA@AEBU01@@Z', '??0TTriangulateio@dll@@QEAA@XZ', '??1CClothoid@dll@@QEAA@XZ', '??1TTriangulateio@dll@@QEAA@XZ', '??4CClothoid@dll@@QEAAAEAV01@AEBV01@@Z', '??4TTriRecursionLimit@dll@@QEAAAEAV01@$$QEAV01@@Z', '??4TTriRecursionLimit@dll@@QEAAAEAV01@AEBV01@@Z', '??4TTriangulateio@dll@@QEAAAEAU01@AEBU01@@Z', '?AddPointSegment@TTriangulateio@dll@@QEAA_NAEBU12@@Z', '?AddPoints@TTriangulateio@dll@@QEAA_NPEBNH@Z', '?AllPosition@CClothoid@dll@@QEBAXV?$function@$$A6AXNN@Z@std@@N@Z', '?Build@CClothoid@dll@@QEAAHNNNNNN@Z', '?Build_Standard@CClothoid@dll@@QEAAXNNNNNN@Z', '?ClosestPointBySample@CClothoid@dll@@QEBANNNNAEAN00@Z', '?Copy@TTriangulateio@dll@@QEAAXAEBU12@@Z', '?DKappa@CClothoid@dll@@QEBANXZ', '?Free@dll@@YAXPEAX@Z', '?GetDepth@TTriRecursionLimit@dll@@QEBAHXZ', '?GetFunction@TTriRecursionLimit@dll@@QEBAPEBDXZ', '?GetMaxDepth@TTriRecursionLimit@dll@@QEBAHXZ', '?Kappa@CClothoid@dll@@QEBANN@Z', '?Length@CClothoid@dll@@QEBANXZ', '?Malloc@dll@@YAPEAX_K@Z', '?PositionAtLength@CClothoid@dll@@QEBAXNAEAN0@Z', '?RadiansAtLength@CClothoid@dll@@QEBANN@Z', '?SampleISO@CClothoid@dll@@QEBAXV?$function@$$A6AXN@Z@std@@N@Z', '?TangentAtLength@CClothoid@dll@@QEBAXNAEAN0@Z', '?TriBinaryFree@dll@@YAXAEAPEAE@Z', '?TriFree@dll@@YAXPEAUTTriangulateio@1@_N@Z', '?TriFromBinary@dll@@YAXPEAUTTriangulateio@1@PEAE@Z', '?TriToBinary@dll@@YAXPEAUTTriangulateio@1@AEAPEAEAEAH@Z', '?Triangulate@dll@@YAXPEADPEAUTTriangulateio@1@11@Z', '?__autoclassinit2@CClothoid@dll@@QEAAX_K@Z', '?what@TTriRecursionLimit@dll@@QEBAPEBDXZ']
+  RSDS @0x65bf4, size=55, PDB=F:\dll.dll\x64\Release\dll.pdb
+DSGame\Binaries\Win64\dll.dll	0x65c0c	ascii	F:\dll.dll\x64\Release\dll.pdb
+DSGame\Binaries\Win64\DML\x64\DirectML.dll	0xa05680	ascii	C:\__w\1\s\build\x64-win-redist-release\bin\DirectML.pdb
+DSGame\Binaries\Win64\gdal.dll	0x1051238	ascii	ACDSRECORD
+DSGame\Binaries\Win64\gdal.dll	0x1051260	ascii	ACDSRECORD data for entity %s is too long (more than 1MB in size) and was skipped.
+DSGame\Binaries\Win64\gdal.dll	0x10512c0	ascii	Too many bytes in ACDSRECORD data for entity %s. Is the length (group code 94) correct?
+DSGame\Binaries\Win64\gdal.dll	0x1051a18	ascii	ACDSRECORD data for entity %s was not found.
+DSGame\Binaries\Win64\msodbcsql17.dll	0x19fcd4	ascii	msodbcsql17.pdb
+
+Saved evidence relative to %LOCALAPPDATA%/DSGame/Saved
+SaveGames/EnhancedInputUserSettings.sav, bytes=2515, first 64 bytes=47 56 41 53 03 00 00 00 0a 02 00 00 fa 03 00 00 05 00 07 00 04 00 46 c0 11 03 12 00 00 00 2b 2b 55 45 35 2b 52 65 6c 65 61 73 65 2d 35 2e 37 00 03 00 00 00 54 00 00 00 22 d5 54 9c be 4f 26 a8
+  0x0	b'GVAS'
+  0x1e	b'++UE5+Release-5.7'
+DSRecord/Mission/Global/Level-0-Main.record, bytes=146, first 64 bytes=00 06 00 00 00 53 74 61 74 65 00 0d 00 00 00 45 6e 75 6d 50 72 6f 70 65 72 74 79 00 02 00 00 00 10 00 00 00 45 44 53 4d 69 73 73 69 6f 6e 53 74 61 74 65 00 01 00 00 00 0f 00 00 00 2f 53 63 72
+  0x5	b'State'
+  0xf	b'EnumProperty'
+  0x24	b'EDSMissionState'
+DSRecord/Archive/Level_4/Auto_20261123_2252_14865.dsarchive, bytes=378211, first 64 bytes=20 05 26 20 17 05 13 20 01 00 00 00 00 00 00 00 40 00 00 00 00 00 00 00 a8 a5 01 00 00 00 00 00 e8 a5 01 00 00 00 00 00 a0 1d 04 00 00 00 00 00 88 c3 05 00 00 00 00 00 db 01 00 00 00 00 00 00
+  0x58	b'\x04"M\x18'
+  0x6a	b'SavedActorRecords'
+  0x80	b'ArrayProperty'
+  0xb0	b'/Script/DSGame'
+  0x130	b'DSTerrain'
+  0x142	b'Transform'
+DSRecord/Archive/Level_5/Auto_20261127_2100_50258.dsarchive, bytes=1857120, first 64 bytes=20 05 26 20 17 05 13 20 01 00 00 00 00 00 00 00 40 00 00 00 00 00 00 00 2f 24 16 00 00 00 00 00 6f 24 16 00 00 00 00 00 17 30 06 00 00 00 00 00 86 54 1c 00 00 00 00 00 da 01 00 00 00 00 00 00
+  0x58	b'\x04"M\x18'
+  0x6a	b'SavedActorRecords'
+  0x80	b'ArrayProperty'
+  0xb0	b'/Script/DSGame'
+  0x130	b'DSTerrain'
+  0x142	b'Transform'
