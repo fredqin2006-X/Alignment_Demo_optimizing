@@ -1798,11 +1798,33 @@
                   "truncated": {
                     "type": "boolean",
                     "const": true
+                  },
+                  "dialog_actions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "dialog_action": {
+                          "type": "string",
+                          "enum": [
+                            "confirmed",
+                            "cancelled",
+                            "acknowledged"
+                          ]
+                        },
+                        "text_readback": {
+                          "type": "string",
+                          "const": "unavailable"
+                        }
+                      },
+                      "required": [
+                        "dialog_action",
+                        "text_readback"
+                      ],
+                      "additionalProperties": false
+                    }
                   }
                 },
-                "required": [
-                  "truncated"
-                ],
                 "additionalProperties": false
               },
               "backup": {
@@ -1960,11 +1982,33 @@
                   "truncated": {
                     "type": "boolean",
                     "const": true
+                  },
+                  "dialog_actions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "dialog_action": {
+                          "type": "string",
+                          "enum": [
+                            "confirmed",
+                            "cancelled",
+                            "acknowledged"
+                          ]
+                        },
+                        "text_readback": {
+                          "type": "string",
+                          "const": "unavailable"
+                        }
+                      },
+                      "required": [
+                        "dialog_action",
+                        "text_readback"
+                      ],
+                      "additionalProperties": false
+                    }
                   }
                 },
-                "required": [
-                  "truncated"
-                ],
                 "additionalProperties": false
               },
               "backup": {
@@ -2065,11 +2109,33 @@
                   "truncated": {
                     "type": "boolean",
                     "const": true
+                  },
+                  "dialog_actions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "dialog_action": {
+                          "type": "string",
+                          "enum": [
+                            "confirmed",
+                            "cancelled",
+                            "acknowledged"
+                          ]
+                        },
+                        "text_readback": {
+                          "type": "string",
+                          "const": "unavailable"
+                        }
+                      },
+                      "required": [
+                        "dialog_action",
+                        "text_readback"
+                      ],
+                      "additionalProperties": false
+                    }
                   }
                 },
-                "required": [
-                  "truncated"
-                ],
                 "additionalProperties": false
               },
               "backup": {
@@ -2152,11 +2218,33 @@
                   "truncated": {
                     "type": "boolean",
                     "const": true
+                  },
+                  "dialog_actions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "dialog_action": {
+                          "type": "string",
+                          "enum": [
+                            "confirmed",
+                            "cancelled",
+                            "acknowledged"
+                          ]
+                        },
+                        "text_readback": {
+                          "type": "string",
+                          "const": "unavailable"
+                        }
+                      },
+                      "required": [
+                        "dialog_action",
+                        "text_readback"
+                      ],
+                      "additionalProperties": false
+                    }
                   }
                 },
-                "required": [
-                  "truncated"
-                ],
                 "additionalProperties": false
               },
               "backup": {
@@ -2250,11 +2338,33 @@
                   "truncated": {
                     "type": "boolean",
                     "const": true
+                  },
+                  "dialog_actions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "dialog_action": {
+                          "type": "string",
+                          "enum": [
+                            "confirmed",
+                            "cancelled",
+                            "acknowledged"
+                          ]
+                        },
+                        "text_readback": {
+                          "type": "string",
+                          "const": "unavailable"
+                        }
+                      },
+                      "required": [
+                        "dialog_action",
+                        "text_readback"
+                      ],
+                      "additionalProperties": false
+                    }
                   }
                 },
-                "required": [
-                  "truncated"
-                ],
                 "additionalProperties": false
               },
               "name": {

@@ -52,7 +52,7 @@ MCP 错误设置 `isError: true`，`structuredContent` 保留桥接的 `code`、
 
 `E_NOT_APPLIED` 的消息固定为“游戏未执行该操作，也没有给出提示”，`data` 附操作前后的读回差异。
 
-原生写入成功回执的 `game_messages` 按钩子触发顺序列出提示，`time` 为单调时钟毫秒数。`tips_warning` 对应 `DSTools:Warning`，保留字符串 `type`。`message_box` 对应 `DSMessageWidget:ShowMessageBox`，保留 `title` 和布尔值 `ok_cancel`。自动处理弹窗时，`dialog_action` 记录 `acknowledged`、`confirmed` 或 `cancelled`。超过帧长时，成功回执带 `result.data.truncated: true`，错误回执带 `error.data.truncated: true`。错误优先保留主提示原文，历史提示优先保留较新的条目，字符串按 UTF-8 字符边界截取。
+原生写入成功回执的 `game_messages` 按界面观察顺序列出本请求中新显示的提示，`time` 为单调时钟毫秒数。`show_tip` 保存提示面板显示的原文和 duration，`message_box` 保存可读的正文、标题和按钮状态。单按钮框、一般提示及日志警告均不足以认定游戏拒绝。同步删除弹窗的文本无法读取时，答复记在 data.dialog_actions 内。自动处理弹窗时，`dialog_action` 记录 `acknowledged`、`confirmed` 或 `cancelled`。超过帧长时，成功回执带 `result.data.truncated: true`，错误回执带 `error.data.truncated: true`。错误优先保留主提示原文，历史提示优先保留较新的条目，字符串按 UTF-8 字符边界截取。
 
 MCP 读取与镜头超时 5 s，普通写入超时 30 s。`edit_undo` 的 MCP 超时为 55 s，真实桥接可等待 50 s。真实 Lua 普通派发等待 4.5 s，其他原生写入可等待 24 s。关卡加载期间可能暂时无法响应。客户端请求超时后断开并重新握手。
 
