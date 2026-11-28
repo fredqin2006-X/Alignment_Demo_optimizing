@@ -1,0 +1,49 @@
+{
+  "user": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\test-user-8058df27-98b7-405c-ac7d-ac278e836da4",
+  "pid": 3960,
+  "screenshots": [
+    {
+      "path": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\test-user-8058df27-98b7-405c-ac7d-ac278e836da4\\map-selection-639314979436080385.jpg",
+      "sha256": "59d503e832c17f8d5354a90482a4f5ce4d7d6f4c7c36bf0f603db596cee12ebe"
+    },
+    {
+      "path": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\test-user-8058df27-98b7-405c-ac7d-ac278e836da4\\maps-639314979418133406.jpg",
+      "sha256": "c9602f0736cd4c37dc8e6975a90d29a45762e1a0a1441a71346582783c618694"
+    },
+    {
+      "path": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\test-user-8058df27-98b7-405c-ac7d-ac278e836da4\\menu-639314979389770580.jpg",
+      "sha256": "680b77ec2e8369097c93326f50a73240ee8e79b0d559c758f87decc4a16bb55b"
+    },
+    {
+      "path": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\test-user-8058df27-98b7-405c-ac7d-ac278e836da4\\template-639314979640253351.jpg",
+      "sha256": "af435db266bfb7fb2f2fd127212704da82f5dd85405251b4731a51e2ad028f3b"
+    }
+  ],
+  "saves": [
+    {
+      "path": "Saved/DSRecord/Archive/Level_5/Manual_1.dsarchive",
+      "bytes": 9161115,
+      "sha256": "387304E99B9950290888BA6656CC951976D556F344137E04243E9AC3B48EF795"
+    },
+    {
+      "path": "Saved/DSRecord/Archive/Level_5/Manual_2.dsarchive",
+      "bytes": 13647268,
+      "sha256": "A7288C86627B5879A678F0B99400A951D6F056114AE23572AB9E0360373B39AC"
+    },
+    {
+      "path": "Saved/DSRecord/Archive/Level_5/Manual_3.dsarchive",
+      "bytes": 14090915,
+      "sha256": "96BD79EDF6D6A098D817F6AAA0EF663DA16DD12C8F6765DD7ABC8CFB1160ED40"
+    },
+    {
+      "path": "Saved/DSRecord/Archive/Level_5/Manual_4.dsarchive",
+      "bytes": 14611575,
+      "sha256": "0D5E1E9330A3A5BCC76FAEA5B041C9B8A7A7259CA806843224B8A584468BAB17"
+    },
+    {
+      "path": "Saved/DSRecord/Archive/Level_5/Manual_5.dsarchive",
+      "bytes": 15127955,
+      "sha256": "9A183F8A0E3CDB7BDC7606852A57F7885EC24F742FFF01AFB828DAD79902FB14"
+    }
+  ]
+}

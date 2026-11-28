@@ -1,0 +1,34 @@
+{
+  "user": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\test-user-0cc58e68-b1fb-49b4-abe8-1f9da0005191",
+  "pid": 51664,
+  "screenshots": [
+    {
+      "path": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\test-user-0cc58e68-b1fb-49b4-abe8-1f9da0005191\\map-selection-639314928189776450.jpg",
+      "sha256": "59d503e832c17f8d5354a90482a4f5ce4d7d6f4c7c36bf0f603db596cee12ebe"
+    },
+    {
+      "path": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\test-user-0cc58e68-b1fb-49b4-abe8-1f9da0005191\\maps-639314928171776038.jpg",
+      "sha256": "c9602f0736cd4c37dc8e6975a90d29a45762e1a0a1441a71346582783c618694"
+    },
+    {
+      "path": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\test-user-0cc58e68-b1fb-49b4-abe8-1f9da0005191\\menu-639314928143468138.jpg",
+      "sha256": "4f20592b89dbcb69db5c0c9c81bbf6b1bebf274ec0ea6545bd4d69811428de2f"
+    },
+    {
+      "path": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\test-user-0cc58e68-b1fb-49b4-abe8-1f9da0005191\\template-639314928422012812.jpg",
+      "sha256": "05b9bf1b045deba7ce53003a75e543a87a42e532eb22a1af9469d4609d72e7f1"
+    }
+  ],
+  "saves": [
+    {
+      "path": "Saved/DSRecord/Archive/Level_5/Manual_1.dsarchive",
+      "bytes": 8484745,
+      "sha256": "C54E67BE3E4923B0A7ECE88551095DB27A8A4926736DE53DA11EF1F112A6459E"
+    },
+    {
+      "path": "Saved/DSRecord/Archive/Level_5/Manual_2.dsarchive",
+      "bytes": 9166251,
+      "sha256": "B92ADF0DCCF184163C60347F6F20488A4296761308A50336102CFF57FA36B929"
+    }
+  ]
+}
