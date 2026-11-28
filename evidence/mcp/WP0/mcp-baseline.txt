@@ -1,0 +1,18 @@
+
+added 143 packages in 7s
+
+> alignment-mcp@0.1.0 build
+> tsc
+
+
+> alignment-mcp@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.12 E:/Codex-bulid/Alignment_Demo_optimizing/src/mcp-server
+
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  14:21:52
+   Duration  1.73s (transform 24ms, setup 0ms, import 207ms, tests 1.36s, environment 0ms)

@@ -1,0 +1,17 @@
+-- The CXX compiler identification is GNU 16.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: E:/Codex-bulid/Alignment_Demo_optimizing/build/toolchain/mingw64/bin/c++.exe - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (2.3s)
+-- Generating done (0.6s)
+-- Build files have been written to: E:/Codex-bulid/Alignment_Demo_optimizing/build/roadkit
+[ 16%] Building CXX object CMakeFiles/roadkit.dir/src/plan.cpp.obj
+[ 33%] Building CXX object CMakeFiles/roadkit.dir/src/standards.cpp.obj
+[ 50%] Building CXX object CMakeFiles/roadkit.dir/src/opendrive.cpp.obj
+[ 66%] Linking CXX static library libroadkit.a
+[ 66%] Built target roadkit
+[ 83%] Building CXX object CMakeFiles/roadkit_tests.dir/tests/plan_tests.cpp.obj
+[100%] Linking CXX executable roadkit_tests.exe
+[100%] Built target roadkit_tests
