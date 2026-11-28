@@ -35,6 +35,7 @@ public:
         auto ids = json::array(), reports = json::array(), logs = json::object(), scope = json::object();
         auto feedback = json::array();
         bool pending = false;
+        std::set<std::string> sampled_logs;
         const bool partial = result.value("effect", "") == "partial";
         const std::string created = result.value("ramp_road_id",
             method == "road.create" && !params.contains("extend_road_id") ? result.value("road_id", "") : "");
@@ -50,7 +51,7 @@ public:
             scope[id] = op;
             if (removed) {world.versions.erase(id); world.changed.erase(id);}
             else {world.versions[id] = op; world.changed.insert(id);}
-            if (row.contains("logs")) logs[id] = row.at("logs");
+            if (row.contains("logs")) {logs[id] = row.at("logs"); sampled_logs.insert(id);}
             reports.push_back({{"road_id",id},{"road_version",op},{"phase","evaluation"},
                 {"evaluator","FCloRoad.Logs_DesignStandard"},{"status",removed ? "removed" :
                 row.contains("logs") ? "read" : "unavailable"}});
@@ -63,7 +64,7 @@ public:
                 it->scope[id.get<std::string>()] = op;
                 changed = true;
             }
-            if (changed && it->feedback.at("source") == "design_standard_log" && !partial) {
+            if (changed && it->feedback.at("source") == "design_standard_log" && sampled_logs.count(it->owner) && !partial) {
                 // This source is automatically sampled again on the confirmed new version.
                 it = world.issues.erase(it);
                 continue;
@@ -158,6 +159,12 @@ public:
             readings.push_back({{"road_id",id},{"road_version",version},{"status",read ? "read" : "unavailable"},
                 {"design_standard_logs",row.value("logs",json(nullptr))}});
             if (!read) continue;
+            // A read failure during the edit can leave an older native-log issue
+            // applicable until this exact source is successfully read on the new version.
+            w.issues.erase(std::remove_if(w.issues.begin(), w.issues.end(), [&](const Issue& issue) {
+                return issue.owner == id && issue.feedback.at("source") == "design_standard_log" &&
+                    issue.feedback.at("road_versions").at(id) != version;
+            }), w.issues.end());
             std::map<std::string,unsigned> occurrences;
             for (const auto& line : row.at("logs")) {
                 const auto message = line.get<std::string>();

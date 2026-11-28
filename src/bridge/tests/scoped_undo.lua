@@ -194,3 +194,15 @@ local function trial(mode)
     end
 end
 for _, mode in ipairs({"preview_anchor", "foreign_anchor", "other_anchor", "reload_checks", "native", "fallback", "foreign_snapshot", "foreign_junction", "changed_during_backup", "stale_actor"}) do trial(mode) end
+
+-- Raised UE getters after the verified edit must leave a reply for native.cpp
+-- to tag/cache. The partial removal already measured by the editor survives.
+local edit = dofile(scripts .. "/road_edit.lua")
+local function bad_observation() error("getter unavailable") end
+local state = {method="road.diverge", did_submit=true}
+local ok, failure = edit.finish_observations(state,true,{main_road_id="0",ramp_road_id="1"},bad_observation)
+assert(not ok and failure.code == "E_GAME_STATE" and failure.data.effect == "unknown")
+assert(failure.data.confirmed.ramp_road_id == "1" and failure.data.recovery == "operation_get")
+ok, failure = edit.finish_observations({method="edit.undo",undo={id=1}},false,
+    {code="E_GAME_STATE",data={ramp_present=false}},bad_observation)
+assert(not ok and failure.data.effect == "partial" and failure.data.observation_unavailable and failure.data.ramp_present == false)

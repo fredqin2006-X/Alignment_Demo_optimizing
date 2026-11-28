@@ -214,8 +214,10 @@ end
 
 local function read_design_logs(editor, id, row)
     local ok, logs = pcall(function()
-        local road = editor.m_Core.Map_Road:Find(tonumber(id)):get()
-        assert(road.RoadId == tonumber(id))
+        local n = tonumber(id)
+        assert(n and n >= 0 and n <= 2147483647 and tostring(n) == id and editor:HasRoad(n))
+        local road = editor.m_Core.Map_Road:Find(n):get()
+        assert(road.RoadId == n)
         local copy = {}
         road.Logs_DesignStandard:ForEach(function(_, ref)
             local v = ref:get()
@@ -394,13 +396,7 @@ LoopInGameThreadWithDelay(40, function()
         pending_edit = nil
         local cleaned, detail = pcall(road_edit.complete, edit.state, ok, result)
         if not cleaned then ok, result = false, detail end
-        if ok and edit.state.method ~= "game.save" then
-            edit.state.applied = true
-            result._observations = edit_observations(edit.state, result)
-        elseif not ok and type(result) == "table" and result.data and result.data.ramp_present == false and edit.state.undo then
-            result.data.effect = "partial"
-            result.data._observations = edit_observations(edit.state, {})
-        end
+        ok, result = road_edit.finish_observations(edit.state, ok, result, edit_observations)
         respond(edit.generation, ok, result)
         return false
     end

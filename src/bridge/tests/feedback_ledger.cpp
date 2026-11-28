@@ -25,7 +25,7 @@ int main() {
     check(review()["accepted_by_caller"].size()==1 && review()["issues"].size()==1);
     json change={{"_observations",{{"context","world"},{"roads",rows}}},{"effect","partial"},{"data",{{"truncated",true}}}};
     ledger.record(change,"op-2","edit.undo",{});
-    check(review()["coverage"]["truncated"] && review()["issues"].size()==2);
+    check(review()["coverage"]["truncated"] && review()["issues"].size()==1);
     check(ledger.acknowledge("world",oldid,"stale").contains("error"));
     rows[1]["removed"]=true;
     json undo={{"_observations",{{"context","world"},{"roads",rows}}}};
@@ -34,6 +34,18 @@ int main() {
     check(review()["verdict"]=="not_evaluated" && review()["issues"].empty());
     ledger.collect_late({{"context","world"},{"late",{{{"context","world"},{"source","show_tip"},{"message","late"}}}}},"q");
     check(review()["coverage"]["unattributed"].at(0)["operation_id"].is_null());
+    bridge::FeedbackLedger gaps;
+    json logrows = {{{"road_id","8"},{"removed",false},{"logs",{"native A"}}}};
+    json initial = {{"_observations",{{"context","gap"},{"roads",logrows}}}};
+    gaps.record(initial,"op-A","cross_section.apply",{});
+    logrows[0].erase("logs");
+    json update = {{"_observations",{{"context","gap"},{"roads",logrows}}}};
+    gaps.record(update,"op-B","cross_section.apply",{});
+    auto gap = gaps.review("gap",json::object(),logrows,"q-fail");
+    check(gap["verdict"]=="issues" && gap["issues"][0]["message"]=="native A");
+    check(gap["coverage"]["native_reads"][0]["status"]=="unavailable");
+    logrows[0]["logs"]=empty;
+    check(gaps.review("gap",json::object(),logrows,"q-read")["issues"].empty());
     bridge::FeedbackLedger clean;
     auto sample=clean.review("clean",{{"road_ids",{"0"}}},rows,"read");
     check(!sample["coverage"]["positive_evidence"].get<bool>());

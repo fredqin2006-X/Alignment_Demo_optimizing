@@ -1,6 +1,6 @@
 Test project E:/Codex-bulid/Alignment_Demo_optimizing/build/phase3-wp3/build/bridge
       Start  1: bridge_feedback_ledger
- 1/12 Test  #1: bridge_feedback_ledger ...........   Passed    0.02 sec
+ 1/12 Test  #1: bridge_feedback_ledger ...........   Passed    0.01 sec
       Start  2: bridge_build_contract
  2/12 Test  #2: bridge_build_contract ............   Passed    0.01 sec
       Start  3: bridge_scoped_undo
@@ -22,8 +22,8 @@ Test project E:/Codex-bulid/Alignment_Demo_optimizing/build/phase3-wp3/build/bri
       Start 11: bridge_missing_preview
 11/12 Test #11: bridge_missing_preview ...........   Passed    0.01 sec
       Start 12: bridge_response_frame
-12/12 Test #12: bridge_response_frame ............   Passed    0.82 sec
+12/12 Test #12: bridge_response_frame ............   Passed    0.77 sec
 
 100% tests passed out of 12
 
-Total Test time (real) =   1.06 sec
+Total Test time (real) =   0.98 sec
