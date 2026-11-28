@@ -275,7 +275,7 @@ export const tools = {
     diverge.omit({ exit_form: true }).extend({ backup, dry_run }), rampOutput, true),
   road_connect: define("road.connect", "调用游戏原生的端点连接。先保存检查点，核对两条指定道路及端点", z.strictObject({
     from_road_id: id, to_road_id: id, from_end: z.enum(["head", "tail"]), to_end: z.enum(["head", "tail"]), dry_run,
-  }), z.union([ready, receipt.extend({
+  }), z.union([ready, backedUp.extend({
     road_id: id, from_road_id: id, to_road_id: id, affected_road_ids: z.array(id),
     verification: z.enum(["native_records", "native_lane_paths"]),
   })]), true),

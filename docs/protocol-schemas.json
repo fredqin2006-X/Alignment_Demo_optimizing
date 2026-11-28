@@ -10153,6 +10153,18 @@
                 ],
                 "additionalProperties": false
               },
+              "backup": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "road_id": {
                 "type": "string",
                 "minLength": 1,
@@ -10183,6 +10195,7 @@
               "feedback",
               "review_state",
               "evaluation",
+              "backup",
               "road_id",
               "from_road_id",
               "to_road_id",
