@@ -6,8 +6,8 @@
 
 
  Test Files  1 passed (1)
-      Tests  12 passed (12)
-   Start at  14:44:15
-   Duration  5.44s (transform 27ms, setup 0ms, import 215ms, tests 5.03s, environment 0ms)
+      Tests  13 passed (13)
+   Start at  14:45:12
+   Duration  9.16s (transform 36ms, setup 0ms, import 312ms, tests 8.64s, environment 0ms)
 MCP status schema accepted native contract result for 7ead11e2085c690d2c08554a4160d4857c1eb9d7cc866b7bc2a436a44b042f6d
 MCP status schema accepted native contract result for 88f4b97770fdda3aa11859eb2d37fa1b301c2902a153ed147dae527c3b797402

@@ -9,3 +9,4 @@ The native bridge embeds src/bridge/build-contracts.json at configure time. An i
 The mock accepts a lowercase test digest in `ALIGNMENT_MOCK_EXE_SHA256` and uses the shared contract file. Its default legacy fixture exercises all five writes. The status schema also accepts v1 replies from before the contract fields were introduced.
 
 Win64 Release DLL SHA-256 at 6b468a4 (initial JSON with empty current-build features): `7939cdbaaba3fcea7ff1c4e88d223ab93d05dbf1ef2b4c99064abb72667c0494`.
+Release DLL SHA-256 with WP5 cross_section_get from e8560d5 and the same JSON is 39ae47bfd53724c97977bbf3b6203eb0bdb1b9628dc515bc4396ce5d5fde790d.

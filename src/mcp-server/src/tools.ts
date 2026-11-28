@@ -17,6 +17,27 @@ const crossSection = z.union([
   z.strictObject({ left: z.array(lane), right: z.array(lane) }),
 ]);
 const road = z.strictObject({ road_id: id });
+const templateRow = z.strictObject({
+  key: z.string(), native_class: z.int(), design_speed_kmh: num, total_width_m: num, section_expr: z.string(),
+  TemplateName: z.string(), Standard: z.string(), RoadClass: z.int(), AccessType: z.int(), TypeCode: z.string(),
+  DesignSpeed: z.int(), LeftWidth: num, RightWidth: num, TotalWidth: num, WideningType: z.string(),
+  SectionExpr: z.string(), Price: num, Unit: z.string(), Description: z.string(), IsBridgeSep: z.boolean(),
+  BridgeConfig: z.string(), LeftGuardrailIndex: z.int(), RightGuardrailIndex: z.int(), CenterGuardrailIndex: z.int(),
+  BridgeElementKey: z.string(), IsHideUI: z.boolean(),
+});
+const actorLane = z.strictObject({
+  id: z.int(), type: z.int(), width: num, height: num,
+  GuardrailParam: z.strictObject({
+    IsLaneGuardrail: z.boolean(), Type: z.int(), Index: z.int(), Dir: z.int(), OffsetT: num, SideTag: z.int(), LRTag: z.int(),
+  }),
+  LaneMarkParam: z.strictObject({
+    MarkerType: z.int(), MarkerColor: z.int(), MarkerWidth: num, MarkerOffset: num, MarkerLength: num,
+    MarkerSpacing: num, BoundarySideTag: z.int(), BoundaryLRTag: z.int(),
+  }),
+  GreenBeltParam: z.strictObject({
+    bIsGreenBelt: z.boolean(), Key: z.string(), Spacing: num, FrontClearance: num, BackClearance: num, LateralOffset: num,
+  }),
+});
 const dry_run = z.boolean().optional();
 const create = z.strictObject({
   control_points: points, road_class: id, design_speed_kmh: num, cross_section: crossSection,
@@ -90,9 +111,10 @@ export const tools = {
     ramp_connections: z.array(z.strictObject({ ramp_road_id: id, native_station_m: nonnegative })).optional(),
   })),
   cross_section_templates: define("cross_section.templates", "列出原生横断面模板", noop, z.strictObject({
-    templates: z.array(z.strictObject({ key: id, lanes: z.array(lane), total_width_m: nonnegative,
-      native_class: z.int().optional(), design_speed_kmh: nonnegative.optional(), section_expr: z.string().optional() })),
+    templates: z.array(templateRow),
   })),
+  cross_section_get: define("cross_section.get", "读取当前关卡道路对象的横断面模板键和原生车道参数", road,
+    road.extend({ template_key: z.string(), lanes: z.array(actorLane) })),
   terrain_sample: define("terrain.sample", "读取地表高程", z.strictObject({ points: z.array(point2).min(1).max(4096) }), z.strictObject({ points: z.array(point) })),
   traffic_verify: define("traffic.verify", "检查原生车道段与运行时交通", z.strictObject({
     road_ids: z.array(id).max(1000).optional(), lane_routes: z.array(laneRoute).max(32).optional(),
