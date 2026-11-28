@@ -25,6 +25,7 @@ const game = new MockGame(
     inLevel: !process.argv.includes("--outside-level"),
     editorBusy: process.argv.includes("--editor-busy"),
     feedbackMethod: process.env.ALIGNMENT_MOCK_FEEDBACK_METHOD,
+    partialRampUndo: process.env.ALIGNMENT_MOCK_PARTIAL_RAMP_UNDO === "1",
     rejectMethod: process.env.ALIGNMENT_MOCK_REJECT_METHOD,
     notAppliedMethod: process.env.ALIGNMENT_MOCK_NOT_APPLIED_METHOD,
     incompleteReload: process.env.ALIGNMENT_MOCK_INCOMPLETE_RELOAD === "1",

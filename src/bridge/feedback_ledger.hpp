@@ -50,6 +50,15 @@ public:
         current.restored_by = reload_id;
     }
 
+    void record_success(json& result, const std::string& op, const std::string& method, const json& params) {
+        result["operation_id"] = op;
+        if (!result.contains("effect")) result["effect"] = "applied";
+        if (method != "game.save" && method != "game.reload_checkpoint" && method.rfind("vehicle_trial.", 0) != 0) {
+            record(result,op,method,params);
+            if (!result.contains("backup")) result["backup"] = nullptr;
+        }
+    }
+
     void record(json& result, const std::string& op, const std::string& method, const json& params) {
         const auto observation = result.at("_observations");
         result.erase("_observations");
@@ -61,8 +70,8 @@ public:
         bool pending = false;
         std::set<std::string> sampled_logs;
         const bool partial = result.value("effect", "") == "partial";
-        const std::string created = result.value("ramp_road_id",
-            method == "road.create" && !params.contains("extend_road_id") ? result.value("road_id", "") : "");
+        const std::string created = method == "road.merge" || method == "road.diverge" ? result.value("ramp_road_id","") :
+            method == "road.create" && !params.contains("extend_road_id") ? result.value("road_id", "") : "";
         for (const auto& row : observation.at("roads")) {
             const auto id = row.at("road_id").get<std::string>();
             const bool removed = row.at("removed");
@@ -133,7 +142,7 @@ public:
             feedback.push_back(item);
             if (actionable || attribution == "unattributed") {
                 std::string owner = road.is_string() ? road.get<std::string>() :
-                    result.value("ramp_road_id", ids.size() == 1 ? ids[0].get<std::string>() : "");
+                    !created.empty() ? created : ids.size() == 1 ? ids[0].get<std::string>() : "";
                 world.issues.push_back({item,binding,owner,{}});
                 pending = pending || actionable;
             }

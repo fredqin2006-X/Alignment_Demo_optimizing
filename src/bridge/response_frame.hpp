@@ -38,7 +38,11 @@ inline std::string response_frame(nlohmann::json reply, std::size_t budget = max
         const json& metadata = failed && body.contains("data") ? body.at("data") : body;
         if (metadata.contains("operation_id")) {
             recovery["operation_id"] = metadata.at("operation_id");
-            recovery["effect"] = "unknown";
+            recovery["effect"] = metadata.value("effect", "") == "partial" ? "partial" : "unknown";
+            if (recovery["effect"] == "partial") {
+                for (const auto* key : {"main_road_id","ramp_road_id","restoration"})
+                    if (metadata.contains(key) && metadata.at(key).dump().size() <= 256) recovery[key] = metadata.at(key);
+            }
         }
         return json{{"jsonrpc", "2.0"}, {"id", reply.at("id").is_number_integer() ? reply.at("id") : json(nullptr)},
             {"error", {{"code", "E_INTERNAL"}, {"message", "桥接响应超出帧长限制"}, {"data", recovery}}}}.dump();

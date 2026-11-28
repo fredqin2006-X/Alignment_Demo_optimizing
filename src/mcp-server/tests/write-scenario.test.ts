@@ -186,6 +186,9 @@ test("native road reload tolerates serialization and resampling while detecting 
   const readRoad = async (file: string) => JSON.parse(await readFile(new URL("../../../evidence/mcp/WP1/" + file,import.meta.url),"utf8")).body;
   const before = await readRoad("road-before.jsonl"), after = await readRoad("road-reload.jsonl");
   checkRoad(after,before);
+  const link = { ramp_road_id: "2", direction: "entry" };
+  expect(() => checkRoad({ ...after, ramp_connections: [{ ...link, native_station_m: null }] },
+    { ...before, ramp_connections: [{ ...link, native_station_m: 110.0829214277 }] })).toThrow("after=unavailable");
   const changed = structuredClone(after);
   changed.control_points[0].x += 0.06;
   expect(() => checkRoad(changed,before)).toThrow("endpoints");

@@ -308,7 +308,7 @@ json native_edit(const std::string& method, const json& params) {
     const double length = std::hypot(b.x - a.x, b.y - a.y);
     if (length <= 0 || lane_center <= 0) return {{"error", error("E_GAME_STATE", "无法定位原生匝道起点")}};
     if (params.at("n_main_after") != observed_lanes)
-        return {{"error", error("E_GAME_STATE", "桥接未适配出口处主线车道数变更")}};
+        return {{"error", error("E_GAME_STATE", "桥接未适配匝道连接处主线车道数变更")}};
     if (left) lane_center = -lane_center;
     start.x -= lane_center * (b.y - a.y) / length;
     start.y += lane_center * (b.x - a.x) / length;
@@ -535,12 +535,7 @@ json route(const json& request, bool& hello, const std::string& prefix, int64_t&
                     const auto context = result.at("world").get<std::string>() + "/" + result.at("editor").get<std::string>();
                     ledger.restore_checkpoint(context, {{"save_id",params.at("save_operation_id")},{"reload_id",operation_id}});
                 }
-                result["operation_id"] = operation_id;
-                result["effect"] = "applied";
-                if (method != "game.save" && method != "game.reload_checkpoint" && method.rfind("vehicle_trial.", 0) != 0) {
-                    ledger.record(result,operation_id,method,params);
-                    if (!result.contains("backup")) result["backup"] = nullptr;
-                }
+                ledger.record_success(result,operation_id,method,params);
             } else {
                 auto& failure = receipt.at("error");
                 auto& data = failure["data"];

@@ -30,7 +30,8 @@
 | `cross_section_select` | 传 `template_key` 选择后续新建道路的活动模板。桥接在同一世界的空闲编辑器调用 `OnCrossSectionKeyChanged`。下一帧开始读取 `m_CreateParams.SelectedCrossSectionKey`，读到目标值才返回 `selected_key`、`previous_key`、`backup` 和 `game_messages`。调用期间编辑器变忙会中止提交。 |
 | `cross_section_apply` | 传 `road_id` 和 `template_key`，对该道路发起整路换模板。先核对原生选区和目标。原生确认框只有在可证明改动仅涉及目标时才确认；成功回执含 `road`、`cross_section`、前后键、备份与提示。能力由当前构建契约单独开启。 |
 | `road_create` | 传控制点、等级、设计速度、横断面及可选高程模式。用 `extend_road_id` 指定接续目标。成功返回 `road_id`。 |
-| `road_diverge` | 传主线编号、鼻端里程、车道数、匝道设计速度和控制点，可指定侧向与形式。返回主线及匝道编号，桥接读到连接里程时附 `native_station_m`。 |
+| `road_diverge` | 传主线编号、鼻端里程、车道数、匝道设计速度和控制点，可指定侧向与形式。核心或可见连接读回须核对驶出方向。 |
+| `road_merge` | 与分流共用原生布点，省略出口形式。核对驶入方向、主线、侧别与原生连接里程后返回 `applied`。两种工具发现新路但未核对完整时返回 `partial`、`connection_status` 与实际读回。当前发布契约等待合流实测。 |
 | `road_delete` | 按 `road_id` 删除，成功返回 `ok: true`。 |
 | `edit_undo` | 撤销最近一次可撤销的桥接道路操作。优先使用经快照核对的原生撤销，也支持已有的限定范围删除逆操作。返回 `operation`。 |
 | `game_save` | 使用空槽保存，可传 `name`，回执以游戏实际存档名为准，槽号 `slot` 从 1 起算。 |
@@ -106,7 +107,9 @@ MCP 读取与镜头超时 5 s，普通写入超时 30 s。`edit_undo` 的 MCP �
 
 MapLevel05 当前构建的道路写回执保留原有字段，新增 `affected_road_ids`、`feedback`、`review_state` 和 `evaluation`。道路版本为桥接本次游戏会话内的修订标识。每条反馈保留独立 ID、操作归属、来源、时序、游戏原文及原始类型。能从游戏证明时才填写道路、里程、数值和原生等级，其余字段为 null。日志函数名本身不提供等级。原生确认框及确认动作保存在回执中。有操作归属的未知等级界面提示进入待处理。
 
-已生效且有待处理反馈时，工具成功返回，文本首行为「游戏反馈（已生效，待处理）：」，后接道路范围、逐条原文和 JSON。应先读回并修正，再调用 `design_review`。未生效且具备原生拒绝证据时，唯一文本块逐字返回游戏原文。`operation_get` 重查原回执与当前读回。已证实匝道移除但主线恢复不全时，错误数据保留 `effect: partial` 和实际读回。
+已生效且有待处理反馈时，工具成功返回，文本首行为「游戏反馈（已生效，待处理）：」，后接道路范围、逐条原文和 JSON。应先读回并修正，再调用 `design_review`。未生效且具备原生拒绝证据时，唯一文本块逐字返回游戏原文。`operation_get` 重查原回执与当前读回。已证实匝道移除但主线恢复不全时，撤销回执保留 `effect: partial`、主线与匝道编号，以及 `restoration` 中实测完成的各项核对结果。
+
+重载后 `road_get.ramp_connections` 可从活动编辑器的 `Map_Ramps` 主路和匝道互证驶入或驶出方向。只读到 ID 和方向时，`native_station_m` 为 null，`station_source` 为 `unavailable`。里程一致性需要两次都读到原生里程。
 
 `design_review({road_ids?})` 每次按当前活动编辑器及请求范围重新读取 `FCloRoad.Logs_DesignStandard`，省略范围时读取本会话经写入确认的道路和连接道路。每条覆盖行记录道路版本、读取状态及原始日志。当前版本的新非空日志产生稳定反馈 ID，重复审查保持该 ID。空数组、读取失败、数值、截断和过期记录均不构成通过，空日志保留仍适用的界面提示。存在待处理项时，错误码为 `E_DESIGN_REVIEW_PENDING`，完整审查位于 `data`，`verdict` 为 `issues`。调用方使用 `feedback_ack({feedback_id,reason})` 在当前版本登记非空理由，随后可从 `accepted_by_caller` 读取。已确认删除或撤销的对象退出其版本的审查。重新连接相同桥接进程与活动编辑器可读回同一账本。
 

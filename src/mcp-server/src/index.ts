@@ -72,6 +72,7 @@ server.setRequestHandler(CallToolRequestSchema, async ({ params }) => {
       return failure(new RpcError("E_INTERNAL", "桥接回执与请求的 dry_run 状态不符"));
     }
     let text = JSON.stringify(body);
+    if (body.effect === "partial") text = "操作部分生效（effect=partial）\n" + text;
     if (body.review_state === "pending" && Array.isArray(body.feedback)) {
       const alerts = body.feedback.filter(row => row.actionable).map(row => {
         const ids = row.road_id ?? Object.keys(row.road_versions).join("、");
