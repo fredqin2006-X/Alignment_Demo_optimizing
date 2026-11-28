@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {runTrialScenario} from "../phase3-trial.mjs";
 
-function fixture(verdict, {race = false, timeout = false, mismatch = false} = {}) {
+function fixture(verdict, {race = false, timeout = false, mismatch = false, replacement = false} = {}) {
   let building = true, time = 0, state = 2;
   const sequence = [];
   const status = {mode: "level", level: "MapLevel05", level_supported: true, allow_write: true,
@@ -29,7 +29,11 @@ function fixture(verdict, {race = false, timeout = false, mismatch = false} = {}
         case "vehicle_trial_abort": assert(!building && state === 2); assert.equal(args.run_id, trial().run_id);
           state = 5; data = trial(); break;
         case "vehicle_trial_get":
-          assert.equal(args.run_id, trial().run_id);
+          if (args.run_id === undefined && building) {
+            if (replacement) return {structuredContent: {...trial(), observation: "live", run_id: "world/othercar/2"}};
+            return {isError: true, structuredContent: {code: "E_GAME_STATE", message: "no vehicle"}};
+          }
+          if (args.run_id !== undefined) assert.equal(args.run_id, trial().run_id);
           if (state === 2 && timeout) return {isError: true, structuredContent: {code: "E_TIMEOUT", message: "deadline", data: trial()}};
           if (state === 2 && (race || time >= 1000)) state = 4;
           data = trial(); break;
@@ -68,4 +72,11 @@ test("latched timeout cleans up scoped active run and reports error", async () =
 test("post-return native RunId mismatch fails", async () => {
   const {deps} = fixture("passed", {mismatch: true});
   await assert.rejects(runTrialScenario(deps, "finish"), /Historical mismatch in snapshot/);
+});
+
+test("a new vehicle reusing native RunId after return is independent of history", async () => {
+  const {deps} = fixture("failed", {replacement: true});
+  const result = await runTrialScenario(deps, "finish", "failed");
+  assert.equal(result.run_id, "world/vehicle/2");
+  assert.equal(result.snapshot.RunId, 2);
 });

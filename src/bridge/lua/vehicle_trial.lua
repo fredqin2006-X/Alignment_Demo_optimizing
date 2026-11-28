@@ -91,7 +91,10 @@ end
 -- Each issued token identifies one observed native run in this loaded bridge.
 -- Only copied identifiers and deadline state survive the game-thread callback.
 return function(clock, allocate_token)
-    local current, watching, next_poll
+    local watching, next_poll
+    -- A component can temporarily disappear from the active world. Keep its last identity
+    -- and deadline, so switching back cannot mint a fresh observation for an expired run.
+    local scopes = {}
     local history, order = {}, {}
     local function retain(result, expired)
         local prior = history[result.run_id]
@@ -102,7 +105,7 @@ return function(clock, allocate_token)
         end
         history[result.run_id] = {result = result, expired = expired}
     end
-    local function matches(world, vehicle, component, s)
+    local function matches(current, world, vehicle, component, s)
         return current and current.world == world and current.vehicle == vehicle
             and current.component == component and current.native_id == s.RunId
             and current.route_id == s.Spec.RouteId and current.route_version == s.Spec.RouteVersion
@@ -123,7 +126,16 @@ return function(clock, allocate_token)
         local actor, c = current_vehicle(world)
         local w, v, component = identity(world), identity(actor), identity(c)
         local s = snapshot(c:GetSnapshot())
+        local scope = table.concat({w, v, component}, "\0")
+        local current = scopes[scope]
         local returned
+        local function confirm()
+            local ok, observed = pcall(function() return snapshot(c:GetSnapshot()) end)
+            if not ok then
+                fail("E_GAME_STATE", "无法核对原生试验调用的结果", {native_return = returned, snapshot_error = tostring(observed)})
+            end
+            return observed
+        end
         local now = clock()
         local is_start = method == "vehicle_trial.start"
         local is_abort = method == "vehicle_trial.abort"
@@ -132,9 +144,13 @@ return function(clock, allocate_token)
         end
         if is_start then
             if active(s) then fail("E_GAME_STATE", "当前车辆已有运行中的试验", {snapshot = s}) end
+            if matches(current, w, v, component, s) and not history[current.token] then
+                -- Final sample before a new start replaces the component's terminal snapshot.
+                pcall(read, "vehicle_trial.get", {run_id = current.token}, world, building)
+            end
             local previous = s.RunId
             returned = snapshot(c:StartNearbyOdValidationTrial())
-            s = snapshot(c:GetSnapshot())
+            s = confirm()
             if not returned.bAccepted or not s.bAccepted or returned.RunId == previous or returned.RunId ~= s.RunId
                 or returned.Spec.Goal ~= DESIGN_VALIDATION or returned.Spec.RouteId ~= s.Spec.RouteId
                 or returned.Spec.RouteVersion ~= s.Spec.RouteVersion then
@@ -144,20 +160,21 @@ return function(clock, allocate_token)
         if s.Spec.Goal ~= DESIGN_VALIDATION or s.RunId <= 0 or not (active(s) or s.RunState == FINISHED or s.RunState == ABORTED) then
             fail("E_GAME_STATE", "当前车辆没有可核对的设计验证运行", {snapshot = s, native_return = returned})
         end
-        if params.run_id and (not matches(w, v, component, s) or current.token ~= params.run_id) then
+        if params.run_id and (not matches(current, w, v, component, s) or current.token ~= params.run_id) then
             fail("E_NOT_FOUND", "试验身份与当前世界、车辆或原生运行不符")
         end
-        if not matches(w, v, component, s) or is_start then
+        if not matches(current, w, v, component, s) or is_start then
             current = {world = w, vehicle = v, component = component, native_id = s.RunId,
                 route_id = s.Spec.RouteId, route_version = s.Spec.RouteVersion, token = allocate_token(),
                 deadline = now + 120000, expired = false, observed_terminal = false}
+            scopes[scope] = current
         end
         if not current.observed_terminal and clock() >= current.deadline then current.expired = true end
         if is_abort then
             if not active(s) then fail("E_GAME_STATE", "试验已结束", {snapshot = s}) end
             returned = snapshot(c:AbortTrial(OPERATOR_ABORT))
-            s = snapshot(c:GetSnapshot())
-            if not matches(w, v, component, s) or s.RunState ~= ABORTED or s.EndReason ~= OPERATOR_ABORT
+            s = confirm()
+            if not matches(current, w, v, component, s) or s.RunState ~= ABORTED or s.EndReason ~= OPERATOR_ABORT
                 or returned.RunId ~= s.RunId or returned.RunState ~= s.RunState or returned.EndReason ~= s.EndReason then
                 fail("E_GAME_STATE", "试验中止未得到匹配的原生回执", {native_return = returned, snapshot = s})
             end
@@ -168,7 +185,8 @@ return function(clock, allocate_token)
                 or {ok = false, error = tostring(e)}, building_pawn_active = building,
             coverage = {scope = "trial_only", route_id = s.Spec.RouteId, route_version = s.Spec.RouteVersion,
                 road_version_known = false}, verdict = "not_evaluated"}
-        local expired = current.expired or s.EndReason == 3
+        if s.EndReason == 3 then current.expired = true end
+        local expired = current.expired
         if s.RunState == FINISHED or s.RunState == ABORTED then
             current.observed_terminal = true
             if not expired and read_ok and s.bAccepted and s.Evaluation.DesignAcceptance == e.DesignAcceptance then
@@ -181,7 +199,7 @@ return function(clock, allocate_token)
             retain(result, expired)
             watching = nil
         elseif not expired then
-            watching = current.token
+            watching = current
             next_poll = clock() + 500
         end
         if expired and not is_abort then
@@ -193,13 +211,13 @@ return function(clock, allocate_token)
     -- Capture a terminal state while the actor still exists. Never start or abort from this sampler.
     local function poll(context)
         if not watching or clock() < next_poll then return end
-        local token = watching
+        local tracked = watching
         next_poll = clock() + 500
         local ok = pcall(function()
             local world, building = context()
-            read("vehicle_trial.get", {run_id = token}, world, building)
+            read("vehicle_trial.get", {run_id = tracked.token}, world, building)
         end)
-        if not ok and current and clock() >= current.deadline then watching = nil end
+        if not ok and clock() >= tracked.deadline then watching = nil end
     end
     return read, poll
 end

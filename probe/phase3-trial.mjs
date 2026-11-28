@@ -9,6 +9,7 @@ import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 
 const methods = ["road_evaluate", "vehicle_trial_start", "vehicle_trial_get", "vehicle_trial_abort"];
+const runFields = ["run_id", "world", "vehicle", "component", "snapshot", "evaluation", "coverage", "verdict"];
 const isActive = result => [2, 3].includes(result?.snapshot?.RunState);
 const sha = "7ead11e2085c690d2c08554a4160d4857c1eb9d7cc866b7bc2a436a44b042f6d";
 const usage = "node probe/phase3-trial.mjs <UserDir> <GamePid> <alignment-wp7-UUID> <abort|finish> [passed|failed]";
@@ -19,9 +20,13 @@ export async function runTrialScenario({call, windowAction, record = async () =>
     now = Date.now}, mode = "abort", expected) {
   assert(["abort", "finish"].includes(mode));
   if (expected !== undefined) assert(mode === "finish" && ["passed", "failed"].includes(expected));
-  async function invoke(name, args = {}) {
+  async function raw(name, args = {}) {
     const reply = await call(name, args);
     await record({name, args, reply});
+    return reply;
+  }
+  async function invoke(name, args = {}) {
+    const reply = await raw(name, args);
     if (reply.isError) throw Object.assign(new Error(name + ": " + reply.structuredContent?.message),
       {receipt: reply.structuredContent});
     return reply.structuredContent;
@@ -60,6 +65,12 @@ export async function runTrialScenario({call, windowAction, record = async () =>
     assert([4, 5].includes(terminal.snapshot.RunState), "No terminal observation");
     assert.equal(terminal.run_id, token);
     assert.equal(terminal.snapshot.RunId, start.snapshot.RunId);
+    // The sampler may have already archived the named query. Read the actual component
+    // before returning to building so the comparison has a native side.
+    const live = await invoke("vehicle_trial_get");
+    assert.equal(live.observation, "live");
+    for (const field of runFields)
+      assert.deepEqual(live[field], terminal[field], "Native terminal mismatch in " + field);
     if (mode === "abort") {
       assert.equal(terminal.snapshot.EndReason, 7, "Run ended before operator abort could be verified");
       assert.equal(terminal.verdict, "not_evaluated");
@@ -85,10 +96,21 @@ export async function runTrialScenario({call, windowAction, record = async () =>
     const ids = roads => roads.map(r => r.road_id).sort();
     assert.deepEqual(ids((await invoke("road_list", {limit: 1000})).roads), ids(before));
     if (token && terminal && !isActive(terminal)) {
+      const current = await raw("vehicle_trial_get");
       const archive = await invoke("vehicle_trial_get", {run_id: token});
+      if (current.isError) {
+        assert.equal(current.structuredContent.code, "E_GAME_STATE", "Unexpected current-vehicle read failure");
+      } else {
+        const live = current.structuredContent;
+        assert.equal(live.observation, "live");
+        if (live.run_id === archive.run_id) {
+          for (const key of runFields)
+            assert.deepEqual(live[key], archive[key], "Post-return current mismatch in " + key);
+        }
+      }
       assert.equal(archive.observation, "historical");
       assert.equal(archive.building_pawn_active, true);
-      for (const field of ["run_id", "world", "vehicle", "component", "snapshot", "evaluation", "coverage", "verdict"])
+      for (const field of runFields)
         assert.deepEqual(archive[field], terminal[field], "Historical mismatch in " + field);
       assert.equal(archive.coverage.scope, "trial_only");
       assert.equal(archive.coverage.road_version_known, false);

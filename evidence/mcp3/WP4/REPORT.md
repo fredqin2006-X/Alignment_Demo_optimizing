@@ -16,9 +16,9 @@
 
 ## WP3 固定版本集成
 
-WP4 独立提交 `3c302ac` 后合并 WP3 `2cdf44c`。从最终 TypeScript 源码重新生成公开协议，按方法比较得到 WP3 全部 25 个协议项（含握手）和 WP4 新增 4 项完全一致。试验写入使用操作台账，逐路写入继续经过 WP3 的评审台账。候选构建同时包含 `design_review` 和 `feedback_ack`。WP3 的后续提交 `568d3e2` 涉及同一读回与恢复路径，留给父执行方协调版本。
+WP4 独立提交 `3c302ac` 后合并 WP3 `2cdf44c`。从最终 TypeScript 源码重新生成公开协议，按方法比较得到 WP3 全部 25 个协议项（含握手）和 WP4 新增 4 项完全一致。试验写入使用操作台账，逐路写入继续经过 WP3 的评审台账。候选构建同时包含 `design_review` 和 `feedback_ack`。按父执行方指示继续合入 WP3 后续提交 `568d3e2`，保留未解决的原生日志及读取失败时的恢复回执。WP4 的回归同时覆盖切换车辆后超时仍有效、原生调用后的读回错误保留返回快照。
 
-集成构建生成的本地 DLL SHA-256 为 `50a9d7a81ccd576354f3daf7c7ec39e2a23a4592ddf14285f125d33063986d22`，使用本目录的候选契约。集成离线结果为 bridge 13/13、MCP 45/45、roadkit 1/1、场景 6/6。[bridge](bridge-integrated.txt) · [MCP](mcp-integrated.txt) · [roadkit](roadkit-integrated.txt) · [场景](scenario-integrated.txt)
+集成构建生成的本地 DLL SHA-256 为 `4e5b3cd3f303f4f2a75acc8e0c94dde0a543a031be75ff8d23d9f1bc50636caf`，使用本目录的候选契约。集成离线结果为 bridge 13/13、MCP 45/45、roadkit 1/1、场景 7/7。[bridge](bridge-integrated.txt) · [MCP](mcp-integrated.txt) · [roadkit](roadkit-integrated.txt) · [场景](scenario-integrated.txt)
 
 ## WP7 同会话入口
 
@@ -30,7 +30,7 @@ node probe/phase3-trial.mjs $UserDir $GamePid $RelayName finish passed
 node probe/phase3-trial.mjs $UserDir $GamePid $RelayName finish failed
 ```
 
-WP1 窗口输入采用客户区归一化坐标。09:37:19 UTC 点 (0.981,0.982)，09:37:32 点 (0.301,0.614)，09:37:44 与 09:38:15 分别点 (0.440,0.566)、(0.451,0.570)。退出时 09:40:00 按 B，09:40:26 点 (0.575,0.876) 返回建造。场景助手按窗口颜色核对确认框和黄色重新设计按钮。试验启动只发一次公开工具请求。返回后逐字段比对归档中的身份、原生 RunId、全部快照、独立评估、覆盖范围、结论，并读取建造角色和道路编号集合。[WP1 输入与原始时间](../WP1/test-user-f5c142e8-026d-4d70-83f8-639bc3ad45df/ui.jsonl)
+WP1 窗口输入采用客户区归一化坐标。09:37:19 UTC 点 (0.981,0.982)，09:37:32 点 (0.301,0.614)，09:37:44 与 09:38:15 分别点 (0.440,0.566)、(0.451,0.570)。退出时 09:40:00 按 B，09:40:26 点 (0.575,0.876) 返回建造。场景助手按窗口颜色核对确认框和黄色重新设计按钮。试验启动只发一次公开工具请求。退出前以无参 get 直接读取原生组件终态。返回后分别查询当前车辆和指定运行，记录当前车辆是否还能读取，逐字段比对归档中的身份、原生 RunId、全部快照、独立评估、覆盖范围、结论，并读取建造角色和道路编号集合。[WP1 输入与原始时间](../WP1/test-user-f5c142e8-026d-4d70-83f8-639bc3ad45df/ui.jsonl)
 
 ## 实机门禁
 
