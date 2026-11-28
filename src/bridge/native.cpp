@@ -187,7 +187,10 @@ json game_request(const std::string& method, const json& params, bool edit = fal
         generation = ++job.generation;
         job.claimed = false;
         job.response.clear();
-        job.request = json{{"generation", generation}, {"method", method}, {"params", params}, {"build", build}}.dump();
+        auto game_params = params;
+        if (edit && params.value("backup", json(nullptr)) == "slot")
+            game_params["capture_checkpoint"] = contract().supports("game_reload_checkpoint");
+        job.request = json{{"generation", generation}, {"method", method}, {"params", std::move(game_params)}, {"build", build}}.dump();
     }
     std::unique_lock<std::mutex> lock(job_mutex);
     const bool long_job = method == "edit.undo" || method == "game.reload_checkpoint";
@@ -357,6 +360,20 @@ json with_roads(const std::string& method, const json& params) {
 
 // One pipe thread owns the journal for the lifetime of the loaded bridge.
 std::deque<bridge::Operation> operations;
+bridge::Checkpoints checkpoints;
+
+json read_checkpoint_reload(const std::string& id, bool include_slots) {
+    auto readback = game_request("operation.readback", {{"include_slots", include_slots}, {"reload_id", id}});
+    if (readback.contains("result")) {
+        auto& result = readback.at("result");
+        if (result.contains("_checkpoint_origin")) {
+            const auto& origin = result.at("_checkpoint_origin");
+            ledger.restore_checkpoint(origin.at("context"), origin);
+            result.erase("_checkpoint_origin");
+        }
+    }
+    return readback;
+}
 
 std::string new_operation_prefix() {
     GUID guid;
@@ -415,9 +432,15 @@ json route(const json& request, bool& hello, const std::string& prefix, int64_t&
         });
         if (it == operations.end()) reply["error"] = error("E_NOT_FOUND", "本次游戏会话中没有此操作回执");
         else {
-            json query = {{"include_slots", it->include_slots}};
-            if (it->method == "game.reload_checkpoint") query["reload_id"] = it->id;
-            auto readback = game_request("operation.readback", query);
+            const bool reload = it->method == "game.reload_checkpoint";
+            auto readback = reload ? read_checkpoint_reload(it->id, it->include_slots)
+                : game_request("operation.readback", {{"include_slots", it->include_slots}});
+            if (reload && readback.contains("result")) {
+                auto& observed = readback.at("result");
+                checkpoints.observe_reload(it->id, observed);
+                if (it->receipt.contains("result") && it->receipt.at("result").value("reloaded", false))
+                    observed["reloaded"] = true;
+            }
             auto& result = reply["result"];
             result = {{"operation_id", it->id}, {"method", it->method}, {"receipt", it->receipt}, {"current_readback", std::move(readback)}};
             if (reply.dump().size() > max_frame) {
@@ -490,6 +513,12 @@ json route(const json& request, bool& hello, const std::string& prefix, int64_t&
                 reply["result"]["game_build"] = build;
                 reply["result"].update(contract().status(allow_write, reply["result"].at("level").get<std::string>(), traffic_available()));
                 reply["result"]["coordinate_system"] = "UE_LEFT_HANDED_Z_UP_METERS";
+                reply["result"]["available_save_slots"] = nullptr;
+                if (contract().supports_level(reply["result"].at("level").get<std::string>())) {
+                    const auto slots = game_request("operation.readback", {{"include_slots", "only"}});
+                    if (slots.contains("result") && slots.at("result").at("level") == reply["result"].at("level"))
+                        reply["result"]["available_save_slots"] = slots.at("result").at("available_save_slots");
+                }
             }
         } else reply["error"] = from_game.at("error");
     } else if (const char* feature = write_feature(method)) {
@@ -509,8 +538,9 @@ json route(const json& request, bool& hello, const std::string& prefix, int64_t&
         else {
             try {
                 if (method == "game.reload_checkpoint") {
-                    receipt = bridge::reload_checkpoint(operations, params, prefix + std::to_string(sequence),
-                        [&](const json& trusted) { return game_request(method, trusted, true); });
+                    receipt = checkpoints.reload(params, prefix + std::to_string(sequence),
+                        [&](const json& trusted) { return game_request(method, trusted, true); },
+                        [](const std::string& previous) { return read_checkpoint_reload(previous, false); });
                 } else if (method == "game.save" && !dry) {
                     auto save = params;
                     save["capture_checkpoint"] = contract().supports("game_reload_checkpoint");
@@ -523,7 +553,19 @@ json route(const json& request, bool& hello, const std::string& prefix, int64_t&
         }
         if (!dry) {
             const auto operation_id = prefix + std::to_string(sequence);
-            json checkpoint;
+            auto register_checkpoint = [&](json& body) {
+                if (!body.contains("_checkpoint")) {
+                    if (body.contains("checkpoint")) body["checkpoint"]["checkpoint_id"] = nullptr;
+                    return;
+                }
+                auto snapshot = std::move(body.at("_checkpoint"));
+                body.erase("_checkpoint");
+                const auto context = snapshot.at("context").get<std::string>();
+                const auto replaced = checkpoints.add(operation_id, std::move(snapshot));
+                if (!replaced.empty()) ledger.forget_checkpoint(replaced);
+                ledger.save_checkpoint(operation_id, context);
+                body["checkpoint"] = {{"available", true}, {"checkpoint_id", operation_id}, {"reason", nullptr}};
+            };
             std::string verified_reload_id;
             // Ledger normalization consumes _observations. Preserve the
             // verified origin privately for recovery after a native timeout.
@@ -537,12 +579,8 @@ json route(const json& request, bool& hello, const std::string& prefix, int64_t&
             }
             if (receipt.contains("result")) {
                 auto& result = receipt.at("result");
-                if (method == "game.save" && result.contains("_checkpoint")) {
-                    checkpoint = std::move(result.at("_checkpoint"));
-                    result.erase("_checkpoint");
-                    ledger.save_checkpoint(operation_id, checkpoint.at("context"));
-                }
-                if (method == "game.reload_checkpoint" && result.value("reloaded",false)) {
+                register_checkpoint(result);
+                if (method == "game.reload_checkpoint" && result.value("topology", "") == "verified") {
                     const auto context = result.at("world").get<std::string>() + "/" + result.at("editor").get<std::string>();
                     ledger.restore_checkpoint(context, {{"save_id",params.at("save_operation_id")},{"reload_id",operation_id}});
                 }
@@ -551,6 +589,9 @@ json route(const json& request, bool& hello, const std::string& prefix, int64_t&
                 auto& failure = receipt.at("error");
                 auto& data = failure["data"];
                 data["operation_id"] = operation_id;
+                register_checkpoint(data);
+                if (method == "game.reload_checkpoint" && data.value("reloaded", false))
+                    checkpoints.observe_reload(operation_id, data);
                 if (data.contains("_observations") && data.value("effect","") == "partial") {
                     data["game_messages"] = data.value("messages",json::array());
                     ledger.record(data,operation_id,method,params);
@@ -560,19 +601,18 @@ json route(const json& request, bool& hello, const std::string& prefix, int64_t&
                     failure.at("code") != "E_NOT_APPLIED" && failure.at("code") != "E_GAME_REJECTED")))
                     data["effect"] = "unknown";
             }
+            const bool include_slots = method == "game.save" || method == "game.reload_checkpoint" || params.value("backup", json(nullptr)) == "slot";
+            bridge::Operation operation{operation_id, method, include_slots, std::move(receipt), std::move(verified_reload_id)};
+            checkpoints.observe_edit(operation);
             // Reserve a small envelope for operation.get, including a readback error
             // when a large snapshot cannot travel alongside the original receipt.
-            reply.update(receipt);
+            reply.update(operation.receipt);
             if (reply.dump().size() > max_frame - 1024) {
                 reply = json::parse(bridge::response_frame(std::move(reply), max_frame - 1024));
-                receipt = reply.contains("result") ? json{{"result", reply.at("result")}} : json{{"error", reply.at("error")}};
+                operation.receipt = reply.contains("result") ? json{{"result", reply.at("result")}} : json{{"error", reply.at("error")}};
             }
-            const bool include_slots = method == "game.save" || method == "game.reload_checkpoint" || (params.contains("backup") && params.at("backup") == "slot");
-            operations.push_back({operation_id, method, include_slots, std::move(receipt), std::move(checkpoint), {}, std::move(verified_reload_id)});
-            if (operations.size() > 64) {
-                ledger.forget_checkpoint(operations.front().id);
-                operations.pop_front();
-            }
+            operations.push_back(std::move(operation));
+            if (operations.size() > 64) operations.pop_front();
             return reply;
         }
         reply.update(receipt);
