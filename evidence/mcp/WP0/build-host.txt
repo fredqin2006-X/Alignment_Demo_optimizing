@@ -1,0 +1,10 @@
+Game EXE (read-only hash): F:/SteamLibrary/steamapps/common/ALIGNMENT_Demo/DSGame/Binaries/Win64/DSGame-Win64-Shipping.exe
+Game EXE SHA-256: 7EAD11E2085C690D2C08554A4160D4857C1EB9D7CC866B7BC2A436A44B042F6D
+Baseline source: 714f966d7e0cd24f34f5f094af3090c6a9987095
+pwsh: 7.7.0
+Node: v24.18.0
+npm: 11.16.0
+Python 3.15.2
+cmake version 3.31.12
+g++.exe (MinGW-W64 x86_64-ucrt-posix-seh, built by Brecht Sanders, r3) 16.2.0
+GNU Make 4.4.1

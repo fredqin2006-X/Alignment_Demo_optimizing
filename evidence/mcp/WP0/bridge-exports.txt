@@ -1,0 +1,10 @@
+build/bridge/alignment_native.dll:     file format pei-x86-64
+	[   0] +base[   1]  0000 alignment_clock_ms
+	[   1] +base[   2]  0001 alignment_finish
+	[   2] +base[   3]  0002 alignment_is_foreground
+	[   3] +base[   4]  0003 alignment_start
+	[   4] +base[   5]  0004 alignment_take
+	[   5] +base[   6]  0005 alignment_to_cm
+	[   6] +base[   7]  0006 alignment_to_m
+	[   7] +base[   8]  0007 alignment_traffic_runtime
+	[   8] +base[   9]  0008 alignment_view_delta
