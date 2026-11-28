@@ -1,0 +1,38 @@
+{
+  "failure": {
+    "code": "E_GAME_STATE",
+    "message": "控制点需要位于当前建造视口的可用区域",
+    "data": {
+      "effect": "unknown",
+      "first_click_sent": false,
+      "messages": [],
+      "operation_id": "op-4ED8E588-9575-4F76-92F7-47AA34C36ED6-29",
+      "phase": "viewport_preflight",
+      "point_index": 3,
+      "submitted": false
+    }
+  },
+  "road_ids_before": [
+    "0",
+    "1"
+  ],
+  "road_ids_after": [
+    "0",
+    "1",
+    "2"
+  ],
+  "next_road_id": "2",
+  "next_save": {
+    "operation_id": "op-4ED8E588-9575-4F76-92F7-47AA34C36ED6-34",
+    "effect": "applied",
+    "game_messages": [],
+    "checkpoint": {
+      "available": true,
+      "checkpoint_id": "op-4ED8E588-9575-4F76-92F7-47AA34C36ED6-34",
+      "reason": null
+    },
+    "saved": true,
+    "name": "百里坦途_05_02",
+    "slot": 2
+  }
+}

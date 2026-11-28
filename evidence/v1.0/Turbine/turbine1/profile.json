@@ -1,0 +1,23 @@
+{
+  "user": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\v1.0-rc4\\build\\test-user-867e2647-3464-42db-8aa6-f4825d5c0c9d",
+  "pid": 33332,
+  "screenshots": [
+    {
+      "path": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\v1.0-rc4\\build\\test-user-867e2647-3464-42db-8aa6-f4825d5c0c9d\\map-selection-639314890774454730.jpg",
+      "sha256": "59d503e832c17f8d5354a90482a4f5ce4d7d6f4c7c36bf0f603db596cee12ebe"
+    },
+    {
+      "path": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\v1.0-rc4\\build\\test-user-867e2647-3464-42db-8aa6-f4825d5c0c9d\\maps-639314890756429532.jpg",
+      "sha256": "c9602f0736cd4c37dc8e6975a90d29a45762e1a0a1441a71346582783c618694"
+    },
+    {
+      "path": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\v1.0-rc4\\build\\test-user-867e2647-3464-42db-8aa6-f4825d5c0c9d\\menu-639314890728125032.jpg",
+      "sha256": "3be475ea6b8c3cb6684747edca891867a43dbe820c069ae0049522f47a780b84"
+    },
+    {
+      "path": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\v1.0-rc4\\build\\test-user-867e2647-3464-42db-8aa6-f4825d5c0c9d\\template-639314890979220078.jpg",
+      "sha256": "a8bf8adb42067e207571f1976088d1378c5151279ba004f3538e7a74a6fcbbab"
+    }
+  ],
+  "saves": []
+}
