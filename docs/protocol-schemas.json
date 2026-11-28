@@ -2341,35 +2341,70 @@
           "quantity_items": {
             "type": "array",
             "items": {
-              "type": "object",
-              "properties": {
-                "field_path": {
-                  "type": "string",
-                  "minLength": 1
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "field_path": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "unit": {
+                      "type": "null"
+                    },
+                    "unit_source": {
+                      "type": "string",
+                      "const": "not_reported"
+                    },
+                    "comparison_granularity": {
+                      "type": "string",
+                      "enum": [
+                        "same_road_ui",
+                        "map_wide_ui_only",
+                        "native_read_only"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "field_path",
+                    "unit",
+                    "unit_source",
+                    "comparison_granularity"
+                  ],
+                  "additionalProperties": false
                 },
-                "unit": {
-                  "type": "null"
-                },
-                "unit_source": {
-                  "type": "string",
-                  "const": "not_reported"
-                },
-                "comparison_granularity": {
-                  "type": "string",
-                  "enum": [
-                    "same_road_ui",
-                    "map_wide_ui_only",
-                    "native_read_only"
-                  ]
+                {
+                  "type": "object",
+                  "properties": {
+                    "field_path": {
+                      "type": "string",
+                      "enum": [
+                        "Earthwork.CutVolume",
+                        "Earthwork.FillVolume"
+                      ]
+                    },
+                    "unit": {
+                      "type": "string",
+                      "const": "m³"
+                    },
+                    "unit_source": {
+                      "type": "string",
+                      "const": "same_road_ui"
+                    },
+                    "comparison_granularity": {
+                      "type": "string",
+                      "const": "same_road_ui"
+                    }
+                  },
+                  "required": [
+                    "field_path",
+                    "unit",
+                    "unit_source",
+                    "comparison_granularity"
+                  ],
+                  "additionalProperties": false
                 }
-              },
-              "required": [
-                "field_path",
-                "unit",
-                "unit_source",
-                "comparison_granularity"
-              ],
-              "additionalProperties": false
+              ]
             }
           },
           "coverage": {

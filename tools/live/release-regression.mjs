@@ -107,7 +107,11 @@ try {
     const ephemeral = await run.call("road_create", spare);
     await run.call("edit_undo");
     assert(!(await run.list()).includes(ephemeral.road_id));
-    await run.call("road_evaluate", {road_id: parent});
+    const evaluated = await run.call("road_evaluate", {road_id: parent});
+    for (const field_path of ["Earthwork.CutVolume", "Earthwork.FillVolume"]) {
+      assert(evaluated.quantity_items.some(item => item.field_path === field_path && item.unit === "m³" &&
+        item.unit_source === "same_road_ui" && item.comparison_granularity === "same_road_ui"));
+    }
     const currentTrial = await run.raw("vehicle_trial_get");
     if (currentTrial.isError) assert(["E_GAME_STATE", "E_NOT_FOUND"].includes(currentTrial.structuredContent.code));
     for (const [name, args] of [["vehicle_trial_start", {}], ["vehicle_trial_abort", {run_id: "unavailable"}]]) {

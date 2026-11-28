@@ -21,7 +21,7 @@
 | WP0 基线、版本和能力声明 | [报告、盘点与离线测试](../../evidence/v1.0/WP0/REPORT.md) |
 | WP1 与 G1 原生侦察 | [试验、拒绝前提和短出口四时点记录](../../probe/V1.0-RECON.md) |
 | WP2 检查点 | [出口、入口、重复载入与回执滚动](../../evidence/v1.0/WP2/REPORT.md) |
-| WP3 审查覆盖 | [逐路评估与离线回归](../../evidence/v1.0/WP3/offline.md) |
+| WP3 审查覆盖 | [逐路评估、界面对照与离线回归](../../evidence/v1.0/WP3/REPORT.md) |
 | WP4 撤销与拒绝 | [实现及离线回归](../../evidence/v1.0/WP4/REPORT.md) |
 | WP5 安装与资产完整性 | [所有权、更新门禁与发布清单离线证据](../../evidence/v1.0/WP5/REPORT.md) |
 

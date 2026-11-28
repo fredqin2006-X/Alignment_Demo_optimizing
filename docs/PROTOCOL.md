@@ -44,6 +44,8 @@
 
 `road_evaluate {road_id}` 使用当前世界的已注册道路解析 RoadID 与 DualID，并返回 `road_version` 和 UTC `observed_at_utc`。设计日志有属性和 getter 两个来源，每个评估来源分别返回读取值或错误。质量项保留原生 `Unit`、`Value`、`Score`，工程量未报告单位时标为 null。各项 `comparison_granularity` 区分 `same_road_ui`、`map_wide_ui_only` 和 `native_read_only`，只声明已取证的对照粒度。未确认单路归属的工程量标为 `unknown`。
 
+`Earthwork.CutVolume` 和 `Earthwork.FillVolume` 的对照粒度与单位来源均标为 `same_road_ui`，单位为 m³。主路和匝道的原生读数均按精度与同路详情核对。[同路对照](../evidence/v1.0/WP3/REPORT.md)
+
 `vehicle_trial_get {}` 只读当前原生试验，传 `run_id` 读取关联运行记录。桥接核对世界、车辆、组件、原生 RunId、RouteId 与 RouteVersion。正式构建的车辆试验启停入口关闭。[发布边界](../probe/V1.0-RECON.md)
 
 `snapshot` 包含原生 Spec、运行状态、结束原因和 Evaluation，`evaluation` 独立记录 GetEvaluation 的结果。原生结论的覆盖范围为该次试验，`coverage.road_version_known` 为 false。首次观察后 120 秒的超时返回 `E_TIMEOUT` 并附可读的原始结果。

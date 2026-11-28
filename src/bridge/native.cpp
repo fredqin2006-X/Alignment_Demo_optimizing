@@ -472,7 +472,8 @@ json route(const json& request, bool& hello, const std::string& prefix, int64_t&
                 evaluation["road_version"] = context.empty() ? json(nullptr) :
                     json(ledger.observed_version(context, evaluation.at("road_id"), prefix + std::to_string(id.get<int64_t>())));
                 evaluation["coverage"]["road_version_known"] = !context.empty();
-                for (auto& item : evaluation.at("quantity_items")) item["unit"] = nullptr;
+                for (auto& item : evaluation.at("quantity_items"))
+                    if (!item.contains("unit")) item["unit"] = nullptr;
             }
         }
     } else if (method == "traffic.verify") {

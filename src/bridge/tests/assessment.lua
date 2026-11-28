@@ -173,8 +173,14 @@ assert(result.quantity_report.value.ProtectionArea == raw_report.ProtectionArea)
 assert(#result.quantity_report.value.Earthwork.StationData == #raw_report.Earthwork.StationData)
 local quantity_paths = {}
 for _, item in ipairs(result.quantity_items) do
-    assert(not quantity_paths[item.field_path] and item.unit_source == "not_reported")
-    assert(item.comparison_granularity == "native_read_only")
+    assert(not quantity_paths[item.field_path])
+    if item.field_path == "Earthwork.CutVolume" or item.field_path == "Earthwork.FillVolume" then
+        assert(item.unit == "m³" and item.unit_source == "same_road_ui")
+        assert(item.comparison_granularity == "same_road_ui")
+    else
+        assert(item.unit == nil and item.unit_source == "not_reported")
+        assert(item.comparison_granularity == "native_read_only")
+    end
     quantity_paths[item.field_path] = true
 end
 assert(quantity_paths["ProtectionArea"] and quantity_paths["Earthwork.CutVolume"])

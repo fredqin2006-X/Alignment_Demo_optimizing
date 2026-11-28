@@ -26,10 +26,12 @@ const quantity = fields({
   ProtectionArea: n, LandUseArea: n,
 });
 const comparisonGranularity = z.enum(["same_road_ui", "map_wide_ui_only", "native_read_only"]);
-const quantityItem = fields({
-  field_path: text.min(1), unit: z.null(), unit_source: z.literal("not_reported"),
-  comparison_granularity: comparisonGranularity,
-});
+const quantityItem = z.discriminatedUnion("unit_source", [
+  fields({ field_path: text.min(1), unit: z.null(), unit_source: z.literal("not_reported"),
+    comparison_granularity: comparisonGranularity }),
+  fields({ field_path: z.enum(["Earthwork.CutVolume", "Earthwork.FillVolume"]),
+    unit: z.literal("m³"), unit_source: z.literal("same_road_ui"), comparison_granularity: z.literal("same_road_ui") }),
+]);
 export const roadEvaluation = fields({
   road_id: text, road_version: text.min(1).nullable(), observed_at_utc: z.iso.datetime(), dual_id: z.int(),
   design_standard_logs: fields({

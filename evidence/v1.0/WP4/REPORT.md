@@ -14,6 +14,10 @@
 ## WP2 集成发现
 
 - 本分支基线 `f24d575` 的提交版 `docs/protocol-schemas.json` 与运行时 schema 有差异，涉及 `game_status.available_save_slots`、写回执 `checkpoint`、`game_save.saved` 及检查点重载和操作查询的拓扑字段。主持方后来在 `main` 的 `2f3fc67` 提交了重新生成的检查点快照。
-- `topologyDifferences` 的严格校验另会拒绝 Lua 拓扑差异项可能携带的 `ramp_road_id`、`expected` 和 `observed`。以 Lua 匝道方向差异的回执形状验证，拒绝发生在 `topology_differences[0]`。读取真实重载差异前，集成仍需对齐这三个字段。[Lua 差异生成](../../../src/bridge/lua/road_edit.lua) · [TypeScript 差异校验](../../../src/mcp-server/src/tools.ts)
+- 早期严格校验拒绝了 Lua 差异项中的 `ramp_road_id`、`expected` 和 `observed`。集成时已对齐三项并增加回执断言。[Lua 差异生成](../../../src/bridge/lua/road_edit.lua) · [TypeScript 差异校验](../../../src/mcp-server/src/tools.ts)
 
-本包按 G1 只以夹具覆盖建路和分流拒绝。Steam 原生复验留给主持方。
+## 实机复验
+
+百里坦途新档中，分流、合流、整路换模板后的 `edit_undo` 在 dry-run 和正式调用均返回 `E_GAME_STATE`。使用 `backup: "slot"` 复验，前后道路及横断面快照相同，空槽数量无变化。独立建路后撤销恢复了写前道路快照。[同一会话回执](live/receipts.jsonl)
+
+原生提示与 MCP 文本逐字核对了短出口“匝道长度不足”、短入口“前方长度不足：110.096 - 98.563”和横断面拒绝“匝道不能单向切换双向”。两个匝道的写入已生效，审查报告待处理。横断面操作为 `E_GAME_REJECTED`，道路与横断面前后保持一致。建路及分流的拒绝覆盖限于离线夹具。[原生事件](live/native-events.jsonl) · [隔离档及窗口截图哈希](live/profile.json) · [共用安装收尾](../WP3/clean-after-a.txt)

@@ -101,7 +101,14 @@ local function quantity_items(report)
     end
     collect(report, "")
     for path in pairs(paths) do
-        items[#items+1] = {field_path = path, unit_source = "not_reported", comparison_granularity = "native_read_only"}
+        -- Both game detail cards and the native report agree on these fields
+        -- for the sampled main road and ramp in the v1.0 build.
+        if path == "Earthwork.CutVolume" or path == "Earthwork.FillVolume" then
+            items[#items+1] = {field_path = path, unit = "m³",
+                unit_source = "same_road_ui", comparison_granularity = "same_road_ui"}
+        else
+            items[#items+1] = {field_path = path, unit_source = "not_reported", comparison_granularity = "native_read_only"}
+        end
     end
     table.sort(items, function(a, b) return a.field_path < b.field_path end)
     return items

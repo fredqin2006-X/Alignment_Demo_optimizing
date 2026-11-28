@@ -22,6 +22,10 @@ test("road evaluation declares time, bridge revision and native units", () => {
     unit_source: "not_reported", comparison_granularity: "native_read_only" };
   expect(quantityItems.parse([quantityItem])).toEqual([quantityItem]);
   expect(quantityItems.safeParse([{ ...quantityItem, unit: "m²" }]).success).toBe(false);
+  const cut = { field_path: "Earthwork.CutVolume", unit: "m³",
+    unit_source: "same_road_ui", comparison_granularity: "same_road_ui" };
+  expect(quantityItems.parse([cut])).toEqual([cut]);
+  expect(quantityItems.safeParse([{ ...cut, field_path: "ProtectionArea" }]).success).toBe(false);
 });
 
 test("design review lists uncovered requested IDs and disallows a pass in v1.0", () => {
