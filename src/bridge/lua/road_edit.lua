@@ -230,7 +230,7 @@ local function scoped_road_actors(candidates, world, scope, editor, committed)
             if committed and not registered[address] then retire_roads[address] = before end
         end
     end
-    return result, {absent = absent, ramps = scope.ramps, retire_roads = retire_roads}
+    return result, {absent = absent, ramps = scope.ramps, retire_roads = retire_roads, editor = editor}
 end
 
 function M.road_actors(map, world, committed)
@@ -344,10 +344,69 @@ local function verify_selection(level, builder, world)
     end
 end
 
+local function reciprocal_direction(main, sub, evidence)
+    local listed, reciprocal
+    for _, item in ipairs(evidence) do
+        if item.field == "Ramps" and item.owner_road_id == main then listed = item.bAsOut
+        elseif item.owner_road_id == sub and item.field == (item.bAsOut and "RampOut" or "RampIn") then
+            reciprocal = item.bAsOut
+        end
+    end
+    if #evidence == 2 and type(listed) == "boolean" and listed == reciprocal then
+        return listed and "exit" or "entry"
+    end
+    return "unknown"
+end
+
+local function same_ramp_fields(a, b)
+    for field, value in pairs(a) do if b[field] ~= value then return false end end
+    for field in pairs(b) do if a[field] == nil then return false end end
+    return true
+end
+
+local function collapse_ramp_observations(result, canonical, pairs_by_main, native_fields)
+    local core_pairs = {}
+    for main, edges in pairs(pairs_by_main) do
+        for sub, evidence in pairs(edges) do
+            local key = canonical[main].id .. "/" .. canonical[sub].id
+            -- Multiple native indices for the same logical pair are ambiguous.
+            if core_pairs[key] ~= nil then core_pairs[key] = false
+            else core_pairs[key] = {main = main, sub = sub, direction = reciprocal_direction(main, sub, evidence)} end
+        end
+    end
+    for main, links in pairs(result) do
+        local first, consistent = {}, {}
+        for _, link in ipairs(links) do
+            local id = link.ramp_road_id
+            local earlier = first[id]
+            if not earlier then
+                first[id] = link
+                local core = core_pairs[main .. "/" .. id]
+                local physical_main, physical_sub = canonical[link.native_main_id], canonical[link.native_ramp_id]
+                -- Use the same left-main alias as the core readback. The
+                -- physical pair itself must stay identical across all rows.
+                consistent[id] = core and physical_main and physical_sub and core.sub == link.native_ramp_id
+                    and (core.main == link.native_main_id or canonical[core.main].id == physical_main.id)
+                    and link.direction ~= "unknown" and core.direction == link.direction
+                    and link.native_station_m ~= nil and native_fields[link] ~= nil
+            elseif consistent[id] then
+                consistent[id] = same_ramp_fields(earlier, link) and native_fields[link] ~= nil
+                    and same_ramp_fields(native_fields[earlier], native_fields[link])
+            end
+        end
+        local retained = {}
+        for _, link in ipairs(links) do
+            local id = link.ramp_road_id
+            if not consistent[id] or first[id] == link then retained[#retained + 1] = link end
+        end
+        result[main] = retained
+    end
+end
+
 -- The active editor can restore ID pairs without respawning the physical ramp
 -- object. FCloRoadRampInfo has no station. Require reciprocal native records
 -- before treating its bAsOut as evidence of the connection's direction.
-local function include_core_connections(result, canonical, builder)
+local function include_core_connections(result, canonical, builder, native_fields)
     local pairs_by_main = {}
     local function collect(owner, field, edge)
         local main, sub = edge.MainRoadId, edge.RampRoadId
@@ -365,21 +424,12 @@ local function include_core_connections(result, canonical, builder)
         collect(owner, "RampIn", row.RampIn)
         collect(owner, "RampOut", row.RampOut)
     end)
+    if native_fields then collapse_ramp_observations(result, canonical, pairs_by_main, native_fields) end
     for main, edges in pairs(pairs_by_main) do
         local id = tostring(canonical[main].id)
         result[id] = result[id] or {}
         for sub, evidence in pairs(edges) do
-            local listed, reciprocal
-            for _, item in ipairs(evidence) do
-                if item.field == "Ramps" and item.owner_road_id == main then listed = item.bAsOut
-                elseif item.owner_road_id == sub and item.field == (item.bAsOut and "RampOut" or "RampIn") then
-                    reciprocal = item.bAsOut
-                end
-            end
-            local direction = "unknown"
-            if #evidence == 2 and type(listed) == "boolean" and listed == reciprocal then
-                direction = listed and "exit" or "entry"
-            end
+            local direction = reciprocal_direction(main, sub, evidence)
             local sub_id = tostring(canonical[sub].id)
             local found, alias, alias_count = false, nil, 0
             for _, link in ipairs(result[id]) do
@@ -413,6 +463,7 @@ function M.connections(map, with_side, world, builder, committed)
     local result, canonical = {}, {}
     local actors, scope = M.road_actors(map, world, committed == true)
     local proof = committed and scope and {roads = scope.retire_roads, ramps = {}}
+    local native_fields = scope and same_object(builder, scope.editor) and {} or nil
     for _, actor in ipairs(actors) do
         local right, left = actor.m_RightRoadID, actor.m_LeftRoadID
         canonical[right] = {id = right, side = "Right"}
@@ -440,15 +491,21 @@ function M.connections(map, with_side, world, builder, committed)
                 if type(station) ~= "number" or station ~= station or math.abs(station) == math.huge then station = nil end
                 local direction = "unknown"
                 if type(out) == "boolean" and out == head then direction = out and "exit" or "entry" end
-                list[#list + 1] = {ramp_road_id = tostring(sub and sub.id or c.SubRoadID.RoadId),
+                local link = {ramp_road_id = tostring(sub and sub.id or c.SubRoadID.RoadId),
                     source = "BaseRampObject", station_source = station and "outMainRoadS" or "unavailable",
                     native_main_id = c.MainRoadId.RoadId, native_ramp_id = c.SubRoadID.RoadId,
                     direction = direction, m_RoadOut = out, outIsSubHead = head,
                     native_station_m = station, side = with_side and main and main.side or nil}
+                list[#list + 1] = link
+                if native_fields then
+                    native_fields[link] = {main_dual_id = c.MainRoadId.DualID, ramp_dual_id = c.SubRoadID.DualID,
+                        main_lane_id = c.MainLaneID, side = object.m_RoadSide, sub_is_head = object.m_SubIsHead,
+                        main_direct = object.m_MainDirect, base_station = object.m_Road_Base_S}
+                end
             end
         end
     end
-    if builder then include_core_connections(result, canonical, builder) end
+    if builder then include_core_connections(result, canonical, builder, native_fields) end
     return result, proof
 end
 
