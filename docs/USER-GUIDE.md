@@ -99,7 +99,7 @@ if ($LASTEXITCODE) { throw '游戏目录与基线不符，请核对上面的差�
 {"name":"feedback_ack","arguments":{"feedback_id":"op-62167E14-6A5D-4B46-B7D3-FC18887FC8C9-11/1","reason":"WP3 隔离档验证调用方接受记录"}}
 ```
 
-短匝道的 `edit_undo` 可能返回 `E_GAME_STATE` 和 `data.effect: "partial"`。实测匝道已删除，主路仍有旧连接。用原操作 ID 取回回执，读回主路和连接并再次审查。该档从原生菜单载入分流前的显式检查点后，才核实主路几何、连接和车道均已恢复。若写后范围读回失败，回执可为 `unknown`，按 ID 查询并核对当前状态，勿重放写入。[部分撤销与检查点恢复](../evidence/mcp3/WP3/REPORT.md)
+短匝道修正从写前检查点恢复。已经发生的部分效果会带 `effect: "partial"` 和实测的局部读回。写后范围无法核对时回执可为 `unknown`，用原操作 ID 查询并核对主路、匝道和连接。调用方需要游戏确认通过时，应检查 `verdict == "passed"`。单独的 `issues: []` 只代表没有待处理项。
 
 ## 第二阶段实机回执
 

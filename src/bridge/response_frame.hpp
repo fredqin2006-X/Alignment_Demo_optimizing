@@ -8,6 +8,11 @@
 namespace bridge {
 inline constexpr std::size_t max_frame = 4 * 1024 * 1024;
 
+inline bool checkpoint_fact(const std::string& key) {
+    return key == "saved" || key == "slot" || key == "name" || key == "checkpoint" ||
+        key == "reloaded" || key == "topology" || key == "checkpoint_id" || key == "save_operation_id";
+}
+
 // Payload bytes in dump() with ensure_ascii=false, excluding surrounding quotes.
 inline std::size_t escaped_prefix(const std::string& value, std::size_t budget) {
     std::size_t i = 0;
@@ -44,6 +49,9 @@ inline std::string response_frame(nlohmann::json reply, std::size_t budget = max
                     if (metadata.contains(key) && metadata.at(key).dump().size() <= 256) recovery[key] = metadata.at(key);
             }
         }
+        if (metadata.is_object())
+            for (auto it = metadata.begin(); it != metadata.end(); ++it)
+                if (checkpoint_fact(it.key()) && it.value().dump().size() <= 256) recovery[it.key()] = it.value();
         return json{{"jsonrpc", "2.0"}, {"id", reply.at("id").is_number_integer() ? reply.at("id") : json(nullptr)},
             {"error", {{"code", "E_INTERNAL"}, {"message", "桥接响应超出帧长限制"}, {"data", recovery}}}}.dump();
     };
@@ -78,7 +86,8 @@ inline std::string response_frame(nlohmann::json reply, std::size_t budget = max
         for (auto it = data.begin(); it != data.end();) {
             const auto& name = it.key();
             if (name == "operation_id" || name == "effect" || name == "truncated" || name == "source" || name == "title" || name == "type" ||
-                name == "ok_cancel" || name == "messages" || name == "dialog_action") ++it;
+                name == "ok_cancel" || name == "messages" || name == "dialog_action" ||
+                (checkpoint_fact(name) && it.value().dump().size() <= 256)) ++it;
             else it = data.erase(it);
         }
         base = reply.dump().size();

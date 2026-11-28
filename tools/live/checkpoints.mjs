@@ -34,7 +34,7 @@ await withLiveSession(session, folder, async ({run, record, list, window}) => {
       assert.equal(verdict, "verified");
       await run.status("level");
       await run.terrainReady();
-      await run.roadEditor();
+      await run.call("camera_set", {location: {x: 0, y: 0, z: 14}, arm_length_m: 800, pitch: -80, yaw: 0});
     } else {
       assert(["mismatch", "unverified"].includes(verdict));
       const blocked = await run.raw("road_create", mainArgs());

@@ -87,7 +87,7 @@ try {
       reloadCount += 1;
       await run.status("level");
       await run.terrainReady();
-      await run.roadEditor();
+      await run.call("camera_set", {location: {x: 0, y: 0, z: 14}, arm_length_m: 800, pitch: -80, yaw: 0});
     }
     const initial = await run.call("road_create", mainArgs());
     const parent = initial.road_id;

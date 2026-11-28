@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { MockGame } from "../src/mock/state.js";
+import { tools } from "../src/tools.js";
 
 const create = {
   cross_section: "MOCK_3L", control_points: [{ x: 0, y: 0, z: 0 }, { x: 320, y: 0, z: 0 }],
@@ -87,6 +88,11 @@ test.each([
   const query = () => call("operation.get", { operation_id: loaded.operation_id });
   const expected = { reloaded: true, topology, topology_differences: [{ kind, field, detail: expect.any(String) }] };
   expect(loaded).toMatchObject(expected);
+  const richer = {
+    ...loaded, topology_differences: [{ kind, field, detail: "native readback", road_id: "0",
+      ramp_road_id: "1", expected: { direction: "exit", station_m: 100 }, observed: null }],
+  };
+  expect(tools.game_reload_checkpoint.output.parse(richer)).toEqual(richer);
   expect(query()).toMatchObject({ receipt: { result: expected }, current_readback: { result: expected } });
   options.checkpointFault = undefined;
   expect(() => call("road.create", create)).toThrow("上一检查点重载的拓扑尚未核实");

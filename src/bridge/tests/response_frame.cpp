@@ -69,5 +69,17 @@ int main() {
     const auto recovered = transmit(success).at("error").at("data");
     check(recovered.at("effect") == "partial" && recovered.at("restoration") == success["result"]["restoration"],
         "frame overflow preserves observed partial removal");
+    json saved = {{"jsonrpc", "2.0"}, {"id", 12345}, {"result", {{"operation_id", "save-1"}, {"saved", true},
+        {"slot", 1}, {"name", "slot-1"}, {"checkpoint", {{"available", false}, {"checkpoint_id", nullptr},
+        {"reason", "saved_topology_unverified"}}}, {"topology_differences", {{{"detail", huge}}}}}}};
+    const auto save_receipt = transmit(saved).at("error").at("data");
+    check(save_receipt.at("saved") == true && save_receipt.at("slot") == 1 &&
+        save_receipt.at("checkpoint").at("available") == false, "oversized save keeps native and checkpoint facts");
+    const json loaded = {{"jsonrpc", "2.0"}, {"id", 12345}, {"error", {{"code", "E_GAME_STATE"},
+        {"message", fixture}, {"data", {{"operation_id", "load-1"}, {"reloaded", true}, {"topology", "unverified"},
+        {"topology_differences", {{{"detail", huge}}}}}}}}};
+    const auto load_receipt = transmit(loaded).at("error").at("data");
+    check(load_receipt.at("reloaded") == true && load_receipt.at("topology") == "unverified",
+        "oversized readback keeps native load and topology status");
     std::cout << "4 MiB JSON-RPC boundary and receipt cases passed\n";
 }
