@@ -70,10 +70,21 @@ local function trial(mode)
             b.m_Core, b.m_SnapshotCursor = empty, 0
             if mode ~= "stale_actor" then roads = {} end
         end})
+    local anchor = object(30, {})
+    function builder:GetCloRoadAnchor(id) if id == 7 then return anchor end end
     pawn.BroadcastMouseLeftPressed = noop
     function pawn:BroadcastMouseLeftReleased()
         if builder.m_CreateParams.bFirst_Click then
             builder.m_Core = created
+            if mode == "preview_anchor" or mode == "foreign_anchor" or mode == "other_anchor" then
+                created.EditRoadId = 7
+                if mode == "foreign_anchor" then
+                    local foreign_world = object(88, {})
+                    anchor.GetWorld = function() return foreign_world end
+                end
+                local selected = mode == "other_anchor" and object(31, {}) or anchor
+                levels.GetSelectedActor = function() return selected end
+            end
             builder.m_Snapshots[2], builder.m_SnapshotCursor = created, 1
         end
         builder.m_CreateParams.bFirst_Click = true
@@ -110,6 +121,12 @@ local function trial(mode)
     local write = start("road.create", {road_class = "Expressway", template_key = "EXPWY", design_speed_kmh = 120,
         points = {{x = 0, y = 0, z = 0}, {x = 2, y = 0, z = 0}}})
     local receipt
+    if mode == "foreign_anchor" or mode == "other_anchor" then
+        local ok, err = pcall(function() for _ = 1, 4 do advance(write) end end)
+        assert(not ok and err.code == "E_GAME_STATE" and err.message == "关卡选区与活动编辑器不一致")
+        assert(err.data.edit_road_id == 7 and #roads == 0)
+        return
+    end
     for _ = 1, 4 do receipt = advance(write) end
     assert(receipt and receipt.road_id == "7")
     edit.complete(write, true, receipt)
@@ -151,6 +168,7 @@ local function trial(mode)
         denied(function() return advance(pending) end)
         return
     end
+    if mode == "preview_anchor" then return end
     if mode == "foreign_snapshot" then builder.m_Snapshots[1] = core({{RoadId = 99}}) end
     if mode == "foreign_junction" then
         builder.m_Snapshots[1] = core({})
@@ -175,4 +193,4 @@ local function trial(mode)
         end
     end
 end
-for _, mode in ipairs({"reload_checks", "native", "fallback", "foreign_snapshot", "foreign_junction", "changed_during_backup", "stale_actor"}) do trial(mode) end
+for _, mode in ipairs({"preview_anchor", "foreign_anchor", "other_anchor", "reload_checks", "native", "fallback", "foreign_snapshot", "foreign_junction", "changed_during_backup", "stale_actor"}) do trial(mode) end

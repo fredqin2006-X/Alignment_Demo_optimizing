@@ -14,15 +14,19 @@ if ($Action -eq 'idle') {
 }
 $base = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../build/wp7-runs'))
 $session = Split-Path -Parent $UserDir
-if ((Split-Path -Parent $session) -ne $base -or (Split-Path -Leaf $session) -notmatch '^run-[a-zA-Z0-9]+$' -or
-    (Split-Path -Leaf $UserDir) -notin @('user','edits-user','extras-user','reload-user')) { throw 'Invalid WP7 user directory' }
+$devProfile = (Split-Path -Parent $base) -eq $session -and (Split-Path -Leaf $UserDir) -match '^test-user-[a-fA-F0-9-]{36}$'
+if ($devProfile) {
+    $session = $UserDir
+    $base = Split-Path -Parent $UserDir
+} elseif ((Split-Path -Parent $session) -ne $base -or (Split-Path -Leaf $session) -notmatch '^run-[a-zA-Z0-9]+$' -or
+    (Split-Path -Leaf $UserDir) -notin @('user','edits-user','extras-user','reload-user')) { throw 'Invalid test user directory' }
 foreach ($dir in @($base,$session,$UserDir)) {
     if ((Get-Item -LiteralPath $dir).Attributes -band [IO.FileAttributes]::ReparsePoint) {throw 'Redirected user directory'}
 }
 $game = Get-Process -Id $GamePid
 if ($games.Count -ne 1 -or $game.Path -ne $exe -or $games[0].Id -ne $GamePid) {throw 'Unexpected game process'}
 $cmd = (Get-CimInstance Win32_Process -Filter "ProcessId=$GamePid").CommandLine
-if ($cmd -notmatch ('(?:^|\s)"?-UserDir=' + [regex]::Escape($UserDir) + '"?(?:\s|$)') -or
+if ($cmd -notmatch ('(?:^|\s)"?-UserDir="?' + [regex]::Escape($UserDir) + '"?(?:\s|$)') -or
     [regex]::Matches($cmd, '(?i)-UserDir=').Count -ne 1) {throw 'Process user directory does not match the new session'}
 
 Add-Type @'

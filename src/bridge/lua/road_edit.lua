@@ -175,9 +175,16 @@ local function verify_selection(level, builder, world)
     if not ok then fail("E_GAME_STATE", "关卡选区无法读回") end
     if live(selected) then
         local id = builder:GetEditRoadId()
-        if not same_object(selected:GetWorld(), world) or not same_object(actor_index(nil, world)[id], selected) then
-            fail("E_GAME_STATE", "关卡选区与活动编辑器不一致", {edit_road_id = id})
+        local owner = selected:GetWorld()
+        if same_object(owner, world) then
+            if same_object(actor_index(nil, world)[id], selected) then return end
+            -- The selected BP_CloRoad is the editor's anchor, including while a
+            -- new road exists only as a preview and has no DualRoadGeom actor.
+            if id >= 0 and builder.m_Core.EditRoadId == id and same_object(builder:GetCloRoadAnchor(id), selected) then return end
         end
+        fail("E_GAME_STATE", "关卡选区与活动编辑器不一致", {edit_road_id = id,
+            selected = selected:GetFullName(), editor = builder:GetFullName(),
+            selected_world = live(owner) and tostring(owner:GetAddress()) or nil, world = tostring(world:GetAddress())})
     end
 end
 
@@ -670,14 +677,15 @@ local function compare_reloaded_core(builder, actors)
     if builder:GetEditRoadId() ~= core.EditRoadId or builder:GetEditGeoIndex() ~= core.EditGeoIndex then
         fail("E_GAME_STATE", "重载后选区与道路核心不一致")
     end
-    local matched = {}
+    local matched, mismatch = {}, nil
     core.Map_Road:ForEach(function(key, entry)
         local road = entry:get()
         local id = road.RoadId
         local actor = actors[id]
         local native_id = type(key) == "number" and key or key:get()
         if native_id ~= id or not actor or matched[id] or #road.Geometries == 0 then
-            fail("E_GAME_STATE", "重载后可见道路与核心编号不一致")
+            mismatch = {field = "road_id", road_id = id, map_id = native_id}
+            return true
         end
         local first, last
         road.Geometries:ForEach(function(_, g)
@@ -691,10 +699,19 @@ local function compare_reloaded_core(builder, actors)
             or not matches_reference(last.EP.Pos, left_end, right_end)
             or not (math.abs(last.ES * 0.01 - left_end.S) < 0.01)
             or road.CrossSectionKey:ToString() ~= actor.m_CrossSectionKey:ToString() then
-            fail("E_GAME_STATE", "重载后道路几何或模板读回不一致", {road_id = tostring(id)})
+            local function sample(p)
+                return p and {s = p.S, t = p.T, x = p.Point.X, y = p.Point.Y} or nil
+            end
+            mismatch = {field = "geometry_or_template", road_id = tostring(id),
+                start_cm = {x = first.BP.Pos.X, y = first.BP.Pos.Y}, end_cm = {x = last.EP.Pos.X, y = last.EP.Pos.Y},
+                es_cm = last.ES, left_start = sample(left_start), left_end = sample(left_end),
+                right_start = sample(right_start), right_end = sample(right_end),
+                core_key = road.CrossSectionKey:ToString(), actor_key = actor.m_CrossSectionKey:ToString()}
+            return true
         end
         matched[id] = true
     end)
+    if mismatch then fail("E_GAME_STATE", "重载后道路编号、几何或模板读回不一致", mismatch) end
     for id in pairs(actors) do
         if not matched[id] then fail("E_GAME_STATE", "重载后可见道路缺少核心线形") end
     end
@@ -711,13 +728,14 @@ function M.operation_readback(pawn, include_slots)
     local world = pawn:GetWorld()
     local editor = M.editor_in_world(world)
     local actors = actor_index(nil, world)
-    local rows = {}
+    local rows, incomplete = {}, nil
     editor.m_Core.Map_Road:ForEach(function(_, entry)
         local road = entry:get()
         local id = road.RoadId
         local actor = actors[id]
         if not actor or road.CrossSectionKey:ToString() ~= actor.m_CrossSectionKey:ToString() then
-            fail("E_GAME_STATE", "道路核心与可见道路尚未同步")
+            incomplete = {road_id = tostring(id), actor_present = actor ~= nil}
+            return true
         end
         local first, last
         road.Geometries:ForEach(function(_, geometry)
@@ -725,11 +743,12 @@ function M.operation_readback(pawn, include_slots)
             first = first or {x = g.BP.Pos.X * 0.01, y = g.BP.Pos.Y * 0.01}
             last = {x = g.EP.Pos.X * 0.01, y = g.EP.Pos.Y * 0.01, station = g.ES * 0.01}
         end)
-        if not last then fail("E_GAME_STATE", "道路对象缺少几何读回") end
+        if not last then incomplete = {road_id = tostring(id), geometry_count = 0}; return true end
         rows[#rows + 1] = {road_id = tostring(id), template_key = actor.m_CrossSectionKey:ToString(),
             length_m = last.station, start_m = first, end_m = {x = last.x, y = last.y}}
         actors[id] = nil
     end)
+    if incomplete then fail("E_GAME_STATE", "道路核心与可见道路尚未同步", incomplete) end
     if next(actors) then fail("E_GAME_STATE", "可见道路缺少核心读回") end
     table.sort(rows, function(a, b) return tonumber(a.road_id) < tonumber(b.road_id) end)
     local result = {level = pawn:GetFullName():match("/Game/[%w_/%-]+"), world = tostring(world:GetAddress()),

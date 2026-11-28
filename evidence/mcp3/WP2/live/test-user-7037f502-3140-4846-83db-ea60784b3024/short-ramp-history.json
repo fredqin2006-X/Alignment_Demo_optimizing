@@ -1,0 +1,75 @@
+[
+  {
+    "time": "2026-11-28T10:07:12.486Z",
+    "road_id": "0",
+    "connections": [
+      {
+        "ramp_road_id": "1",
+        "native_station_m": 159.31407449651
+      }
+    ]
+  },
+  {
+    "time": "2026-11-28T10:07:12.626Z",
+    "verified": "road_diverge",
+    "operation_id": "op-3FBAEAF0-D1A3-4E67-B57F-EF8416E4CCE6-192"
+  },
+  {
+    "time": "2026-11-28T10:07:14.505Z",
+    "manualSave": "百里坦途_05_01"
+  },
+  {
+    "time": "2026-11-28T10:07:14.588Z",
+    "road_id": "0",
+    "connections": []
+  },
+  {
+    "time": "2026-11-28T10:07:58.527Z",
+    "road_id": "2",
+    "connections": []
+  },
+  {
+    "time": "2026-11-28T10:08:26.793Z",
+    "loaded": {
+      "path": "Saved/DSRecord/Archive/Level_5/Manual_1.dsarchive",
+      "bytes": 1577458,
+      "sha256": "49ADE27482AE04D638B2079E3AA7E000F7A81D90D7EB0EB8553676028D6B9C1F"
+    }
+  },
+  {
+    "time": "2026-11-28T10:08:56.180Z",
+    "reason": "Error: cross_section_apply: {\"code\":\"E_GAME_STATE\",\"message\":\"确认已取消，无法证明变更仅影响目标道路\",\"data\":{\"effect\":\"unknown\",\"messages\":[{\"dialog_action\":\"cancelled\",\"message\":\"是否切换横断面\",\"ok_cancel\":true,\"source\":\"message_box\",\"time\":38444078,\"title\":\"切换横断面\"}],\"operation_id\":\"op-7368AA05-01ED-40ED-964B-A28CE35F9A25-30\",\"scope\":{\"actor_ids\":[0,1,2],\"core_ids\":[0,1,2],\"field\":\"OverlapManager.Map_Passing\",\"left_id\":100002,\"manager_entries\":3,\"owner_id\":0,\"predecessor_id\":-1,\"road_id\":2,\"successor_id\":-1},\"submitted\":false}}"
+  },
+  {
+    "time": "2026-11-28T10:09:33.785Z",
+    "road_id": "2",
+    "connections": [
+      {
+        "ramp_road_id": "3",
+        "native_station_m": 159.27260393311
+      }
+    ]
+  },
+  {
+    "time": "2026-11-28T10:09:33.932Z",
+    "verified": "road_diverge",
+    "operation_id": "op-C8CF1DBE-82AF-4808-9E78-0B91DC5A5EC6-76"
+  },
+  {
+    "time": "2026-11-28T10:09:38.526Z",
+    "manualSave": "百里坦途_05_03"
+  },
+  {
+    "time": "2026-11-28T10:09:59.877Z",
+    "reason": "Error: road_list: {\"code\":\"E_GAME_STATE\",\"message\":\"原生道路未提供 OpenDRIVE 快照\"}"
+  },
+  {
+    "time": "2026-11-28T10:12:35.632Z",
+    "road_id": "2",
+    "connections": []
+  },
+  {
+    "time": "2026-11-28T10:12:35.797Z",
+    "reason": "AssertionError [ERR_ASSERTION]: Ramp connections changed\n+ actual - expected\n\n+ []\n- [\n-   '3'\n- ]\n"
+  }
+]
