@@ -2,6 +2,7 @@
 -- native bindings below are test doubles. No named pipe or game process.
 local scripts = assert(arg[1])
 local json = dofile(scripts .. "/json.lua")
+local make = dofile(scripts .. "/../tests/widget_fixture.lua")
 local tick, pending, response, generation, mode
 local hooks = {}
 function RegisterHook(path, fn) hooks[path] = fn end
@@ -16,14 +17,12 @@ local function object(fields)
 end
 local slot = object({FilePath = value("p"), ArchiveName = value("n")})
 local raw = " \t\r\n中😀\\\"\0 "
-local w = object({GetAddress = function() return 7 end, IsInViewport = function(self) return self.visible end,
-    OnUserConfirmed = function(self, answer) assert(answer and self.visible); self.answers = self.answers + 1 end,
-    OnAnimationCloseFinished = function(self) self.visible = false end, answers = 0})
+local w = make.box("", raw, false)
 local archive = object({GetGameArchive = function() return slot end,
+    m_MessageBoxWidget = w, m_TipsWidget = make.tips(),
     SaveGameArchive = function()
         if mode == "rejected" then
-            w.visible = true
-            hooks["/Script/DSGame.DSMessageWidget:ShowMessageBox"](param(w), param(value("")), param(value(raw)), param(false))
+            w.attached = true
         end
         if mode == "saved" then slot.bValid = true end
         return slot.bValid
@@ -46,19 +45,21 @@ local function run(id, how)
     pending = json.encode({generation = id, params = {}, method = "game.save"})
     tick()
     assert(not response, "asynchronous save should be pending")
-    if mode == "saved" then hooks["/Script/DSGame.DSTools:Warning"](nil, param(value(raw)), param(value(""))) end
+    if mode == "saved" then
+        archive.m_TipsWidget.CanvasPanel.items[1] = make.widget({Text_Info = make.label(raw), Time = 1})
+    end
     for _ = 1, 3 do tick(); if response then return response end end
     error("missing response")
 end
 
 local rejected = run(1, "rejected").error
-assert(rejected.code == "E_GAME_REJECTED" and rejected.message == raw)
+assert(rejected.code == "E_GAME_STATE" and rejected.data.messages[1].message == raw)
 assert(#rejected.data.messages == 1 and rejected.data.messages[1].dialog_action == "acknowledged")
 assert(rejected.data.before.valid == false and rejected.data.after.valid == false)
-assert(not w.visible and w.answers == 1)
+assert(not w.attached and w.answer)
 local saved = run(2, "saved").result
 assert(saved.name == "n" and saved.slot == 1 and #saved.game_messages == 1)
-assert(saved.game_messages[1].message == raw and saved.game_messages[1].source == "tips_warning")
+assert(saved.game_messages[1].message == raw and saved.game_messages[1].source == "show_tip")
 local silent = run(3, "silent").error
 assert(silent.code == "E_NOT_APPLIED" and silent.message == "游戏未执行该操作，也没有给出提示")
 assert(silent.data.before.slot == 1 and silent.data.after.slot == 1 and #silent.data.messages == 0)

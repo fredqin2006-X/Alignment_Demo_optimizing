@@ -1,131 +1,124 @@
-local new = dofile(assert(arg[1]) .. "/game_messages.lua")
-local hooks, generation, time = {}, 1, 10
-local function register(path, fn) hooks[path] = fn end
-local function clock() time = time + 1; return time end
-local function current(id) return id == generation end
-local capture = new(register, clock, current, 4096)
-local function param(value) return {get = function() return value end} end
-local function wrapped(value) return param({ToString = function() return value end}) end
-local warning = assert(hooks["/Script/DSGame.DSTools:Warning"])
-local box = assert(hooks["/Script/DSGame.DSMessageWidget:ShowMessageBox"])
-local answered = assert(hooks["/Script/DSGame.DSMessageWidget:OnUserConfirmed"])
-local function widget(id)
-    return {GetAddress = function() return id end, IsValid = function() return true end, visible = true,
-        IsInViewport = function(w) return w.visible end,
-        OnUserConfirmed = function(w, answer)
-            assert(w.answer == nil, "duplicate answer")
-            w.answer = answer
-            answered(param(w))
-        end,
-        OnAnimationCloseFinished = function(w) w.visible = false end}
+local lib = assert(arg[1])
+local make = dofile(lib .. "/../tests/widget_fixture.lua")
+local new = dofile(lib .. "/game_messages.lua")
+local generation, clock = 0, 0
+local hooks, bp_supported = {}, false
+local box_path = "/Game/Blueprints/UI/Popups/UI_MessageBox.UI_MessageBox_C:ShowMessageBox"
+local tip_path = "/Game/Blueprints/UI/Popups/Tips/UI_Tips.UI_Tips_C:ShowTip"
+local tools_path = "/Script/DSGame.DSTools:ShowTip"
+local function register(path, pre, post)
+    if path:match("^/Game/") and not bp_supported then error("unloaded") end
+    hooks[path] = post or pre
+    return 1, 2
 end
-local title, raw, kind = " \t ", "  中😀\r\n\"\\\0 ", " t "
-local function show(w, choice)
-    box(param(w), wrapped(title), wrapped(raw), param(choice))
-end
-local function warn(value) warning(nil, wrapped(value), param(kind)) end
-local function begin()
-    generation = generation + 1
-    capture.begin(generation)
-end
+local ui = make.widget({m_TipsWidget = make.tips()})
+function FindFirstOf(name) assert(name == "DSGameInstanceSubsystem"); return ui end
+local capture = new(register, function() clock = clock + 1; return clock end,
+    function(id) return id == generation end, 4096)
+local function begin() generation = generation + 1; capture.begin(generation) end
 local function finish(ok, value)
     capture.drain()
-    return capture.finish(generation, ok, value)
+    return capture.finish(generation, ok, value or {})
 end
-
-warn("outside")
-local outside = widget(0)
-show(outside, false)
+local function tip(raw)
+    return make.widget({Text_Info = make.label(raw), Time = 2.5})
+end
+local items = ui.m_TipsWidget.CanvasPanel.items
+local title, raw = "  \t", " 中😀\r\n\"\\\0 "
+items[1] = tip("prior")
 begin()
-local empty = finish(true, {ok = true}).result
-assert(#empty.game_messages == 0 and outside.answer == nil)
-
+hooks[tools_path](nil, "not displayed", 1)
+assert(#finish(true).result.game_messages == 0)
 begin()
-warn("")
-local one, unrelated = widget(1), widget(2)
-show(one, false)
+items[2], items[3] = tip(raw), tip(raw)
+items[4] = tip("hidden")
+items[4].Text_Info.parent = make.widget({visible = false})
 capture.drain()
-show(unrelated, true)
-local err = finish(false, {code = "E_NOT_APPLIED", message = "", data = {before = 7, after = 7}}).error
-assert(err.code == "E_GAME_REJECTED" and err.message == raw)
-assert(err.data.title == title and err.data.ok_cancel == false and err.data.source == "message_box")
-local list = err.data.messages
-assert(#list == 3 and list[1].message == "" and list[1].type == kind and list[1].time < list[2].time)
-assert(list[2].dialog_action == "acknowledged" and list[3].dialog_action == "cancelled")
-assert(one.answer == true and unrelated.answer == false and not one.visible and not unrelated.visible)
-assert(err.data.before == 7 and err.data.after == 7)
-begin()
-warn(raw)
-capture.finish(generation - 1, false, {code = "E_TIMEOUT"})
-local observed = finish(true, {road_id = "7"}).result
-assert(observed.road_id == "7" and observed.game_messages[1].message == raw)
+local result = finish(true).result
+assert(#result.game_messages == 2 and result.game_messages[1].message == raw)
+assert(result.game_messages[2].duration == 2.5 and result.game_messages[1].time < result.game_messages[2].time)
 
-local function deletion(target, count)
-    begin()
-    local w = widget(3)
-    w.visible = false
-    local b = {RemoveElement = function() w.visible = true; for _ = 1, count do show(w, true) end end,
-        IsValid = function() return true end, GetEditRoadId = function() return target end,
-        HasRoad = function(_, id) return id == 7 end}
-    capture.remove_element(b, 7, function() if w.visible then return w end end)
-    return w, finish(true, {}).result.game_messages
+local builder = {IsValid = function() return true end, GetEditRoadId = function() return 7 end,
+    GetEditGeoIndex = function() return 0 end, HasRoad = function(_, id) return id == 7 end}
+local function modal()
+    local w = ui.m_MessageBoxWidget
+    if w and w.attached then return w end
 end
-local deleted, audit = deletion(7, 1)
-assert(deleted.answer and audit[1].dialog_action == "confirmed")
-assert(deletion(8, 1).answer == false)
-local ambiguous, history = deletion(7, 2)
-assert(ambiguous.answer == false and history[1].dialog_action == "superseded")
-
--- The native answer can reopen the same widget synchronously. The second
--- question cannot inherit deletion authority or the first close animation.
-begin()
-local reused, answers, closes = widget(8), {}, 0
-reused.visible = false
-function reused:OnUserConfirmed(answer)
-    answers[#answers + 1] = answer
-    answered(param(self))
-    if #answers == 1 then show(self, true) end
+local function remove(w, callback, id)
+    builder.RemoveElement = function()
+        ui.m_MessageBoxWidget = w
+        w.attached = true
+        if callback then callback({get = function() return w end}) end
+    end
+    capture.remove_element(builder, id or 7, modal)
 end
-function reused:OnAnimationCloseFinished() closes = closes + 1; self.visible = false end
-capture.remove_element({RemoveElement = function() reused.visible = true; show(reused, true) end,
-    IsValid = function() return true end, GetEditRoadId = function() return 7 end, HasRoad = function() return true end},
-    7, function() if reused.visible then return reused end end)
-local both = finish(true, {}).result.game_messages
-assert(#answers == 2 and answers[1] == true and answers[2] == false and closes == 1)
-assert(both[1].dialog_action == "confirmed" and both[2].dialog_action == "cancelled")
+
+-- Identical to the WP6 trace condition: no ShowMessageBox callback at all.
+begin()
+local w = make.box(title, raw, true)
+remove(w)
+local history = finish(true).result.game_messages
+assert(w.answer == true and not modal() and #history == 1)
+assert(history[1].message == raw and history[1].title == title and history[1].ok_cancel == true)
+assert(history[1].dialog_action == "confirmed")
 
 begin()
-local user = widget(4)
-show(user, true)
-user:OnUserConfirmed(true)
-assert(finish(true, {}).result.game_messages[1].dialog_action == nil)
-assert(user.visible, "must not close a widget the user already handled")
+local unreadable = make.box(title, raw, true)
+unreadable.Text_Message = nil
+remove(unreadable)
+local audited = finish(true).result
+assert(unreadable.answer and #audited.game_messages == 0)
+assert(audited.data.dialog_actions[1].text_readback == "unavailable")
+begin()
+local changed = make.box(title, raw, true)
+remove(changed, nil, 8)
+assert(changed.answer == false and finish(true).result.game_messages[1].dialog_action == "cancelled")
+
+-- No failure classification follows just from a visible tip or a one-button layout.
+begin()
+ui.m_MessageBoxWidget = make.box(title, raw, false)
+ui.m_MessageBoxWidget.attached = true
+local error_receipt = finish(false, {code = "E_TIMEOUT", message = "timeout"}).error
+assert(error_receipt.code == "E_TIMEOUT" and error_receipt.message == "timeout")
+assert(error_receipt.data.messages[1].dialog_action == "acknowledged")
+assert(not hooks["/Script/DSGame.DSTools:Warning"])
+
+bp_supported = true
+begin()
+assert(hooks[tip_path] and hooks[box_path])
+local override = make.box(title, raw, true)
+remove(override, hooks[box_path])
+local once = finish(true).result.game_messages
+assert(override.answer and #once == 1 and once[1].dialog_action == "confirmed")
 
 begin()
-local stale = widget(5)
-show(stale, false)
+local reused = make.box(title, raw, true)
+remove(reused, function(context)
+    hooks[box_path](context)
+    hooks[box_path](context)
+end)
+local twice = finish(true).result.game_messages
+assert(reused.answer == false and #twice == 2 and twice[1].dialog_action == "superseded")
+
+begin()
+local transient = tip(string.rep("中", 2000))
+items[5] = transient
+hooks[tip_path]()
+hooks[tools_path]()
+items[5] = nil
+local clipped = finish(true).result
+assert(clipped.data.truncated and #clipped.game_messages == 1 and utf8.len(clipped.game_messages[1].message) == 1365)
+begin()
+for i = 1, 500 do items[5] = tip(tostring(i)); hooks[tip_path]() end
+local flooded = finish(true).result
+assert(flooded.data.truncated and #flooded.game_messages < 500 and flooded.game_messages[#flooded.game_messages].message == "500")
+begin()
 generation = generation + 1
-warn("stale")
+local stale = make.box(title, raw, false)
+ui.m_MessageBoxWidget = stale
+stale.attached = true
 capture.drain()
-capture.finish(generation - 1, false, {code = "E_TIMEOUT"})
 assert(stale.answer == nil)
 begin()
-assert(#finish(true, {}).result.game_messages == 0)
-
-begin()
-warn(string.rep("中", 2000))
-local clipped = finish(false, {code = "E_GAME_STATE"}).error
-assert(clipped.data.truncated and #clipped.message == 4095 and utf8.len(clipped.message) == 1365)
-begin()
-for i = 1, 1000 do warn(tostring(i)) end
-local flooded = finish(true, {}).result
-assert(flooded.data.truncated and #flooded.game_messages < 1000 and flooded.game_messages[#flooded.game_messages].message == "1000")
-begin()
-local undecodable = widget(6)
-show(undecodable, false)
-box(param(undecodable), wrapped(title), wrapped(raw), param(nil))
-assert(not pcall(capture.drain) and undecodable.answer == nil)
-capture.finish(generation, false, {code = "E_INTERNAL"})
-local missing = new(function() error("fixture") end, clock, current, 4096)
-assert(not pcall(missing.begin, generation))
-print("request isolation, native text, dialog ownership and bounded buffering passed")
+assert(#finish(true).result.game_messages == 0 and stale.answer == nil)
+print("visible widget capture, scoped dialog readback, presentation hooks and conservative errors passed")
