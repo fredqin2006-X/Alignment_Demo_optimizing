@@ -205,6 +205,48 @@ json game_request(const std::string& method, const json& params, bool edit = fal
 }
 
 json point_payload(roadkit::Vec3 p) { return {{"x", p.x}, {"y", p.y}, {"z", p.z}}; }
+
+struct RampPoint {
+    roadkit::Vec3 point;
+    int lanes;
+    const char* error_message;
+};
+
+RampPoint ramp_point(const RoadSnapshot& road, double s, bool left) {
+    auto point = road.location(s);
+    const auto a = road.location(std::max(0.0, s - 1));
+    const auto b = road.location(std::min(road.context.length_m, s + 1));
+    const auto section = std::find_if(road.context.sections.begin(), road.context.sections.end(), [&](const auto& row) {
+        return row.s_start_m <= s && (s < row.s_end_m || row.s_end_m == road.context.length_m);
+    });
+    if (section == road.context.sections.end()) return {{}, 0, "无法读回鼻端里程的横断面"};
+    double offset = 0, lane_center = 0;
+    int lanes = 0;
+    for (const auto& lane : (left ? section->xs.left : section->xs.right)) {
+        double width = lane.width_m;
+        const roadkit::WidthPoly* active = nullptr;
+        for (const auto& curve : road.widths) {
+            if (curve.lane_id == lane.id && curve.s0_m <= s && (!active || active->s0_m < curve.s0_m))
+                active = &curve;
+        }
+        if (active) {
+            const double ds = s - active->s0_m;
+            width = active->a + ds * (active->b + ds * (active->c + ds * active->d));
+        }
+        if (roadkit::is_travel_lane(lane.type)) {
+            ++lanes;
+            lane_center = offset + width / 2;
+        }
+        offset += width;
+    }
+    const double length = std::hypot(b.x - a.x, b.y - a.y);
+    if (length <= 0 || lane_center <= 0) return {{}, 0, "无法定位原生匝道起点"};
+    if (left) lane_center = -lane_center;
+    point.x -= lane_center * (b.y - a.y) / length;
+    point.y += lane_center * (b.x - a.x) / length;
+    return {point, lanes, nullptr};
+}
+
 json native_edit(const std::string& method, const json& params) {
     if (method == "vehicle_trial.start" || method == "vehicle_trial.abort") {
         const bool abort = method == "vehicle_trial.abort";
@@ -279,47 +321,32 @@ json native_edit(const std::string& method, const json& params) {
     if (params.value("exit_form", "Direct") != "Direct")
         return {{"error", error("E_GAME_STATE", "桥接未适配平行式匝道的原生布局参数")}};
 
-    const double s = params.at("s_nose_m");
-    auto start = road.location(s);
-    const auto a = road.location(std::max(0.0, s - 1));
-    const auto b = road.location(std::min(road.context.length_m, s + 1));
-    const auto section = std::find_if(road.context.sections.begin(), road.context.sections.end(), [&](const auto& row) {
-        return row.s_start_m <= s && (s < row.s_end_m || row.s_end_m == road.context.length_m);
-    });
-    if (section == road.context.sections.end())
-        return {{"error", error("E_GAME_STATE", "无法读回鼻端里程的横断面")}};
-    double offset = 0, lane_center = 0;
     const bool left = params.value("side", "Right") == "Left";
-    int observed_lanes = 0;
-    for (const auto& lane : (left ? section->xs.left : section->xs.right)) {
-        double width = lane.width_m;
-        const roadkit::WidthPoly* active = nullptr;
-        for (const auto& curve : road.widths) {
-            if (curve.lane_id == lane.id && curve.s0_m <= s && (!active || active->s0_m < curve.s0_m))
-                active = &curve;
-        }
-        if (active) {
-            const double ds = s - active->s0_m;
-            width = active->a + ds * (active->b + ds * (active->c + ds * active->d));
-        }
-        if (roadkit::is_travel_lane(lane.type)) {
-            ++observed_lanes;
-            lane_center = offset + width / 2;
-        }
-        offset += width;
-    }
-    const double length = std::hypot(b.x - a.x, b.y - a.y);
-    if (length <= 0 || lane_center <= 0) return {{"error", error("E_GAME_STATE", "无法定位原生匝道起点")}};
-    if (params.at("n_main_after") != observed_lanes)
+    const auto start = ramp_point(road, params.at("s_nose_m"), left);
+    if (start.error_message) return {{"error", error("E_GAME_STATE", start.error_message)}};
+    if (params.at("n_main_after") != start.lanes)
         return {{"error", error("E_GAME_STATE", "桥接未适配匝道连接处主线车道数变更")}};
-    if (left) lane_center = -lane_center;
-    start.x -= lane_center * (b.y - a.y) / length;
-    start.y += lane_center * (b.x - a.x) / length;
     auto points = params.at("ramp_control_points");
     read_points(points);
-    points.at(0) = point_payload(start);
-    return game_request(method, {{"backup", params.value("backup", "none")}, {"road_id", road.id}, {"points", points}, {"native_class", 5},
-        {"ramp_lanes", params.at("n_ramp")}, {"side", left ? "Left" : "Right"}, {"design_speed_kmh", params.at("ramp_design_speed_kmh")}, {"template_key", ""}}, true);
+    points.front() = point_payload(start.point);
+    json native_params = {{"backup", params.value("backup", "none")}, {"road_id", road.id}, {"native_class", 5},
+        {"ramp_lanes", params.at("n_ramp")}, {"side", left ? "Left" : "Right"}, {"design_speed_kmh", params.at("ramp_design_speed_kmh")}, {"template_key", ""}};
+    if (method == "road.diverge" && params.contains("destination")) {
+        const auto& destination = params.at("destination");
+        if (destination.at("road_id") == road.id)
+            return {{"error", error("E_BAD_PARAMS", "匝道目的道路必须与出发道路不同")}};
+        const auto destination_capture = game_request("road.capture", {{"road_id", destination.at("road_id")}});
+        if (destination_capture.contains("error")) return destination_capture;
+        const auto& candidates = destination_capture.at("result").at("roads");
+        if (candidates.empty()) return {{"error", error("E_NOT_FOUND", "当前关卡未找到目的道路")}};
+        if (candidates.size() != 1) return {{"error", error("E_GAME_STATE", "原生道路编号重复")}};
+        const auto finish = ramp_point(read_road(candidates.front()), destination.at("s_nose_m"), destination.at("side") == "Left");
+        if (finish.error_message) return {{"error", error("E_GAME_STATE", "无法定位原生匝道终点")}};
+        points.back() = point_payload(finish.point);
+        native_params["destination"] = destination;
+    }
+    native_params["points"] = std::move(points);
+    return game_request(method, native_params, true);
 }
 
 json with_roads(const std::string& method, const json& params) {
