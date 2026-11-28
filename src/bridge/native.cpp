@@ -533,9 +533,9 @@ json route(const json& request, bool& hello, const std::string& prefix, int64_t&
                     data["game_messages"] = data.value("messages",json::array());
                     ledger.record(data,operation_id,method,params);
                     data.erase("game_messages");
-                } else if (failure.at("code") == "E_TIMEOUT" || failure.at("code") == "E_GAME_STATE" ||
+                } else if (!data.contains("effect") && (failure.at("code") == "E_TIMEOUT" || failure.at("code") == "E_GAME_STATE" ||
                     failure.at("code") == "E_INTERNAL" || (data.value("submitted", false) &&
-                    failure.at("code") != "E_NOT_APPLIED" && failure.at("code") != "E_GAME_REJECTED"))
+                    failure.at("code") != "E_NOT_APPLIED" && failure.at("code") != "E_GAME_REJECTED")))
                     data["effect"] = "unknown";
             }
             // Reserve a small envelope for operation.get, including a readback error

@@ -1774,6 +1774,32 @@ function M.advance(state, api)
     state.phase = "position"
 end
 
+-- The game has already finished the edit. A metadata getter may throw after
+-- that point; the caller still needs an identified receipt, without a retry.
+function M.finish_observations(state, ok, result, observe)
+    if state.method == "game.save" or state.method == "game.reload_checkpoint" then return ok, result end
+    local removed = not ok and type(result) == "table" and result.data and result.data.ramp_present == false and state.undo
+    if not ok and not removed then return ok, result end
+    state.applied = ok
+    local read, observations = pcall(observe, state, ok and result or {})
+    if not ok then
+        result.data.effect = "partial"
+        if read then result.data._observations = observations else result.data.observation_unavailable = true end
+        result.data.recovery = "operation_get"
+        return false, result
+    end
+    if read then
+        result._observations = observations
+        return true, result
+    end
+    local confirmed = {}
+    for _, key in ipairs({"road_id", "main_road_id", "ramp_road_id", "native_station_m", "operation",
+            "selected_key", "template_key", "ok", "backup"}) do confirmed[key] = result[key] end
+    return false, {code = "E_GAME_STATE", message = "操作已有原生回执，写后观察无法完成",
+        data = {effect = "unknown", confirmed = confirmed, submitted = state.did_submit == true,
+            observation_unavailable = true, recovery = "operation_get"}}
+end
+
 function M.complete(state, ok, details)
     if state.method == "game.reload_checkpoint" then
         if not ok and type(details) == "table" then
