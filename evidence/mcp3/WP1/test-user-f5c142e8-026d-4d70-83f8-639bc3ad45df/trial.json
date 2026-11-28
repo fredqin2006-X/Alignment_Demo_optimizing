@@ -1,0 +1,295 @@
+[
+  {
+    "state_key": [
+      0,
+      0,
+      0,
+      true,
+      false
+    ],
+    "observations": 1,
+    "first": {
+      "line": 289,
+      "utc": "2026-11-28T09:37:44Z",
+      "tick_ms": 36572562,
+      "address": "0x7ff11a77ec00",
+      "state": {
+        "Snapshot": {
+          "bReachedDestination": false,
+          "SampleCount": 0,
+          "Evaluation": {
+            "bEffectiveTimeValid": false,
+            "EnvelopeCoverageFraction": -1,
+            "StraightDesignCoverageFraction": -1,
+            "EffectiveTimeSec": 0,
+            "Attribution": 0,
+            "ProblemCards": [],
+            "PeakAbsLateralCm": 0,
+            "CruiseAttainmentFraction": -1,
+            "DesignAcceptance": 0,
+            "MaxSpeedKmh": 0,
+            "WorstIntervals": [],
+            "DesignSpeedCoverageFraction": -1,
+            "PeakLonAccelMps2": 0,
+            "PeakLonBrakeMps2": 0
+          },
+          "EndReason": 0,
+          "RunId": 0,
+          "Spec": {
+            "Goal": 0,
+            "SpeedStrategy": 0,
+            "DesignSpeedKmh": 0,
+            "RouteVersion": 0,
+            "SettleTimeoutSec": 10,
+            "TelemetryHz": 20,
+            "CruiseSpeedKmh": 0,
+            "RunTimeoutSec": 0,
+            "RouteId": "None"
+          },
+          "bAccepted": true,
+          "ElapsedSec": 0,
+          "RunState": 0
+        },
+        "CautiousCruiseChord": {
+          "bShift": false,
+          "bCtrl": false,
+          "bAlt": false,
+          "bCmd": false,
+          "Key": "I"
+        },
+        "TrialRunComponent": "DSVehicleTrialRunComponent /Game/Maps/Levels/MapLevel05.MapLevel05:PersistentLevel.BP_FGearVehicle_Tesla_C_2147468840.Trial Run Component",
+        "DriveModeToggleChord": {
+          "bShift": false,
+          "bCtrl": false,
+          "bAlt": false,
+          "bCmd": false,
+          "Key": "O"
+        }
+      },
+      "object": "BP_FGearVehicle_Tesla_C /Game/Maps/Levels/MapLevel05.MapLevel05:PersistentLevel.BP_FGearVehicle_Tesla_C_2147468840"
+    }
+  },
+  {
+    "state_key": [
+      1,
+      3,
+      0,
+      true,
+      false
+    ],
+    "observations": 68,
+    "first": {
+      "line": 410,
+      "utc": "2026-11-28T09:38:30Z",
+      "tick_ms": 36618062,
+      "address": "0x7ff11a77ec00",
+      "state": {
+        "Snapshot": {
+          "bReachedDestination": false,
+          "SampleCount": 11,
+          "Evaluation": {
+            "bEffectiveTimeValid": false,
+            "EnvelopeCoverageFraction": -1,
+            "StraightDesignCoverageFraction": -1,
+            "EffectiveTimeSec": 0,
+            "Attribution": 0,
+            "ProblemCards": [],
+            "PeakAbsLateralCm": 0,
+            "CruiseAttainmentFraction": -1,
+            "DesignAcceptance": 0,
+            "MaxSpeedKmh": 0,
+            "WorstIntervals": [],
+            "DesignSpeedCoverageFraction": -1,
+            "PeakLonAccelMps2": 0,
+            "PeakLonBrakeMps2": 0
+          },
+          "EndReason": 0,
+          "RunId": 1,
+          "Spec": {
+            "Goal": 1,
+            "SpeedStrategy": 0,
+            "DesignSpeedKmh": 120,
+            "RouteVersion": 0,
+            "SettleTimeoutSec": 10,
+            "TelemetryHz": 20,
+            "CruiseSpeedKmh": 138,
+            "RunTimeoutSec": 0,
+            "RouteId": "NearbyOd"
+          },
+          "bAccepted": true,
+          "ElapsedSec": 0.55314970016479,
+          "RunState": 3
+        },
+        "CautiousCruiseChord": {
+          "bShift": false,
+          "bCtrl": false,
+          "bAlt": false,
+          "bCmd": false,
+          "Key": "I"
+        },
+        "TrialRunComponent": "DSVehicleTrialRunComponent /Game/Maps/Levels/MapLevel05.MapLevel05:PersistentLevel.BP_FGearVehicle_Tesla_C_2147468840.Trial Run Component",
+        "DriveModeToggleChord": {
+          "bShift": false,
+          "bCtrl": false,
+          "bAlt": false,
+          "bCmd": false,
+          "Key": "O"
+        }
+      },
+      "object": "BP_FGearVehicle_Tesla_C /Game/Maps/Levels/MapLevel05.MapLevel05:PersistentLevel.BP_FGearVehicle_Tesla_C_2147468840"
+    },
+    "last": {
+      "line": 745,
+      "utc": "2026-11-28T09:39:50Z",
+      "tick_ms": 36698562,
+      "address": "0x7ff11a77ec00",
+      "state": {
+        "Snapshot": {
+          "bReachedDestination": false,
+          "SampleCount": 1617,
+          "Evaluation": {
+            "bEffectiveTimeValid": false,
+            "EnvelopeCoverageFraction": -1,
+            "StraightDesignCoverageFraction": -1,
+            "EffectiveTimeSec": 0,
+            "Attribution": 0,
+            "ProblemCards": [],
+            "PeakAbsLateralCm": 0,
+            "CruiseAttainmentFraction": -1,
+            "DesignAcceptance": 0,
+            "MaxSpeedKmh": 0,
+            "WorstIntervals": [],
+            "DesignSpeedCoverageFraction": -1,
+            "PeakLonAccelMps2": 0,
+            "PeakLonBrakeMps2": 0
+          },
+          "EndReason": 0,
+          "RunId": 1,
+          "Spec": {
+            "Goal": 1,
+            "SpeedStrategy": 0,
+            "DesignSpeedKmh": 120,
+            "RouteVersion": 0,
+            "SettleTimeoutSec": 10,
+            "TelemetryHz": 20,
+            "CruiseSpeedKmh": 138,
+            "RunTimeoutSec": 0,
+            "RouteId": "NearbyOd"
+          },
+          "bAccepted": true,
+          "ElapsedSec": 80.835945129395,
+          "RunState": 3
+        },
+        "CautiousCruiseChord": {
+          "bShift": false,
+          "bCtrl": false,
+          "bAlt": false,
+          "bCmd": false,
+          "Key": "I"
+        },
+        "TrialRunComponent": "DSVehicleTrialRunComponent /Game/Maps/Levels/MapLevel05.MapLevel05:PersistentLevel.BP_FGearVehicle_Tesla_C_2147468840.Trial Run Component",
+        "DriveModeToggleChord": {
+          "bShift": false,
+          "bCtrl": false,
+          "bAlt": false,
+          "bCmd": false,
+          "Key": "O"
+        }
+      },
+      "object": "BP_FGearVehicle_Tesla_C /Game/Maps/Levels/MapLevel05.MapLevel05:PersistentLevel.BP_FGearVehicle_Tesla_C_2147468840"
+    }
+  },
+  {
+    "state_key": [
+      1,
+      4,
+      2,
+      true,
+      false
+    ],
+    "observations": 1,
+    "first": {
+      "line": 750,
+      "utc": "2026-11-28T09:39:51Z",
+      "tick_ms": 36699765,
+      "address": "0x7ff11a77ec00",
+      "state": {
+        "Snapshot": {
+          "bReachedDestination": false,
+          "SampleCount": 1633,
+          "Evaluation": {
+            "bEffectiveTimeValid": false,
+            "EnvelopeCoverageFraction": -1,
+            "StraightDesignCoverageFraction": -1,
+            "EffectiveTimeSec": 81.638046264648,
+            "Attribution": 0,
+            "ProblemCards": [
+              {
+                "PeakAbsLateralCm": 750.02893066406,
+                "PeakSpeedKmh": 20.169984817505,
+                "Kind": 0,
+                "StationEndCm": 1472.9919433594,
+                "WorldLocation": {
+                  "Y": -13867.186196473,
+                  "X": 13460.172515191,
+                  "Z": 1218.849211617
+                },
+                "StationStartCm": 0.0486467666924,
+                "Summary": "LateralDeparture S0-1473 peakLat=750cm vMax=20"
+              }
+            ],
+            "PeakAbsLateralCm": 750.02893066406,
+            "CruiseAttainmentFraction": 0,
+            "DesignAcceptance": 0,
+            "MaxSpeedKmh": 93.310020446777,
+            "WorstIntervals": [
+              {
+                "PeakAbsLateralCm": 750.02893066406,
+                "PeakSpeedKmh": 20.169984817505,
+                "StationEndCm": 1472.9919433594,
+                "TimeEndSec": 9.2071495056152,
+                "StationStartCm": 0.0486467666924,
+                "TimeStartSec": 0.0057458020746708
+              }
+            ],
+            "DesignSpeedCoverageFraction": 0,
+            "PeakLonAccelMps2": 7.4340906143188,
+            "PeakLonBrakeMps2": 12.258411407471
+          },
+          "EndReason": 2,
+          "RunId": 1,
+          "Spec": {
+            "Goal": 1,
+            "SpeedStrategy": 0,
+            "DesignSpeedKmh": 120,
+            "RouteVersion": 0,
+            "SettleTimeoutSec": 10,
+            "TelemetryHz": 20,
+            "CruiseSpeedKmh": 138,
+            "RunTimeoutSec": 0,
+            "RouteId": "NearbyOd"
+          },
+          "bAccepted": true,
+          "ElapsedSec": 81.638046264648,
+          "RunState": 4
+        },
+        "CautiousCruiseChord": {
+          "bShift": false,
+          "bCtrl": false,
+          "bAlt": false,
+          "bCmd": false,
+          "Key": "I"
+        },
+        "TrialRunComponent": "DSVehicleTrialRunComponent /Game/Maps/Levels/MapLevel05.MapLevel05:PersistentLevel.BP_FGearVehicle_Tesla_C_2147468840.Trial Run Component",
+        "DriveModeToggleChord": {
+          "bShift": false,
+          "bCtrl": false,
+          "bAlt": false,
+          "bCmd": false,
+          "Key": "O"
+        }
+      },
+      "object": "BP_FGearVehicle_Tesla_C /Game/Maps/Levels/MapLevel05.MapLevel05:PersistentLevel.BP_FGearVehicle_Tesla_C_2147468840"
+    }
+  }
+]

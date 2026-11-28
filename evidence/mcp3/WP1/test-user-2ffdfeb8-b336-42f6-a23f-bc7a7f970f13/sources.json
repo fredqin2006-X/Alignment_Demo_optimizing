@@ -1,0 +1,59 @@
+{
+  "source": "build\\test-user-2ffdfeb8-b336-42f6-a23f-bc7a7f970f13\\observations.jsonl",
+  "bytes": 3532746,
+  "sha256": "2c10d58729dbcba58c1926dad303dfeba44cabb44238703348f61d6f09e4c3b6",
+  "events": {
+    "hook": 43,
+    "exercise_ready": 1,
+    "evaluation_empty": 14,
+    "editor": 22,
+    "/Script/DSGame.RoadBuildingActor:OnCrossSectionKeyChanged": 7,
+    "/Script/DSGame.DSGameInstanceSubsystem:SaveGameArchive": 4,
+    "metric_widget_text": 25,
+    "/Script/DSGame.RoadBuildingActor:SubmitDualRoads": 3,
+    "evaluation": 810,
+    "/Game/Blueprints/UI/Popups/Tips/UI_Tips.UI_Tips_C:ShowTip": 2,
+    "BaseRampObject": 2,
+    "object_no_longer_observed": 2,
+    "exercise_cancel_before": 2,
+    "/Script/DSGame.RoadBuildingActor:CancelOperate": 2,
+    "exercise_cancel_after": 2,
+    "/Script/DSGame.DSGameInstanceSubsystem:LoadGameArchive": 2,
+    "/Game/Blueprints/Gameplay/Drive/UI_DriveView.UI_DriveView_C:Construct": 1,
+    "FGearVehicleActor": 15,
+    "/Script/DSGame.DSVehicleTrialRunComponent:GetSnapshot": 5,
+    "exercise_snapshot": 1,
+    "exercise_start_before": 1,
+    "/Script/DSGame.DSVehicleTrialRunComponent:StartNearbyOdValidationTrial": 2,
+    "exercise_start_return": 1,
+    "/Script/DSGame.DSVehicleTrialRunComponent:GetEvaluation": 1,
+    "exercise_start_after": 1,
+    "exercise_abort_before": 1,
+    "/Script/DSGame.DSVehicleTrialRunComponent:AbortTrial": 2,
+    "exercise_abort_after": 1,
+    "/Script/DSGame.MissionDirectorActor:ExitVehicle": 1,
+    "/Game/Blueprints/Gameplay/Drive/UI_DriveView.UI_DriveView_C:Destruct": 1
+  },
+  "archives": [
+    {
+      "path": "Saved/DSRecord/Archive/Level_5/Manual_1.dsarchive",
+      "bytes": 276089,
+      "sha256": "7a8c5afe1d4e6206ea3dd1de23b16a7b91e428735038d8a42874e964f529c699"
+    },
+    {
+      "path": "Saved/DSRecord/Archive/Level_5/Manual_2.dsarchive",
+      "bytes": 973222,
+      "sha256": "b51e4474016b74a51c76e1071c1395202c63b66193e1a7960afd501d63cdcb76"
+    },
+    {
+      "path": "Saved/DSRecord/Archive/Level_5/Manual_3.dsarchive",
+      "bytes": 1033305,
+      "sha256": "95f64a7087bf817c9d953201e29405372c72a627025f9833078cc4418b53f1a4"
+    },
+    {
+      "path": "Saved/DSRecord/Archive/Level_5/Manual_4.dsarchive",
+      "bytes": 1146155,
+      "sha256": "9185e1f214cc55be4fd26ac6eca5bd02b1dc22b6fc2a678db55070a5a39036ab"
+    }
+  ]
+}

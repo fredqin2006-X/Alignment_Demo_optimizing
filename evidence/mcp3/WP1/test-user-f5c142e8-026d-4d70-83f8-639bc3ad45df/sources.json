@@ -1,0 +1,215 @@
+{
+  "run": "test-user-f5c142e8-026d-4d70-83f8-639bc3ad45df",
+  "observations": {
+    "path": "build/test-user-f5c142e8-026d-4d70-83f8-639bc3ad45df/observations.jsonl",
+    "bytes": 11064006,
+    "sha256": "fe5dc5f274a2500eccc035a18a54713455ac6a728c0265eecc9595918a929e55",
+    "lines": 2546,
+    "first_utc": "2026-11-28T09:35:22Z",
+    "last_utc": "2026-11-28T09:48:01Z",
+    "events": {
+      "hook": 36,
+      "evaluation_empty": 13,
+      "editor": 31,
+      "/Script/DSGame.RoadBuildingActor:OnCrossSectionKeyChanged": 9,
+      "/Script/DSGame.DSGameInstanceSubsystem:SaveGameArchive": 6,
+      "/Script/DSGame.RoadBuildingActor:SubmitDualRoads": 6,
+      "evaluation": 2362,
+      "/Game/Blueprints/UI/Popups/Tips/UI_Tips.UI_Tips_C:ShowTip": 5,
+      "BaseRampObject": 2,
+      "/Script/DSGame.DSGameInstanceSubsystem:LoadGameArchive": 2,
+      "object_no_longer_observed": 3,
+      "FGearVehicleActor": 70,
+      "/Script/DSGame.MissionDirectorActor:ExitVehicle": 1
+    }
+  },
+  "inputs": [
+    {
+      "path": "build/test-user-f5c142e8-026d-4d70-83f8-639bc3ad45df/ui.jsonl",
+      "bytes": 3587,
+      "sha256": "17c413354a6c37dba6b852a7b5cc131f4e03a7158f474150ed71b15ab57da833"
+    },
+    {
+      "path": "evidence/mcp3/WP1/test-user-f5c142e8-026d-4d70-83f8-639bc3ad45df/ui.jsonl",
+      "bytes": 3587,
+      "sha256": "17c413354a6c37dba6b852a7b5cc131f4e03a7158f474150ed71b15ab57da833"
+    },
+    {
+      "path": "evidence/mcp3/WP1/test-user-f5c142e8-026d-4d70-83f8-639bc3ad45df/receipts.jsonl",
+      "bytes": 236445,
+      "sha256": "36d08b0dba5eb668f909a913f17591950c07f1e1e2877ccbfefc2a76800d830e"
+    },
+    {
+      "path": "evidence/mcp3/WP1/test-user-f5c142e8-026d-4d70-83f8-639bc3ad45df/actions.jsonl",
+      "bytes": 16418,
+      "sha256": "71ef907524a878d87e724b1991f06fd7e44b00b503463e67ecdbca073adafa52"
+    }
+  ],
+  "image_encoding": "Pillow JPEG quality=82 optimize=True, LANCZOS downsampling when resized, crop_xyxy in original pixels (right/bottom exclusive)",
+  "images": [
+    {
+      "source": "selected-slot-639314557803627237.jpg",
+      "source_sha256": "d4a06b909b6183ff571592f58407acc6d877cc69a9a755cbc8ea044fb634977f",
+      "source_size": [
+        2560,
+        1600
+      ],
+      "ui_line": null,
+      "ui_utc": null,
+      "crop_xyxy": [
+        840,
+        140,
+        1840,
+        1240
+      ],
+      "file": "img_reload_slot_five.jpg",
+      "dimensions": [
+        1000,
+        1100
+      ],
+      "bytes": 66840,
+      "sha256": "592ba1c0afbcaf5db1ec5482683f2c6172c59baf304019842ef8fbc2fb76e33e"
+    },
+    {
+      "source": "drive-running.jpg",
+      "source_sha256": "5ce3b3a68cf625492a22c0479cb913955f607e21a1f98942feb0f7fc50315ffe",
+      "source_size": [
+        2560,
+        1600
+      ],
+      "ui_line": 8,
+      "ui_utc": "2026-11-28T09:39:41.3581767Z",
+      "crop_xyxy": null,
+      "file": "img_trial_road_end.jpg",
+      "dimensions": [
+        1280,
+        800
+      ],
+      "bytes": 172744,
+      "sha256": "7e7afe313f6b9278ad6ae96f405701dfe7f9bb445575f8c6aa53e62654f11bb4"
+    },
+    {
+      "source": "drive-results.jpg",
+      "source_sha256": "fc7a2593a6761d4eae4853b1a129a810d4a70f9a4fc9efd30c98f84914d284ad",
+      "source_size": [
+        2560,
+        1600
+      ],
+      "ui_line": 11,
+      "ui_utc": "2026-11-28T09:40:05.9342568Z",
+      "crop_xyxy": null,
+      "file": "img_completion_metrics.jpg",
+      "dimensions": [
+        1920,
+        1200
+      ],
+      "bytes": 154624,
+      "sha256": "9e3d9386e267b1ccab267d1a07643289a206fb80400b77a5f2710d4de31107c1"
+    },
+    {
+      "source": "preview-ready.jpg",
+      "source_sha256": "69654e1adcd7d3382d58d94e4c7cbb3e4156b2a62053f1791d1b0fec47e95400",
+      "source_size": [
+        2560,
+        1600
+      ],
+      "ui_line": 17,
+      "ui_utc": "2026-11-28T09:41:24.3367791Z",
+      "crop_xyxy": null,
+      "file": "img_unsubmitted_road.jpg",
+      "dimensions": [
+        1600,
+        1000
+      ],
+      "bytes": 135766,
+      "sha256": "6fd9c89329d846b83e7e202e0c7e541868f46ff1bfee969f0e2169ad0c840382"
+    },
+    {
+      "source": "merge-submit.jpg",
+      "source_sha256": "ee5575904f992216caf9250a716843508e4f1847c0d26834360fb1da24ffdae6",
+      "source_size": [
+        2560,
+        1600
+      ],
+      "ui_line": 23,
+      "ui_utc": "2026-11-28T09:44:24.1983642Z",
+      "crop_xyxy": [
+        1740,
+        1270,
+        2560,
+        1545
+      ],
+      "file": "img_intersection_feedback.jpg",
+      "dimensions": [
+        820,
+        275
+      ],
+      "bytes": 19575,
+      "sha256": "3173b71a885ccd05be135419d35e0e9ce099bc449cf6869df4df9fea4f096de7"
+    },
+    {
+      "source": "apply-modal.jpg",
+      "source_sha256": "58a622e4dbf008ff0e6d72f1b349f0a8dd68e4532a356f11f85fb77eee7a548e",
+      "source_size": [
+        2560,
+        1600
+      ],
+      "ui_line": 26,
+      "ui_utc": "2026-11-28T09:45:47.7294631Z",
+      "crop_xyxy": [
+        680,
+        570,
+        1880,
+        992
+      ],
+      "file": "img_section_dialog.jpg",
+      "dimensions": [
+        1200,
+        422
+      ],
+      "bytes": 24887,
+      "sha256": "f75b9c0aafb70837f57f4325bdfa943b424ebc28232baf33135d582ad4cf1210"
+    },
+    {
+      "source": "ramp-upstream.jpg",
+      "source_sha256": "a69c709cac2ff8e0988404bcd0fb6a1d93a1a9921bc765c8ac7746c360c91821",
+      "source_size": [
+        2560,
+        1600
+      ],
+      "ui_line": 32,
+      "ui_utc": "2026-11-28T09:47:03.5998559Z",
+      "crop_xyxy": null,
+      "file": "img_entry_preview.jpg",
+      "dimensions": [
+        1600,
+        1000
+      ],
+      "bytes": 115503,
+      "sha256": "8af4f161b76d4c51738cc52226b5fa9a5c6ce764cb852f3037d7bf804faa3d8d"
+    },
+    {
+      "source": "entry-submit.jpg",
+      "source_sha256": "7cf27fc5e0257398417a2f284bc90c49e9c06436eb3d65755c3651f8f62227d2",
+      "source_size": [
+        2560,
+        1600
+      ],
+      "ui_line": 33,
+      "ui_utc": "2026-11-28T09:47:14.4091271Z",
+      "crop_xyxy": [
+        1740,
+        1270,
+        2560,
+        1545
+      ],
+      "file": "img_entry_feedback.jpg",
+      "dimensions": [
+        820,
+        275
+      ],
+      "bytes": 18759,
+      "sha256": "45969541243078cb079a65867a7e76d709c9617e21cf109051a1b8eb1af6a092"
+    }
+  ]
+}

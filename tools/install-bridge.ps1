@@ -3,6 +3,7 @@ param(
     [Parameter(Mandatory)][string]$UE4SS,
     [Parameter(Mandatory)][string]$NativeDll,
     [switch]$Probe,
+    [switch]$Phase3Probe,
     [switch]$AllowWrite
 )
 $ErrorActionPreference = 'Stop'
@@ -16,6 +17,9 @@ $repo = Split-Path $PSScriptRoot -Parent
 $contracts = Get-Content -LiteralPath (Join-Path $repo 'src/bridge/build-contracts.json') -Raw | ConvertFrom-Json -AsHashtable
 $checksum = (Get-FileHash -LiteralPath $game -Algorithm SHA256).Hash.ToLowerInvariant()
 if (!$contracts.Contains($checksum)) { Write-Output "Unknown executable $checksum. Bridge will operate read-only." }
+if ($Phase3Probe -and ($Probe -or $checksum -ne '7ead11e2085c690d2c08554a4160d4857c1eb9d7cc866b7bc2a436a44b042f6d')) {
+    throw 'The Phase 3 probe requires its tested executable and a separate probe session.'
+}
 
 $loader = Join-Path $win64 'dwmapi.dll'
 $hostDir = Join-Path $win64 'ue4ss'
@@ -60,6 +64,10 @@ try {
     $config | ConvertTo-Json | Set-Content -Encoding utf8NoBOM -LiteralPath (Join-Path $mod 'config.json')
     Get-ChildItem -LiteralPath (Join-Path $repo 'src/bridge/lua') -File -Filter '*.lua' | Copy-Item -Destination $scripts
     Set-Content -LiteralPath (Join-Path $stageMods 'mods.txt') -Encoding ascii -Value 'AlignmentBridge : 1'
+    if ($Phase3Probe) {
+        Copy-Item -LiteralPath (Join-Path $repo 'probe/lua/Phase3Probe') -Destination $stageMods -Recurse
+        Add-Content -LiteralPath (Join-Path $stageMods 'mods.txt') -Encoding ascii -Value 'Phase3Probe : 1'
+    }
     if ($Probe) {
         $probeDir = Join-Path $repo 'probe/lua/Phase2Probe'
         Copy-Item -LiteralPath $probeDir -Destination $stageMods -Recurse

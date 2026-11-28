@@ -1,0 +1,12 @@
+{"utc":"2026-11-28T09:51:52.2493360Z","shot":"exercise-start.jpg","x":0,"key":0,"action":"shot","y":0}
+{"utc":"2026-11-28T09:52:16.1213496Z","key":0,"action":"shot","y":0,"shot":"diverge-preview.jpg","x":0}
+{"utc":"2026-11-28T09:52:30.2941023Z","key":0,"x":0.592,"y":0.378,"action":"click","shot":"diverge-selected.jpg"}
+{"shot":"create-preview.jpg","utc":"2026-11-28T09:53:41.9843238Z","key":0,"action":"shot","y":0,"x":0}
+{"utc":"2026-11-28T09:53:57.1214041Z","action":"shot","key":0,"x":0,"y":0,"shot":"create-ready.jpg"}
+{"y":0,"x":0,"key":0,"utc":"2026-11-28T09:54:16.6897631Z","action":"shot","shot":"main-template.jpg"}
+{"y":0,"utc":"2026-11-28T09:54:32.2728963Z","x":0,"shot":"main-preview.jpg","action":"shot","key":0}
+{"key":0,"utc":"2026-11-28T09:55:21.4503456Z","x":0,"y":0,"action":"shot","shot":"test-drive.jpg"}
+{"x":0.45,"action":"click","utc":"2026-11-28T09:55:31.7296344Z","key":0,"y":0.57,"shot":"trial-vehicle.jpg"}
+{"shot":"native-trial.jpg","y":0,"x":0,"action":"key","utc":"2026-11-28T09:55:40.0674777Z","key":79}
+{"y":0,"key":66,"action":"key","shot":"trial-exit.jpg","utc":"2026-11-28T09:56:37.9832552Z","x":0}
+{"key":0,"utc":"2026-11-28T09:56:50.4253900Z","y":0.876,"action":"click","x":0.577,"shot":"trial-back.jpg"}
