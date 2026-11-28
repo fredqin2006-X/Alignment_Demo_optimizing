@@ -11,23 +11,31 @@ type Road = {
   control_points: Point[]; sections: Section[]; links: Link[];
 };
 type Request = Record<string, unknown>;
-type Rule = { applies: { road_class: string[]; design_speed_kmh: number[] }; id: string };
 type Camera = { location: Point; yaw: number; pitch: number; arm_length_m: number; fov: number };
 
 const template = { left: [], right: [1, 2, 3].map(i => ({ id: "L" + i, type: "Driving", width_m: 3.75 })) };
 const driveCount = (xs: CrossSection) => [...xs.left, ...xs.right].filter(l => ["Driving", "Auxiliary", "Ramp"].includes(l.type)).length;
 const segment = (a: Point, b: Point) => Math.hypot(b.x - a.x, b.y - a.y);
-const empty = { violations: [] };
+const writes = new Set(toolEntries.filter(([, tool]) => tool.write).map(([, tool]) => tool.method));
+type Options = {
+  verified: boolean;
+  inLevel: boolean;
+  editorBusy: boolean;
+  rejectMethod?: string;
+  notAppliedMethod?: string;
+};
 
 export class MockGame {
-  readonly capabilities = toolEntries.map(([name]) => name);
+  get capabilities() {
+    return toolEntries.filter(([, tool]) => this.options.verified || !tool.write).map(([name]) => name);
+  }
   private camera: Camera = { location: { x: 0, y: 0, z: 0 }, yaw: 0, pitch: -45, arm_length_m: 100, fov: 75 };
   private roads = new Map<string, Road>();
   private history: { operation: string; roads: Map<string, Road> }[] = [];
   private nextId = 1;
   private nextSave = 1;
 
-  constructor(readonly allowWrite: boolean, readonly screenshot: string, private readonly standards: { rules: Rule[] }) {}
+  constructor(readonly allowWrite: boolean, readonly screenshot: string, private readonly options: Options) {}
 
   private get(id: unknown) {
     const road = this.roads.get(id as string);
@@ -37,11 +45,7 @@ export class MockGame {
   private section(value: unknown): CrossSection {
     if (value === "MOCK_3L") return template;
     if (typeof value !== "object") throw new RpcError("E_NOT_FOUND", "横断面模板不存在");
-    const xs = value as CrossSection;
-    if (!driveCount(xs)) throw new RpcError("E_BAD_PARAMS", "横断面需要至少一条行车道");
-    const ids = [...xs.left, ...xs.right].map(l => l.id);
-    if (new Set(ids).size !== ids.length) throw new RpcError("E_BAD_PARAMS", "车道 ID 重复");
-    return xs;
+    return value as CrossSection;
   }
   private saveUndo(operation: string) { this.history.push({ operation, roads: new Map(this.roads) }); }
   private summary(road: Road) {
@@ -64,64 +68,70 @@ export class MockGame {
     }
     return points.at(-1)!;
   }
-  private create(params: Request, dry: boolean) {
-    const control_points = params.control_points as Point[];
+  private addRoad(control_points: Point[], road_class: string, design_speed_kmh: number, xs: CrossSection, id?: string) {
+    const road_id = id ?? "mock-" + this.nextId++;
     const length_m = control_points.slice(1).reduce((n, p, i) => n + segment(control_points[i], p), 0);
-    if (!Number.isFinite(length_m) || length_m <= 0) throw new RpcError("E_BAD_PARAMS", "道路长度须大于零");
-    const sections = [{ s_start_m: 0, s_end_m: length_m, xs: this.section(params.cross_section) }];
-    if (dry) return { ...empty, sections };
-    this.saveUndo("road_create");
-    const road_id = "mock-" + this.nextId++;
-    this.roads.set(road_id, {
-      road_id, control_points, length_m, sections, links: [],
-      road_class: params.road_class as string, design_speed_kmh: params.design_speed_kmh as number,
-    });
-    return { ...empty, road_id, sections };
+    this.roads.set(road_id, { road_id, road_class, design_speed_kmh, length_m, control_points,
+      sections: [{ s_start_m: 0, s_end_m: length_m, xs }], links: [] });
+    return road_id;
   }
-  private edit(method: string, params: Request, dry: boolean) {
-    const road = this.get(params.road_id);
-    const station = (method === "road.diverge" ? params.s_nose_m : params.s_start_m) as number;
-    const end = (params.s_end_m ?? road.length_m) as number;
-    if (station >= road.length_m || end > road.length_m) throw new RpcError("E_BAD_PARAMS", "里程超出道路");
-    const current = road.sections.find(s => s.s_start_m <= station && station < s.s_end_m)!;
-    const right = [...current.xs.right];
-    const branch = method === "road.diverge";
-    let links: Link[] = [];
-    if (branch) {
-      const count = right.filter(l => ["Driving", "Auxiliary"].includes(l.type)).length;
-      if (count !== params.n_before || count !== (params.n_main_after as number) + (params.n_ramp as number)) {
-        throw new RpcError("E_BAD_PARAMS", "模拟分流车道数与原路不匹配");
-      }
-      const removed = right.splice(-(params.n_ramp as number));
-      links = removed.map((l, i) => ({ from_lane: l.id, to_lane: "R" + (i + 1) }));
+
+  private write(method: string, p: Request) {
+    if (!this.options.verified) throw new RpcError("E_VERSION_MISMATCH", "模拟构建未适配写入");
+    if (!this.allowWrite) throw new RpcError("E_WRITE_DISABLED", "道路写入未开启");
+    if (!this.options.inLevel || this.options.editorBusy) throw new RpcError("E_GAME_STATE", "关卡或编辑器未就绪");
+    if (p.road_id !== undefined) this.get(p.road_id);
+    if (p.extend_road_id !== undefined) this.get(p.extend_road_id);
+    if (method === "road.create") this.section(p.cross_section);
+    if (method === "edit.undo" && !this.history.length) throw new RpcError("E_NOT_FOUND", "没有可撤销的操作");
+    if (p.dry_run === true) return { dry_run: true, ready: true };
+    if (method === this.options.rejectMethod) {
+      const message = "  道路“出口”无法连接。\n请重新选择位置！  ";
+      const messages = [
+        { source: "tips_warning", message: "请选择连接点", type: 1, time: 1 },
+        { source: "message_box", message, title: "道路编辑", ok_cancel: false, time: 2 },
+      ];
+      throw new RpcError("E_GAME_REJECTED", message, { ...messages[1], messages });
     }
-    const xs = { ...current.xs, right };
-    const sections = [
-      ...road.sections.filter(s => s.s_start_m < station).map(s => ({ ...s, s_end_m: Math.min(s.s_end_m, station) })),
-      { s_start_m: station, s_end_m: end, xs },
-      ...road.sections.filter(s => s.s_end_m > end).map(s => ({ ...s, s_start_m: Math.max(s.s_start_m, end) })),
-    ];
-    if (dry) return { ...empty, sections, links };
-    this.saveUndo(method.replace(".", "_"));
-    this.roads.set(road.road_id, { ...road, sections, links });
-    if (!branch) return { ...empty, sections, links, road_id: road.road_id };
-    const rampPoints = params.ramp_control_points as Point[];
-    const rampLength = rampPoints.slice(1).reduce((n, p, i) => n + segment(rampPoints[i], p), 0);
-    const ramp_road_id = "mock-" + this.nextId++;
-    const ramp_sections = [{
-      s_start_m: 0, s_end_m: rampLength,
-      xs: { left: [], right: links.map(l => ({ id: l.to_lane, type: "Ramp", width_m: current.xs.right.find(x => x.id === l.from_lane)!.width_m })) },
-    }];
-    this.roads.set(ramp_road_id, { ...road, road_id: ramp_road_id, control_points: rampPoints, length_m: rampLength, sections: ramp_sections, links: [] });
-    return { ...empty, sections, ramp_sections, links, main_road_id: road.road_id, ramp_road_id };
+    if (method === this.options.notAppliedMethod) {
+      const roads = [...this.roads.keys()];
+      throw new RpcError("E_NOT_APPLIED", "游戏未执行该操作，也没有给出提示", { before: { roads }, after: { roads } });
+    }
+    switch (method) {
+      case "road.create": {
+        const parent = p.extend_road_id === undefined ? undefined : this.get(p.extend_road_id);
+        const points = p.control_points as Point[];
+        this.saveUndo("road_create");
+        const road_id = this.addRoad(parent ? [...parent.control_points, ...points.slice(1)] : points,
+          p.road_class as string, p.design_speed_kmh as number, this.section(p.cross_section), parent?.road_id);
+        return { road_id, game_messages: [] };
+      }
+      case "road.diverge": {
+        const main = this.get(p.road_id);
+        this.saveUndo("road_diverge");
+        const ramp_road_id = this.addRoad(p.ramp_control_points as Point[], main.road_class, p.ramp_design_speed_kmh as number, template);
+        return { main_road_id: main.road_id, ramp_road_id, native_station_m: p.s_nose_m, game_messages: [] };
+      }
+      case "road.delete":
+        this.saveUndo("road_delete");
+        this.roads.delete(p.road_id as string);
+        return { ok: true, game_messages: [] };
+      case "edit.undo": {
+        const previous = this.history.pop()!;
+        this.roads = previous.roads;
+        return { operation: previous.operation, game_messages: [] };
+      }
+      case "game.save": return { name: p.name ?? "Mock_Save_" + this.nextSave++, game_messages: [] };
+      default: throw new RpcError("E_BAD_PARAMS", "未知写入方法");
+    }
   }
 
   dispatch(method: string, p: Request): unknown {
-    const dry = p.dry_run === true;
+    if (writes.has(method)) return this.write(method, p);
     const cam = this.camera;
     switch (method) {
       case "game.status":
-        return { game_build: gameBuild, mode: "mock", level: "mock-level", coordinate_system: "UE_LEFT_HANDED_Z_UP_METERS", capabilities: this.capabilities, allow_write: this.allowWrite };
+        return { game_build: gameBuild, mode: "mock", level: this.options.inLevel ? "mock-level" : "", executable_verified: this.options.verified, coordinate_system: "UE_LEFT_HANDED_Z_UP_METERS", capabilities: this.capabilities, allow_write: this.allowWrite };
       case "camera.set": this.camera = { ...cam, ...p }; return this.camera;
       case "camera.get": return cam;
       case "camera.move": {
@@ -147,27 +157,9 @@ export class MockGame {
         const r = this.get(p.road_id);
         return { ...this.summary(r), sections: r.sections, control_points: r.control_points, links: r.links, width_polys: [] };
       }
-      case "standards.get":
-        return { rules: this.standards.rules.filter(rule => rule.applies.road_class.includes(p.road_class as string) && rule.applies.design_speed_kmh.includes(p.design_speed_kmh as number)) };
       case "cross_section.templates": return { templates: [{ key: "MOCK_3L", lanes: template.right, total_width_m: template.right.reduce((n, l) => n + l.width_m, 0) }] };
       case "terrain.sample": return { points: (p.points as Point[]).map(p => ({ ...p, z: 0 })) };
       case "traffic.verify": (p.road_ids as string[] | undefined)?.forEach(id => this.get(id)); return { broken_lanes: 0, lane_link_gaps: 0, stuck_vehicles: 0 };
-      case "road.validate":
-        if (p.operation === "road_create") return this.create(p, true);
-        return this.edit("road.diverge", p, true);
-      case "road.create": return this.create(p, dry);
-      case "road.diverge": return this.edit(method, p, dry);
-      case "road.delete":
-        this.get(p.road_id);
-        if (!dry) { this.saveUndo("road_delete"); this.roads.delete(p.road_id as string); }
-        return { ok: true, dry_run: dry };
-      case "edit.undo": {
-        const previous = this.history.at(-1);
-        if (!previous) throw new RpcError("E_NOT_FOUND", "没有可撤销的桥接操作");
-        if (!dry) { this.history.pop(); this.roads = previous.roads; }
-        return { operation: previous.operation, dry_run: dry };
-      }
-      case "game.save": return { name: p.name ?? "Mock_Save_" + (dry ? this.nextSave : this.nextSave++), dry_run: dry };
       default: throw new RpcError("E_BAD_PARAMS", "未知方法");
     }
   }

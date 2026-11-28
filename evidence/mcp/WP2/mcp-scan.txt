@@ -1,0 +1,2 @@
+git grep -n -E 'E_STANDARD_VIOLATION|cn-road-standards|Standards|violations|GRADE-MAX|LB-DIV|plan_diverge|standards_get|road_validate' -- src/mcp-server docs/PROTOCOL.md docs/protocol-schemas.json src/bridge/README.md README.md
+Exit 1 (zero matches).

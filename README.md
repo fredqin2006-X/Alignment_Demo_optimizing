@@ -1,13 +1,21 @@
-# ALIGNMENT Demo 道路优化
+# ALIGNMENT Demo 游戏 MCP 接入
 
-项目通过独立 UE4SS 扩展和本机 MCP 桥接访问游戏，规范数据与 C++ 道路规划库可以独立验证。
+AI 客户端通过本机 MCP 服务和可卸载的 UE4SS 桥接读取游戏状态、操作镜头并调用游戏原生道路编辑。道路与横断面由游戏判定，MCP 将游戏拒绝的提示原文交给调用方。当前工具及可用条件见[接口协议](docs/PROTOCOL.md)。
 
-- [开发与验收报告](docs/DEVELOPMENT-REPORT-phase1.md)
-- [安装、构建与 MCP 配置](docs/USER-GUIDE.md)
-- [接口协议](docs/PROTOCOL.md)
-- [规范出处](standards/SOURCES.md)
-- [运行时探针](probe/REPORT.md)
+## 离线验证
 
-已在隔离游戏中验证 MCP 自动建路、指定直线纵坡、同等级直路接续、右侧单车道出口、独立道路删除和近期操作撤销。实测出口保留主线三条车道，外侧车道可进入匝道。原设计的同鼻端 `3→2+1` 在第一阶段仅做规划与规范检查。复跑方法与截图见报告。
+在仓库根目录运行以下命令。测试使用独立模拟管道，覆盖 18 个 MCP 工具及写入前提、错误透传和断线重连。
 
-2026-11-28 起，游戏已有原生横断面系统，项目转为 MCP 接入（见 [Agents.md](Agents.md)）。第一阶段的全长换模板、连接段渐变和按里程减道已从代码中移除，报告中的相应记录仅作历史保留。
+```powershell
+Push-Location src/mcp-server
+npm ci
+npm run build
+npm test
+Pop-Location
+```
+
+新版 Steam 构建的原生横断面接口和道路写入能力按游戏 EXE 的 SHA-256 逐项复验。游戏内测试使用新建存档。进度和验收条件见[开发计划](docs/MCP-PLAN.md)。
+
+- [桥接组件](src/bridge/README.md)
+- [协议 JSON Schema](docs/protocol-schemas.json)
+- [第一阶段验收报告](docs/DEVELOPMENT-REPORT-phase1.md)和[旧构建使用手册](docs/USER-GUIDE.md)记录旧版环境与存档。

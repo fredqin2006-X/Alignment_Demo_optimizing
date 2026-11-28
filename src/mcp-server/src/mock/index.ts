@@ -1,5 +1,5 @@
 import { createServer, type Socket } from "node:net";
-import { mkdtempSync, writeFileSync, readFileSync } from "node:fs";
+import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve, join } from "node:path";
 import { LineReader, RpcError, pipeName, line, gameBuild } from "../rpc.js";
@@ -13,7 +13,13 @@ const screenshot = join(screenshotRoot, "alignment-mock.png");
 writeFileSync(screenshot, Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0WQAAAAASUVORK5CYII=", "base64"));
 const game = new MockGame(
   process.argv.includes("--allow-write"), screenshot,
-  JSON.parse(readFileSync(new URL("../../../../standards/cn-road-standards.json", import.meta.url), "utf8")),
+  {
+    verified: !process.argv.includes("--unverified-build"),
+    inLevel: !process.argv.includes("--outside-level"),
+    editorBusy: process.argv.includes("--editor-busy"),
+    rejectMethod: process.env.ALIGNMENT_MOCK_REJECT_METHOD,
+    notAppliedMethod: process.env.ALIGNMENT_MOCK_NOT_APPLIED_METHOD,
+  },
 );
 let client: Socket | undefined;
 const server = createServer(socket => {
@@ -44,7 +50,6 @@ const server = createServer(socket => {
           const input = spec.input.safeParse(params ?? {});
           if (!input.success) throw new RpcError("E_BAD_PARAMS", "方法参数无效", input.error.issues);
           const args = input.data as Record<string, unknown>;
-          if (spec.write && !game.allowWrite && args.dry_run !== true) throw new RpcError("E_WRITE_DISABLED", "道路写入未开启");
           const result = spec.output.parse(game.dispatch(method, args));
           socket.write(line({ ...reply, result }));
         } catch (error) {
