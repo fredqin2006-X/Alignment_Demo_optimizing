@@ -2719,7 +2719,10 @@ function M.advance(state, api)
             not_applied(pre, post)
         end
         if not hit.bFirst_Click or hit.bCreateRamp ~= state.branch then
-            fail("E_GAME_STATE", "原生工具未按请求吸附起点")
+            fail("E_GAME_STATE", "原生工具未按请求吸附起点", {
+                first_click = hit.bFirst_Click == true, create_ramp = hit.bCreateRamp == true,
+                expected_ramp = state.branch, edit_road_id = builder:GetEditRoadId(),
+                operation_mode = builder:GetOperateType()})
         end
     end
     local edited = builder:GetEditRoadId()
