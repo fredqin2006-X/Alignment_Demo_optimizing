@@ -68,6 +68,15 @@ passed.RunState, passed.EndReason, passed.Evaluation.DesignAcceptance, passed.bR
 state = passed
 assert(denied("E_TIMEOUT", "get").data.snapshot.Evaluation.DesignAcceptance == 1)
 state = running
+-- Observing another vehicle must not reset the original scoped token or its deadline.
+local original_address = car.GetAddress
+car.GetAddress = function() return 85 end
+component.GetAddress = function() return 86 end
+local other = query("get")
+assert(other.run_id ~= current.run_id)
+car.GetAddress = original_address
+component.GetAddress = function() return 51 end
+assert(denied("E_TIMEOUT", "get").data.run_id == current.run_id)
 local stop = query("abort", current.run_id)
 assert(aborts == 1 and stop.snapshot.EndReason == 7 and stop.verdict == "not_evaluated")
 denied("E_GAME_STATE", "abort", current.run_id)
@@ -90,6 +99,19 @@ component.GetEvaluation = function() return state.Evaluation end
 state = json.decode(json.encode(passed))
 state.RunId, state.EndReason = 4, 3
 assert(denied("E_TIMEOUT", "get").data.verdict == "not_evaluated")
+
+state.EndReason = 1
+assert(denied("E_TIMEOUT", "get").data.snapshot.Evaluation.DesignAcceptance == 1)
+
+-- A native mutation followed by a read failure preserves its returned raw snapshot.
+local snapshot_reader, start_native = component.GetSnapshot, component.StartNearbyOdValidationTrial
+component.StartNearbyOdValidationTrial = function()
+    component.GetSnapshot = function() error("readback failed") end
+    return running
+end
+local lost = denied("E_GAME_STATE", "start")
+assert(lost.data.native_return.RunId == running.RunId and lost.data.snapshot_error:find("readback failed", 1, true))
+component.GetSnapshot, component.StartNearbyOdValidationTrial = snapshot_reader, start_native
 
 -- Game-thread sampler observes completion between public queries and the return to building.
 state = json.decode(json.encode(running))
