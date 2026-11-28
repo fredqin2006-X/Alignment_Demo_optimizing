@@ -177,9 +177,11 @@ local function request_directory()
     local cmd = system:GetCommandLine()
     if type(cmd) ~= "string" then cmd = cmd:ToString() end
     cmd = " " .. cmd:lower():gsub("\\", "/")
+    local _, count = cmd:gsub('%s%-userdir=', '')
+    if count ~= 1 then return end
     local dir = cmd:match('%s%-userdir="([^"]+)"') or cmd:match('%s%-userdir=([^%s"]+)')
     local id = dir and dir:match("^e:/codex%-bulid/alignment_demo_optimizing/build/test%-user%-([%x%-]+)$")
-    if id and #id == 36 and id:match("^%x+%-%x+%-%x+%-%x+%-%x+$") then return dir end
+    if id and id:match("^%x%x%x%x%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%x%x%x%x%x%x%x%x$") then return dir end
 end
 
 local function vehicle_component(world)
@@ -214,13 +216,11 @@ return function(emit)
         emit("exercise_start_before", {world = world, vehicle = vehicle, component = component, GetSnapshot = prior})
         -- Native O is performed by the operator. Its input callbacks need not be reflected.
         -- Consume the attempt before the UFunction, even if a later read fails.
-        if dir then
-            local marker = assert(io.open(dir .. "/wp1-F7.started", "a+b"))
-            local size = marker:seek("end")
-            if size ~= 0 then marker:close(); error("script start already marked in this test directory") end
-            assert(marker:write(tostring(prior.RunId)))
-            assert(marker:close())
-        end
+        local marker = assert(io.open(dir .. "/wp1-F7.started", "a+b"))
+        local size = marker:seek("end")
+        if size ~= 0 then marker:close(); error("script start already marked in this test directory") end
+        assert(marker:write(tostring(prior.RunId)))
+        assert(marker:close())
         attempted = true
         local started = snapshot(c:StartNearbyOdValidationTrial())
         emit("exercise_start_return", {component = component, ReturnValue = started})
@@ -264,16 +264,14 @@ return function(emit)
         end)
         if ok then bound[#bound + 1] = key else emit("exercise_bind_error", {key = key, error = tostring(err)}) end
     end
-    if dir then
-        LoopInGameThreadWithDelay(250, function()
-            for _, key in ipairs(keys) do
-                if os.remove(dir .. "/wp1-" .. key .. ".request") then
-                    dispatch(key)
-                    break
-                end
+    LoopInGameThreadWithDelay(250, function()
+        for _, key in ipairs(keys) do
+            if os.remove(dir .. "/wp1-" .. key .. ".request") then
+                dispatch(key)
+                break
             end
-            return false
-        end)
-    end
-    emit("exercise_ready", {keys = bound, request_directory = dir, file_requests = dir ~= nil})
+        end
+        return false
+    end)
+    emit("exercise_ready", {keys = bound, request_directory = dir, file_requests = true})
 end

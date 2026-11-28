@@ -30,6 +30,9 @@ if (Test-Path -LiteralPath $marker -PathType Leaf) {
         !(Test-Path -LiteralPath (Join-Path $hostDir 'Mods/AlignmentBridge/alignment_native.dll') -PathType Leaf)) {
         throw 'Incomplete install. Uninstall the existing package first.'
     }
+    if ($Phase3Probe -and !(Test-Path -LiteralPath (Join-Path $hostDir 'Mods/Phase3Probe/scripts/main.lua') -PathType Leaf)) {
+        throw 'The current installation has no Phase 3 probe. Uninstall it before starting a probe session.'
+    }
     Write-Output 'AlignmentBridge already installed.'
     exit 0
 }

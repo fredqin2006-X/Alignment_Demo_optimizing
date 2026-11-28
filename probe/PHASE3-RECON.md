@@ -25,3 +25,5 @@
 通过安装器的 `-Phase3Probe` 启用被动探针；定向试验另需在启动隔离游戏前设置 `WP1_EXERCISE=1`。测试使用 PID 绑定的单连接中继。`phase3-roads.mjs` 接受由 dev-env 创建的隔离目录、游戏 PID、中继名以及 `corpus` 或 `exercise`，路网操作沿用当前公开 MCP。两轮仍使用二阶段桥接的自动备份行为，共产生六份和四份手动档，文件名与 SHA-256 已登记。[场景脚本](phase3-roads.mjs) · [首轮存档](../evidence/mcp3/WP1/test-user-f5c142e8-026d-4d70-83f8-639bc3ad45df/archives.csv) · [次轮存档与原始观测哈希](../evidence/mcp3/WP1/test-user-2ffdfeb8-b336-42f6-a23f-bc7a7f970f13/sources.json)
 
 次轮事件文件保留所有非评估事件，每个世界与道路实例的连续相同评估取首条；`source_line` 为原始 JSONL 物理行号。两轮卸载后游戏文件清单均为 `CHANGED 0 MISSING 0 ADDED 0`。[首次卸载](../evidence/mcp3/WP1/first-clean.txt) · [第二次卸载](../evidence/mcp3/WP1/clean.txt)
+
+取证后收紧了定向试验的启动条件。当前驱动仅在命令行有且仅有一个 `-UserDir`、且目录匹配本机项目下的 `build/test-user-<GUID>` 时注册 F6–F9 和文件请求。离线夹具覆盖了引号、Windows 路径、重复参数、错误 GUID 和非隔离目录。另已验证已有桥接但缺少探针时，显式请求探针会报错。次轮实际加载的脚本哈希见[取证文件清单](../evidence/mcp3/WP1/test-user-2ffdfeb8-b336-42f6-a23f-bc7a7f970f13/sources.json)。
