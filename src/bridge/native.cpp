@@ -197,6 +197,31 @@ json game_request(const std::string& method, const json& params, bool edit = fal
 
 json point_payload(roadkit::Vec3 p) { return {{"x", p.x}, {"y", p.y}, {"z", p.z}}; }
 json native_edit(const std::string& method, const json& params) {
+    if (method == "cross_section.apply") {
+        if (!params.contains("road_id") || !params.at("road_id").is_string() ||
+            !params.contains("template_key") || !params.at("template_key").is_string() ||
+            (params.contains("dry_run") && !params.at("dry_run").is_boolean()) ||
+            params.size() != (params.contains("dry_run") ? 3u : 2u))
+            return {{"error", error("E_BAD_PARAMS", "需要道路编号、模板键及可选的 dry_run")}};
+        const bool dry = params.value("dry_run", false);
+        auto reply = game_request(method, params, !dry);
+        if (dry || reply.contains("error")) return reply;
+        auto& receipt = reply.at("result");
+        try {
+            auto detail = read_road(receipt.at("road")).detail();
+            for (const auto* view : {&detail, &receipt.at("cross_section")}) {
+                if (view->at("road_id") != params.at("road_id") || view->at("template_key") != params.at("template_key"))
+                    throw std::runtime_error("横断面读回与请求目标不符");
+            }
+            receipt["road"] = std::move(detail);
+        } catch (const std::exception& ex) {
+            json data = receipt.value("data", json::object());
+            data.update({{"road_id", params.at("road_id")}, {"backup", receipt.at("backup")},
+                {"messages", receipt.at("game_messages")}, {"cross_section", receipt.at("cross_section")}});
+            return {{"error", {{"code", "E_GAME_STATE"}, {"message", ex.what()}, {"data", std::move(data)}}}};
+        }
+        return reply;
+    }
     if (method == "cross_section.select") {
         if (!params.contains("template_key") || !params.at("template_key").is_string() ||
             (params.contains("dry_run") && !params.at("dry_run").is_boolean()) ||

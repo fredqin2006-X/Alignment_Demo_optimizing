@@ -7,6 +7,7 @@ type CrossSection = { left: Lane[]; right: Lane[] };
 type Section = { s_start_m: number; s_end_m: number; xs: CrossSection };
 type Link = { from_lane: string; to_lane: string };
 type Road = {
+  parent?: string;
   template_key: string;
   road_id: string; road_class: string; design_speed_kmh: number; length_m: number;
   control_points: Point[]; sections: Section[]; links: Link[];
@@ -21,7 +22,9 @@ const mockTemplate = {
   Price: 0, Unit: "米", Description: "测试模板", IsBridgeSep: false, BridgeConfig: "",
   LeftGuardrailIndex: -1, RightGuardrailIndex: -1, CenterGuardrailIndex: -1, BridgeElementKey: "", IsHideUI: false,
 };
-const mockTemplates = [mockTemplate, { ...mockTemplate, TypeCode: "", IsHideUI: true, SectionExpr: "" }]
+const narrow = { left: [], right: template.right.slice(0, 2) };
+const mockTemplates = [mockTemplate,
+  { ...mockTemplate, TemplateName: "模拟双车道", TypeCode: "MOCK_2L", TotalWidth: 7.5, RightWidth: 7.5, SectionExpr: "(T3.75*2)" }, { ...mockTemplate, TypeCode: "", IsHideUI: true, SectionExpr: "" }]
   .map(row => ({ ...row, key: row.TypeCode, native_class: row.RoadClass, design_speed_kmh: row.DesignSpeed,
     total_width_m: row.TotalWidth, section_expr: row.SectionExpr }));
 const mockLaneTypes: Record<string, number> = { Driving: 1, HardShoulder: 2, SoftShoulder: 3, Median: 9, Curb: 10, Ramp: 11 };
@@ -76,6 +79,7 @@ export class MockGame {
     return road;
   }
   private section(value: unknown): CrossSection {
+    if (value === "MOCK_2L") return narrow;
     if (value === "MOCK_3L") return template;
     if (typeof value !== "object") throw new RpcError("E_NOT_FOUND", "横断面模板不存在");
     return value as CrossSection;
@@ -104,7 +108,7 @@ export class MockGame {
   private addRoad(control_points: Point[], road_class: string, design_speed_kmh: number, xs: CrossSection, id?: string) {
     const road_id = id ?? "mock-" + this.nextId++;
     const length_m = control_points.slice(1).reduce((n, p, i) => n + segment(control_points[i], p), 0);
-    this.roads.set(road_id, { road_id, road_class, design_speed_kmh, length_m, control_points, template_key: xs === template ? mockTemplate.TypeCode : "",
+    this.roads.set(road_id, { road_id, road_class, design_speed_kmh, length_m, control_points, template_key: xs === template ? mockTemplate.TypeCode : xs === narrow ? "MOCK_2L" : "",
       sections: [{ s_start_m: 0, s_end_m: length_m, xs }], links: [] });
     return road_id;
   }
@@ -118,7 +122,7 @@ export class MockGame {
     if (p.road_id !== undefined) this.get(p.road_id);
     if (p.extend_road_id !== undefined) this.get(p.extend_road_id);
     if (method === "road.create") this.section(p.cross_section);
-    if (method === "cross_section.select" && !mockTemplates.some(row => row.key === p.template_key)) {
+    if ((method === "cross_section.select" || method === "cross_section.apply") && !mockTemplates.some(row => row.key === p.template_key)) {
       throw new RpcError("E_NOT_FOUND", "未找到请求的原生横断面模板");
     }
     if (method === "edit.undo" && !this.history.length) throw new RpcError("E_NOT_FOUND", "没有可撤销的操作");
@@ -141,6 +145,20 @@ export class MockGame {
         this.selectedKey = p.template_key as string;
         return { selected_key: this.selectedKey, previous_key, backup: "Mock_Backup_" + this.nextBackup++, game_messages: [] };
       }
+      case "cross_section.apply": {
+        const road = this.get(p.road_id);
+        const previous_key = road.template_key, template_key = p.template_key as string;
+        const backup = "Mock_Backup_" + this.nextBackup++;
+        if (previous_key !== template_key) {
+          if (road.parent || [...this.roads.values()].some(r => r.parent === road.road_id))
+            throw new RpcError("E_GAME_STATE", "确认已取消，无法证明变更仅影响目标道路", { backup });
+          const xs = this.section(template_key);
+          this.roads.set(road.road_id, { ...road, template_key, sections: road.sections.map(s => ({ ...s, xs })) });
+          this.history = [];
+        }
+        return { road_id: road.road_id, template_key, previous_key, backup, game_messages: [],
+          road: this.dispatch("road.get", p), cross_section: this.dispatch("cross_section.get", p) };
+      }
       case "road.create": {
         const parent = p.extend_road_id === undefined ? undefined : this.get(p.extend_road_id);
         const points = p.control_points as Point[];
@@ -153,6 +171,7 @@ export class MockGame {
         const main = this.get(p.road_id);
         this.saveUndo("road_diverge");
         const ramp_road_id = this.addRoad(p.ramp_control_points as Point[], main.road_class, p.ramp_design_speed_kmh as number, template);
+        this.get(ramp_road_id).parent = main.road_id;
         return { main_road_id: main.road_id, ramp_road_id, native_station_m: p.s_nose_m, game_messages: [] };
       }
       case "road.delete":
@@ -207,7 +226,7 @@ export class MockGame {
       }
       case "road.get": {
         const r = this.get(p.road_id);
-        return { ...this.summary(r), sections: r.sections, control_points: r.control_points, links: r.links, width_polys: [] };
+        return { ...this.summary(r), ...(r.template_key && { template_key: r.template_key }), sections: r.sections, control_points: r.control_points, links: r.links, width_polys: [] };
       }
       case "cross_section.templates": return { templates: mockTemplates };
       case "cross_section.get": {

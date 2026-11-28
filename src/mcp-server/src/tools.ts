@@ -64,6 +64,13 @@ const summary = z.strictObject({
 });
 const link = z.strictObject({ from_lane: id, to_lane: id });
 const width = z.strictObject({ lane_id: id, s0_m: nonnegative, a: num, b: num, c: num, d: num });
+const roadDetail = summary.extend({
+  control_points: points, sections: z.array(section), width_polys: z.array(width), links: z.array(link),
+  link_coverage: z.enum(["lane_section_successors", "editor_geometry"]).optional(),
+  template_key: id.optional(),
+  ramp_connections: z.array(z.strictObject({ ramp_road_id: id, native_station_m: nonnegative })).optional(),
+});
+const actorSection = road.extend({ template_key: z.string(), lanes: z.array(actorLane) });
 const ready = z.strictObject({ dry_run: z.literal(true), ready: z.literal(true) });
 const gameMessages = z.array(z.looseObject({ source: z.string(), message: z.string() })).optional();
 const receipt = z.strictObject({
@@ -113,21 +120,22 @@ export const tools = {
     width: z.int().min(1).max(8192).optional(), height: z.int().min(1).max(8192).optional(), hide_ui: z.boolean().optional(),
   }), z.strictObject({ path: z.string().min(1) })),
   road_list: define("road.list", "列出道路摘要", z.strictObject({ bbox: bbox.optional(), limit: z.int().min(1).max(1000).optional() }), z.strictObject({ roads: z.array(summary) })),
-  road_get: define("road.get", "读取道路、车道段和连接", road, summary.extend({
-    control_points: points, sections: z.array(section), width_polys: z.array(width), links: z.array(link),
-    link_coverage: z.enum(["lane_section_successors", "editor_geometry"]).optional(),
-    template_key: id.optional(),
-    ramp_connections: z.array(z.strictObject({ ramp_road_id: id, native_station_m: nonnegative })).optional(),
-  })),
+  road_get: define("road.get", "读取道路、车道段和连接", road, roadDetail),
   cross_section_templates: define("cross_section.templates", "列出原生横断面模板", noop, z.strictObject({
     templates: z.array(templateRow),
   })),
   cross_section_get: define("cross_section.get", "读取当前关卡道路对象的横断面模板键和原生车道参数", road,
-    road.extend({ template_key: z.string(), lanes: z.array(actorLane) })),
+    actorSection),
   cross_section_select: define("cross_section.select", "选择后续新建道路使用的活动模板", z.strictObject({
     template_key: z.string(), dry_run,
   }), z.union([ready, receipt.extend({
     selected_key: z.string(), previous_key: z.string(), backup: id, game_messages: gameMessages.unwrap(),
+  })]), true),
+  cross_section_apply: define("cross_section.apply", "在原生编辑器校验整路模板，仅确认可独立变更的已建道路", road.extend({
+    template_key: id, dry_run,
+  }), z.union([ready, receipt.extend({
+    road_id: id, template_key: id, previous_key: z.string(), backup: id, road: roadDetail,
+    cross_section: actorSection, game_messages: gameMessages.unwrap(),
   })]), true),
   terrain_sample: define("terrain.sample", "读取地表高程", z.strictObject({ points: z.array(point2).min(1).max(4096) }), z.strictObject({ points: z.array(point) })),
   traffic_verify: define("traffic.verify", "检查原生车道段与运行时交通", z.strictObject({

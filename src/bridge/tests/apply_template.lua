@@ -1,0 +1,141 @@
+-- Drive the production save/apply/readback state machine and WP4 widget capture.
+local lib = assert(arg[1])
+local ui = dofile(lib .. "/../tests/widget_fixture.lua")
+local function str(s) return {ToString = function() return s end} end
+local function array(rows)
+    rows = rows or {}
+    function rows:ForEach(fn)
+        for i, v in ipairs(self) do if fn(i, {get = function() return v end}) then break end end
+    end
+    return rows
+end
+local function trial(case)
+    local edit = dofile(lib .. "/road_edit.lua")
+    local clock, calls, saves, pushes, confirmations = 0, 0, 0, 0, 0
+    local world, map = ui.widget(), "/Game/Maps/Levels/MapLevel05"
+    local function obj(fields)
+        fields.GetWorld = function() return world end
+        fields.GetFullName = function() return map .. ".fixture" end
+        return ui.widget(fields)
+    end
+    local pawn = obj({IsLocallyControlled = function() return true end})
+    local level = obj({GetOuter = function() return world end, IsCanSave = function() return true end,
+        GetGameLevel = function() return 5 end})
+    local slot = obj({bValid = false, FilePath = str("file"), ArchiveName = str("backup")})
+    local archive = obj({m_TipsWidget = ui.tips(), GetGameArchive = function() return slot end,
+        SaveGameArchive = function() saves = saves + 1; slot.bValid = true; return true end})
+    local function road(id)
+        local geometry = {Type = 1, BS = 0, ES = 200, BP = {Pos = {X = 0, Y = 0}}, EP = {Pos = {X = 200, Y = 0}}, DK = 0, DK2 = 0}
+        return {RoadId = id, CrossSectionKey = str("A"), Geometries = array({geometry}),
+            PrimaryData = {RampOut_RoadId = -1, RampIn_RoadId = -1},
+            AlignmentIntent = {ExitDock = {bEnabled = false}, EntryDock = {bEnabled = false}},
+            KnotSpans = array(), SelfOverlaps = array(), Elevations = {ControlPoints = array(), Curves = array()}}
+    end
+    local function actor(id)
+        return obj({m_RightRoadID = id, m_LeftRoadID = -1, m_PredecessorRoadIds = -1, m_SuccessorRoadIds = -1,
+            m_CrossSectionKey = str("A"), m_eRoadCustomType = 0,
+            m_CrossSectionLaneParam = array({{LaneId = -1, LaneType = 1, LaneWidth = 3, LaneHeight = 0,
+                GuardrailParam = {}, LaneMarkParam = {}, GreenBeltParam = {Key = str("")}}})})
+    end
+    local target, other = road(0), road(1)
+    local a, outside = actor(0), actor(1)
+    local core = {EditRoadId = -1, EditGeoIndex = -1, Map_Road = array({target, other})}
+    for manager, fields in pairs({
+        OverlapManager = {"Map_Overlaps", "Map_Passing"}, JunctionManager = {"Map_Junctions", "Map_RoadPassing",
+            "Map_Junction_WaitUpdate", "WaitRemoveJunctions"}, RampManager = {"Map_Ramps", "WaitUpdate"},
+        SeparateManager = {"Map_Separates", "WaitUpdate"}, ConnectRoadManager = {"Map_ConnectRoads"},
+        ForbidAreaManager = {"Map_Passing", "Map_ForbidArea"},
+    }) do
+        core[manager] = {}
+        for _, field in ipairs(fields) do core[manager][field] = array() end
+    end
+    if case == "connected" or case == "refused" then target.PrimaryData.RampOut_RoadId = 1 end
+    if case == "selected" then core.EditRoadId, core.EditGeoIndex = 0, 0 end
+    local pending, box
+    local hooks = {}
+    local b = obj({m_Core = core, m_CreateParams = {bFirst_Click = true}, GetOperateType = function() return 1 end,
+        GetEditRoadId = function() return core.EditRoadId end, GetEditGeoIndex = function() return core.EditGeoIndex end,
+        IsDragging = function() return false end, HasRoad = function(_, id) return id == 0 or id == 1 end,
+        GetCrossSectionKey = function(_, id) return (id == 0 and target or other).CrossSectionKey end,
+        GetRoadsNeedSync = function(_, id, out)
+            if pending and id == 0 then out[1] = {get = function() return {X = case == "outside_sync" and 1 or 0, Y = 1} end} end
+        end,
+        IsCanPushRoads = function() return true end,
+        SubmitDualRoads = function(_, flags)
+            assert(#flags == 1 and flags[1].X == 0 and core.EditRoadId == 0)
+            pushes, pending = pushes + 1, false
+            a.m_CrossSectionKey = target.CrossSectionKey
+        end,
+        OnCrossSectionKeyChanged = function(_, key)
+            assert(slot.bValid and core.EditRoadId == 0 and core.EditGeoIndex == 0 and key == "B")
+            calls = calls + 1
+            if case == "silent" then return end
+            if case == "refused" then
+                local msg = "匝道不能单向切换双向"
+                archive.m_TipsWidget.CanvasPanel.items = {ui.widget({Text_Info = ui.label(msg)})}
+                local h = hooks["/Script/DSGame.DSTools:ShowTip"]
+                if h then h(nil, msg, 1) end
+                return
+            end
+            box = ui.box("切换横断面", "是否切换横断面", true)
+            box.attached, archive.m_MessageBoxWidget = true, box
+            if case == "retarget" then core.EditRoadId = 1 end
+            box.OnUserConfirmed = function(_, yes)
+                if yes then
+                    assert(case ~= "retarget" and case ~= "connected" and core.EditRoadId == 0)
+                    confirmations = confirmations + 1
+                    target.CrossSectionKey = str(key)
+                    pending = true
+                end
+            end
+        end})
+    function FindAllOf(name)
+        return ({RoadBuildingActor = {b}, DSGameLevelSubsystem = {level}, DualRoadGeom = {a, outside},
+            DSMessageWidget = box and {box} or {}})[name] or {}
+    end
+    local resources = obj({GetCrossSections = function() return {{TypeCode = str("B")}} end})
+    function FindFirstOf(name) return ({DSGameInstanceSubsystem = archive, ResourceManage = resources})[name] end
+    local function now() return clock end
+    local messages = dofile(lib .. "/game_messages.lua")(function(path, pre, post) hooks[path] = post or pre end,
+        now, function() return true end, 4096)
+    local api = {clock = now, current_pawn = function() return pawn end, level_supported = function() return true end,
+        scoped_operation = messages.scoped_operation, capture_road = function(rec)
+            return {road_id = tostring(rec.m_RightRoadID), template_key = rec.m_CrossSectionKey:ToString()}
+        end}
+    local job = {method = "cross_section.apply", params = {road_id = "0", template_key = "B", dry_run = case == "dry"}}
+    messages.begin(1, job.method, "0")
+    local state = edit.begin(job, pawn, api)
+    if case == "dry" then assert(state.ready and calls == 0 and saves == 0 and core.EditRoadId == -1); return end
+    local ok, receipt
+    for _ = 1, 40 do
+        clock = clock + 200
+        ok, receipt = pcall(edit.advance, state, api)
+        if not ok or receipt then break end
+        if case == "backup_busy" and state.phase == "editor" then pending = true end
+    end
+    edit.complete(state, ok, receipt)
+    local reply = messages.finish(1, ok, receipt)
+    assert(saves == 1 and outside.m_CrossSectionKey:ToString() == "A" and other.CrossSectionKey:ToString() == "A")
+    if case == "retarget" then assert(core.EditRoadId == 1)
+    elseif case == "selected" then assert(core.EditRoadId == 0 and core.EditGeoIndex == 0)
+    else assert(core.EditRoadId == -1 and core.EditGeoIndex == -1) end
+    if case == "ok" or case == "selected" then
+        local r = assert(reply.result)
+        assert(calls == 1 and confirmations == 1 and pushes == 1 and r.backup == "backup" and r.previous_key == "A")
+        assert(r.road.road_id == "0" and r.road.template_key == "B" and r.cross_section.template_key == "B")
+        assert(r.game_messages[1].dialog_action == "confirmed")
+    else
+        local e = assert(reply.error)
+        assert(e.data.backup == "backup" and pushes == 0)
+        if case == "silent" then assert(e.code == "E_NOT_APPLIED" and e.data.after.template_key == "A")
+        elseif case == "backup_busy" then assert(e.code == "E_GAME_STATE" and calls == 0)
+        elseif case == "connected" or case == "retarget" then
+            assert(calls == 1 and confirmations == 0 and e.data.messages[1].dialog_action == "cancelled")
+        elseif case == "refused" then
+            assert(e.data.before.template_key == e.data.after.template_key and e.data.messages[1].message == "匝道不能单向切换双向")
+        else assert(case == "outside_sync" and e.code == "E_GAME_STATE") end
+    end
+end
+
+for _, name in ipairs({"dry", "ok", "selected", "connected", "refused", "silent", "retarget", "outside_sync", "backup_busy"}) do trial(name) end
+print("whole-road selection, backup, scoped confirmation, native rejection, targeted sync and readback passed")

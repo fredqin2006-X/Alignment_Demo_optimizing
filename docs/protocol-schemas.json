@@ -1514,6 +1514,574 @@
         ]
       }
     },
+    "cross_section.apply": {
+      "tool": "cross_section_apply",
+      "write": true,
+      "params": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "road_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "template_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "dry_run": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "road_id",
+          "template_key"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "dry_run": {
+                "type": "boolean",
+                "const": true
+              },
+              "ready": {
+                "type": "boolean",
+                "const": true
+              }
+            },
+            "required": [
+              "dry_run",
+              "ready"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "game_messages": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "source": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "source",
+                    "message"
+                  ],
+                  "additionalProperties": {}
+                }
+              },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "truncated": {
+                    "type": "boolean",
+                    "const": true
+                  },
+                  "dialog_actions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "dialog_action": {
+                          "type": "string",
+                          "enum": [
+                            "confirmed",
+                            "cancelled",
+                            "acknowledged"
+                          ]
+                        },
+                        "text_readback": {
+                          "type": "string",
+                          "const": "unavailable"
+                        }
+                      },
+                      "required": [
+                        "dialog_action",
+                        "text_readback"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "road_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "template_key": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "previous_key": {
+                "type": "string"
+              },
+              "backup": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "road": {
+                "type": "object",
+                "properties": {
+                  "road_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "road_class": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "design_speed_kmh": {
+                    "type": "number"
+                  },
+                  "length_m": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "min_lane_count": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "max_lane_count": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "control_points": {
+                    "minItems": 2,
+                    "maxItems": 4096,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "x": {
+                          "type": "number"
+                        },
+                        "y": {
+                          "type": "number"
+                        },
+                        "z": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "x",
+                        "y",
+                        "z"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "sections": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "s_start_m": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "s_end_m": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "xs": {
+                          "type": "object",
+                          "properties": {
+                            "left": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 128
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 128
+                                  },
+                                  "width_m": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "width_m"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "right": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 128
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 128
+                                  },
+                                  "width_m": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "width_m"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "left",
+                            "right"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "s_start_m",
+                        "s_end_m",
+                        "xs"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "width_polys": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "lane_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "s0_m": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "a": {
+                          "type": "number"
+                        },
+                        "b": {
+                          "type": "number"
+                        },
+                        "c": {
+                          "type": "number"
+                        },
+                        "d": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "lane_id",
+                        "s0_m",
+                        "a",
+                        "b",
+                        "c",
+                        "d"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "links": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "from_lane": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "to_lane": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        }
+                      },
+                      "required": [
+                        "from_lane",
+                        "to_lane"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "link_coverage": {
+                    "type": "string",
+                    "enum": [
+                      "lane_section_successors",
+                      "editor_geometry"
+                    ]
+                  },
+                  "template_key": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "ramp_connections": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "ramp_road_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "native_station_m": {
+                          "type": "number",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "ramp_road_id",
+                        "native_station_m"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "road_id",
+                  "road_class",
+                  "design_speed_kmh",
+                  "length_m",
+                  "min_lane_count",
+                  "max_lane_count",
+                  "control_points",
+                  "sections",
+                  "width_polys",
+                  "links"
+                ],
+                "additionalProperties": false
+              },
+              "cross_section": {
+                "type": "object",
+                "properties": {
+                  "road_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "template_key": {
+                    "type": "string"
+                  },
+                  "lanes": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "type": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "width": {
+                          "type": "number"
+                        },
+                        "height": {
+                          "type": "number"
+                        },
+                        "GuardrailParam": {
+                          "type": "object",
+                          "properties": {
+                            "IsLaneGuardrail": {
+                              "type": "boolean"
+                            },
+                            "Type": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "Index": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "Dir": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "OffsetT": {
+                              "type": "number"
+                            },
+                            "SideTag": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "LRTag": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "IsLaneGuardrail",
+                            "Type",
+                            "Index",
+                            "Dir",
+                            "OffsetT",
+                            "SideTag",
+                            "LRTag"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "LaneMarkParam": {
+                          "type": "object",
+                          "properties": {
+                            "MarkerType": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "MarkerColor": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "MarkerWidth": {
+                              "type": "number"
+                            },
+                            "MarkerOffset": {
+                              "type": "number"
+                            },
+                            "MarkerLength": {
+                              "type": "number"
+                            },
+                            "MarkerSpacing": {
+                              "type": "number"
+                            },
+                            "BoundarySideTag": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "BoundaryLRTag": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "MarkerType",
+                            "MarkerColor",
+                            "MarkerWidth",
+                            "MarkerOffset",
+                            "MarkerLength",
+                            "MarkerSpacing",
+                            "BoundarySideTag",
+                            "BoundaryLRTag"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "GreenBeltParam": {
+                          "type": "object",
+                          "properties": {
+                            "bIsGreenBelt": {
+                              "type": "boolean"
+                            },
+                            "Key": {
+                              "type": "string"
+                            },
+                            "Spacing": {
+                              "type": "number"
+                            },
+                            "FrontClearance": {
+                              "type": "number"
+                            },
+                            "BackClearance": {
+                              "type": "number"
+                            },
+                            "LateralOffset": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "bIsGreenBelt",
+                            "Key",
+                            "Spacing",
+                            "FrontClearance",
+                            "BackClearance",
+                            "LateralOffset"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "type",
+                        "width",
+                        "height",
+                        "GuardrailParam",
+                        "LaneMarkParam",
+                        "GreenBeltParam"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "road_id",
+                  "template_key",
+                  "lanes"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "game_messages",
+              "road_id",
+              "template_key",
+              "previous_key",
+              "backup",
+              "road",
+              "cross_section"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
     "terrain.sample": {
       "tool": "terrain_sample",
       "write": false,
