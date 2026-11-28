@@ -3,17 +3,21 @@ import { mockReviewCoverage, mockRoadEvaluation } from "./assessment.js";
 import type { z } from "zod";
 import { randomUUID } from "node:crypto";
 import { RpcError, gameBuild } from "../rpc.js";
-import { feedbackItem, toolEntries } from "../tools.js";
+import { feedbackItem, toolEntries, type RampDestination } from "../tools.js";
 
 type Point = { x: number; y: number; z: number };
 type Lane = { id: string; type: string; width_m: number };
 type CrossSection = { left: Lane[]; right: Lane[] };
 type Section = { s_start_m: number; s_end_m: number; xs: CrossSection };
 type Link = { from_lane: string; to_lane: string };
+type RampConnection = {
+  native_station_m: number; direction: "entry" | "exit" | "unknown"; m_RoadOut?: boolean; outIsSubHead?: boolean;
+};
 type Road = {
   parent?: string;
   ramp_side?: string;
-  connection?: {native_station_m: number; direction: "entry" | "exit" | "unknown"; m_RoadOut?: boolean; outIsSubHead?: boolean};
+  connection?: RampConnection;
+  destination?: { road_id: string; side: RampDestination["side"]; connection: RampConnection };
   template_key: string;
   road_id: string; road_class: string; design_speed_kmh: number; length_m: number;
   control_points: Point[]; sections: Section[]; links: Link[];
@@ -60,6 +64,7 @@ type Options = {
   incompleteReload?: boolean;
   checkpointFault?: "snapshot_unavailable" | "slot_identity_unverified" | "topology_unavailable" | "lane_successors_changed";
   rampObservation?: "entry" | "exit" | "missing" | "unknown";
+  missingRampDestination?: boolean;
   partialRampUndo?: boolean;
 };
 
@@ -108,8 +113,10 @@ export class MockGame {
   private recordFeedback(method:string, op:string, result:Request, before:Map<string,Road>) {
     const ids=[...new Set([...before.keys(),...this.roads.keys()])].filter(id=>before.get(id)!==this.roads.get(id));
     for(const id of [...ids]){
-      const parent=(this.roads.get(id)??before.get(id))?.parent;
-      if(parent && !ids.includes(parent))ids.push(parent);
+      const road = this.roads.get(id) ?? before.get(id);
+      for (const connected of [road?.parent, road?.destination?.road_id]) {
+        if (connected && !ids.includes(connected)) ids.push(connected);
+      }
     }
     const scope=Object.fromEntries(ids.map(id=>[id,op]));
     for(const id of ids){
@@ -195,6 +202,7 @@ export class MockGame {
       compare("ramp_direction", road_id, before.connection?.direction, after.connection?.direction);
       compare("ramp_station_m", road_id, before.connection?.native_station_m, after.connection?.native_station_m);
       compare("ramp_side", road_id, before.ramp_side, after.ramp_side);
+      compare("ramp_destination", road_id, before.destination, after.destination);
     }
     const verified = topology_differences.length === 0;
     return { reloaded: true, topology: verified ? "verified" : "mismatch", topology_differences,
@@ -255,6 +263,8 @@ export class MockGame {
     if (!this.levelSupported || this.options.editorBusy) throw new RpcError("E_GAME_STATE", "关卡或编辑器未就绪");
     if (p.road_id !== undefined) this.get(p.road_id);
     if (p.extend_road_id !== undefined) this.get(p.extend_road_id);
+    const destination = method === "road.diverge" ? p.destination as RampDestination | undefined : undefined;
+    if (destination) this.get(destination.road_id);
     if (method === "road.create") this.section(p.cross_section);
     if ((method === "cross_section.select" || method === "cross_section.apply") && !mockTemplates.some(row => row.key === p.template_key)) {
       throw new RpcError("E_NOT_FOUND", "未找到请求的原生横断面模板");
@@ -297,7 +307,8 @@ export class MockGame {
         const road = this.get(p.road_id);
         const previous_key = road.template_key, template_key = p.template_key as string;
         if (previous_key !== template_key) {
-          if (road.parent || [...this.roads.values()].some(r => r.parent === road.road_id))
+          if (road.parent || [...this.roads.values()].some(r =>
+            r.parent === road.road_id || r.destination?.road_id === road.road_id))
             throw new RpcError("E_GAME_STATE", "确认已取消，无法证明变更仅影响目标道路", { backup });
           const xs = this.section(template_key);
             this.history.push({ blocked: true });
@@ -322,21 +333,37 @@ export class MockGame {
         this.history.push({ blocked: true });
         const ramp_road_id = this.addRoad(p.ramp_control_points as Point[], "Ramp", p.ramp_design_speed_kmh as number, template);
         const common = { backup, requested_main_road_id: main.road_id, requested_direction: requested, ramp_road_id,
-          connection_coverage: "live_native_objects", game_messages: [] };
+          connection_coverage: "live_native_objects", game_messages: [],
+          ...(destination && { requested_destination_road_id: destination.road_id }) };
         if (actual === "missing") return { ...common, effect: "partial", connection_status: "missing",
           affected_road_ids: [ramp_road_id], observed_connections: [] };
         const side = p.side ?? "Right";
         const connection = { native_station_m: p.s_nose_m as number, direction: actual,
           ...(actual !== "unknown" && { m_RoadOut: actual === "exit", outIsSubHead: actual === "exit" }) };
-        Object.assign(this.get(ramp_road_id), { parent: main.road_id, ramp_side: side, connection });
+        const ramp = this.get(ramp_road_id);
+        Object.assign(ramp, { parent: main.road_id, ramp_side: side, connection });
+        if (destination && actual === requested && !this.options.missingRampDestination) {
+          ramp.destination = { road_id: destination.road_id, side: destination.side, connection: {
+            native_station_m: destination.s_nose_m, direction: "entry", m_RoadOut: false, outIsSubHead: false,
+          } };
+        }
         if (this.options.partialRampUndo) {
           const control_points = main.control_points.map((point, i) => i === 0 ? { ...point, z: point.z + 1 } : point);
           this.roads.set(main.road_id, { ...main, control_points });
         }
+        const observed_connections = [{ ...connection, main_road_id: main.road_id, ramp_road_id, side }];
+        const affected_road_ids = [ramp_road_id, main.road_id];
+        if (ramp.destination) {
+          const { road_id, side, connection } = ramp.destination;
+          observed_connections.push({ ...connection, main_road_id: road_id, ramp_road_id, side });
+          affected_road_ids.push(road_id);
+        }
+        const connection_status = actual !== requested ? (actual === "unknown" ? "direction_unverified" : "opposite_direction")
+          : destination && !ramp.destination ? "missing" : "verified";
         return { ...common, main_road_id: main.road_id, native_station_m: connection.native_station_m,
-          effect: actual === requested ? "applied" : "partial", affected_road_ids: [ramp_road_id, main.road_id],
-          connection_status: actual === requested ? "verified" : actual === "unknown" ? "direction_unverified" : "opposite_direction",
-          observed_connections: [{ ...connection, main_road_id: main.road_id, ramp_road_id, side }] };
+          ...(ramp.destination && { native_destination_station_m: ramp.destination.connection.native_station_m }),
+          effect: connection_status === "verified" ? "applied" : "partial",
+          affected_road_ids, connection_status, observed_connections };
       }
       case "road.delete":
         this.saveUndo("road_delete");
@@ -506,8 +533,12 @@ export class MockGame {
       }
       case "road.get": {
         const r = this.get(p.road_id);
-        const ramp_connections = [...this.roads.values()].filter(child => child.parent === r.road_id && child.connection)
-          .map(child => ({ ramp_road_id: child.road_id, ...child.connection }));
+        const ramp_connections = [...this.roads.values()].flatMap(child => {
+          const connections = [];
+          if (child.parent === r.road_id && child.connection) connections.push(child.connection);
+          if (child.destination?.road_id === r.road_id) connections.push(child.destination.connection);
+          return connections.map(connection => ({ ramp_road_id: child.road_id, ...connection }));
+        });
         return { ...this.summary(r), ...(r.template_key && { template_key: r.template_key }), sections: r.sections, control_points: r.control_points, links: r.links, width_polys: [], ramp_connections };
       }
       case "cross_section.templates": return { templates: mockTemplates };

@@ -181,3 +181,58 @@ test("tool descriptions advertise checkpoints and a newly created road remains f
   expect(await read("edit_undo")).toMatchObject({ operation: "road_create", effect: "applied" });
   expect(await read("road_list")).toEqual(before);
 });
+
+test.each(["single-main", "two-main", "missing destination"] as const)(
+  "diverge preserves native mock readback for %s",
+  async variant => {
+    setup({ missingRampDestination: variant === "missing destination" });
+    const { road_id } = await read("road_create", create);
+    const target = await read("road_create", { ...create,
+      control_points: [{ x: 0, y: 80, z: 0 }, { x: 1000, y: 80, z: 0 }],
+    });
+    const destination = { road_id: target.road_id, s_nose_m: 810, side: "Left" };
+    const args = { ...diverge(road_id), ...(variant !== "single-main" && { destination }) };
+    expect(await read("road_diverge", { ...args, dry_run: true })).toEqual({ dry_run: true, ready: true });
+    expect(await read("road_list")).toMatchObject({ roads: [{ road_id }, { road_id: target.road_id }] });
+
+    const receipt = await read("road_diverge", args);
+    const ramp_road_id = receipt.ramp_road_id;
+    const connected = variant === "two-main";
+    const source = { ramp_road_id, main_road_id: road_id, direction: "exit", native_station_m: args.s_nose_m,
+      side: "Right", m_RoadOut: true, outIsSubHead: true };
+    const entry = { ramp_road_id, main_road_id: target.road_id, direction: "entry", native_station_m: destination.s_nose_m,
+      side: "Left", m_RoadOut: false, outIsSubHead: false };
+    expect(receipt).toMatchObject({
+      effect: variant === "missing destination" ? "partial" : "applied",
+      connection_status: variant === "missing destination" ? "missing" : "verified",
+      requested_main_road_id: road_id, main_road_id: road_id, native_station_m: args.s_nose_m,
+      affected_road_ids: [ramp_road_id, road_id, ...(connected ? [target.road_id] : [])],
+    });
+    expect(receipt.observed_connections).toEqual(connected ? [source, entry] : [source]);
+    if (variant === "single-main") expect(receipt).not.toHaveProperty("requested_destination_road_id");
+    else expect(receipt.requested_destination_road_id).toBe(target.road_id);
+    if (connected) expect(receipt.native_destination_station_m).toBe(destination.s_nose_m);
+    else expect(receipt).not.toHaveProperty("native_destination_station_m");
+    expect(await read("road_get", { road_id })).toMatchObject({ ramp_connections: [{ ramp_road_id, direction: "exit" }] });
+    expect(await read("road_get", { road_id: target.road_id })).toMatchObject({
+      ramp_connections: connected ? [{ ramp_road_id, direction: "entry", native_station_m: destination.s_nose_m }] : [],
+    });
+    expect(await read("road_list")).toMatchObject({ roads: [{ road_id }, { road_id: target.road_id }, { road_id: ramp_road_id }] });
+    expect(await read("operation_get", { operation_id: receipt.operation_id })).toMatchObject({ receipt: { result: receipt } });
+  },
+);
+
+test("the destination payload is strict and limited to road_diverge", async () => {
+  setup();
+  const args = diverge((await read("road_create", create)).road_id);
+  const destination = { road_id: "mock-2", s_nose_m: 800, side: "Right" };
+  for (const invalid of [{ ...destination, side: "Center" }, { road_id: destination.road_id, side: "Right" },
+    { ...destination, extra: true }]) {
+    expect(await call("road_diverge", { ...args, destination: invalid })).toMatchObject({
+      isError: true, structuredContent: { code: "E_BAD_PARAMS" },
+    });
+  }
+  expect(await call("road_merge", { ...args, destination })).toMatchObject({
+    isError: true, structuredContent: { code: "E_BAD_PARAMS" },
+  });
+});
