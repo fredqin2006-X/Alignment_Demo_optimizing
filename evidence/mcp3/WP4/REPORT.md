@@ -34,4 +34,13 @@ WP1 窗口输入采用客户区归一化坐标。09:37:19 UTC 点 (0.981,0.982)�
 
 ## 实机门禁
 
-待取得时段后记录正常道路、两类问题道路的原生结果及 UI 对照；测试正常与故障运行、迟到/超时、旧身份、中止、返回建造后的历史核对。NearbyOd/0 的结论仅属于该次车辆试验，道路版本归属未知。候选不开放严格预览。原生预览清理、D7 精度边界见 [WP1 侦察](../../../probe/PHASE3-RECON.md)。
+同一新档经公开 MCP 读到了主线、短出口、大纵坡和急弯的七项指标。各路的最大纵坡依次为 0.864%、3.864%、13.860%、0.787%。短出口的最小转弯半径为 10.023 m，急弯为 36.976 m。游戏的工程竣工界面显示全图最大纵坡 14%、最小半径 10 m、最短坡长 5 m，与本档逐路值汇总后按 UI 精度一致。[逐路回执，第 24、46、48、50 行](resumed-live/test-user-d02af593-6f87-44dc-8a87-3a213921351f-receipts.jsonl.gz) · [同档四路截图](resumed-live/img_quality_roads.jpg) · [同档工程指标画面](resumed-live/img_quality_summary.jpg)
+
+| 车辆试验 | 结果 |
+|---|---|
+| 主动中止与返回 | 原生终态 `RunState=5`、`EndReason=7`、`DesignAcceptance=0`。回到建造后按桥接 Run ID 读取历史，终态快照及原生评估与退出前一致。[第 9–16 行](resumed-live/run-kBhxsg-receipts.jsonl.gz) |
+| 故障及问题卡 | 约 3.01 秒后车辆仍近乎静止，`EndReason=8`、`DesignAcceptance=2`，问题卡原文 `Stuck S1 v=0 peakLat=0cm`。本轮预期取得 `Passed`，实际为 `Failed`。[第 14–22 行](resumed-live/run-zklduV-receipts.jsonl.gz) |
+| 旧运行 | 新车辆重新使用原生 Run ID 1 时，旧桥接 ID 的中止调用返回 `E_NOT_FOUND`；按旧 ID 可查历史。新旧运行均未被误判为通过。[第 67–70、83–96 行](resumed-live/test-user-d02af593-6f87-44dc-8a87-3a213921351f-receipts.jsonl.gz) |
+| 通过及超时 | 正常道路的原生 `Passed` 和实机车辆超时仍未达成。离线夹具覆盖迟到的通过结果、超时后的中止和历史查询。 |
+
+`NearbyOd/0` 属于本次车辆试验，道路版本归属未知。严格预览仍关闭，原生取消证据见 [WP1 侦察](../../../probe/PHASE3-RECON.md)。两次运行的原始记录和存档哈希见 [来源清单](resumed-live/source-manifest.json)。中断后的隔离游戏与中继已退出，卸载比较结果为 0 改动、0 缺失、0 新增。[卸载记录](resumed-live/final-clean.txt)

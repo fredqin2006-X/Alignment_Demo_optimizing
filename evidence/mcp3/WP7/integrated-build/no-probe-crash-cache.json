@@ -1,0 +1,98 @@
+[
+  {
+    "archive": "build\\phase3-candidate\\no-probe-crash-generated-terrain-cache\\-1.-1.Elevations",
+    "sha256": "AD06378E4014ADF86FF9A2AA8BCFB3C5FF90F8920B1C609D0BDC7796FF5FB6A4",
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\-1.-1.Elevations",
+    "bytes": 66568
+  },
+  {
+    "archive": "build\\phase3-candidate\\no-probe-crash-generated-terrain-cache\\-1.-2.Elevations",
+    "sha256": "26A8C0C2CFEFFBBBDB9E29F6B9816F8A07B89625CD94BB27B09752B45A7E878A",
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\-1.-2.Elevations",
+    "bytes": 66568
+  },
+  {
+    "archive": "build\\phase3-candidate\\no-probe-crash-generated-terrain-cache\\-1.0.Elevations",
+    "sha256": "A3FADFC0E5AE368768F1DCC527548236F978A0ADCE8C13290D1B08CC33E17B82",
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\-1.0.Elevations",
+    "bytes": 66568
+  },
+  {
+    "archive": "build\\phase3-candidate\\no-probe-crash-generated-terrain-cache\\-1.1.Elevations",
+    "sha256": "6E1C7521169FD2D71410041F6DF00883A293320443AC73E2FF59386C18E3A654",
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\-1.1.Elevations",
+    "bytes": 66568
+  },
+  {
+    "archive": "build\\phase3-candidate\\no-probe-crash-generated-terrain-cache\\-2.-1.Elevations",
+    "sha256": "E144695836264BBEF0FF15328DFAC45C7DC940441EDF3688EC9E089865B3E62F",
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\-2.-1.Elevations",
+    "bytes": 66568
+  },
+  {
+    "archive": "build\\phase3-candidate\\no-probe-crash-generated-terrain-cache\\-2.-2.Elevations",
+    "sha256": "46B0CF046A3B34DBC18D9116039A1F747D697D228C49534C72D722AC6A118053",
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\-2.-2.Elevations",
+    "bytes": 66568
+  },
+  {
+    "archive": "build\\phase3-candidate\\no-probe-crash-generated-terrain-cache\\-2.0.Elevations",
+    "sha256": "93EC14231B22177146EACACA4A0D7345E10A43FB9E4B73FBBB26658D854ED30A",
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\-2.0.Elevations",
+    "bytes": 66568
+  },
+  {
+    "archive": "build\\phase3-candidate\\no-probe-crash-generated-terrain-cache\\-2.1.Elevations",
+    "sha256": "A271C8F76A76116DF0786C89DFAA316DCBE5FF33DEE0F501C5587DA0E4470086",
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\-2.1.Elevations",
+    "bytes": 66568
+  },
+  {
+    "archive": "build\\phase3-candidate\\no-probe-crash-generated-terrain-cache\\0.-1.Elevations",
+    "sha256": "E64721D5CDFB0DAE9A676E504914C1165961D1E58072F6A2C8347B2903229449",
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\0.-1.Elevations",
+    "bytes": 66568
+  },
+  {
+    "archive": "build\\phase3-candidate\\no-probe-crash-generated-terrain-cache\\0.-2.Elevations",
+    "sha256": "B5DE60ACA78A060D824D9FBCA36B9486289C6106EEA00F921C7A6E5A8C8CE460",
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\0.-2.Elevations",
+    "bytes": 66568
+  },
+  {
+    "archive": "build\\phase3-candidate\\no-probe-crash-generated-terrain-cache\\0.0.Elevations",
+    "sha256": "F1DA0122F564773DACFC536C7204B28ABF8A544FFD52F22570C0263D62679564",
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\0.0.Elevations",
+    "bytes": 66568
+  },
+  {
+    "archive": "build\\phase3-candidate\\no-probe-crash-generated-terrain-cache\\0.1.Elevations",
+    "sha256": "0A76011D19F74F2569909B6D3FE5B927DCFACA822B57DB7702EF38A94FC6FE0D",
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\0.1.Elevations",
+    "bytes": 66568
+  },
+  {
+    "archive": "build\\phase3-candidate\\no-probe-crash-generated-terrain-cache\\1.-1.Elevations",
+    "sha256": "FA6840F21C75CECA885FBBCBAB00F87981C21ADA3C53696F108D447B3CFF297F",
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\1.-1.Elevations",
+    "bytes": 66568
+  },
+  {
+    "archive": "build\\phase3-candidate\\no-probe-crash-generated-terrain-cache\\1.-2.Elevations",
+    "sha256": "FB0BE701F765BA052564BC3F9BB109A389851BDB2737C77A7E5EDAC396745435",
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\1.-2.Elevations",
+    "bytes": 66568
+  },
+  {
+    "archive": "build\\phase3-candidate\\no-probe-crash-generated-terrain-cache\\1.0.Elevations",
+    "sha256": "407C50A092D0A9F17E807F15856C3DE8631BABA1AFA34AF44EC8E3A0A7BBCBAD",
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\1.0.Elevations",
+    "bytes": 66568
+  },
+  {
+    "archive": "build\\phase3-candidate\\no-probe-crash-generated-terrain-cache\\1.1.Elevations",
+    "sha256": "4EC6815D7C5D2150F2F00B8A818B93FD247899D4893C503EF3B0B0F82CA1FD1E",
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\1.1.Elevations",
+    "bytes": 66568
+  }
+]

@@ -1,0 +1,58 @@
+{
+  "files": [
+    {
+      "file": "run-kBhxsg-receipts.jsonl.gz",
+      "source": "build/phase3-wp4/evidence/mcp3/WP4/run-kBhxsg/receipts.jsonl",
+      "sha256_raw": "cdcbb3b0c9a3eb7b9ec3bbd02d9adb7252340169ca2a8cb34ce1718db886b2b4",
+      "records": 16
+    },
+    {
+      "file": "run-XLLsp8-receipts.jsonl.gz",
+      "source": "build/phase3-wp4/evidence/mcp3/WP4/run-XLLsp8/receipts.jsonl",
+      "sha256_raw": "eb02291ed6f80606549c3c456b50c2b592b227ff04fcfd27cfcc6b37383943d0",
+      "records": 6
+    },
+    {
+      "file": "run-zklduV-receipts.jsonl.gz",
+      "source": "build/phase3-wp4/evidence/mcp3/WP4/run-zklduV/receipts.jsonl",
+      "sha256_raw": "062ea27202ca9196002c5fea1a733ca947807a7f70424c1c779379735bc3ce7b",
+      "records": 22
+    },
+    {
+      "file": "run-ZMocwo-receipts.jsonl.gz",
+      "source": "build/phase3-wp4/evidence/mcp3/WP4/run-ZMocwo/receipts.jsonl",
+      "sha256_raw": "dbb2a39804cf4f38461acb9135a08f309abf59e1892407ea1a371f75355cb666",
+      "records": 3
+    },
+    {
+      "file": "test-user-4624b83f-3610-48b9-aeac-eb111c844fa5-receipts.jsonl.gz",
+      "source": "build/phase3-wp4/evidence/mcp3/WP4/test-user-4624b83f-3610-48b9-aeac-eb111c844fa5/receipts.jsonl",
+      "sha256_raw": "9633264f1c8531fcd60f35c5ae3a6bc3aa348b046c772cc20fde3cdeaa769853",
+      "records": 28
+    },
+    {
+      "file": "test-user-d02af593-6f87-44dc-8a87-3a213921351f-receipts.jsonl.gz",
+      "source": "build/phase3-wp4/evidence/mcp3/WP4/test-user-d02af593-6f87-44dc-8a87-3a213921351f/receipts.jsonl",
+      "sha256_raw": "af3cbe093f22508718237f5bc21e8bf2e4aba233c6a3a9aa0583be3d807579f7",
+      "records": 127
+    }
+  ],
+  "profiles": [
+    {
+      "profile": "test-user-4624b83f-3610-48b9-aeac-eb111c844fa5",
+      "path": "build/phase3-wp4/build/test-user-4624b83f-3610-48b9-aeac-eb111c844fa5",
+      "archives": []
+    },
+    {
+      "profile": "test-user-d02af593-6f87-44dc-8a87-3a213921351f",
+      "path": "build/phase3-wp4/build/test-user-d02af593-6f87-44dc-8a87-3a213921351f",
+      "archives": [
+        {
+          "name": "Saved/DSRecord/Archive/Level_5/Manual_1.dsarchive",
+          "bytes": 2349423,
+          "sha256": "1ef627c79b8c07307c1693a9d3d69f7015dc5d335a455eaacbc0c80793e0b1d6"
+        }
+      ]
+    }
+  ]
+}

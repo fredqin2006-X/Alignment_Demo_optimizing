@@ -1,0 +1,15 @@
+{
+  "archives": [
+    {
+      "sha256": "1EF627C79B8C07307C1693A9D3D69F7015DC5D335A455EAACBC0C80793E0B1D6",
+      "bytes": 2349423,
+      "path": "Saved\\DSRecord\\Archive\\Level_5\\Manual_1.dsarchive"
+    }
+  ],
+  "bridge_pipe": false,
+  "utc": "2026-11-28T11:31:14.8194692Z",
+  "game_closed": true,
+  "pid": 44756,
+  "user": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\phase3-wp4\\build\\test-user-d02af593-6f87-44dc-8a87-3a213921351f",
+  "relay_closed": true
+}

@@ -4,7 +4,7 @@
 
 每帧为 JSON-RPC 2.0 形状。请求使用整数 `id`、`method`、对象 `params` 和 `jsonrpc: "2.0"`。响应保留相同 `id`，附 `result` 或项目定义的字符串错误码对象 `error`。首帧是 `bridge.hello`，请求 `protocol_version: 1`，返回协议版本、桥接版本、游戏构建、本连接的 `operation_prefix` 和可用 MCP 工具名数组 `capabilities`。握手能力反映构建与配置。进入关卡后可由 `game_status.capabilities` 获取当前可用操作。
 
-所有方法的 params 和 result 见 [protocol-schemas.json](protocol-schemas.json)。定义与程序共用，运行 `node src/mcp-server/dist/protocol-schema.js` 可重新导出。MCP 工具输入由同一 schema 校验。`tools/list` 列出 MCP 能处理的 22 个工具。某项操作在当前游戏构建上是否可用，以桥接的能力列表和调用回执为准。
+所有方法的 params 和 result 见 [protocol-schemas.json](protocol-schemas.json)。定义与程序共用，运行 `node src/mcp-server/dist/protocol-schema.js` 可重新导出。MCP 工具输入由同一 schema 校验。schema 定义 30 个 MCP 工具，其中部分工具按连接时的构建能力决定是否发布。当前地图上可调用的操作以 `game_status.capabilities` 和写入回执为准。
 
 ## 单位与参数
 
@@ -36,9 +36,9 @@
 | `edit_undo` | 撤销最近一次可撤销的桥接道路操作。优先使用经快照核对的原生撤销，也支持已有的限定范围删除逆操作。返回 `operation`。 |
 | `game_save` | 使用空槽保存，可传 `name`，回执以游戏实际存档名为准，槽号 `slot` 从 1 起算。 |
 
-道路、横断面写入和撤销接受 `backup: "none" | "slot"`，缺省为 `none`，回执的 `backup` 为 null。`slot` 在变更前使用一个空手动槽，回执记录实际存档名。七槽均满时返回 `E_GAME_STATE`。独立检查点继续使用 `game_save`。支持提示捕获的桥接在提交回执中附 `game_messages`，按发生时间排列。当前构建逐项实测见[第二阶段报告](DEVELOPMENT-REPORT-phase2.md)。
+道路、横断面写入和撤销接受 `backup: "none" | "slot"`，缺省为 `none`，回执的 `backup` 为 null。`slot` 在变更前使用一个空手动槽，回执记录实际存档名。七槽均满时返回 `E_GAME_STATE`。独立检查点继续使用 `game_save`。支持提示捕获的桥接在提交回执中附 `game_messages`，按发生时间排列。[第三阶段开发与实机报告](DEVELOPMENT-REPORT-phase3.md)
 
-整路应用允许空闲编辑器按 ID 临时选路，也允许线形编辑器已选中请求道路。其他活动选区会阻止提交。原生校验可在有连接的道路上运行。确认时只允许已证明在请求范围内的变化，范围拒绝的 `error.data.scope` 记录原生字段、道路 ID 和相关数量。成功要求道路核心、原生 getter 和可见道路对象的模板键一致，且目标同步队列为空。重复应用同一键返回当前读回。验证期间，仅主线实测使用的临时构建契约开放此工具。[WP5 回执与范围说明](../evidence/mcp/WP5/REPORT.md)
+整路应用允许空闲编辑器按 ID 临时选路，也允许线形编辑器已选中请求道路。其他活动选区会阻止提交。原生校验可在有连接的道路上运行。确认时只允许已证明在请求范围内的变化，范围拒绝的 `error.data.scope` 记录原生字段、道路 ID 和相关数量。成功要求道路核心、原生 getter 和可见道路对象的模板键一致，且目标同步队列为空。重复应用同一键返回当前读回。[WP2 重载续写实测](../evidence/mcp3/WP2/live/REPORT.md) · [WP3 原生拒绝](../evidence/mcp3/WP3/REPORT.md)
 
 ## 原生逐路评估与车辆试验
 

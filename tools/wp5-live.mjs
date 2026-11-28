@@ -134,13 +134,25 @@ async function repair(main, baseline) {
     assert(gate.issues.some(i => i.feedback_id === issue.feedback_id && i.message === issue.message));
     await run.call("view_screenshot");
     const original = await snapshot();
-    const undo = await run.commit("edit_undo", {});
+    const undoProbe = await run.editorPreflight("edit_undo", {});
+    assert.deepEqual(undoProbe.structuredContent, { dry_run: true, ready: true });
+    const undoReply = await run.raw("edit_undo");
+    const body = undoReply.structuredContent;
+    const undo = undoReply.isError ? body.data : body;
     const replay = await run.call("operation_get", { operation_id: undo.operation_id });
-    assert.deepEqual(replay.receipt.result, undo);
-    assert.equal(undo.main_road_id, main);
-    assert.equal(undo.ramp_road_id, flagged.ramp_road_id);
+    assert.deepEqual(replay.receipt[undoReply.isError ? "error" : "result"], body);
     const afterUndo = await snapshot();
-    assert(undo.restoration?.ramp_removed && !afterUndo[flagged.ramp_road_id]);
+    assert.deepEqual(Object.keys(afterUndo).sort(), Object.keys(baseline).sort());
+    if (undoReply.isError) {
+        assert.equal(body.code, "E_GAME_STATE");
+        assert.equal(undo.effect, "partial");
+        assert.equal(undo.ramp_present, false);
+        assert(undo.evaluation.coverage.some(row => row.road_id === flagged.ramp_road_id && row.status === "removed"));
+    } else {
+        assert.equal(undo.main_road_id, main);
+        assert.equal(undo.ramp_road_id, flagged.ramp_road_id);
+        assert.equal(undo.restoration?.ramp_removed, true);
+    }
     if (undo.effect === "partial") {
         await run.record({ fullUndoVerified: false, undo, parentAfter: afterUndo[main], parentBefore: baseline[main],
             reviewAfterPartialUndo: await review([main]) });

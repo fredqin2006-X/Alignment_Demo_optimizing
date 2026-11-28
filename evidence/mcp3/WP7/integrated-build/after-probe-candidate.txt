@@ -1,0 +1,17 @@
+ADDED DSGame\Content\Config\Terrain\MapLevel05\PlayTemp\CacheCur\-1.-1.Elevations
+ADDED DSGame\Content\Config\Terrain\MapLevel05\PlayTemp\CacheCur\-1.-2.Elevations
+ADDED DSGame\Content\Config\Terrain\MapLevel05\PlayTemp\CacheCur\-1.0.Elevations
+ADDED DSGame\Content\Config\Terrain\MapLevel05\PlayTemp\CacheCur\-1.1.Elevations
+ADDED DSGame\Content\Config\Terrain\MapLevel05\PlayTemp\CacheCur\-2.-1.Elevations
+ADDED DSGame\Content\Config\Terrain\MapLevel05\PlayTemp\CacheCur\-2.-2.Elevations
+ADDED DSGame\Content\Config\Terrain\MapLevel05\PlayTemp\CacheCur\-2.0.Elevations
+ADDED DSGame\Content\Config\Terrain\MapLevel05\PlayTemp\CacheCur\-2.1.Elevations
+ADDED DSGame\Content\Config\Terrain\MapLevel05\PlayTemp\CacheCur\0.-1.Elevations
+ADDED DSGame\Content\Config\Terrain\MapLevel05\PlayTemp\CacheCur\0.-2.Elevations
+ADDED DSGame\Content\Config\Terrain\MapLevel05\PlayTemp\CacheCur\0.0.Elevations
+ADDED DSGame\Content\Config\Terrain\MapLevel05\PlayTemp\CacheCur\0.1.Elevations
+ADDED DSGame\Content\Config\Terrain\MapLevel05\PlayTemp\CacheCur\1.-1.Elevations
+ADDED DSGame\Content\Config\Terrain\MapLevel05\PlayTemp\CacheCur\1.-2.Elevations
+ADDED DSGame\Content\Config\Terrain\MapLevel05\PlayTemp\CacheCur\1.0.Elevations
+ADDED DSGame\Content\Config\Terrain\MapLevel05\PlayTemp\CacheCur\1.1.Elevations
+CHANGED 0 MISSING 0 ADDED 16

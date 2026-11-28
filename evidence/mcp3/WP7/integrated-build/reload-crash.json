@@ -1,0 +1,18 @@
+{
+  "CrashType": "Crash",
+  "ErrorMessage": "Unhandled Exception: EXCEPTION_ACCESS_VIOLATION reading address 0x0000000000000000",
+  "SecondsSinceStart": "80",
+  "GameName": "UE-DSGame",
+  "PCallStack": "\n\n                 UE4SS 0x00007ffcd8a50000 + afddd6          \n                 UE4SS 0x00007ffcd8a50000 + affe7e          \n                 UE4SS 0x00007ffcd8a50000 + 2bf58d          \n                 UE4SS 0x00007ffcd8a50000 + ba0a44          \n                 UE4SS 0x00007ffcd8a50000 + ba56ec          \n                 UE4SS 0x00007ffcd8a50000 + c7c98e          \n                 UE4SS 0x00007ffcd8a50000 + c7bb7a          \n                 UE4SS 0x00007ffcd8a50000 + c8765b          \n                 UE4SS 0x00007ffcd8a50000 + c7b359          \n                 UE4SS 0x00007ffcd8a50000 + c7c0e3          \n                 UE4SS 0x00007ffcd8a50000 + c7b9a4          \n                 UE4SS 0x00007ffcd8a50000 + c73a8c          \n                 UE4SS 0x00007ffcd8a50000 + c8c351          \n                 UE4SS 0x00007ffcd8a50000 + c7c98e          \n                 UE4SS 0x00007ffcd8a50000 + c7bb90          \n                 UE4SS 0x00007ffcd8a50000 + c8765b          \n                 UE4SS 0x00007ffcd8a50000 + c7b359          \n                 UE4SS 0x00007ffcd8a50000 + c7c0e3          \n                 UE4SS 0x00007ffcd8a50000 + c7b9a4          \n                 UE4SS 0x00007ffcd8a50000 + c73a8c          \n                 UE4SS 0x00007ffcd8a50000 + c8c351          \n                 UE4SS 0x00007ffcd8a50000 + c7c98e          \n                 UE4SS 0x00007ffcd8a50000 + c7bb90          \n                 UE4SS 0x00007ffcd8a50000 + c8765b          \n                 UE4SS 0x00007ffcd8a50000 + c7b359          \n                 UE4SS 0x00007ffcd8a50000 + c7c0e3          \n                 UE4SS 0x00007ffcd8a50000 + c7b9a4          \n                 UE4SS 0x00007ffcd8a50000 + c73a8c          \n                 UE4SS 0x00007ffcd8a50000 + ba2015          \n                 UE4SS 0x00007ffcd8a50000 + 320ddb          \n                 UE4SS 0x00007ffcd8a50000 + 30b2e5          \n                 UE4SS 0x00007ffcd8a50000 + b52d3a          \n                 UE4SS 0x00007ffcd8a50000 + b513d3          \n DSGame-Win64-Shipping 0x00007ff600db0000 + 46ebb24         \n DSGame-Win64-Shipping 0x00007ff600db0000 + 46e3c4c         \n DSGame-Win64-Shipping 0x00007ff600db0000 + 46e3cba         \n DSGame-Win64-Shipping 0x00007ff600db0000 + 46e5113         \n DSGame-Win64-Shipping 0x00007ff600db0000 + 46ec894         \n DSGame-Win64-Shipping 0x00007ff600db0000 + 8602122         \n              KERNEL32 0x00007ffdccb10000 + 2dda7           \n",
+  "PCallStackHash": "7CDDC3368F43C81ADADA593E83BF43D3FF2296AF",
+  "raw": {
+    "path": "build/test-user-36172dd0-a3ce-4a53-99ff-c6061cbd66cd/Saved/Crashes/UECC-Windows-949E81424F27D9A8552881A0F86AEA15_0000/CrashContext.runtime-xml",
+    "sha256": "d13648fa2c543240913fe8d7983683eca340088ee46026078b6da781262e7e50"
+  },
+  "dumps": [
+    {
+      "path": "build/test-user-36172dd0-a3ce-4a53-99ff-c6061cbd66cd/Saved/Crashes/UECC-Windows-949E81424F27D9A8552881A0F86AEA15_0000/UEMinidump.dmp",
+      "sha256": "31ede8098dec0f4d501246fbfb08fadb8c3238d074fbc5ab05033c8cbd77729b"
+    }
+  ]
+}
