@@ -22,17 +22,24 @@
 namespace {
 using nlohmann::json;
 
-// Shipping build 5.8.4-58902052, executable SHA-256 pinned by native.cpp.
-// The entry points are the same ones used by Traffic.DumpStuck and Traffic.DumpXodrNetwork.
-constexpr std::uintptr_t current_world = 0x495a600;
-constexpr std::uintptr_t mass_subsystem = 0x4948840;
-constexpr std::uintptr_t describe_stuck = 0x494dac0;
-constexpr std::uintptr_t destroy_strings = 0x12b7b20;
-constexpr std::uintptr_t engine_free = 0x1323050;
-constexpr std::uintptr_t baked_open_drive = 0x58c8d30;
-constexpr std::uintptr_t find_road_link = 0x58c8120;
-constexpr std::uintptr_t resolve_graph_lane = 0x495b240;
-constexpr std::uintptr_t find_graph_path = 0x47bf8c0;
+// Call sites and map layouts for the second row are recorded in WP1/static.
+struct TrafficContract {
+    std::uintptr_t current_world, mass_subsystem, describe_stuck, destroy_strings, engine_free;
+    std::uintptr_t baked_open_drive, find_road_link, resolve_graph_lane, find_graph_path;
+    std::size_t lane_map;
+    bool graph_is_pointer;
+};
+
+constexpr TrafficContract legacy = {
+    0x495a600, 0x4948840, 0x494dac0, 0x12b7b20, 0x1323050,
+    0x58c8d30, 0x58c8120, 0x495b240, 0x47bf8c0, 0x90, false
+};
+constexpr TrafficContract november28 = {
+    0x4a183c0, 0x49fd7d0, 0x4a05eb0, 0x12b9aa0, 0x1324fd0,
+    0x5a117a0, 0x5a10b90, 0x4a19a80, 0x486fda0, 0xe0, true
+};
+constexpr std::string_view legacy_hash = "88f4b97770fdda3aa11859eb2d37fa1b301c2902a153ed147dae527c3b797402";
+constexpr std::string_view november28_hash = "7ead11e2085c690d2c08554a4160d4857c1eb9d7cc866b7bc2a436a44b042f6d";
 constexpr std::size_t mass_graph_offset = 0xf8;
 constexpr std::size_t entry_budget = 8192;
 
@@ -46,9 +53,52 @@ bool readable(const void* pointer, std::size_t length) noexcept {
     MEMORY_BASIC_INFORMATION region{};
     if (!pointer || !VirtualQuery(pointer, &region, sizeof region) || region.State != MEM_COMMIT ||
         (region.Protect & (PAGE_NOACCESS | PAGE_GUARD))) return false;
+    if ((region.Protect & 0xff) == PAGE_EXECUTE) return false;
     const auto offset = reinterpret_cast<std::uintptr_t>(pointer) -
                         reinterpret_cast<std::uintptr_t>(region.BaseAddress);
     return offset <= region.RegionSize && length <= region.RegionSize - offset;
+}
+
+// Cross-check the loaded image as well as the on-disk digest supplied by the caller.
+bool mapped_code(std::uintptr_t rva, const void* expected, std::size_t size) {
+    const auto base = GetModuleHandleW(nullptr);
+    const auto address = reinterpret_cast<const void*>(reinterpret_cast<std::uintptr_t>(base) + rva);
+    MEMORY_BASIC_INFORMATION region{};
+    return VirtualQuery(address, &region, sizeof region) && region.AllocationBase == base &&
+           region.Type == MEM_IMAGE && readable(address, size) && !std::memcmp(address, expected, size);
+}
+
+using CodeCheck = bool (*)(std::uintptr_t, const void*, std::size_t);
+
+bool calls(CodeCheck matches, std::uintptr_t site, std::uintptr_t target) {
+    const auto displacement = static_cast<std::int32_t>(static_cast<std::int64_t>(target) - (site + 5LL));
+    unsigned char instruction[5] = {0xe8};
+    std::memcpy(instruction + 1, &displacement, sizeof displacement);
+    return matches(site, instruction, sizeof instruction);
+}
+
+bool november28_code_matches(CodeCheck matches) {
+    constexpr unsigned char graph_load[] = {0x48, 0x8b, 0xb8, 0xf8, 0, 0, 0};
+    constexpr unsigned char slot_counts[] = {0x8b, 0x82, 0xe8, 0, 0, 0, 0x3b, 0x82, 0x14, 1, 0, 0};
+    constexpr unsigned char buckets[] = {
+        0x4c, 0x8b, 0x82, 0x20, 1, 0, 0, 0x48, 0x8d, 0x82, 0x18, 1, 0, 0, 0x44, 0x8b, 0x92, 0x28, 1, 0, 0
+    };
+    constexpr unsigned char entry_stride[] = {0x48, 0x6b, 0xc0, 0x70};
+    constexpr unsigned char entry_next[] = {0x8b, 0x44, 0x10, 0x68};
+    constexpr unsigned char entries_load[] = {0x48, 0x8b, 0x92, 0xe0, 0, 0, 0};
+    constexpr unsigned char epoch_compare[] = {0x39, 0x05, 0xc1, 0xe5, 0x86, 0x05};
+    constexpr unsigned char singleton_address[] = {0x48, 0x8d, 0x05, 0x65, 0xe3, 0x86, 0x05};
+    return calls(matches, 0x4a0c0bf, november28.current_world) && calls(matches, 0x4a0c0cc, november28.mass_subsystem) &&
+           calls(matches, 0x59ee66f, november28.describe_stuck) && calls(matches, 0x59ee67e, november28.destroy_strings) &&
+           calls(matches, 0x59ee68e, november28.engine_free) && calls(matches, 0x59ee6f2, november28.baked_open_drive) &&
+           calls(matches, 0x59ee981, november28.find_road_link) && calls(matches, 0x4a0c0f2, november28.resolve_graph_lane) &&
+           calls(matches, 0x4a0c116, november28.find_graph_path) &&
+           matches(0x4a0c0db, graph_load, sizeof graph_load) &&
+           matches(0x486fe34, slot_counts, sizeof slot_counts) && matches(0x486fe46, buckets, sizeof buckets) &&
+           matches(0x486fe7b, entries_load, sizeof entries_load) && matches(0x486fe84, entry_stride, sizeof entry_stride) &&
+           matches(0x486fe8e, entry_next, sizeof entry_next) &&
+           matches(0x5a117c1, epoch_compare, sizeof epoch_compare) &&
+           matches(0x5a11804, singleton_address, sizeof singleton_address);
 }
 
 template<class T>
@@ -90,6 +140,7 @@ using UnrealString = UnrealArray<wchar_t>;
 static_assert(sizeof(UnrealString) == 16 && sizeof(wchar_t) == 2);
 
 struct StuckReport {
+    const TrafficContract& contract;
     UnrealArray<UnrealString> lines;
 
     bool valid() const noexcept {
@@ -100,14 +151,14 @@ struct StuckReport {
 
     ~StuckReport() {
         if (!lines.data || !valid()) return;
-        game_function<void(*)(UnrealString*, int)>(destroy_strings)(lines.data, lines.size);
-        game_function<void(*)(void*)>(engine_free)(lines.data);
+        game_function<void(*)(UnrealString*, int)>(contract.destroy_strings)(lines.data, lines.size);
+        game_function<void(*)(void*)>(contract.engine_free)(lines.data);
     }
 };
 
-void read_stuck_report(void* subsystem, json& result) {
-    StuckReport report;
-    game_function<void(*)(void*, UnrealArray<UnrealString>*)>(describe_stuck)(subsystem, &report.lines);
+void read_stuck_report(const TrafficContract& contract, void* subsystem, json& result) {
+    StuckReport report{contract, {}};
+    game_function<void(*)(void*, UnrealArray<UnrealString>*)>(contract.describe_stuck)(subsystem, &report.lines);
     if (!report.valid()) return;
     for (int i = 0; i < report.lines.size; ++i) {
         const auto& line = report.lines.data[i];
@@ -128,59 +179,123 @@ struct GraphPath {
     std::uint8_t found = 0;
     double cost = 0;
     UnrealArray<int> lanes;
-
-    ~GraphPath() {
-        if (lanes.data) game_function<void(*)(void*)>(engine_free)(lanes.data);
-    }
 };
 static_assert(sizeof(GraphPath) == 32 && offsetof(GraphPath, lanes) == 16);
 
-bool graph_contains(const void* graph, int lane) {
+struct OwnedPath {
+    const TrafficContract& contract;
+    GraphPath result;
+
+    ~OwnedPath() {
+        if (result.lanes.data) game_function<void(*)(void*)>(contract.engine_free)(result.lanes.data);
+    }
+};
+
+struct LaneIndex {
+    const void* entries;
+    const void* buckets;
+    int slots;
+    int hash_size;
+};
+
+LaneIndex read_lane_index(const void* map) {
     // The Shipping native path query looks up signed lane IDs in this sparse TMap.
-    const auto slots = read_field<int>(graph, 0x98);
-    if (slots == read_field<int>(graph, 0xc4)) return false;
-    const auto hash_size = read_field<int>(graph, 0xd8);
-    if (slots <= 0 || slots > 1048576 || hash_size <= 0 || hash_size > 2097152 ||
-        (hash_size & (hash_size - 1)) != 0) return false;
-    const auto* entries = read_field<const void*>(graph, 0x90);
-    const auto* buckets = read_field<const void*>(graph, 0xd0);
-    if (!buckets) buckets = static_cast<const char*>(graph) + 0xc8;
-    const auto bucket = static_cast<unsigned>(lane) & (static_cast<unsigned>(hash_size) - 1);
-    auto index = read_field<int>(buckets, bucket * sizeof(int));
-    for (int count = 0; count < slots && index >= 0 && index < slots; ++count) {
+    const auto slots = read_field<int>(map, 8);
+    const auto free_slots = read_field<int>(map, 0x34);
+    if (slots < 0 || slots > 1048576 || free_slots < 0 || free_slots > slots)
+        throw std::runtime_error("invalid traffic lane slot counts");
+    if (slots == free_slots) return {};
+    const auto hash_size = read_field<int>(map, 0x48);
+    if (hash_size <= 0 || hash_size > 2097152 ||
+        (hash_size & (hash_size - 1)) != 0) throw std::runtime_error("invalid traffic bucket count");
+    const auto* entries = read_field<const void*>(map, 0);
+    const auto* buckets = read_field<const void*>(map, 0x40);
+    if (!buckets) {
+        if (hash_size * sizeof(int) > 0x40 - 0x38) throw std::runtime_error("invalid inline traffic buckets");
+        buckets = static_cast<const char*>(map) + 0x38;
+    }
+    if (!readable(entries, static_cast<std::size_t>(slots) * 0x70) ||
+        !readable(buckets, static_cast<std::size_t>(hash_size) * sizeof(int)))
+        throw std::runtime_error("unreadable traffic lane index");
+    return {entries, buckets, slots, hash_size};
+}
+
+// The native label resolver follows chains without a bound, then iterates
+// allocation bits on a miss. Check both inputs before handing it a nonempty map.
+void check_resolver_index(const void* map, const LaneIndex& index) {
+    if (!index.slots) return;
+    const auto bits = read_field<int>(map, 0x28);
+    const auto* words = read_field<const void*>(map, 0x20);
+    if (bits < 0 || bits > index.slots || (!words && bits > 128))
+        throw std::runtime_error("invalid traffic allocation bits");
+    if (!words) words = static_cast<const char*>(map) + 0x10;
+    if (bits && !readable(words, ((bits + 31) / 32) * sizeof(std::uint32_t)))
+        throw std::runtime_error("unreadable traffic allocation bits");
+    int visited = 0;
+    for (int bucket = 0; bucket < index.hash_size; ++bucket) {
+        int row;
+        std::memcpy(&row, static_cast<const char*>(index.buckets) + bucket * sizeof(int), sizeof row);
+        while (row != -1) {
+            if (row < 0 || row >= index.slots || ++visited > index.slots)
+                throw std::runtime_error("invalid native traffic bucket chain");
+            const auto* next = static_cast<const char*>(index.entries) + static_cast<std::size_t>(row) * 0x70 + 0x68;
+            std::memcpy(&row, next, sizeof row);
+        }
+    }
+}
+
+bool graph_contains(const LaneIndex& map, int lane) {
+    if (!map.slots) return false;
+    const auto bucket = static_cast<unsigned>(lane) & (static_cast<unsigned>(map.hash_size) - 1);
+    auto index = read_field<int>(map.buckets, bucket * sizeof(int));
+    for (int count = 0; index != -1; ++count) {
+        if (index < 0 || index >= map.slots || count >= map.slots)
+            throw std::runtime_error("invalid traffic bucket chain");
         const auto offset = static_cast<std::size_t>(index) * 0x70;
-        if (read_field<int>(entries, offset) == lane) return true;
-        index = read_field<int>(entries, offset + 0x68);
+        if (read_field<int>(map.entries, offset) == lane) return true;
+        index = read_field<int>(map.entries, offset + 0x68);
     }
     return false;
 }
 
-std::optional<int> graph_lane(void* graph, const json& endpoint) {
+std::optional<int> graph_lane(const TrafficContract& contract, void* graph, const LaneIndex& index, const json& endpoint) {
+    if (!index.slots) return std::nullopt;
     const auto label = endpoint.at("road_id").get<std::string>() + ":" +
                        std::to_string(endpoint.at("od_lane_id").get<int>());
     std::wstring text(label.begin(), label.end());
     const auto size = static_cast<int>(text.size() + 1);
     const UnrealString argument{text.data(), size, size};
-    const auto lane = game_function<int(*)(void*, const UnrealString*)>(resolve_graph_lane)(graph, &argument);
-    if (graph_contains(graph, lane)) return lane;
+    const auto lane = game_function<int(*)(void*, const UnrealString*)>(contract.resolve_graph_lane)(graph, &argument);
+    if (graph_contains(index, lane)) return lane;
     return std::nullopt;
 }
 
-json read_lane_routes(void* subsystem, const json& requests) {
-    auto* graph = static_cast<char*>(subsystem) + mass_graph_offset;
+void* traffic_graph(const TrafficContract& contract, void* subsystem) {
+    if (contract.graph_is_pointer) return read_field<void*>(subsystem, mass_graph_offset);
+    return static_cast<char*>(subsystem) + mass_graph_offset;
+}
+
+json read_lane_routes(const TrafficContract& contract, void* subsystem, const json& requests) {
+    auto* graph = traffic_graph(contract, subsystem);
+    if (!graph || !readable(graph, contract.lane_map + 0x4c))
+        throw std::runtime_error("traffic lane graph unavailable");
+    const auto* map = static_cast<const char*>(graph) + contract.lane_map;
+    const auto index = read_lane_index(map);
+    if (&contract == &november28) check_resolver_index(map, index);
     auto checks = json::array();
     std::size_t path_entries = 0;
     for (const auto& request : requests) {
         auto check = request;
-        const auto from = graph_lane(graph, request.at("from"));
-        const auto to = graph_lane(graph, request.at("to"));
+        const auto from = graph_lane(contract, graph, index, request.at("from"));
+        const auto to = graph_lane(contract, graph, index, request.at("to"));
         check["from_graph_lane"] = from ? json(*from) : json(nullptr);
         check["to_graph_lane"] = to ? json(*to) : json(nullptr);
         check["reachable"] = nullptr;
         check["graph_path"] = json::array();
         if (from && to) {
-            GraphPath path;
-            game_function<GraphPath*(*)(GraphPath*, void*, int, int)>(find_graph_path)(&path, graph, *from, *to);
+            OwnedPath output{contract, {}};
+            auto& path = output.result;
+            game_function<GraphPath*(*)(GraphPath*, void*, int, int)>(contract.find_graph_path)(&path, graph, *from, *to);
             if (!path.found) check["reachable"] = false;
             else if (path.lanes.size > 0 && path.lanes.capacity >= path.lanes.size &&
                      static_cast<std::size_t>(path.lanes.size) <= entry_budget - path_entries &&
@@ -207,8 +322,8 @@ bool valid_lane_endpoint(const json& endpoint) {
            lane_id >= std::numeric_limits<int>::min() && lane_id <= std::numeric_limits<int>::max();
 }
 
-void add_road_link(json& road, void* native_road, int side, const char* key) {
-    const auto* link = game_function<void*(*)(void*, int)>(find_road_link)(native_road, side);
+void add_road_link(const TrafficContract& contract, json& road, void* native_road, int side, const char* key) {
+    const auto* link = game_function<void*(*)(void*, int)>(contract.find_road_link)(native_road, side);
     if (!link) return;
     const auto type = read_field<int>(link, 8);
     if (type != 1 && type != 2) return;
@@ -218,7 +333,7 @@ void add_road_link(json& road, void* native_road, int side, const char* key) {
                  {"contact", point == 1 ? "start" : point == 2 ? "end" : "unspecified"}};
 }
 
-json read_baked_network(const void* open_drive) {
+json read_baked_network(const TrafficContract& contract, const void* open_drive) {
     const auto roads = read_vector(open_drive, 8);
     if (!roads.size) return nullptr;
     const auto junctions = read_vector(open_drive, 0x20);
@@ -240,8 +355,8 @@ json read_baked_network(const void* open_drive) {
             }
         }
         json road = {{"road_id", std::to_string(id)}, {"length_m", length}, {"driving_lane_ids", ids}};
-        add_road_link(road, native_road, -1, "predecessor");
-        add_road_link(road, native_road, 1, "successor");
+        add_road_link(contract, road, native_road, -1, "predecessor");
+        add_road_link(contract, road, native_road, 1, "successor");
         network["roads"].push_back(std::move(road));
     }
     std::size_t missing = 0;
@@ -278,29 +393,57 @@ bool valid_lane_routes(const nlohmann::json& routes) {
     return true;
 }
 
-nlohmann::json read_runtime_traffic(const nlohmann::json& routes) {
-    auto* world = game_function<void*(*)()>(current_world)();
+bool traffic_reader_available(std::string_view verified_sha256) {
+    if (verified_sha256 == legacy_hash) return true;
+    if (verified_sha256 != november28_hash) return false;
+    return november28_code_matches(mapped_code);
+}
+
+nlohmann::json read_runtime_traffic(const nlohmann::json& routes, std::string_view verified_sha256) {
+    if (!traffic_reader_available(verified_sha256))
+        throw std::runtime_error("native traffic contract mismatch");
+    const auto& contract = verified_sha256 == legacy_hash ? legacy : november28;
+    auto* world = game_function<void*(*)()>(contract.current_world)();
     if (!world) return nullptr;
     json result = json::object();
-    if (auto* subsystem = game_function<void*(*)(void*)>(mass_subsystem)(world)) {
-        read_stuck_report(subsystem, result);
+    if (auto* subsystem = game_function<void*(*)(void*)>(contract.mass_subsystem)(world)) {
+        read_stuck_report(contract, subsystem, result);
         if (!routes.empty()) {
             try {
-                result["lane_routes"] = read_lane_routes(subsystem, routes);
+                result["lane_routes"] = read_lane_routes(contract, subsystem, routes);
             } catch (const std::runtime_error&) {
+                if (&contract == &november28) throw;
                 // A rebuilding graph may be unavailable while simulation counters remain readable.
             }
         }
+    } else if (!routes.empty() && &contract == &november28) {
+        throw std::runtime_error("traffic subsystem unavailable");
     }
-    if (const auto* open_drive = game_function<void*(*)()>(baked_open_drive)()) {
+    // The new getter constructs the singleton on first use. Only inspect an already baked instance.
+    const void* open_drive = nullptr;
+    if (&contract == &november28) {
+        const auto* image = GetModuleHandleW(nullptr);
+        const auto epoch = read_field<int>(image, 0xb27fd88);
+        if (epoch != 0 && epoch != -1)
+            open_drive = reinterpret_cast<const char*>(image) + 0xb27fb70;
+    } else {
+        open_drive = game_function<void*(*)()>(contract.baked_open_drive)();
+    }
+    if (open_drive) {
         try {
-            auto network = read_baked_network(open_drive);
+            auto network = read_baked_network(contract, open_drive);
             if (!network.is_null()) result["network"] = std::move(network);
         } catch (const std::runtime_error&) {
+            if (&contract == &november28) throw;
             // Keep the measured simulation counters if the baked graph is unavailable.
         }
     }
     if (result.empty()) return nullptr;
     result["scope"] = "loaded_world";
     return result;
+}
+
+nlohmann::json read_runtime_traffic(const nlohmann::json& routes) {
+    // Phase 1 dispatcher verifies this exact digest before reaching the legacy entry.
+    return read_runtime_traffic(routes, legacy_hash);
 }
