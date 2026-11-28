@@ -9,6 +9,15 @@ import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js"
 import { CallToolResultSchema } from "@modelcontextprotocol/sdk/types.js";
 import { expect, test } from "vitest";
 import Ajv from "ajv";
+import { tools } from "../src/tools.js";
+
+test("write output validation preserves a truncated native success receipt", () => {
+  const receipt = {
+    name: "slot", slot: 1, data: { truncated: true },
+    game_messages: [{ source: "message_box", message: "  中\n😀\u0000 ", ok_cancel: false, title: "", dialog_action: "acknowledged" }],
+  };
+  expect(tools.game_save.output.parse(receipt)).toEqual(receipt);
+});
 
 const pipe = () => process.platform === "win32"
   ? "\\\\.\\pipe\\alignment-test-" + randomUUID()

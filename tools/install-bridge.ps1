@@ -54,8 +54,9 @@ try {
     $null = New-Item -ItemType Directory -Path $scripts
     $null = New-Item -ItemType Directory -Path (Join-Path $mod 'screenshots')
     Copy-Item -LiteralPath $dll -Destination (Join-Path $mod 'alignment_native.dll')
-    Copy-Item -LiteralPath (Join-Path $repo 'src/bridge/config.json'), (Join-Path $repo 'standards/cn-road-standards.json') -Destination $mod
+    Copy-Item -LiteralPath (Join-Path $repo 'src/bridge/config.json') -Destination $mod
     Copy-Item -LiteralPath (Join-Path $repo 'src/bridge/lua/main.lua'), (Join-Path $repo 'src/bridge/lua/json.lua'), (Join-Path $repo 'src/bridge/lua/road_edit.lua') -Destination $scripts
+    Copy-Item -LiteralPath (Join-Path $repo 'src/bridge/lua/game_messages.lua') -Destination $scripts
     Set-Content -LiteralPath (Join-Path $stageMods 'mods.txt') -Encoding ascii -Value 'AlignmentBridge : 1'
     if ($Probe) {
         $probeDir = Join-Path $repo 'probe/lua/Phase2Probe'
