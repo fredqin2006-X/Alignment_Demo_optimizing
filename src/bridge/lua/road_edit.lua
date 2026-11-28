@@ -608,40 +608,140 @@ end
 
 -- The native confirmation callback may also update related IDs. Unknown
 -- relationships permit validation only: the scoped prompt must take Cancel.
-local function isolated(state, actors, target)
-    if not empty_managers(state.builder.m_Core) then return false end
-    local left = target.m_LeftRoadID
-    local function touches(id) return id >= 0 and (id == state.id or id == left) end
-    if target.m_PredecessorRoadIds >= 0 or target.m_SuccessorRoadIds >= 0 then return false end
-    for id, actor in pairs(actors) do
-        if id ~= state.id and (touches(id) or touches(actor.m_LeftRoadID)
-            or touches(actor.m_PredecessorRoadIds) or touches(actor.m_SuccessorRoadIds)) then return false end
+local function isolation_blocker(state, actors, target)
+    local id, core = state.id, state.builder.m_Core
+    local scope = {road_id = id, actor_ids = {}, core_ids = {}, left_id = target.m_LeftRoadID,
+        predecessor_id = target.m_PredecessorRoadIds, successor_id = target.m_SuccessorRoadIds}
+    local committed = {}
+    for n in pairs(actors) do scope.actor_ids[#scope.actor_ids + 1] = n end
+    core.Map_Road:ForEach(function(_, v)
+        local n = v:get().RoadId
+        scope.core_ids[#scope.core_ids + 1] = n
+        committed[n] = true
+    end)
+    table.sort(scope.actor_ids)
+    table.sort(scope.core_ids)
+    local solo = #scope.core_ids == 1 and scope.core_ids[1] == id and #scope.actor_ids == 1 and scope.actor_ids[1] == id
+    local left = scope.left_id
+    local function own(ref) return type(ref) == "number" and ref >= 0 and (ref == id or ref == left) end
+    local function block(field, owner, ref, count)
+        scope.field, scope.owner_id, scope.reference_id, scope.count = field, owner, ref, count
+        return scope
     end
-    local related = false
-    state.builder.m_Core.Map_Road:ForEach(function(_, entry)
+    if left >= 0 and left ~= id and committed[left] then return block("m_LeftRoadID", id, left) end
+    -- Actor links can refer to the other baked carriageway even when its actor
+    -- ID is -1. Accept only a side ID found on this same actor's OpenDRIVE road.
+    local sides = {}
+    if solo then
+        -- In an unbaked actor a reciprocal pair can refer to the same synthetic
+        -- carriageway. A real core road, a second actor, or a manager reference
+        -- to that ID prevents taking this exemption.
+        local reciprocal = scope.predecessor_id
+        if reciprocal >= 0 and reciprocal == scope.successor_id and not committed[reciprocal]
+            and not state.builder:HasRoad(reciprocal) then sides[reciprocal] = true end
+        for _, xml in ipairs({target.m_strOpenDRIVE_Right, target.m_strOpenDRIVE_Left}) do
+            local raw = xml:ToString()
+            local row = raw:match("<road%s+([^>]+)>")
+            local side = row and tonumber((" " .. row):match([=[%s+id%s*=%s*["'](%d+)["']]=]))
+            if side and not raw:match("<road%s+[^>]+>.-<road%s+") and not committed[side]
+                and not state.builder:HasRoad(side) then sides[side] = true end
+        end
+    end
+    for n, actor in pairs(actors) do
+        if n ~= id and own(actor.m_LeftRoadID) then return block("m_LeftRoadID", n, actor.m_LeftRoadID) end
+        for _, field in ipairs({"m_PredecessorRoadIds", "m_SuccessorRoadIds"}) do
+            local ref = actor[field]
+            if ref >= 0 and ((n == id and not own(ref) and not sides[ref]) or (n ~= id and own(ref))) then
+                return block(field, n, ref)
+            end
+        end
+    end
+    local denied
+    local function check_ref(field, owner, ref)
+        if ref >= 0 and ((own(owner) and not own(ref)) or (not own(owner) and own(ref))) then
+            denied = denied or block(field, owner, ref)
+        end
+    end
+    core.Map_Road:ForEach(function(_, entry)
         local road = entry:get()
-        local own = road.RoadId == state.id
-        local primary = road.PrimaryData
-        for _, ref in ipairs({primary.RampOut_RoadId, primary.RampIn_RoadId}) do
-            if ref >= 0 and (own or touches(ref)) then related = true end
+        for _, name in ipairs({"RampOut_RoadId", "RampIn_RoadId"}) do
+            check_ref("PrimaryData." .. name, road.RoadId, road.PrimaryData[name])
         end
-        for _, dock in ipairs({road.AlignmentIntent.ExitDock, road.AlignmentIntent.EntryDock}) do
-            if dock.bEnabled and (own or touches(dock.HostRoadId)) then related = true end
+        for _, name in ipairs({"ExitDock", "EntryDock"}) do
+            local dock = road.AlignmentIntent[name]
+            if dock.bEnabled then check_ref("AlignmentIntent." .. name .. ".HostRoadId", road.RoadId, dock.HostRoadId) end
         end
-        for _, spans in ipairs({road.KnotSpans, road.SelfOverlaps}) do
-            spans:ForEach(function(_, value)
+        for _, name in ipairs({"KnotSpans", "SelfOverlaps"}) do
+            road[name]:ForEach(function(_, value)
                 local span = value:get()
-                if own or touches(span.SourceRoadId) or touches(span.Overlapping_RoadId) then related = true end
+                check_ref(name .. ".SourceRoadId", road.RoadId, span.SourceRoadId)
+                check_ref(name .. ".Overlapping_RoadId", road.RoadId, span.Overlapping_RoadId)
             end)
         end
     end)
-    if related then return false end
+    if denied then return denied end
     for main, ramps in pairs(M.connections(state.map, false, state.world)) do
         for _, ramp in ipairs(ramps) do
-            if main == tostring(state.id) or ramp.ramp_road_id == tostring(state.id) then return false end
+            if main == tostring(id) or ramp.ramp_road_id == tostring(id) then
+                return block("BaseRampObject.m_ConnetData", tonumber(main), tonumber(ramp.ramp_road_id), #ramps)
+            end
         end
     end
-    return true
+
+    -- A map entry is not necessarily a relationship. A single committed road
+    -- can have empty per-road buckets and default endpoints pointing to itself.
+    local lists = { ["OverlapManager.Map_Passing"] = "OverlapIds",
+        ["JunctionManager.Map_RoadPassing"] = "PassingJunctionIds",
+        ["ForbidAreaManager.Map_Passing"] = "AreaGuids", ["ForbidAreaManager.Map_ForbidArea"] = "RoadIds" }
+    for manager, fields in pairs(manager_fields) do
+        for _, name in ipairs(fields) do
+            local field, count = manager .. "." .. name, 0
+            core[manager][name]:ForEach(function(k, v)
+                count = count + 1
+                if denied then return end
+                local raw_key = type(k) == "userdata" and k:get() or k
+                local owner = type(raw_key) == "number" and raw_key or nil
+                if (name == "Map_ConnectRoads" or name == "Map_Ramps" or name == "Map_Separates") and not owner then
+                    denied = block(field .. ".key")
+                    return
+                end
+                if not solo or (name:sub(1,4) == "Map_" and owner and not own(owner)
+                    and (lists[field] or name == "Map_ConnectRoads" or name == "Map_Ramps" or name == "Map_Separates")) then
+                    denied = block(field, owner)
+                    return
+                end
+                local list = lists[field]
+                if list then
+                    local n = #v:get()[list]
+                    if n > 0 then denied = block(field .. "." .. list, owner, nil, n) end
+                elseif name == "Map_ConnectRoads" then
+                    for _, edge in ipairs({"HeadConnect", "TailConnect"}) do
+                        local link = v:get()[edge]
+                        for _, key in ipairs({"PredecessorDualId", "SuccessorDualId", "ConnectRoadId"}) do
+                            check_ref(field .. "." .. edge .. "." .. key, owner, link[key])
+                        end
+                    end
+                elseif name == "Map_Ramps" then
+                    local row = v:get()
+                    if #row.Ramps > 0 then denied = block(field .. ".Ramps", owner, nil, #row.Ramps); return end
+                    for _, edge in ipairs({"RampOut", "RampIn"}) do
+                        for _, key in ipairs({"MainRoadId", "RampRoadId"}) do
+                            check_ref(field .. "." .. edge .. "." .. key, owner, row[edge][key])
+                        end
+                    end
+                elseif name == "Map_Separates" then
+                    local row = v:get()
+                    if #row.Head + #row.Tail > 0 then denied = block(field, owner, nil, #row.Head + #row.Tail); return end
+                    check_ref(field .. ".MainRoadId_Head", owner, row.MainRoadId_Head)
+                    check_ref(field .. ".MainRoadId_Tail", owner, row.MainRoadId_Tail)
+                else
+                    -- Includes all pending manager queues, junctions and overlaps.
+                    denied = block(field, owner)
+                end
+            end)
+            if denied then denied.manager_entries = count; return denied end
+        end
+    end
 end
 
 local function apply_baseline(state, prepared, dialog)
@@ -692,7 +792,9 @@ local function apply_readback(state, api)
     b:GetRoadsNeedSync(id, flags)
     if state.confirmed and key == state.key and road.CrossSectionKey:ToString() == key and #flags > 0 and not state.pushed then
         if b:GetEditRoadId() ~= id or b:GetEditGeoIndex() ~= state.geo or b:IsDragging() or dialog_in_view()
-            or not isolated(state, actors, actor) then fail("E_GAME_STATE", "横断面提交范围或选区已变化") end
+            then fail("E_GAME_STATE", "横断面提交选区已变化") end
+        local blocker = isolation_blocker(state, actors, actor)
+        if blocker then fail("E_GAME_STATE", "横断面提交范围已变化", {scope = blocker}) end
         local sync = {}
         for _, item in ipairs(flags) do
             local flag = item:get()
@@ -715,7 +817,7 @@ local function apply_readback(state, api)
         return {road_id = tostring(id), template_key = key, previous_key = state.before.template_key,
             road = record, cross_section = section, backup = state.backup.name}
     end
-    if state.denied then fail("E_GAME_STATE", "确认已取消，无法证明变更仅影响目标道路") end
+    if state.denied then fail("E_GAME_STATE", "确认已取消，无法证明变更仅影响目标道路", {scope = state.denied}) end
     if api.clock() >= state.ready then
         if #flags == 0 and road_stamp(b, actor, id) == state.original_stamp and key == state.before.template_key then
             not_applied(state.before, section)
@@ -740,15 +842,25 @@ local function advance_apply(state, api)
     end
     api.scoped_operation(state.id, function(record)
         local box = dialog_in_view()
-        local actors, actor = apply_baseline(state, true, box)
         if box then
-            state.confirmed = record ~= nil and record.ok_cancel == true
-                and (record.message == nil or record.message == "是否切换横断面")
-                and (record.title == nil or record.title == "切换横断面") and isolated(state, actors, actor)
+            -- WP4 cancels even if a reflected read throws. Preserve the precise
+            -- reason for the caller before returning the confirmation decision.
+            local ok, blocker = pcall(function()
+                local actors, actor = apply_baseline(state, true, box)
+                if not record or record.ok_cancel ~= true or (record.message and record.message ~= "是否切换横断面")
+                    or (record.title and record.title ~= "切换横断面") then
+                    return {field = "confirmation", road_id = state.id}
+                end
+                return isolation_blocker(state, actors, actor)
+            end)
+            if not ok then blocker = {road_id = state.id, field = "confirmation_readback",
+                detail = type(blocker) == "table" and blocker.message or tostring(blocker)} end
+            state.denied = blocker
+            state.confirmed = blocker == nil
             state.did_submit = state.confirmed
-            state.denied = not state.confirmed
             return state.confirmed
         end
+        apply_baseline(state, true)
         return true
     end, dialog_in_view, function()
         b:OnCrossSectionKeyChanged(state.key)

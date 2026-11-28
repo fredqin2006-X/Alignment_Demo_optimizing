@@ -33,7 +33,7 @@ local function trial(case)
     end
     local function actor(id)
         return obj({m_RightRoadID = id, m_LeftRoadID = -1, m_PredecessorRoadIds = -1, m_SuccessorRoadIds = -1,
-            m_CrossSectionKey = str("A"), m_eRoadCustomType = 0,
+            m_CrossSectionKey = str("A"), m_eRoadCustomType = 0, m_strOpenDRIVE_Right = str(""), m_strOpenDRIVE_Left = str(""),
             m_CrossSectionLaneParam = array({{LaneId = -1, LaneType = 1, LaneWidth = 3, LaneHeight = 0,
                 GuardrailParam = {}, LaneMarkParam = {}, GreenBeltParam = {Key = str("")}}})})
     end
@@ -51,11 +51,33 @@ local function trial(case)
     end
     if case == "connected" or case == "refused" then target.PrimaryData.RampOut_RoadId = 1 end
     if case == "selected" then core.EditRoadId, core.EditGeoIndex = 0, 0 end
+    local solo = case:sub(1, 5) == "solo_"
+    if solo then
+        core.Map_Road = array({target})
+        target.PrimaryData.RampOut_RoadId, target.PrimaryData.RampIn_RoadId = 0, 0
+        target.SelfOverlaps = array({{SourceRoadId = 0, Overlapping_RoadId = 0}})
+        a.m_PredecessorRoadIds, a.m_SuccessorRoadIds = 0, 0
+        local function bucket(value)
+            return {ForEach = function(_, visit) visit(0, {get = function() return value end}) end}
+        end
+        core.JunctionManager.Map_RoadPassing = bucket({PassingJunctionIds = array()})
+        local self = {PredecessorDualId = 0, SuccessorDualId = 0, ConnectRoadId = -1}
+        core.ConnectRoadManager.Map_ConnectRoads = bucket({HeadConnect = self, TailConnect = self})
+        if case == "solo_foreign_manager" then self.ConnectRoadId = 15 end
+        if case == "solo_pending" then core.RampManager.WaitUpdate = array({{}}) end
+        if case == "solo_reciprocal" then a.m_PredecessorRoadIds, a.m_SuccessorRoadIds = 91, 91 end
+        if case == "solo_left" then a.m_LeftRoadID, a.m_SuccessorRoadIds = 91, 91 end
+        if case == "solo_foreign" then a.m_SuccessorRoadIds = 15 end
+        if case == "solo_baked" then
+            a.m_SuccessorRoadIds = 91
+            a.m_strOpenDRIVE_Left = str('<OpenDRIVE><road name="side" id="91"></road></OpenDRIVE>')
+        end
+    end
     local pending, box
     local hooks = {}
     local b = obj({m_Core = core, m_CreateParams = {bFirst_Click = true}, GetOperateType = function() return 1 end,
         GetEditRoadId = function() return core.EditRoadId end, GetEditGeoIndex = function() return core.EditGeoIndex end,
-        IsDragging = function() return false end, HasRoad = function(_, id) return id == 0 or id == 1 end,
+        IsDragging = function() return false end, HasRoad = function(_, id) return id == 0 or (not solo and id == 1) end,
         GetCrossSectionKey = function(_, id) return (id == 0 and target or other).CrossSectionKey end,
         GetRoadsNeedSync = function(_, id, out)
             if pending and id == 0 then out[1] = {get = function() return {X = case == "outside_sync" and 1 or 0, Y = 1} end} end
@@ -92,7 +114,7 @@ local function trial(case)
             end
         end})
     function FindAllOf(name)
-        return ({RoadBuildingActor = {b}, DSGameLevelSubsystem = {level}, DualRoadGeom = {a, outside},
+        return ({RoadBuildingActor = {b}, DSGameLevelSubsystem = {level}, DualRoadGeom = solo and {a} or {a, outside},
             DSMessageWidget = box and {box} or {}})[name] or {}
     end
     local resources = obj({GetCrossSections = function() return {{TypeCode = str("B")}} end})
@@ -121,7 +143,7 @@ local function trial(case)
     if case == "retarget" then assert(core.EditRoadId == 1)
     elseif case == "selected" then assert(core.EditRoadId == 0 and core.EditGeoIndex == 0)
     else assert(core.EditRoadId == -1 and core.EditGeoIndex == -1) end
-    if case == "ok" or case == "selected" then
+    if case == "ok" or case == "selected" or case == "solo_self" or case == "solo_reciprocal" or case == "solo_left" or case == "solo_baked" then
         local r = assert(reply.result)
         assert(calls == 1 and confirmations == 1 and pushes == 1 and r.backup == "backup" and r.previous_key == "A")
         assert(r.road.road_id == "0" and r.road.template_key == "B" and r.cross_section.template_key == "B")
@@ -129,7 +151,13 @@ local function trial(case)
     else
         local e = assert(reply.error)
         assert(e.data.backup == "backup" and pushes == 0)
-        if case == "silent" then assert(e.code == "E_NOT_APPLIED" and e.data.after.template_key == "A")
+        if case == "solo_foreign_manager" or case == "solo_pending" or case == "solo_foreign" then
+            assert(confirmations == 0 and e.code == "E_GAME_STATE" and e.data.scope.core_ids[1] == 0)
+            local scope = e.data.scope
+            if case == "solo_pending" then assert(scope.field == "RampManager.WaitUpdate" and scope.manager_entries == 1)
+            elseif case == "solo_foreign_manager" then assert(scope.field:match("ConnectRoadId$") and scope.reference_id == 15)
+            else assert(scope.field == "m_SuccessorRoadIds" and scope.reference_id == 15) end
+        elseif case == "silent" then assert(e.code == "E_NOT_APPLIED" and e.data.after.template_key == "A")
         elseif case == "backup_busy" then assert(e.code == "E_GAME_STATE" and calls == 0)
         elseif case == "connected" or case == "retarget" or case == "unknown_prompt" or case == "one_button" then
             assert(calls == 1 and confirmations == 0 and e.data.messages[1].dialog_action == "cancelled")
@@ -140,5 +168,6 @@ local function trial(case)
     end
 end
 
-for _, name in ipairs({"dry", "ok", "selected", "connected", "refused", "silent", "retarget", "outside_sync", "backup_busy", "unknown_prompt", "one_button"}) do trial(name) end
+for _, name in ipairs({"dry", "ok", "selected", "connected", "refused", "silent", "retarget", "outside_sync", "backup_busy", "unknown_prompt", "one_button", "solo_self", "solo_reciprocal", "solo_left", "solo_baked",
+    "solo_foreign", "solo_foreign_manager", "solo_pending"}) do trial(name) end
 print("whole-road selection, backup, scoped confirmation, native rejection, targeted sync and readback passed")
