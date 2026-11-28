@@ -6,7 +6,7 @@ import { mainArgs, request } from "../wp6-cases.mjs";
 
 const scenario = process.argv[2];
 const session = process.argv[3] ?? "v1-wp2";
-assert(["entry", "exit", "short", "journal"].includes(scenario));
+assert(["entry", "exit", "short", "journal", "combined"].includes(scenario));
 const label = process.argv[4] ?? scenario;
 assert.match(label, /^[a-z0-9][a-z0-9.-]*$/);
 const folder = join("evidence/v1.0/WP2", label);
@@ -54,6 +54,35 @@ await withLiveSession(session, folder, async ({run, record, list, window}) => {
   await list();
   await run.terrainReady();
   await run.roadEditor();
+  if (scenario === "combined") {
+    const point = (x, y) => ({x, y, z: 17});
+    const camera = {location: {x: 115, y: 75, z: 16}, arm_length_m: 1000, pitch: -80, yaw: 0};
+    await run.call("camera_set", camera);
+    const main = await run.call("road_create", {...mainArgs([point(140, -400), point(140, 550)]),
+      cross_section: "EXPWY_4L_26m_100", design_speed_kmh: 100, elevation_mode: "LinearProfile"});
+    const road_id = main.road_id;
+    const base = await save("combined-main");
+    const branch = {road_id, side: "Right", n_before: 2, n_main_after: 2, n_ramp: 1, ramp_design_speed_kmh: 40};
+    const short = await run.call("road_diverge", {...branch, exit_form: "Direct", s_nose_m: 240,
+      ramp_control_points: [point(141, -162), point(109, -115)]});
+    assert(short.feedback.some(item => item.actionable));
+    await reload(base);
+    await run.call("camera_set", camera);
+    const exit = await run.call("road_diverge", {...branch, exit_form: "Direct", s_nose_m: 240,
+      ramp_control_points: [point(141, -164), point(101, 25), point(38, 160)]});
+    const entry = await run.call("road_merge", {...branch, s_nose_m: 790,
+      ramp_control_points: [point(141, 388), point(100, 194), point(36, 96)]});
+    await evaluate([road_id, exit.ramp_road_id, entry.ramp_road_id]);
+    const checkpoint = await save("combined-exit-entry");
+    const before = (await run.detail(road_id)).ramp_connections;
+    assert.equal(before.length, 2);
+    await reload(checkpoint);
+    const after = (await run.detail(road_id)).ramp_connections;
+    const edges = rows => rows.map(row => [row.ramp_road_id, row.native_station_m, row.direction]).sort();
+    assert.deepEqual(edges(after), edges(before));
+    await run.create(-100);
+    return;
+  }
   const main = await run.call("road_create", mainArgs());
   if (scenario === "journal") {
     const earliest = await save("journal-earliest");

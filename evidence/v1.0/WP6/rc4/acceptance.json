@@ -1,0 +1,19 @@
+{
+  "source_commit": "18245945cdfcb92e2a47f711c4cee89d20a0882d",
+  "manifest_sha256": "259cc2ea8501a83aa0bb60dd4857f85b5411dabc8aa86ba8434d6d62668663e1",
+  "tools_called": 28,
+  "duration_seconds": 3600.0602154,
+  "road_writes": 80,
+  "verified_reload_ids": [
+    "op-621BF19E-842A-40BB-BA61-B5B26F2F8012-57",
+    "op-621BF19E-842A-40BB-BA61-B5B26F2F8012-63",
+    "op-7C08A034-01C0-492B-9C20-E7174438DF8F-99",
+    "op-7C08A034-01C0-492B-9C20-E7174438DF8F-168"
+  ],
+  "timeout_recovered_operation": "op-621BF19E-842A-40BB-BA61-B5B26F2F8012-86",
+  "final_road_ids": [
+    "0"
+  ],
+  "review": "not_evaluated",
+  "review_issues": []
+}

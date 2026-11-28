@@ -1,0 +1,1 @@
+foreman: gpt-6.2-astra 不在 modules.run.normal 的候选里，这一格的候选：gpt-6.2-sol、oc-gemini-neon

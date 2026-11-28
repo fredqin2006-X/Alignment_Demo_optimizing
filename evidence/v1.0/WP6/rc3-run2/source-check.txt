@@ -1,0 +1,1 @@
+Verified E:\Codex-bulid\Alignment_Demo_optimizing\build\v1.0-rc3\build\release\1.0.0\manifest.json SHA-256 54c22b888639181ff5edbd2aa81a73bc9f31cdd5fb45c9e1a8ec5c6f139302d7 source 2b28b159ccbbdb1903035a40800ea180ef63dbc3

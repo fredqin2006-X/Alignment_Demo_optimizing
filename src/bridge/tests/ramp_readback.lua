@@ -48,13 +48,13 @@ local function trial(method, sample, mode, expected)
     objects.DualRoadGeom = {main, ramp}
     objects.BaseRampObject = {native}
     if mode == "stale" then native.GetWorld = function() return old end end
-    if mode == "ambiguous" then objects.BaseRampObject[2] = native end
+    if mode == "ambiguous" or mode == "outside_reload_duplicate" then objects.BaseRampObject[2] = native end
     if mode == "conflict" then data.outIsSubHead = not native.m_RoadOut end
     if mode == "absent_flag" then native.m_RoadOut = nil end
     if mode == "other_parent" then data.MainRoadId.RoadId = 17 end
     builder.m_Core.RampManager.Map_Ramps = array({})
-    if mode == "left_alias" then
-        main.m_LeftRoadID, data.MainRoadId.RoadId = 100000, 100000
+    if mode == "left_alias" or mode == "outside_reload_duplicate" then
+        if mode == "left_alias" then main.m_LeftRoadID, data.MainRoadId.RoadId = 100000, 100000 end
         local exit = {MainRoadId = 0, RampRoadId = id, bAsOut = true}
         local none = {MainRoadId = -1, RampRoadId = -1}
         builder.m_Core.RampManager.Map_Ramps = {ForEach = function(_, visit)
@@ -87,7 +87,7 @@ local function trial(method, sample, mode, expected)
         local link = r.observed_connections[1]
         assert(#r.observed_connections == 1 and link.native_main_id == 100000 and link.side == "Left")
         assert(link.core_direction == "exit" and #link.core_evidence == 2)
-    elseif mode == "stale" or mode == "ambiguous" then
+    elseif mode == "stale" or mode == "ambiguous" or mode == "outside_reload_duplicate" then
         assert(not r.native_station_m and not r.main_road_id)
     else
         assert(r.native_station_m == data.outMainRoadS and r.main_road_id == tostring(data.MainRoadId.RoadId))
@@ -109,6 +109,7 @@ end
 trial("road.merge", "entry", nil, "verified")
 trial("road.diverge", "exit", nil, "verified")
 trial("road.diverge", "exit", "left_alias", "verified")
+trial("road.diverge", "exit", "outside_reload_duplicate", "ambiguous")
 trial("road.merge", "exit", nil, "opposite_direction")
 trial("road.diverge", "entry", nil, "opposite_direction")
 for mode, status in pairs({stale = "missing", wrong_side = "side_unverified", conflict = "direction_unverified",

@@ -15,7 +15,7 @@ local function entries(t)
     return t
 end
 
-local function fixture(is_exit, main_only)
+local function fixture(is_exit, main_only, duplicate_case)
     local edit = dofile(lib .. "/road_edit.lua")
     local world = obj(100)
     local function get_world() return world end
@@ -23,41 +23,59 @@ local function fixture(is_exit, main_only)
     local level = obj(2, {GetOuter = get_world, GetSelectedActor = function() end, GetGameLevel = function() return 5 end,
         IsCanSave = function() return true end, m_OperationTypeFirst = 8})
     local key, actors, roads = str("test"), {}, entries({})
-    local ramp_station = 159.33057875332
-    local ramp = obj(70, {GetWorld = get_world, m_RoadOut = is_exit, m_ConnetData = {
-        MainRoadId = {RoadId = 1}, SubRoadID = {RoadId = 2}, outMainRoadS = ramp_station, outIsSubHead = is_exit}})
+    local ramp_station = duplicate_case and 239.62383001398 or 159.33057875332
+    local function native_ramp(address, id, direction, station)
+        return obj(address, {GetWorld = get_world, m_RoadOut = direction, m_RoadSide = -1, m_ConnetData = {
+            MainRoadId = {RoadId = 1, DualID = 1}, SubRoadID = {RoadId = id, DualID = id},
+            outMainRoadS = station, outIsSubHead = direction}})
+    end
+    local ramp = native_ramp(70, 2, is_exit, ramp_station)
+    local entry = duplicate_case and native_ramp(71, 3, false, 790.12082413344)
     local xodr = '<OpenDRIVE><road id="1"><lanes><laneSection s="0"><right>' ..
         '<lane id="-1" type="driving"><link><successor id="-2"/></link><width sOffset="0" a="3.75"/></lane>' ..
         '</right></laneSection><laneSection s="100"><right><lane id="-2" type="driving"/></right></laneSection></lanes></road></OpenDRIVE>'
+    local length_cm = duplicate_case and 100000 or 32000
     for id = 1, 3 do
         local pos = {X = id * 12, Y = 44}
-        local geom = {Type = 1, BS = 0, ES = 32000, BP = {Pos = pos}, EP = {Pos = pos}, DK = 0, DK2 = 0}
+        local geom = {Type = 1, BS = 0, ES = length_cm, BP = {Pos = pos}, EP = {Pos = pos}, DK = 0, DK2 = 0}
         roads[id] = {RoadId = id, CrossSectionKey = key, Geometries = entries({geom}),
             Elevations = {ControlPoints = entries({}), Curves = entries({})}}
-        local points = entries({{S = 0, T = 0, Point = pos}, {S = 320, T = 0, Point = pos}})
+        local points = entries({{S = 0, T = 0, Point = pos}, {S = length_cm / 100, T = 0, Point = pos}})
         actors[id] = obj(40 + id, {GetWorld = get_world, IsA = function() return true end,
             m_RightRoadID = id, m_LeftRoadID = -1, m_CrossSectionKey = key, m_CrossSectionLaneParam = entries({}),
             m_strOpenDRIVE_Right = str(""), m_strOpenDRIVE_Left = str(""),
             m_RoadGeomDrawPoints_Right = {RoadGeomDrawPoints_L = points, RoadGeomDrawPoints_R = points}})
     end
     local indexed, busy, physical = true, false, true
-    local physical_ramps = {ramp}
+    local physical_ramps = {ramp, entry or nil}
+    local extra_core, missing_reciprocal = false, false
     local function editor(address)
-        local pair = {MainRoadId = ramp.m_ConnetData.MainRoadId.RoadId, RampRoadId = 2, bAsOut = ramp.m_RoadOut}
-        local function row(rows, ramp_in, ramp_out)
+        local rows = {}
+        local function row(id)
             local none = {MainRoadId = -1, RampRoadId = -1}
-            return {get = function() return {Ramps = entries(rows), RampIn = ramp_in or none, RampOut = ramp_out or none} end}
+            rows[id] = rows[id] or {Ramps = entries({}), RampIn = none, RampOut = none}
+            return rows[id]
         end
-        local pairs = {ForEach = function(_, visit)
+        local ramp_rows = {ForEach = function(_, visit)
+            rows = {}
             if indexed then
-                visit(pair.MainRoadId, row({pair}))
-                visit(2, row({}, not pair.bAsOut and pair, pair.bAsOut and pair))
+                for _, object in ipairs({ramp, entry or nil}) do
+                    local pair = {MainRoadId = object.m_ConnetData.MainRoadId.RoadId,
+                        RampRoadId = object.m_ConnetData.SubRoadID.RoadId, bAsOut = object.m_RoadOut}
+                    local list = row(pair.MainRoadId).Ramps
+                    list[#list+1] = pair
+                    if object == ramp and extra_core then list[#list+1] = pair end
+                    if object ~= ramp or not missing_reciprocal then
+                        row(pair.RampRoadId)[pair.bAsOut and "RampOut" or "RampIn"] = pair
+                    end
+                end
             end
+            for id, item in pairs(rows) do visit(id, {get = function() return item end}) end
         end}
         return obj(address, {GetWorld = get_world, GetEditRoadId = function() return -1 end, GetEditGeoIndex = function() return -1 end,
             GetOperateType = function() return 1 end, IsDragging = function() return busy end, GetRoadsNeedSync = function() end,
             m_CreateParams = {SelectedCrossSectionKey = key, UsedCrossSectionKey = key},
-            m_Core = {Map_Road = roads, EditRoadId = -1, EditGeoIndex = -1, RampManager = {Map_Ramps = pairs}}})
+            m_Core = {Map_Road = roads, EditRoadId = -1, EditGeoIndex = -1, RampManager = {Map_Ramps = ramp_rows}}})
     end
     local builder = editor(10)
     local slots = {}
@@ -270,6 +288,56 @@ local function fixture(is_exit, main_only)
     local function reload(id)
         return begin("game.reload_checkpoint", {checkpoint = cp, save_operation_id = "save", reload_id = id})
     end
+    if duplicate_case then
+        local copied_exit = native_ramp(80, 2, true, ramp_station)
+        local copied_entry = native_ramp(81, 3, false, 790.12082413344)
+        local state = reload("equal-observations")
+        assert(not advance(state))
+        physical_ramps = {entry, ramp, copied_entry, copied_exit}
+        builder = editor(11)
+        local loaded = advance(state, 500)
+        assert(loaded and loaded.topology == "verified" and #loaded.topology_differences == 0,
+            "two persisted ramps with exact duplicate observations must verify")
+        local rows = edit.connections(map, false, world, builder)["1"] -- road_get path
+        assert(#rows == 2 and rows[1].native_station_m == 790.12082413344 and rows[2].native_station_m == ramp_station)
+        assert(#rows[1].core_evidence == 2 and #rows[2].core_evidence == 2)
+        assert(#edit.connections(map, true, world, builder)["1"] == 2)
+        assert(edit.operation_readback(pawn, false, "equal-observations").reload_status == "verified")
+        assert(begin("game.save", {dry_run = true}).ready)
+
+        local address = 11
+        local function refuse(label, change, restore)
+            state = reload(label)
+            assert(not advance(state))
+            change()
+            address = address + 1
+            builder = editor(address)
+            local unverified = advance(state, 4000)
+            assert(unverified and unverified.reloaded and unverified.topology == "unverified", label)
+            local ambiguous
+            for _, item in ipairs(unverified.topology_differences) do
+                if item.field == "ramp_relationship" and item.ramp_road_id == "2" and item.detail:find("ambiguous") then
+                    ambiguous = true
+                end
+            end
+            assert(ambiguous and not pcall(begin, "game.save", {dry_run = true}), label)
+            assert(edit.operation_readback(pawn, false, label).topology == "unverified", label)
+            restore()
+            assert(edit.operation_readback(pawn, false, label).topology == "verified", label)
+        end
+        refuse("near-station", function() copied_exit.m_ConnetData.outMainRoadS = ramp_station + 1e-9 end,
+            function() copied_exit.m_ConnetData.outMainRoadS = ramp_station end)
+        refuse("direction", function() copied_exit.m_RoadOut, copied_exit.m_ConnetData.outIsSubHead = false, false end,
+            function() copied_exit.m_RoadOut, copied_exit.m_ConnetData.outIsSubHead = true, true end)
+        refuse("side", function() copied_exit.m_RoadSide = 1 end, function() copied_exit.m_RoadSide = -1 end)
+        refuse("native-index", function() copied_exit.m_ConnetData.SubRoadID.DualID = 999 end,
+            function() copied_exit.m_ConnetData.SubRoadID.DualID = 2 end)
+        refuse("nonfinite-station", function() copied_exit.m_ConnetData.outMainRoadS = math.huge end,
+            function() copied_exit.m_ConnetData.outMainRoadS = ramp_station end)
+        refuse("no-reciprocal", function() missing_reciprocal = true end, function() missing_reciprocal = false end)
+        refuse("extra-core-row", function() extra_core = true end, function() extra_core = false end)
+        return
+    end
     local expired = reload("expired")
     slots[0].SaveTime.Ticks = slots[0].SaveTime.Ticks + 1
     assert(failure(expired).data.load_attempted == false and loads == 0)
@@ -378,3 +446,4 @@ end
 fixture(true)
 fixture(false)
 fixture(true, true)
+fixture(true, false, true)

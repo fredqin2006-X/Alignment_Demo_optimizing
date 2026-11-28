@@ -24,6 +24,7 @@
 | WP3 审查覆盖 | [逐路评估、界面对照与离线回归](../../evidence/v1.0/WP3/REPORT.md) |
 | WP4 撤销与拒绝 | [实现及离线回归](../../evidence/v1.0/WP4/REPORT.md) |
 | WP5 安装与资产完整性 | [所有权、更新门禁与发布清单离线证据](../../evidence/v1.0/WP5/REPORT.md) |
+| WP6 冻结制品实机验收 | [稳定性、工具和独立模型的实机记录](../../evidence/v1.0/WP6/REPORT.md) |
 
 ## 交付限制
 
@@ -35,6 +36,8 @@
 
 ## 发布门禁
 
-G2 冻结 RC3，源码提交为 `2b28b159ccbbdb1903035a40800ea180ef63dbc3`，制品清单 SHA-256 为 `54c22b888639181ff5edbd2aa81a73bc9f31cdd5fb45c9e1a8ec5c6f139302d7`。同次干净构建通过桥接 15/15、RoadKit 1/1、MCP 63/63。发布决定待冻结制品的实机验收。[制品清单](../../evidence/v1.0/G2/rc3/manifest.json) · [离线构建](../../evidence/v1.0/G2/rc3/offline-build.txt) · [能力声明核验](../../evidence/v1.0/G2/rc3/verification.json)
+G2 冻结 RC4，源码提交为 `18245945cdfcb92e2a47f711c4cee89d20a0882d`，制品清单 SHA-256 为 `259cc2ea8501a83aa0bb60dd4857f85b5411dabc8aa86ba8434d6d62668663e1`。同次干净构建通过桥接 15/15、RoadKit 1/1、MCP 63/63，核对了 28 项公开工具。[制品清单](../../evidence/v1.0/G2/rc4/manifest.json) · [离线构建](../../evidence/v1.0/G2/rc4/offline-build.txt) · [能力声明核验](../../evidence/v1.0/G2/rc4/verification.json)
+
+RC3 完成长会话和全工具回归。独立模型在同一主线含入口和出口的存档重载后发现物理连接重复，故 RC3 未通过。RC4 纳入修复，发布决定取决于 RC4 的独立模型和长会话结果。[RC3 验收](../../evidence/v1.0/WP6/REPORT.md) · [实机复验](../../evidence/v1.0/WP2/REPORT.md#实机发现与改动)
 
 用户追加的四向涡轮立交安排在 v1.0 验收完成后，使用百里坦途隔离档和公开 MCP 验证。
