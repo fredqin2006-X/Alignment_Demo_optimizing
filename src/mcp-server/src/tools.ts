@@ -82,9 +82,18 @@ const roadDetail = summary.extend({
 const actorSection = road.extend({ template_key: z.string(), lanes: z.array(actorLane) });
 const ready = z.strictObject({ dry_run: z.literal(true), ready: z.literal(true) });
 const gameMessages = z.array(z.looseObject({ source: z.string(), message: z.string() })).optional();
+const checkpoint = z.discriminatedUnion("available", [
+  z.strictObject({ available: z.literal(true), checkpoint_id: id, reason: z.null() }),
+  z.strictObject({ available: z.literal(false), checkpoint_id: z.null(), reason: id }),
+]);
+const topology = z.enum(["verified", "mismatch", "unverified"]);
+const topologyDifferences = z.array(z.strictObject({
+  kind: z.enum(["mismatch", "unavailable"]), field: id, road_id: id.optional(), detail: z.string(),
+}));
 const writeBase = z.strictObject({
   operation_id: id, effect: z.enum(["applied", "partial", "unknown"]),
   game_messages: gameMessages,
+  checkpoint: checkpoint.optional(),
   data: z.strictObject({
     truncated: z.literal(true).optional(),
     dialog_actions: z.array(z.strictObject({
@@ -133,6 +142,7 @@ const status = z.strictObject({
   contract_hit: z.boolean().optional(), contract_features: z.array(id).optional(),
   contract_levels: z.array(id).optional(), level_supported: z.boolean().optional(),
   allow_write: z.boolean(), executable_verified: z.boolean().optional(), coordinate_system: z.literal("UE_LEFT_HANDED_Z_UP_METERS"),
+  available_save_slots: z.int().min(0).max(7).nullable(),
 });
 const define = (method: string, description: string, input: z.ZodType, output: z.ZodType, write = false) =>
   ({ method, description, input, output, write });
@@ -169,9 +179,11 @@ export const tools = {
       receipt: z.union([z.strictObject({ result: z.record(z.string(), z.unknown()) }),
         z.strictObject({ error: z.looseObject({ code: id, message: z.string() }) })]),
       current_readback: z.union([z.strictObject({ result: z.strictObject({
-        level: z.string(), world: id, selected_key: z.string(), edit_road_id: z.int(),
+        level: z.string(), world: id, selected_key: z.string().optional(), edit_road_id: z.int().optional(),
         reload_status: z.enum(["verified", "unknown"]).optional(),
-        roads: z.array(z.strictObject({ road_id: id, template_key: z.string(), length_m: num, start_m: point2, end_m: point2 })),
+        reloaded: z.boolean().optional(), topology: topology.optional(), topology_differences: topologyDifferences.optional(),
+        readback_error: z.strictObject({ message: z.string() }).optional(),
+        roads: z.array(z.strictObject({ road_id: id, template_key: z.string(), length_m: num, start_m: point2, end_m: point2 })).optional(),
         slots: z.array(z.strictObject({ slot: z.int(), name: z.string() })).optional(),
       }) }), z.strictObject({ error: z.looseObject({ code: id, message: z.string() }) })]),
     })),
@@ -253,11 +265,13 @@ export const tools = {
       ramp_road_id: id.optional(), restoration: z.strictObject({ ramp_removed: z.boolean(), lanes: z.boolean().optional(),
         sections: z.boolean().optional(), geometry: z.boolean().optional(), connections: z.boolean().optional() }).optional(),
       readback_error: z.looseObject({ message: z.string() }).optional() })]), true),
-  game_save: define("game.save", "创建原生存档", z.strictObject({ name: id.optional(), dry_run }),
-    z.union([ready, writeBase.extend({ name: id, slot: z.int().positive().optional() })]), true),
-  game_reload_checkpoint: define("game.reload_checkpoint", "用本次游戏会话的成功 game_save 操作 ID 重载检查点。超时后用 operation_get 查询重载操作 ID",
+  game_save: define("game.save", "保存到空手动槽，检查 saved 和 checkpoint.available 后再使用检查点", z.strictObject({ name: id.optional(), dry_run }),
+    z.union([ready, writeBase.extend({ saved: z.literal(true), name: id.optional(), slot: z.int().min(1).max(7), checkpoint,
+      topology_differences: topologyDifferences.optional() })]), true),
+  game_reload_checkpoint: define("game.reload_checkpoint", "用本次会话的 checkpoint_id 重载。继续写入前检查 topology 是否为 verified。超时后用 operation_get 查询重载操作 ID",
     z.strictObject({ save_operation_id: id }), writeBase.extend({
-      reloaded: z.literal(true), save_operation_id: id, level: id, world: id, previous_world: id,
+      reloaded: z.literal(true), topology, topology_differences: topologyDifferences, checkpoint_id: id,
+      save_operation_id: id, level: id, world: id, previous_world: id,
       previous_editor: id, editor: id, road_ids: z.array(id), slot: z.int().min(1).max(7), name: id,
     }), true),
 };

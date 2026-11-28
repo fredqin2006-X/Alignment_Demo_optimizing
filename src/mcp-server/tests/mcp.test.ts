@@ -14,7 +14,8 @@ import { tools } from "../src/tools.js";
 
 test("write output validation preserves a truncated native success receipt", () => {
   const receipt = {
-    name: "slot", slot: 1, operation_id: "op-1", effect: "applied", data: { truncated: true },
+    saved: true, name: "slot", slot: 1, checkpoint: { available: true, checkpoint_id: "op-1", reason: null },
+    operation_id: "op-1", effect: "applied", data: { truncated: true },
     game_messages: [{ source: "message_box", message: "  中\n😀\u0000 ", ok_cancel: false, title: "", dialog_action: "acknowledged" }],
   };
   expect(tools.game_save.output.parse(receipt)).toEqual(receipt);
