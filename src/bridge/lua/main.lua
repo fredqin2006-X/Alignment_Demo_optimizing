@@ -7,12 +7,14 @@ end
 local start, take, finish = bind("start"), bind("take"), bind("finish")
 local to_m, to_cm, view_delta = bind("to_m"), bind("to_cm"), bind("view_delta")
 local clock_ms = bind("clock_ms")
+local job_active = bind("job_active")
+local messages = assert(loadfile(scripts .. "game_messages.lua"))()(RegisterHook, clock_ms, job_active, 4 * 1024 * 1024)
 local is_foreground = bind("is_foreground")
 local traffic_runtime = bind("traffic_runtime")
 local road_edit = assert(loadfile(scripts .. "road_edit.lua"))()
 local pending_edit
 local edit_api = {clock = clock_ms, cm = to_cm, metres = to_m, foreground = is_foreground,
-    level_supported = bind("level_supported")}
+    level_supported = bind("level_supported"), remove_element = messages.remove_element}
 local pending_shot
 local pending_camera
 local shot_count = 0
@@ -173,6 +175,7 @@ local function dispatch(job)
         method == "edit.undo" or method == "game.save" then
         if not pawn then fail("E_GAME_STATE", "当前没有自由建造关卡") end
         local deadline = clock_ms() + (method == "edit.undo" and 46000 or 20000)
+        if not p.dry_run then messages.begin(job.generation) end
         local state = road_edit.begin(job, pawn, edit_api)
         if state.dry_run then return state end
         pending_edit = {generation = job.generation, deadline = deadline, state = state}
@@ -262,24 +265,31 @@ local function dispatch(job)
     fail("E_BAD_PARAMS", "未知桥接方法")
 end
 
+local function respond(generation, ok, value)
+    local drained, reason = pcall(messages.drain)
+    if not drained then ok, value = false, reason end
+    local reply = messages.finish(generation, ok, value)
+    local encoded, response = pcall(json.encode, reply)
+    if not encoded then response = json.encode({error = {code = "E_INTERNAL", message = "原生结果无法编码"}}) end
+    finish(generation, response)
+end
+
 start()
 LoopInGameThreadWithDelay(40, function()
     if pending_edit then
         local edit = pending_edit
         local ok, result
-        if clock_ms() >= edit.deadline then
+        if not job_active(edit.generation) or clock_ms() >= edit.deadline then
             ok, result = false, {code = "E_TIMEOUT", message = "道路编辑超时，请检查写前存档与路网状态"}
         else
-            ok, result = pcall(road_edit.advance, edit.state, edit_api)
+            ok, result = pcall(messages.drain)
+            if ok then ok, result = pcall(road_edit.advance, edit.state, edit_api) end
             if ok and result == nil then return false end
         end
         pending_edit = nil
-        road_edit.complete(edit.state, ok, result)
-        if ok then finish(edit.generation, json.encode({result = result}))
-        else
-            local details = type(result) == "table" and result or {code = "E_INTERNAL", message = tostring(result)}
-            finish(edit.generation, json.encode({error = details}))
-        end
+        local cleaned, detail = pcall(road_edit.complete, edit.state, ok, result)
+        if not cleaned then ok, result = false, detail end
+        respond(edit.generation, ok, result)
         return false
     end
     if pending_shot then
@@ -325,15 +335,12 @@ LoopInGameThreadWithDelay(40, function()
     if not work_ok then return false end
     local ok, result, camera_goal = pcall(dispatch, job)
     if not ok then
-        local details = type(result) == "table" and result or {code = "E_INTERNAL", message = tostring(result)}
-        finish(job.generation, json.encode({error = details}))
+        respond(job.generation, false, result)
     elseif camera_goal then
         pending_camera = {generation = job.generation, goal = camera_goal,
             pawn = current_pawn():GetFullName(), deadline = clock_ms() + 1500}
     elseif result ~= nil then
-        local encoded, response = pcall(json.encode, {result = result})
-        if not encoded then response = json.encode({error = {code = "E_INTERNAL", message = "原生结果无法编码"}}) end
-        finish(job.generation, response)
+        respond(job.generation, true, result)
     end
     return false
 end)

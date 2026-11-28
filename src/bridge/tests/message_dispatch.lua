@@ -1,0 +1,65 @@
+-- Drive main.lua's normal asynchronous game.save path. All objects, text and
+-- native bindings below are test doubles. No named pipe or game process.
+local scripts = assert(arg[1])
+local json = dofile(scripts .. "/json.lua")
+local tick, pending, response, generation, mode
+local hooks = {}
+function RegisterHook(path, fn) hooks[path] = fn end
+function LoopInGameThreadWithDelay(_, fn) tick = fn end
+local function yes() return true end
+local function param(v) return {get = function() return v end} end
+local function value(v) return {ToString = function() return v end} end
+local function object(fields)
+    fields.IsValid = yes
+    fields.GetFullName = function() return "/Game/Maps/Levels/MapLevel05.Fixture" end
+    return fields
+end
+local slot = object({FilePath = value("p"), ArchiveName = value("n")})
+local raw = " \t\r\n中😀\\\"\0 "
+local w = object({GetAddress = function() return 7 end, IsInViewport = function(self) return self.visible end,
+    OnUserConfirmed = function(self, answer) assert(answer and self.visible); self.answers = self.answers + 1 end,
+    OnAnimationCloseFinished = function(self) self.visible = false end, answers = 0})
+local archive = object({GetGameArchive = function() return slot end,
+    SaveGameArchive = function()
+        if mode == "rejected" then
+            w.visible = true
+            hooks["/Script/DSGame.DSMessageWidget:ShowMessageBox"](param(w), param(value("")), param(value(raw)), param(false))
+        end
+        if mode == "saved" then slot.bValid = true end
+        return slot.bValid
+    end})
+local objects = {DSMessageWidget = {w}, DSGameLevelSubsystem = {object({GetGameLevel = function() return 5 end, IsCanSave = yes})},
+    DSPawnGameLevel = {object({IsLocallyControlled = yes})}, RoadBuildingActor = {object({
+        m_CreateParams = {bFirst_Click = false}, GetEditRoadId = function() return -1 end})}}
+function FindAllOf(class) return objects[class] or {} end
+function FindFirstOf(class) if class == "DSGameInstanceSubsystem" then return archive end end
+
+local bindings = {start = function() end, clock_ms = function() return 1 end, level_supported = yes,
+    job_active = function(id) return id == generation end,
+    take = function() local request = pending; pending = nil; return request end,
+    finish = function(id, s) assert(id == generation and not response); response = json.decode(s) end}
+package.loadlib = function(_, name) return bindings[name:sub(11)] or function() error("unexpected " .. name) end end
+dofile(scripts .. "/main.lua")
+local function run(id, how)
+    generation, mode, response = id, how, nil
+    slot.bValid = false
+    pending = json.encode({generation = id, params = {}, method = "game.save"})
+    tick()
+    assert(not response, "asynchronous save should be pending")
+    if mode == "saved" then hooks["/Script/DSGame.DSTools:Warning"](nil, param(value(raw)), param(value(""))) end
+    for _ = 1, 3 do tick(); if response then return response end end
+    error("missing response")
+end
+
+local rejected = run(1, "rejected").error
+assert(rejected.code == "E_GAME_REJECTED" and rejected.message == raw)
+assert(#rejected.data.messages == 1 and rejected.data.messages[1].dialog_action == "acknowledged")
+assert(rejected.data.before.valid == false and rejected.data.after.valid == false)
+assert(not w.visible and w.answers == 1)
+local saved = run(2, "saved").result
+assert(saved.name == "n" and saved.slot == 1 and #saved.game_messages == 1)
+assert(saved.game_messages[1].message == raw and saved.game_messages[1].source == "tips_warning")
+local silent = run(3, "silent").error
+assert(silent.code == "E_NOT_APPLIED" and silent.message == "游戏未执行该操作，也没有给出提示")
+assert(silent.data.before.slot == 1 and silent.data.after.slot == 1 and #silent.data.messages == 0)
+print("asynchronous dispatcher, no-effect readback and consecutive writes passed")

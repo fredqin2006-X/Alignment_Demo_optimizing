@@ -5,6 +5,7 @@
 #include <wincrypt.h>
 #include "lua.hpp"
 #include "json.hpp"
+#include "response_frame.hpp"
 #include "roadkit/coords.hpp"
 #include "road_read.hpp"
 #include "traffic_read.hpp"
@@ -26,7 +27,7 @@
 namespace {
 using json = nlohmann::json;
 using namespace std::chrono_literals;
-constexpr DWORD max_frame = 4 * 1024 * 1024;
+using bridge::max_frame;
 constexpr auto pipe_name = LR"(\\.\pipe\alignment-bridge-v1)";
 HMODULE module_handle;
 std::atomic<bool> started{false};
@@ -404,7 +405,7 @@ void serve(HANDLE pipe) {
                 reply = {{"jsonrpc", "2.0"}, {"id", request.value("id", json(nullptr))},
                     {"error", error("E_BAD_PARAMS", "桥接请求格式无效")}};
             }
-            if (!write_frame(pipe, reply.dump())) return;
+            if (!write_frame(pipe, bridge::response_frame(std::move(reply)))) return;
         }
     }
 }
@@ -474,7 +475,9 @@ int finish(lua_State* state) {
     const auto generation = lua_tointegerx(state, 1, &ok);
     size_t count = 0;
     const char* response = lua_tolstring(state, 2, &count);
-    if (!ok || !response || count == 0 || count > max_frame) return 0;
+    // This is an in-process Lua value. Budget the serialized pipe envelope
+    // after routing, when its id and any native-added fields are known.
+    if (!ok || !response || count == 0) return 0;
     {
         std::lock_guard<std::mutex> lock(job_mutex);
         if (generation != job.generation || job.request.empty()) return 0;
@@ -488,6 +491,16 @@ int finish(lua_State* state) {
 // Explicit exports used by package.loadlib. Lua 5.4.7 sources match the pinned UE4SS release.
 extern "C" __declspec(dllexport) int alignment_start(lua_State* state) { return start(state); }
 extern "C" __declspec(dllexport) int alignment_take(lua_State* state) { return take(state); }
+extern "C" __declspec(dllexport) int alignment_job_active(lua_State* state) {
+    const auto generation = lua_tointeger(state, 1);
+    bool active;
+    {
+        std::lock_guard<std::mutex> lock(job_mutex);
+        active = generation == job.generation && !job.request.empty() && job.claimed;
+    }
+    lua_pushboolean(state, active);
+    return 1;
+}
 extern "C" __declspec(dllexport) int alignment_finish(lua_State* state) { return finish(state); }
 extern "C" __declspec(dllexport) int alignment_to_m(lua_State* state) {
     lua_pushnumber(state, roadkit::coords::to_metres(lua_tonumber(state, 1)));

@@ -1,0 +1,13 @@
+51218:[00007FE830CBC280] Function /Script/DSGame.DSMessageWidget:ShowMessageBox [n: 35270] [c: 00007FE8303CB3D0] [or: 00007FE8305B3470] [f: 00007FFCB63E4990]
+51219:[00007FEA106D1CB0] TextProperty /Script/DSGame.DSMessageWidget:ShowMessageBox:Title [o: 0] [n: EB892] [c: 00007FF62EBAB110] [owr: 00007FE830CBC280]
+51220:[00007FEA106D1C40] TextProperty /Script/DSGame.DSMessageWidget:ShowMessageBox:Message [o: 10] [n: E891C] [c: 00007FF62EBAB110] [owr: 00007FE830CBC280]
+51221:[00007FEA50A54E80] BoolProperty /Script/DSGame.DSMessageWidget:ShowMessageBox:OKCancel [o: 20] [n: 12250F] [c: 00007FF62EBAA120] [owr: 00007FE830CBC280]
+51222:[00007FEA50A54E00] BoolProperty /Script/DSGame.DSMessageWidget:ShowMessageBox:ReturnValue [o: 21] [n: D4D63] [c: 00007FF62EBAA120] [owr: 00007FE830CBC280]
+51223:[00007FE830CBC1A0] Function /Script/DSGame.DSMessageWidget:OnUserConfirmed [n: 7A2DB] [c: 00007FE8303CB3D0] [or: 00007FE8305B3470] [f: 00007FF62903C620]
+51224:[00007FEA50A54D80] BoolProperty /Script/DSGame.DSMessageWidget:OnUserConfirmed:bConfirmed [o: 0] [n: 18AB2D] [c: 00007FF62EBAA120] [owr: 00007FE830CBC1A0]
+52185:[00007FE830CC6A80] Function /Script/DSGame.DSTools:Warning [n: 541] [c: 00007FE8303CB3D0] [or: 00007FE8305B86F0] [f: 00007FF6290312E0]
+52186:[00007FEA106D87E0] StrProperty /Script/DSGame.DSTools:Warning:Message [o: 0] [n: E891C] [c: 00007FF62EBAB0C0] [owr: 00007FE830CC6A80]
+52187:[00007FEA106D8770] StrProperty /Script/DSGame.DSTools:Warning:Type [o: 10] [n: 17ED5] [c: 00007FF62EBAB0C0] [owr: 00007FE830CC6A80]
+152574:[00007FE83101ED20] Function /Game/Blueprints/UI/Popups/UI_MessageBox.UI_MessageBox_C:OnAnimationCloseFinished [n: 19D7BB] [c: 00007FE8303CB3D0] [or: 00007FE83101E4E0] [f: 00007FF625161DB0]
+[2026-11-28 14:24:51.6587602] [Lua] [Phase2Probe] hook /Script/DSGame.DSTipsWidget:Warning false Tried to register a hook with Lua function 'RegisterHook' but no UFunction with the specified name was found.
+[2026-11-28 14:24:51.6589633] [Lua] [Phase2Probe] hook /Script/DSGame.DSMessageWidget:ShowMessageBox true 13
