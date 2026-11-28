@@ -23,4 +23,6 @@
 
 ## 独立模型验收
 
-等待两个不同提供方的独立模型完成新档任务。
+RC3 上的 Foreman 首次派发因请求档位不含所选模型而未执行独立任务。第二次由 OpenAI `gpt-6.2-sol` 完成短匝道告警、修正、保存和原生重载。道路清单有一条四车道高速主线、右侧入口和右侧出口，最终 `design_review` 为 `not_evaluated` 且无待处理项。重载三路存档时两组匝道物理连接读回重复，回执为 `unverified`，模型停止续写。该轮未通过独立验收。[模型结果](rc3-openai-sol/foreman.txt) · [模型回执](rc3-openai-sol/agent-receipts.jsonl) · [最终道路](rc3-openai-sol/host-road-list.json) · [最终审查](rc3-openai-sol/host-design-review.json) · [清理](rc3-openai-sol/clean-after.txt)
+
+同世界重复原生记录的修复已通过开发复验。修改涉及发布桥接，需在新候选上重跑本包。[问题与复验](../WP2/REPORT.md#实机发现与改动)
