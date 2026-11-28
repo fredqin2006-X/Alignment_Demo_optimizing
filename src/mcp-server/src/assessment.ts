@@ -25,14 +25,23 @@ const quantity = fields({
   }),
   ProtectionArea: n, LandUseArea: n,
 });
+const comparisonGranularity = z.enum(["same_road_ui", "map_wide_ui_only", "native_read_only"]);
+const quantityItem = fields({
+  field_path: text.min(1), unit: z.null(), unit_source: z.literal("not_reported"),
+  comparison_granularity: comparisonGranularity,
+});
 export const roadEvaluation = fields({
-  road_id: text, dual_id: z.int(), design_standard_logs: fields({
+  road_id: text, road_version: text.min(1).nullable(), observed_at_utc: z.iso.datetime(), dual_id: z.int(),
+  design_standard_logs: fields({
     property: observed(z.array(text)), getter: observed(z.array(text)),
   }),
-  quality_items: observed(z.array(fields({ Name: text, Description: text, Unit: text, Value: n, Score: n }))),
-  quantity_report: observed(quantity),
+  quality_items: observed(z.array(fields({
+    Name: text, Description: text, Unit: text, Value: n, Score: n, comparison_granularity: comparisonGranularity,
+  }))),
+  quantity_report: observed(quantity), quantity_items: z.array(quantityItem),
   coverage: fields({ world: text, actor: text, phase: z.literal("evaluation"), dual_ids: z.tuple([z.int()]),
-    quantity_attribution: z.literal("unknown"), road_version_known: z.literal(false), verdict: z.literal("not_evaluated") }),
+    quantity_source: z.literal("RoadQualityBPLib.CalcRoadQuantityReport"), quantity_attribution: z.literal("unknown"),
+    road_version_known: flag, verdict: z.literal("not_evaluated") }),
 });
 
 // UE floating values that JSON cannot encode are copied as text by the Lua reader.

@@ -1,0 +1,12 @@
+
+> test
+> vitest run tests/wp3-assessment.test.ts tests/mcp.test.ts -t road evaluation declares|design review lists|pending write, issues verdict|partial undo preserves
+
+
+ RUN  v4.1.12 E:/Codex-bulid/Alignment_Demo_optimizing/build/v1.0-wp3/build/wp3-mock-integration/src/mcp-server
+
+
+ Test Files  2 passed (2)
+      Tests  4 passed | 20 skipped (24)
+   Start at  23:03:28
+   Duration  1.42s (transform 63ms, setup 0ms, import 341ms, tests 1.06s, environment 0ms)

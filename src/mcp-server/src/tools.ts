@@ -151,16 +151,22 @@ const laneRouteEndpoint = z.strictObject({
 });
 const laneRoute = z.strictObject({ from: laneRouteEndpoint, to: laneRouteEndpoint });
 
+export const designReviewCoverage = z.strictObject({
+  context:id, roads:z.array(z.strictObject({road_id:id,road_version:id})), requested_road_ids:z.array(id),
+  evaluator:id, phase:z.literal("evaluation"), positive_evidence:z.literal(false),
+  native_reads:z.array(z.strictObject({road_id:id,road_version:id.nullable(),tracked_road_version:id.nullable(),
+    status:z.enum(["read","unavailable","not_observed"]),design_standard_logs:z.array(z.string()).nullable()})),
+  vehicle_passes:z.tuple([]),
+  missing_evidence:z.array(z.strictObject({road_id:id.nullable(),kind:z.enum(["no_target_roads",
+    "design_standard_log_read","version_bound_native_pass","truncated_feedback","unattributed_feedback"])})),
+  truncated:z.boolean(), unattributed:z.array(reviewItem),
+});
+
 export const tools = {
-  design_review: define("design.review", "交付前必须审查当前道路版本的游戏反馈", z.strictObject({road_ids:z.array(id).max(1000).optional()}),
-    z.strictObject({verdict:z.enum(["issues","not_evaluated","passed"]), issues:z.array(reviewItem),
-      accepted_by_caller:z.array(reviewItem.extend({reason:z.string()})), coverage:z.strictObject({
-        context:id, roads:z.array(z.strictObject({road_id:id,road_version:id})), requested_road_ids:z.array(id),
-        evaluator:id, phase:z.literal("evaluation"), positive_evidence:z.boolean(),
-        native_reads:z.array(z.strictObject({road_id:id,road_version:id.nullable(),status:z.enum(["read","unavailable"]),
-          design_standard_logs:z.array(z.string()).nullable()})), vehicle_passes:z.array(z.strictObject({
-          road_id:id,road_version:id,run_id:id,route_id:id,route_version:id,evaluator:id,phase:id,native_result:z.literal("Passed")})), truncated:z.boolean(), unattributed:z.array(reviewItem)
-      })})),
+  design_review: define("design.review", "交付前审查当前道路版本的游戏原文反馈与证据缺口。issues: [] 不等于通过。要求游戏判定通过时须检查 verdict == \"passed\"，v1.0 仅返回 issues 或 not_evaluated",
+    z.strictObject({road_ids:z.array(id).max(1000).optional()}),
+    z.strictObject({verdict:z.enum(["issues","not_evaluated"]), issues:z.array(reviewItem),
+      accepted_by_caller:z.array(reviewItem.extend({reason:z.string()})), coverage:designReviewCoverage})),
   feedback_ack: define("feedback.ack", "按道路版本记录调用方接受理由，保留游戏原判",
     z.strictObject({feedback_id:id,reason:z.string().min(1).max(4096).regex(/\S/)}),
     z.strictObject({feedback_id:id,reason:z.string(),road_versions:versions})),
@@ -186,7 +192,7 @@ export const tools = {
     width: z.int().min(1).max(8192).optional(), height: z.int().min(1).max(8192).optional(), hide_ui: z.boolean().optional(),
   }), z.strictObject({ path: z.string().min(1) })),
   road_list: define("road.list", "列出道路摘要", z.strictObject({ bbox: bbox.optional(), limit: z.int().min(1).max(1000).optional() }), z.strictObject({ roads: z.array(summary) })),
-  road_evaluate: define("road.evaluate", "读取已注册道路的原生规范日志、质量项和工程量", road, roadEvaluation),
+  road_evaluate: define("road.evaluate", "读取已注册道路的原生规范日志、质量项和工程量，附桥接道路版本、UTC 读取时刻、单位来源和逐项对照粒度。工程量归属尚未核实", road, roadEvaluation),
   vehicle_trial_start: define("vehicle_trial.start", "为当前车辆异步启动原生 NearbyOd 设计验证", noop,
     trialResult.extend(writeBase.shape), true),
   vehicle_trial_get: define("vehicle_trial.get", "按完整运行身份查询当前车辆试验", z.strictObject({ run_id: id.optional() }), trialResult),

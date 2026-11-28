@@ -49,6 +49,7 @@ int main() {
     const auto remaining = review();
     check(remaining["coverage"]["truncated"] && remaining["issues"].size()==1 &&
         remaining["issues"][0]["message"]=="匝道长度不足");
+    check(remaining["coverage"]["missing_evidence"].back() == json{{"road_id",nullptr},{"kind","truncated_feedback"}});
     check(ledger.acknowledge("world",oldid,"stale").contains("error"));
     rows[1]["removed"]=true;
     json undo={{"_observations",{{"context","world"},{"roads",rows}}}};
@@ -56,7 +57,9 @@ int main() {
     rows.erase(1);
     check(review()["verdict"]=="not_evaluated" && review()["issues"].empty());
     ledger.collect_late({{"context","world"},{"late",{{{"context","world"},{"source","show_tip"},{"message","late"}}}}},"q");
-    check(review()["coverage"]["unattributed"].at(0)["operation_id"].is_null());
+    const auto late = review();
+    check(late["verdict"]=="not_evaluated" && late["coverage"]["unattributed"].at(0)["operation_id"].is_null());
+    check(late["coverage"]["missing_evidence"].back() == json{{"road_id",nullptr},{"kind","unattributed_feedback"}});
     bridge::FeedbackLedger residual;
     json both={{{"road_id","0"},{"removed",false},{"logs",empty}},{{"road_id","1"},{"removed",false},{"logs",empty}}};
     json branch={{"_observations",{{"context","w"},{"roads",both}}},{"ramp_road_id","1"},
@@ -79,16 +82,37 @@ int main() {
     auto gap = gaps.review("gap",json::object(),logrows,"q-fail");
     check(gap["verdict"]=="issues" && gap["issues"][0]["message"]=="native A");
     check(gap["coverage"]["native_reads"][0]["status"]=="unavailable");
+    check(gap["coverage"]["native_reads"][0]["road_version"].is_null());
+    check(gap["coverage"]["native_reads"][0]["tracked_road_version"]=="op-B");
+    check(gap["coverage"]["roads"].empty());
     logrows[0]["logs"]=empty;
     check(gaps.review("gap",json::object(),logrows,"q-read")["issues"].empty());
     json otherRows = {{{"road_id","9"},{"logs",{"outside change scope"}}}};
     check(gaps.review("gap",{{"road_ids",{"9"}}},otherRows,"q-other")["verdict"]=="issues");
     check(gaps.review("gap",json::object(),logrows,"q-default")["issues"].empty());
     bridge::FeedbackLedger clean;
-    auto sample=clean.review("clean",{{"road_ids",{"0"}}},rows,"read");
-    check(!sample["coverage"]["positive_evidence"].get<bool>());
-    std::vector<bridge::FeedbackLedger::BoundVehiclePass> trial={{"clean","0","old","run","route","1"}};
-    check(clean.review("clean",{{"road_ids",{"0"}}},rows,"q",trial)["verdict"]=="not_evaluated");
-    trial[0].road_version="read";
-    check(clean.review("clean",{{"road_ids",{"0"}}},rows,"q",trial)["verdict"]=="passed");
+    check(clean.observed_version("clean", "0", "eval-0") == "eval-0");
+    check(clean.observed_version("clean", "0", "repeat") == "eval-0");
+    check(clean.observed_version("clean", "3", "eval-3") == "eval-3");
+    auto sample = clean.review("clean",{{"road_ids",{"3","0","missing","0"}}},rows,"read");
+    const auto& coverage = sample.at("coverage");
+    check(sample["verdict"]=="not_evaluated" && sample["issues"].empty());
+    check(coverage["positive_evidence"]==false && coverage["vehicle_passes"].empty());
+    check(coverage["requested_road_ids"]==json({"3","0","missing","0"}) && coverage["native_reads"].size()==4);
+    check(coverage["native_reads"][0]==json{{"road_id","3"},{"road_version",nullptr},{"tracked_road_version","eval-3"},
+        {"status","not_observed"},{"design_standard_logs",nullptr}});
+    check(coverage["native_reads"][1]["status"]=="read" && coverage["native_reads"][1]["road_version"]=="eval-0");
+    check(coverage["native_reads"][1]==coverage["native_reads"][3] && coverage["native_reads"][2]["status"]=="not_observed");
+    check(coverage["roads"]==json::array({{{"road_id","0"},{"road_version","eval-0"}}}));
+    check(coverage["missing_evidence"].size()==5);
+    check(coverage["missing_evidence"][2]==json{{"road_id","0"},{"kind","version_bound_native_pass"}});
+
+    auto no_targets = clean.review("clean",json::object(),rows,"empty");
+    check(no_targets["coverage"]["native_reads"].empty() && no_targets["verdict"]=="not_evaluated");
+    check(no_targets["coverage"]["missing_evidence"]==json::array({{{"road_id",nullptr},{"kind","no_target_roads"}}}));
+    clean.save_checkpoint("checkpoint", "clean");
+    clean.restore_checkpoint("reloaded",{{"save_id","checkpoint"},{"reload_id","load"}});
+    check(clean.observed_version("reloaded", "0", "restored-eval") == "eval-0");
+    check(clean.observed_version("other-context", "0", "reused-id") == "reused-id");
+    check(clean.review("other-context",{{"road_ids",{"0"}}},rows,"q")["verdict"]=="not_evaluated");
 }

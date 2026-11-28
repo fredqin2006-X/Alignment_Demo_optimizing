@@ -156,13 +156,31 @@ local raw_report = json.decode(json.encode(report))
 report.Earthwork.StationData = wrap(report.Earthwork.StationData)
 quality.CalcRoadQuantityReport = function(_, ids) assert(#ids == 1 and ids[1] == 17); return report end
 local core = {RoadId = 0, Logs_DesignStandard = foreach({})}
-local editor = {m_Core = {Map_Road = {Find = function(_, id) assert(id == 0); return ref(core) end}}}
+local editor = obj("editor", 150)
+editor.m_Core = {Map_Road = {Find = function(_, id) assert(id == 0); return ref(core) end}}
 local evaluate = dofile(scripts .. "/road_evaluation.lua")
 local function road(id) return evaluate(engine, world, id, function() return editor end) end
 local result = road("0")
 assert(result.quality_items.ok and #result.quality_items.value == 7 and result.quantity_report.ok)
+assert(result.road_id == "0" and result._feedback_context == world:GetAddress() .. "/150")
+assert(result.observed_at_utc:match("^%d%d%d%d%-%d%d%-%d%dT%d%d:%d%d:%d%dZ$"))
+for i, item in ipairs(result.quality_items.value) do
+    local native = row.GetAllRoadQualityItems.value[i]
+    assert(item.Unit == native.Unit and item.Value == native.Value and item.Score == native.Score)
+    assert(item.comparison_granularity == "native_read_only")
+end
 assert(result.quantity_report.value.ProtectionArea == raw_report.ProtectionArea)
 assert(#result.quantity_report.value.Earthwork.StationData == #raw_report.Earthwork.StationData)
+local quantity_paths = {}
+for _, item in ipairs(result.quantity_items) do
+    assert(not quantity_paths[item.field_path] and item.unit_source == "not_reported")
+    assert(item.comparison_granularity == "native_read_only")
+    quantity_paths[item.field_path] = true
+end
+assert(quantity_paths["ProtectionArea"] and quantity_paths["Earthwork.CutVolume"])
+if #raw_report.Earthwork.StationData > 0 then assert(quantity_paths["Earthwork.StationData[].CutArea"]) end
+assert(result.coverage.quantity_source == "RoadQualityBPLib.CalcRoadQuantityReport")
+assert(result.coverage.quantity_attribution == "unknown")
 assert(#result.design_standard_logs.property.value == 0 and result.design_standard_logs.getter.value[1] == "  原文  ")
 assert(result.coverage.dual_ids[1] == 17 and result.coverage.verdict == "not_evaluated")
 quality.CalcRoadQuantityReport = function() error("native quantity failure") end
@@ -170,6 +188,8 @@ core.RoadId = 99
 local partial = road("0")
 assert(not partial.design_standard_logs.property.ok and not partial.design_standard_logs.getter.ok)
 assert(partial.quality_items.ok and partial.quantity_report.error:find("native quantity failure", 1, true))
+assert(partial._feedback_context == nil and #partial.quantity_items == 0)
 local ok, err = pcall(road, "1")
 assert(not ok and err.code == "E_NOT_FOUND")
 print("WP1 evaluation, Failed/cards, native abort, scoped ID reuse, completed, timeout and late snapshots verified")
+print("WP3 native units, UTC observation, editor binding, quantity provenance and item granularity verified")

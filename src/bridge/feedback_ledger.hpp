@@ -25,8 +25,8 @@ class FeedbackLedger {
     std::map<std::string, World> worlds;
     std::map<std::string, World> checkpoints;
 
-    static bool contains(const json& array, const json& id) {
-        return std::find(array.begin(), array.end(), id) != array.end();
+    static const std::string& observe(World& world, const std::string& id, const std::string& query_id) {
+        return world.versions.try_emplace(id, query_id).first->second;
     }
 public:
     void save_checkpoint(const std::string& save_id, const std::string& context) {
@@ -183,25 +183,41 @@ public:
         return found == worlds.end() ? json::array() : json(found->second.changed);
     }
 
-    // WP4 may supply positive evidence only after independently binding a native trial
-    // to this editor context, road ID and bridge revision. NearbyOd/0 has no such binding.
-    struct BoundVehiclePass {
-        std::string context, road_id, road_version, run_id, route_id, route_version;
-    };
-    json review(const std::string& context, const json& params, const json& sampled, const std::string& query_id,
-                const std::vector<BoundVehiclePass>& bound_passes = {}) {
+    std::string observed_version(const std::string& context, const std::string& id, const std::string& query_id) {
+        return observe(worlds[context], id, query_id);
+    }
+
+    json review(const std::string& context, const json& params, const json& sampled, const std::string& query_id) {
         const auto filter = targets(context, params);
         auto& w = worlds[context];
-        auto readings = json::array(), positive = json::array();
+        std::map<std::string, const json*> samples;
+        for (const auto& row : sampled) samples.try_emplace(row.at("road_id").get<std::string>(), &row);
+        auto readings = json::array(), roads = json::array(), missing = json::array();
+        std::set<std::string> processed_ids;
+        const auto gap = [&](const json& id, const char* kind) {
+            missing.push_back({{"road_id",id},{"kind",kind}});
+        };
+        if (filter.empty()) gap(nullptr, "no_target_roads");
         unsigned sequence = 0;
-        for (const auto& row : sampled) {
-            const auto id = row.at("road_id").get<std::string>();
-            const bool read = row.contains("logs");
-            if (read && !w.versions.count(id)) w.versions[id] = query_id;
-            const json version = w.versions.count(id) ? json(w.versions.at(id)) : json(nullptr);
-            readings.push_back({{"road_id",id},{"road_version",version},{"status",read ? "read" : "unavailable"},
-                {"design_standard_logs",row.value("logs",json(nullptr))}});
-            if (!read) continue;
+        for (const auto& target : filter) {
+            const auto& id = target.get_ref<const std::string&>();
+            const auto found = samples.find(id);
+            const bool sampled_road = found != samples.end();
+            const bool read = sampled_road && found->second->contains("logs");
+            const json version = read ? json(observe(w,id,query_id)) : json(nullptr);
+            const auto tracked = w.versions.find(id);
+            const json logs = read ? found->second->at("logs") : json(nullptr);
+            readings.push_back({{"road_id",id},{"road_version",version},
+                {"tracked_road_version",tracked != w.versions.end() ? json(tracked->second) : json(nullptr)},
+                {"status",read ? "read" : sampled_road ? "unavailable" : "not_observed"},
+                {"design_standard_logs",logs}});
+            if (!processed_ids.insert(id).second) continue;
+            gap(id, "version_bound_native_pass");
+            if (!read) {
+                gap(id, "design_standard_log_read");
+                continue;
+            }
+            roads.push_back({{"road_id",id},{"road_version",version}});
             // A read failure during the edit can leave an older native-log issue
             // applicable until this exact source is successfully read on the new version.
             w.issues.erase(std::remove_if(w.issues.begin(), w.issues.end(), [&](const Issue& issue) {
@@ -209,7 +225,7 @@ public:
                     issue.feedback.at("road_versions").at(id) != version;
             }), w.issues.end());
             std::map<std::string,unsigned> occurrences;
-            for (const auto& line : row.at("logs")) {
+            for (const auto& line : logs) {
                 const auto message = line.get<std::string>();
                 if (message.empty()) continue;
                 auto count = ++occurrences[message];
@@ -226,37 +242,26 @@ public:
                     {"actionable",true}};
                 w.issues.push_back({item,scope,id,{}});
             }
-            for (const auto& pass : bound_passes) {
-                if (pass.context == context && pass.road_id == id && version == pass.road_version &&
-                    !pass.run_id.empty() && !pass.route_id.empty() && !pass.route_version.empty()) {
-                    positive.push_back({{"road_id",id},{"road_version",version},{"run_id",pass.run_id},
-                        {"route_id",pass.route_id},{"route_version",pass.route_version},{"evaluator","DesignAcceptance"},
-                        {"phase","evaluation"},{"native_result","Passed"}});
-                    break;
-                }
-            }
         }
-        auto issues = json::array(), accepted = json::array(), unbound = json::array(), roads = json::array();
-        auto it = worlds.find(context);
-        if (it != worlds.end()) {
-            for (const auto& [id,version] : it->second.versions)
-                if (contains(filter,id)) roads.push_back({{"road_id",id},{"road_version",version}});
-            for (const auto& item : it->second.issues) {
-                bool relevant = item.scope.empty();
-                for (const auto& id : filter) relevant |= item.scope.contains(id.get<std::string>());
-                if (!relevant) continue;
-                auto row = item.feedback;
-                row["current_road_versions"] = item.scope;
-                if (row.at("attribution") == "unattributed") unbound.push_back(row);
-                else if (item.reason.empty()) issues.push_back(row);
-                else { row["reason"] = item.reason; accepted.push_back(row); }
-            }
+        auto issues = json::array(), accepted = json::array(), unbound = json::array();
+        for (const auto& item : w.issues) {
+            const bool relevant = item.scope.empty() || std::any_of(filter.begin(), filter.end(),
+                [&](const json& id) { return item.scope.contains(id.get_ref<const std::string&>()); });
+            if (!relevant) continue;
+            auto row = item.feedback;
+            row["current_road_versions"] = item.scope;
+            if (row.at("attribution") == "unattributed") unbound.push_back(row);
+            else if (item.reason.empty()) issues.push_back(row);
+            else { row["reason"] = item.reason; accepted.push_back(row); }
         }
-        const bool passed = !filter.empty() && positive.size() == filter.size() && accepted.empty() &&
-            issues.empty() && unbound.empty() && !w.truncated;
-        return {{"verdict",!issues.empty() ? "issues" : passed ? "passed" : "not_evaluated"},{"issues",issues},
+        if (w.truncated) gap(nullptr, "truncated_feedback");
+        if (!unbound.empty()) gap(nullptr, "unattributed_feedback");
+        // G1/U7: the current native sources provide no verdict bound to a road revision.
+        return {{"verdict",issues.empty() ? "not_evaluated" : "issues"},{"issues",issues},
             {"accepted_by_caller",accepted},{"coverage",{{"context",context},{"roads",roads},{"requested_road_ids",filter},
-            {"evaluator","FCloRoad.Logs_DesignStandard"},{"phase","evaluation"},{"positive_evidence",passed},{"native_reads",readings},{"vehicle_passes",positive},{"truncated",it != worlds.end() && it->second.truncated},{"unattributed",unbound}}}};
+            {"evaluator","FCloRoad.Logs_DesignStandard"},{"phase","evaluation"},{"positive_evidence",false},
+            {"native_reads",readings},{"vehicle_passes",json::array()},
+            {"missing_evidence",missing},{"truncated",w.truncated},{"unattributed",unbound}}}};
     }
     json acknowledge(const std::string& context, const std::string& id, const std::string& reason) {
         auto found = worlds.find(context);

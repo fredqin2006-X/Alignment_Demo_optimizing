@@ -398,14 +398,20 @@ json route(const json& request, bool& hello, const std::string& prefix, int64_t&
         auto context = game_request("feedback.context",json::object());
         if (context.contains("error")) {reply.update(context); return reply;}
         const auto key = context.at("result").at("context").get<std::string>();
+        const auto query_id = prefix + std::to_string(id.get<int64_t>());
         ledger.restore_checkpoint(key, context.at("result").value("checkpoint_origin",json(nullptr)));
-        ledger.collect_late(context.at("result"),prefix + std::to_string(id.get<int64_t>()));
+        ledger.collect_late(context.at("result"),query_id);
         if (ack) reply.update(ledger.acknowledge(key,params.at("feedback_id"),params.at("reason")));
         else {
             const auto targets = ledger.targets(key,params);
             auto sample = game_request("feedback.evaluate",{{"context",key},{"road_ids",targets}});
-            if (sample.contains("error")) { reply.update(sample); return reply; }
-            auto review = ledger.review(key,params,sample.at("result").at("roads"),prefix + std::to_string(id.get<int64_t>()));
+            if (sample.contains("error")) {
+                auto review = ledger.review(key,params,json::array(),query_id);
+                reply.update(sample);
+                reply["error"]["data"]["coverage"] = std::move(review.at("coverage"));
+                return reply;
+            }
+            auto review = ledger.review(key,params,sample.at("result").at("roads"),query_id);
             if (!review.at("issues").empty())
                 reply["error"] = {{"code","E_DESIGN_REVIEW_PENDING"},{"message","仍有待处理的游戏反馈"},{"data",review}};
             else reply["result"] = std::move(review);
@@ -434,7 +440,18 @@ json route(const json& request, bool& hello, const std::string& prefix, int64_t&
         else if (params.size() != params.count(key) || (road && !params.contains(key)) ||
                 (params.contains(key) && (!params.at(key).is_string() || params.at(key).get_ref<const std::string&>().empty())))
             reply["error"] = error("E_BAD_PARAMS", "评估参数无效");
-        else reply.update(game_request(method, params));
+        else {
+            reply.update(game_request(method, params));
+            if (road && reply.contains("result")) {
+                auto& evaluation = reply.at("result");
+                const auto context = evaluation.value("_feedback_context", "");
+                evaluation.erase("_feedback_context");
+                evaluation["road_version"] = context.empty() ? json(nullptr) :
+                    json(ledger.observed_version(context, evaluation.at("road_id"), prefix + std::to_string(id.get<int64_t>())));
+                evaluation["coverage"]["road_version_known"] = !context.empty();
+                for (auto& item : evaluation.at("quantity_items")) item["unit"] = nullptr;
+            }
+        }
     } else if (method == "traffic.verify") {
         if (!traffic_available()) {
             reply["error"] = error("E_GAME_STATE", "桥接未适配此构建的原生交通读取");

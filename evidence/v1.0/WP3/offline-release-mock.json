@@ -1,0 +1,103 @@
+{
+  "source": "release-contract mock",
+  "evaluated": {
+    "road_id": "mock-1",
+    "road_version": "op-b918c18a-7874-4bd3-8ee3-086718c62019-3",
+    "observed_at_utc": "2026-11-28T15:03:27.870Z",
+    "dual_id": 1,
+    "design_standard_logs": {
+      "property": {
+        "ok": true,
+        "value": []
+      },
+      "getter": {
+        "ok": true,
+        "value": []
+      }
+    },
+    "quality_items": {
+      "ok": true,
+      "value": [
+        {
+          "Name": "模拟长度",
+          "Description": "模拟道路长度",
+          "Unit": "m",
+          "Value": 1000,
+          "Score": -1,
+          "comparison_granularity": "native_read_only"
+        }
+      ]
+    },
+    "quantity_report": {
+      "ok": false,
+      "error": "模拟器无工程量报告"
+    },
+    "quantity_items": [],
+    "coverage": {
+      "world": "mock-world",
+      "actor": "mock-1",
+      "phase": "evaluation",
+      "dual_ids": [
+        1
+      ],
+      "quantity_source": "RoadQualityBPLib.CalcRoadQuantityReport",
+      "quantity_attribution": "unknown",
+      "road_version_known": true,
+      "verdict": "not_evaluated"
+    }
+  },
+  "review": {
+    "verdict": "not_evaluated",
+    "issues": [],
+    "accepted_by_caller": [],
+    "coverage": {
+      "context": "mock",
+      "roads": [
+        {
+          "road_id": "mock-1",
+          "road_version": "op-b918c18a-7874-4bd3-8ee3-086718c62019-3"
+        }
+      ],
+      "requested_road_ids": [
+        "mock-1",
+        "absent"
+      ],
+      "evaluator": "FCloRoad.Logs_DesignStandard",
+      "phase": "evaluation",
+      "positive_evidence": false,
+      "native_reads": [
+        {
+          "road_id": "mock-1",
+          "road_version": "op-b918c18a-7874-4bd3-8ee3-086718c62019-3",
+          "tracked_road_version": "op-b918c18a-7874-4bd3-8ee3-086718c62019-3",
+          "status": "read",
+          "design_standard_logs": []
+        },
+        {
+          "road_id": "absent",
+          "road_version": null,
+          "tracked_road_version": null,
+          "status": "unavailable",
+          "design_standard_logs": null
+        }
+      ],
+      "vehicle_passes": [],
+      "missing_evidence": [
+        {
+          "road_id": "mock-1",
+          "kind": "version_bound_native_pass"
+        },
+        {
+          "road_id": "absent",
+          "kind": "version_bound_native_pass"
+        },
+        {
+          "road_id": "absent",
+          "kind": "design_standard_log_read"
+        }
+      ],
+      "truncated": false,
+      "unattributed": []
+    }
+  }
+}
