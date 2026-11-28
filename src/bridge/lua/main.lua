@@ -196,9 +196,70 @@ local function screenshot(job, pawn)
     pending_shot = {generation = job.generation, path = path, deadline = clock_ms() + 3000}
 end
 
+-- Copy only confirmed edit targets. A removed road has no post-write log to read.
+local function feedback_context(editor)
+    return tostring(editor:GetWorld():GetAddress()) .. "/" .. tostring(editor:GetAddress())
+end
+
+local function read_design_logs(editor, id, row)
+    local ok, logs = pcall(function()
+        local road = editor.m_Core.Map_Road:Find(tonumber(id)):get()
+        assert(road.RoadId == tonumber(id))
+        local copy = {}
+        road.Logs_DesignStandard:ForEach(function(_, ref)
+            local v = ref:get()
+            copy[#copy+1] = type(v) == "string" and v or v:ToString()
+        end)
+        return copy
+    end)
+    if ok then row.logs = logs end
+end
+
+local function edit_observations(state, result)
+    local rows, seen = {}, {}
+    local function add(id, removed)
+        if id == nil or seen[tostring(id)] then return end
+        id = tostring(id)
+        seen[id] = true
+        local row = {road_id = id, removed = removed == true}
+        rows[#rows + 1] = row
+        if removed then return end
+        read_design_logs(state.builder, id, row)
+    end
+    if state.undo then
+        add(state.undo.id, not state.builder:HasRoad(state.undo.id))
+        add(state.undo.main)
+    elseif state.method == "road.delete" then
+        add(state.params.parent, true)
+    else
+        add(result.main_road_id)
+        add(result.ramp_road_id)
+        if result.previous_key == nil or result.previous_key ~= result.template_key then add(result.road_id) end
+    end
+    return {context = feedback_context(state.builder), roads = rows}
+end
+
 local function dispatch(job)
     local method, p = job.method, job.params
     local pawn = current_pawn()
+    if method == "feedback.evaluate" then
+        if not pawn then fail("E_GAME_STATE", "当前没有自由建造关卡") end
+        local editor = road_edit.editor_in_world(pawn:GetWorld())
+        if feedback_context(editor) ~= p.context then fail("E_GAME_STATE", "审查期间活动编辑器已切换") end
+        local rows = {}
+        for _, id in ipairs(p.road_ids) do
+            local row = {road_id = id}
+            read_design_logs(editor, id, row)
+            rows[#rows+1] = row
+        end
+        return {roads = rows}
+    end
+    if method == "feedback.context" then
+        if not pawn then fail("E_GAME_STATE", "当前没有自由建造关卡") end
+        local context = feedback_context(road_edit.editor_in_world(pawn:GetWorld()))
+        local late, truncated = messages.take_late()
+        return {context = context, late = late, truncated = truncated}
+    end
     if method == "cross_section.templates" then return road_edit.read_templates() end
     if method == "cross_section.get" then return road_edit.read_section(pawn, p.road_id) end
     if method == "road.create" or method == "road.diverge" or method == "road.delete" or
@@ -208,6 +269,7 @@ local function dispatch(job)
         if not p.dry_run then messages.begin(job.generation, method, p.road_id) end
         local state = road_edit.begin(job, pawn, edit_api)
         if state.dry_run then return state end
+        messages.track(state)
         pending_edit = {generation = job.generation, deadline = deadline, state = state}
         return nil
     end
@@ -314,6 +376,13 @@ LoopInGameThreadWithDelay(40, function()
         pending_edit = nil
         local cleaned, detail = pcall(road_edit.complete, edit.state, ok, result)
         if not cleaned then ok, result = false, detail end
+        if ok and edit.state.method ~= "game.save" then
+            edit.state.applied = true
+            result._observations = edit_observations(edit.state, result)
+        elseif not ok and type(result) == "table" and result.data and result.data.ramp_present == false and edit.state.undo then
+            result.data.effect = "partial"
+            result.data._observations = edit_observations(edit.state, {})
+        end
         respond(edit.generation, ok, result)
         return false
     end
