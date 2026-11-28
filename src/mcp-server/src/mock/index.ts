@@ -24,6 +24,7 @@ const game = new MockGame(
     digest, contract: Object.hasOwn(contracts, digest) ? contracts[digest] : undefined,
     inLevel: !process.argv.includes("--outside-level"),
     editorBusy: process.argv.includes("--editor-busy"),
+    feedbackMethod: process.env.ALIGNMENT_MOCK_FEEDBACK_METHOD,
     rejectMethod: process.env.ALIGNMENT_MOCK_REJECT_METHOD,
     notAppliedMethod: process.env.ALIGNMENT_MOCK_NOT_APPLIED_METHOD,
   },

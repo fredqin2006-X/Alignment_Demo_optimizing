@@ -181,7 +181,13 @@ end
 begin()
 warn(raw, "type")
 show(raw)
-assert(#finish(true).result.game_messages == 1)
+local correlated = finish(true).result.game_messages
+assert(#correlated == 2 and correlated[1].type == "type" and correlated[1].matched_ui_time == correlated[2].time)
+begin()
+warn("independent warning", "Kind W")
+hooks["/Script/DSGame.DSTools:Error"](nil, "native error", "Kind E")
+local all = finish(true).result.game_messages
+assert(#all == 2 and all[1].type == "Kind W" and all[2].source == "tools_error" and all[2].type == "Kind E")
 begin()
 warn(raw, "type")
 local baseline_only = finish(false, unchanged("7")).error
