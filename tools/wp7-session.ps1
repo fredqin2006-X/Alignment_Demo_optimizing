@@ -1,7 +1,7 @@
 #Requires -Version 7.0
 param(
-    [Parameter(Mandatory)][ValidateSet('idle','relay','new-map','load-slot','template','capture','close')][string]$Action,
-    [int]$GamePid, [string]$UserDir, [string]$RelayName, [ValidateRange(1,7)][int]$Slot
+    [Parameter(Mandatory)][ValidateSet('idle','relay','new-map','load-slot','template','pick-road','release-road','capture-tip','capture','close')][string]$Action,
+    [int]$GamePid, [string]$UserDir, [string]$RelayName, [ValidateRange(1,7)][int]$Slot, [string]$BurstName
 )
 $ErrorActionPreference = 'Stop'
 $exe = 'F:\SteamLibrary\steamapps\common\ALIGNMENT_Demo\DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe'
@@ -15,7 +15,7 @@ if ($Action -eq 'idle') {
 $base = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../build/wp7-runs'))
 $session = Split-Path -Parent $UserDir
 if ((Split-Path -Parent $session) -ne $base -or (Split-Path -Leaf $session) -notmatch '^run-[a-zA-Z0-9]+$' -or
-    (Split-Path -Leaf $UserDir) -notin @('user','reload-user')) { throw 'Invalid WP7 user directory' }
+    (Split-Path -Leaf $UserDir) -notin @('user','network-user','extras-user','reload-user')) { throw 'Invalid WP7 user directory' }
 foreach ($dir in @($base,$session,$UserDir)) {
     if ((Get-Item -LiteralPath $dir).Attributes -band [IO.FileAttributes]::ReparsePoint) {throw 'Redirected user directory'}
 }
@@ -34,6 +34,7 @@ public static class WP7Window {
     [StructLayout(LayoutKind.Sequential)] public struct Point { public int x,y; }
     [DllImport("kernel32", SetLastError=true)] public static extern bool GetNamedPipeServerProcessId(SafePipeHandle h, out uint pid);
     [DllImport("user32")] public static extern bool GetClientRect(IntPtr h, out Rect r);
+    [DllImport("user32")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
     [DllImport("user32")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint flags);
     [DllImport("user32")] public static extern bool ClientToScreen(IntPtr h, ref Point p);
     [DllImport("user32")] public static extern bool SetCursorPos(int x, int y);
@@ -66,7 +67,7 @@ if ($Action -eq 'relay') {
 $h = $game.MainWindowHandle
 $r = [WP7Window+Rect]::new()
 if (!$h -or ![WP7Window]::GetClientRect($h,[ref]$r) -or $r.r -le 0 -or $r.b -le 0) {throw 'No game window'}
-function Click-Game([double]$X,[double]$Y) {
+function Click-Game([double]$X,[double]$Y,[switch]$Right) {
     [void][WP7Window]::SetForegroundWindow($h)
     Start-Sleep -Milliseconds 250
     if ($game.HasExited -or [WP7Window]::GetForegroundWindow() -ne $h) {throw 'Game window is not in foreground'}
@@ -76,13 +77,17 @@ function Click-Game([double]$X,[double]$Y) {
     $packed = $p.x + ($p.y -shl 16)
     if (![WP7Window]::ClientToScreen($h,[ref]$p) -or ![WP7Window]::SetCursorPos($p.x,$p.y)) {throw 'Cannot position cursor'}
     Start-Sleep -Milliseconds 350
-    foreach ($msg in @(512,513,514)) {
+    $sequence = if ($Right) { @(512,516,517) } else { @(512,513,514) }
+    foreach ($msg in $sequence) {
+        $buttons = if ($msg -eq 513) { 1 } elseif ($msg -eq 516) { 2 } else { 0 }
         if ($game.HasExited -or [WP7Window]::GetForegroundWindow() -ne $h -or
-            ![WP7Window]::PostMessage($h,$msg,[int]($msg -eq 513),$packed)) {throw 'Game window changed'}
+            ![WP7Window]::PostMessage($h,$msg,$buttons,$packed)) {throw 'Game window changed'}
         Start-Sleep -Milliseconds 120
     }
 }
-function Save-Window([string]$label) {
+function Save-Window([string]$label,[string]$folder=$session) {
+    [uint32]$owner = 0
+    if ($game.HasExited -or ![WP7Window]::GetWindowThreadProcessId($h,[ref]$owner) -or $owner -ne $GamePid) {throw 'Capture window changed owner'}
     Add-Type -AssemblyName System.Drawing
     $bitmap = [Drawing.Bitmap]::new($r.r,$r.b)
     try {
@@ -90,7 +95,7 @@ function Save-Window([string]$label) {
         $dc = $graphics.GetHdc()
         try {if (![WP7Window]::PrintWindow($h,$dc,3)) {throw 'PrintWindow failed'}}
         finally {$graphics.ReleaseHdc($dc); $graphics.Dispose()}
-        $bitmap.Save((Join-Path $session "$label-$([DateTime]::UtcNow.Ticks).jpg"),[Drawing.Imaging.ImageFormat]::Jpeg)
+        $bitmap.Save((Join-Path $folder "$label-$([DateTime]::UtcNow.Ticks).jpg"),[Drawing.Imaging.ImageFormat]::Jpeg)
     } finally {$bitmap.Dispose()}
 }
 switch ($Action) {
@@ -104,7 +109,7 @@ switch ($Action) {
         Click-Game .875 .804
     }
     'load-slot' {
-        if ((Split-Path -Leaf $UserDir) -ne 'reload-user' -or !$PSBoundParameters.ContainsKey('Slot')) {
+        if ((Split-Path -Leaf $UserDir) -eq 'user' -or !$PSBoundParameters.ContainsKey('Slot')) {
             throw 'Loading requires a staged reload profile and an explicit manual slot'
         }
         Click-Game .984 .021
@@ -120,12 +125,38 @@ switch ($Action) {
         Click-Game .651 $rowY
         Start-Sleep -Seconds 2
     }
+    'pick-road' {
+        Save-Window 'before-pick'
+        Click-Game .5 .5
+        Start-Sleep -Milliseconds 500
+        Save-Window 'after-pick'
+    }
+    'release-road' {
+        Click-Game .5 .5 -Right
+        Start-Sleep -Milliseconds 500
+    }
     'template' {
         Click-Game .444 .98
         Start-Sleep -Seconds 1
         Click-Game .603 .81
         Start-Sleep -Seconds 1
         Save-Window 'template'
+    }
+    'capture-tip' {
+        if ($BurstName -notmatch '^tip-[a-f0-9-]{36}$') {throw 'Invalid capture label'}
+        $folder = (New-Item -ItemType Directory -Path (Join-Path $session $BurstName)).FullName
+        if ($game.HasExited) {throw 'Owned game exited before capture'}
+        Save-Window 'frame' $folder
+        [Console]::WriteLine("READY $GamePid")
+        [Console]::Out.Flush()
+        $clock = [Diagnostics.Stopwatch]::StartNew()
+        for ($due=250; $due -le 6000; $due+=250) {
+            $delay = $due - $clock.ElapsedMilliseconds
+            if ($delay -lt 0) {continue}
+            Start-Sleep -Milliseconds $delay
+            if ($game.HasExited) {throw 'Owned game exited during capture'}
+            Save-Window 'frame' $folder
+        }
     }
     'capture' { Save-Window 'game' }
     'close' { if (!$game.CloseMainWindow()) {throw 'Cannot close the owned game window'} }

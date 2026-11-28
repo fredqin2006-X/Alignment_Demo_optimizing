@@ -132,7 +132,7 @@ test("G1 selects an alternate editor template and restores the 120 km/h referenc
   server.setRequestHandler(CallToolRequestSchema, async ({ params: { name, arguments: args } }) => {
     let body;
     if (name === "game_status") body = { ...writable, capabilities: names };
-    else if (name === catalog) body = { templates: [{ key: reference }, { key: "other" }], active_template_key: active };
+    else if (name === catalog) body = { templates: [{ key: reference }, { key: "EXPWY_4L_26m_100" }], active_template_key: active };
     else if (name === select) {
       selections.push(args);
       if (args?.dry_run) body = { dry_run: true, ready: true };
@@ -151,7 +151,7 @@ test("G1 selects an alternate editor template and restores the 120 km/h referenc
     await server.connect(remote);
     await client.connect(local);
     expect(await run.selectTemplates("7")).toEqual(details);
-    expect(selections).toEqual([{ template_key: "other", dry_run: true },{ template_key: "other" },
+    expect(selections).toEqual([{ template_key: "EXPWY_4L_26m_100", dry_run: true },{ template_key: "EXPWY_4L_26m_100" },
       { template_key: reference, dry_run: true },{ template_key: reference }]);
     expect(run.skipped.size).toBe(0);
   } finally { await client.close(); await server.close(); }
@@ -215,4 +215,89 @@ test("terrain waits for the one observed loading error and immediately propagate
   }
   raw.mockReset().mockResolvedValue(busy);
   await expect(run.terrainReady(1)).rejects.toThrow("Timed out waiting for terrain_sample(0,0)");
+});
+
+test("only the exact transient native save precondition repeats dry_run; writes are submitted once", async () => {
+  const run = new Run(await temp());
+  run.declared = new Set(["game_save","game_status"]);
+  const failed = (code: string, message: string) => ({ content: [], isError: true, structuredContent: { code,message } });
+  const busy = failed("E_GAME_STATE","当前关卡不能原生保存");
+  const ok = (body: Record<string, unknown>) => ({ content: [], structuredContent: body });
+  const status = ok({ ...writable, capabilities: ["game_save"] });
+  const ready = ok({ dry_run: true, ready: true });
+  const raw = vi.spyOn(run,"raw").mockResolvedValueOnce(status).mockResolvedValueOnce(busy)
+    .mockResolvedValueOnce(ready).mockResolvedValueOnce(ok({slot: 2}));
+  await expect(run.commit("game_save")).resolves.toEqual({slot: 2});
+  expect(raw.mock.calls.map(([name,args]) => [name,args])).toEqual([
+    ["game_status",{}], ["game_save",{dry_run:true}], ["game_save",{dry_run:true}], ["game_save",{}],
+  ]);
+  for (const r of [failed("E_TIMEOUT","当前关卡不能原生保存"), failed("E_GAME_STATE","当前关卡不能原生保存。")]) {
+    raw.mockReset().mockResolvedValueOnce(status).mockResolvedValueOnce(r);
+    await expect(run.commit("game_save")).rejects.toThrow(r.structuredContent.code);
+    expect(raw).toHaveBeenCalledTimes(2);
+  }
+  raw.mockReset().mockResolvedValueOnce(status).mockResolvedValueOnce(ready).mockResolvedValueOnce(busy);
+  await expect(run.commit("game_save")).rejects.toThrow("当前关卡不能原生保存");
+  expect(raw).toHaveBeenCalledTimes(3);
+  raw.mockReset().mockResolvedValue(busy);
+  await expect(run.dryRun("game_save",{},1)).rejects.toThrow("Timed out waiting");
+  expect(raw).toHaveBeenCalledTimes(1);
+});
+
+const baseMain = {
+  road_id: "0", template_key: "EXPWY_6L_34.5m", road_class: "Expressway", design_speed_kmh: 120,
+  length_m: 360, control_points: [{ x: 0, y: -180, z: 15 },{ x: 0, y: 180, z: 15 }],
+  min_lane_count: 6, max_lane_count: 6, ramp_connections: [],
+};
+
+test("isolated apply requires native receipt, changed actor lanes and independent target readback", async () => {
+  const run = new Run(await temp());
+  const before = { road_id: "0", template_key: baseMain.template_key, lanes: [1,2,3,4,5,6] };
+  const after = { road_id: "0", template_key: "EXPWY_4L_26m_100", lanes: [1,2,3,4] };
+  const road = { ...baseMain, template_key: after.template_key, min_lane_count: 4, max_lane_count: 4 };
+  vi.spyOn(run,"detail").mockResolvedValueOnce(baseMain).mockResolvedValueOnce(road);
+  vi.spyOn(run,"list").mockResolvedValue(["0"]);
+  vi.spyOn(run,"selectApplyTarget").mockResolvedValue({road_id:"0", template_key:after.template_key});
+  run.game = {window:vi.fn()} as unknown as GameSession;
+  const call = vi.spyOn(run,"call").mockResolvedValueOnce(before).mockResolvedValueOnce({
+    road_id:"0", previous_key:before.template_key, template_key:after.template_key,
+    backup:"isolated", road, cross_section:after,
+  }).mockResolvedValueOnce(after);
+  expect(await run.applyIsolated("0")).toEqual(after);
+  expect(call.mock.calls.map(c => c[0])).toEqual(["cross_section_get","cross_section_apply","cross_section_get"]);
+});
+
+test.each(["native","wrong text","wrong id","bridge error","accepted"])("ramp probe: %s", async variant => {
+  const run = new Run(await temp());
+  run.caps = run.declared = new Set(["cross_section_apply"]);
+  const main = { ...baseMain, ramp_connections:[{ramp_road_id:"1",native_station_m:100.27}] };
+  const message = variant === "wrong text" ? "其他提示" : "匝道不能单向切换双向";
+  vi.spyOn(run,"detail").mockResolvedValue(main);
+  vi.spyOn(run,"list").mockResolvedValue(["0"]); // Ramps do not appear in road_list.
+  vi.spyOn(run,"call").mockImplementation(async n => n === "game_status" ?
+    {...writable,capabilities:["cross_section_apply"]} : {road_id:"1",template_key:"RAMP_1L_9.25m",lanes:[1]});
+  const timeline: string[] = [];
+  run.game = { user:join(run.dir,"user"), captureTip: async (_name:string, submit:()=>Promise<unknown>) => {
+    timeline.push("first frame"); const r=await submit(); timeline.push("burst complete"); return r;
+  }} as unknown as GameSession;
+  const publish = vi.spyOn(run,"publishTipFrames").mockResolvedValue();
+  const raw = vi.spyOn(run,"raw").mockImplementation(async (name,args) => {
+    expect(name).toBe("cross_section_apply");
+    expect(args?.road_id).toBe("1");
+    expect(args?.template_key).toBe("EXPWY_6L_34.5m");
+    if (args?.dry_run) return variant === "wrong id" ?
+      {content:[],isError:true,structuredContent:{code:"E_NOT_FOUND",message:"absent"}} :
+      {content:[],structuredContent:{dry_run:true,ready:true}};
+    timeline.push("submit");
+    return {content:[{type:"text" as const,text:message}],isError:variant!=="accepted",structuredContent:{
+      code:variant==="bridge error" ? "E_GAME_STATE" : "E_GAME_REJECTED",message,
+      data:{source:"tips_warning",messages:[{source:"tips_warning",message}]},
+    }};
+  });
+  if (variant === "native") await run.rejectRamp("0","1");
+  else await expect(run.rejectRamp("0","1")).rejects.toThrow();
+  expect(run.rampRejectionVerified).toBe(variant === "native");
+  expect(timeline).toEqual(variant === "wrong id" ? [] : ["first frame","submit","burst complete"]);
+  expect(raw.mock.calls.length).toBe(variant === "wrong id" ? 1 : 2);
+  expect(publish).toHaveBeenCalledTimes(variant === "native" ? 1 : 0);
 });
