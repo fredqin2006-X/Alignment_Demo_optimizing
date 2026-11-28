@@ -10184,7 +10184,8 @@
                 "type": "string",
                 "enum": [
                   "native_records",
-                  "native_lane_paths"
+                  "native_lane_paths",
+                  "native_road_visible"
                 ]
               }
             },

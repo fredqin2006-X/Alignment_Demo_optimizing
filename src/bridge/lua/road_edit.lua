@@ -2539,9 +2539,16 @@ local function advance_connect(state, api)
         return {road_id = tostring(connector), from_road_id = tostring(state.source), to_road_id = tostring(state.target),
             affected_road_ids = {tostring(state.source), tostring(state.target), tostring(connector)}, verification = method}
     end
-    if api.clock() >= state.ready then fail("E_GAME_STATE", "未读到原生端点连接的双向记录", {
-        submitted = true, connector_road_id = tostring(connector), road_visible = live(actors[connector]) == true,
-        observed_connections = evidence, observed_live_connections = live_evidence, observed_lane_paths = paths}) end
+    if api.clock() >= state.ready then
+        if live(actors[connector]) then
+            check_scope(state, actors, connector, state.source, state.target)
+            return {effect = "partial", road_id = tostring(connector), from_road_id = tostring(state.source),
+                to_road_id = tostring(state.target), verification = "native_road_visible",
+                affected_road_ids = {tostring(state.source), tostring(state.target), tostring(connector)}}
+        end
+        fail("E_GAME_STATE", "未读到原生端点连接的双向记录", {submitted = true, connector_road_id = tostring(connector),
+            road_visible = false, observed_connections = evidence, observed_live_connections = live_evidence, observed_lane_paths = paths})
+    end
 end
 
 function M.advance(state, api)
