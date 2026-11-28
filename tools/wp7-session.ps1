@@ -1,0 +1,116 @@
+#Requires -Version 7.0
+param(
+    [Parameter(Mandatory)][ValidateSet('idle','relay','new-map','template','capture','close')][string]$Action,
+    [int]$GamePid, [string]$UserDir, [string]$RelayName
+)
+$ErrorActionPreference = 'Stop'
+$exe = 'F:\SteamLibrary\steamapps\common\ALIGNMENT_Demo\DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe'
+$games = @(Get-Process -Name DSGame-Win64-Shipping, DSGame -ErrorAction SilentlyContinue)
+if ($Action -eq 'idle') {
+    if ($games.Count -or [IO.Directory]::GetFiles('\\.\pipe\', 'alignment-bridge-v1').Count) {
+        throw 'A game or bridge already exists. Close it before starting WP7.'
+    }
+    return
+}
+$base = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../build/wp7-runs'))
+$session = Split-Path -Parent $UserDir
+if ((Split-Path -Parent $session) -ne $base -or (Split-Path -Leaf $session) -notmatch '^run-[a-zA-Z0-9]+$' -or
+    (Split-Path -Leaf $UserDir) -notin @('user','reload-user')) { throw 'Invalid WP7 user directory' }
+foreach ($dir in @($base,$session,$UserDir)) {
+    if ((Get-Item -LiteralPath $dir).Attributes -band [IO.FileAttributes]::ReparsePoint) {throw 'Redirected user directory'}
+}
+$game = Get-Process -Id $GamePid
+if ($games.Count -ne 1 -or $game.Path -ne $exe -or $games[0].Id -ne $GamePid) {throw 'Unexpected game process'}
+$cmd = (Get-CimInstance Win32_Process -Filter "ProcessId=$GamePid").CommandLine
+if ($cmd -notmatch ('(?:^|\s)"?-UserDir=' + [regex]::Escape($UserDir) + '"?(?:\s|$)') -or
+    [regex]::Matches($cmd, '(?i)-UserDir=').Count -ne 1) {throw 'Process user directory does not match the new session'}
+
+Add-Type @'
+using System;
+using System.Runtime.InteropServices;
+using Microsoft.Win32.SafeHandles;
+public static class WP7Window {
+    [StructLayout(LayoutKind.Sequential)] public struct Rect { public int l,t,r,b; }
+    [StructLayout(LayoutKind.Sequential)] public struct Point { public int x,y; }
+    [DllImport("kernel32", SetLastError=true)] public static extern bool GetNamedPipeServerProcessId(SafePipeHandle h, out uint pid);
+    [DllImport("user32")] public static extern bool GetClientRect(IntPtr h, out Rect r);
+    [DllImport("user32")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint flags);
+    [DllImport("user32")] public static extern bool ClientToScreen(IntPtr h, ref Point p);
+    [DllImport("user32")] public static extern bool SetCursorPos(int x, int y);
+    [DllImport("user32")] public static extern IntPtr GetForegroundWindow();
+    [DllImport("user32")] public static extern bool SetForegroundWindow(IntPtr h);
+    [DllImport("user32")] public static extern bool PostMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
+    [DllImport("user32")] public static extern bool SetProcessDPIAware();
+}
+'@
+if ($Action -eq 'relay') {
+    if ($RelayName -notmatch '^alignment-wp7-[a-f0-9-]{36}$') {throw 'Invalid session pipe name'}
+    $opts = [IO.Pipes.PipeOptions]::Asynchronous
+    $local = [IO.Pipes.NamedPipeServerStream]::new($RelayName,'InOut',1,'Byte',($opts -bor [IO.Pipes.PipeOptions]::CurrentUserOnly))
+    $bridge = [IO.Pipes.NamedPipeClientStream]::new('.','alignment-bridge-v1','InOut',$opts)
+    try {
+        $bridge.Connect(60000)
+        [uint32]$owner = 0
+        if (![WP7Window]::GetNamedPipeServerProcessId($bridge.SafePipeHandle,[ref]$owner) -or
+            $owner -ne $GamePid -or $game.HasExited) {throw 'Bridge pipe belongs to another process'}
+        Write-Output "READY $owner"
+        $local.WaitForConnection()
+        $up = $local.CopyToAsync($bridge)
+        $down = $bridge.CopyToAsync($local)
+        [void][Threading.Tasks.Task]::WaitAny([Threading.Tasks.Task[]]@($up,$down))
+    } finally { $local.Dispose(); $bridge.Dispose() }
+    return
+}
+
+[void][WP7Window]::SetProcessDPIAware()
+$h = $game.MainWindowHandle
+$r = [WP7Window+Rect]::new()
+if (!$h -or ![WP7Window]::GetClientRect($h,[ref]$r) -or $r.r -le 0 -or $r.b -le 0) {throw 'No game window'}
+function Click-Game([double]$X,[double]$Y) {
+    [void][WP7Window]::SetForegroundWindow($h)
+    Start-Sleep -Milliseconds 250
+    if ($game.HasExited -or [WP7Window]::GetForegroundWindow() -ne $h) {throw 'Game window is not in foreground'}
+    $p = [WP7Window+Point]::new()
+    $p.x = [int]($X*$r.r)
+    $p.y = [int]($Y*$r.b)
+    $packed = $p.x + ($p.y -shl 16)
+    if (![WP7Window]::ClientToScreen($h,[ref]$p) -or ![WP7Window]::SetCursorPos($p.x,$p.y)) {throw 'Cannot position cursor'}
+    Start-Sleep -Milliseconds 350
+    foreach ($msg in @(512,513,514)) {
+        if ($game.HasExited -or [WP7Window]::GetForegroundWindow() -ne $h -or
+            ![WP7Window]::PostMessage($h,$msg,[int]($msg -eq 513),$packed)) {throw 'Game window changed'}
+        Start-Sleep -Milliseconds 120
+    }
+}
+function Save-Window([string]$label) {
+    Add-Type -AssemblyName System.Drawing
+    $bitmap = [Drawing.Bitmap]::new($r.r,$r.b)
+    try {
+        $graphics = [Drawing.Graphics]::FromImage($bitmap)
+        $dc = $graphics.GetHdc()
+        try {if (![WP7Window]::PrintWindow($h,$dc,3)) {throw 'PrintWindow failed'}}
+        finally {$graphics.ReleaseHdc($dc); $graphics.Dispose()}
+        $bitmap.Save((Join-Path $session "$label-$([DateTime]::UtcNow.Ticks).jpg"),[Drawing.Imaging.ImageFormat]::Jpeg)
+    } finally {$bitmap.Dispose()}
+}
+switch ($Action) {
+    'new-map' {
+        if ((Split-Path -Leaf $UserDir) -ne 'user') {throw 'Expected an empty new-game profile'}
+        Save-Window 'menu'
+        Click-Game .806 .466
+        Start-Sleep -Seconds 2
+        Click-Game .242 .639
+        Start-Sleep -Seconds 1
+        Save-Window 'map-selection'
+        Click-Game .875 .804
+    }
+    'template' {
+        Click-Game .444 .98
+        Start-Sleep -Seconds 1
+        Click-Game .603 .81
+        Start-Sleep -Seconds 1
+        Save-Window 'template'
+    }
+    'capture' { Save-Window 'game' }
+    'close' { if (!$game.CloseMainWindow()) {throw 'Cannot close the owned game window'} }
+}
