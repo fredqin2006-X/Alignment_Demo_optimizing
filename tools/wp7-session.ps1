@@ -114,6 +114,9 @@ switch ($Action) {
         Save-Window 'load-slots'
         # Manual_1 is displayed below the three automatic slots.
         $rowY = .337 + ($Slot - 1) * .0585
+        Click-Game .500 $rowY
+        Start-Sleep -Milliseconds 600
+        Save-Window 'selected-slot'
         Click-Game .651 $rowY
         Start-Sleep -Seconds 2
     }
