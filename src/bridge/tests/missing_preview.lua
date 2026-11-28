@@ -6,6 +6,7 @@ local widgets = dofile(lib .. "/../tests/widget_fixture.lua")
 local map = "/Game/Maps/Levels/MapLevel05"
 local function yes() return true end
 local function noop() end
+local world = {IsValid = yes, GetAddress = function() return 100 end}
 local function str(s) return {ToString = function() return s end} end
 local function array(values)
     function values:ForEach(f)
@@ -15,6 +16,7 @@ local function array(values)
 end
 local function obj(id, fields)
     fields.IsValid, fields.GetAddress = yes, function() return id end
+    fields.GetWorld = function() return world end
     fields.GetFullName = function() return map .. "." .. id end
     return fields
 end
@@ -31,15 +33,23 @@ local function trial(mode)
         roads[#roads+1] = {RoadId = id, CrossSectionKey = key, Geometries = array({}),
             Elevations = {ControlPoints = array({}), Curves = array({})}}
     end
-    local level = obj(4, {m_OperationTypeFirst = 8})
+    local level = obj(4, {m_OperationTypeFirst = 8, GetOuter = function() return world end,
+        IsCanSave = yes, GetGameLevel = function() return 5 end})
     local pawn = obj(5, {IsLocallyControlled = yes, BroadcastMouseRightPressed = noop,
         BroadcastMouseRightReleased = function() releases = releases + 1 end,
         Controller = {GetViewportSize = function(_, x, y) x[1], y[1] = 1000, 800 end,
             ProjectWorldLocationToScreen = function(_, _, xy) xy.X, xy.Y = 400, 300; return true end,
             SetMouseLocation = function() moved_at = clock end}})
-    local builder = obj(6, {m_Core = {Map_Road = roads}, m_CreateParams = {bFirst_Click = false}, op = 1,
-        GetEditRoadId = function() return -1 end, GetOperateType = function(b) return b.op end,
-        OnCrossSectionKeyChanged = function(b) b.op = 2 end,
+    local stale = mode:match("^stale_") ~= nil
+    local selected, pending_id, saves, activations = -1, nil, 0, 0
+    local builder = obj(6, {m_Core = {Map_Road = roads}, m_CreateParams = {bFirst_Click = stale}, op = 1,
+        GetEditRoadId = function() return selected end, GetOperateType = function(b) return b.op end,
+        IsDragging = function() return false end,
+        GetRoadsNeedSync = function(_, id, out) if id == pending_id then out[1] = {X = id, Y = 1} end end,
+        OnCrossSectionKeyChanged = function(b)
+            activations, b.op = activations + 1, 2
+            b.m_CreateParams.bFirst_Click = mode == "stale_on_activation"
+        end,
         CancelOperate = function()
             cancels = cancels + 1
             if mode == "cleanup_changed" then actors[1].m_SuccessorRoadIds = 1 end
@@ -58,6 +68,9 @@ local function trial(mode)
     local template = obj(7, {GetCrossSections = function() return {{TypeCode = str("RAMP"),
         SectionExpr = str("(T3.5)"), RoadClass = 5, DesignSpeed = 70}} end})
     local ui = widgets.widget({m_TipsWidget = widgets.tips()})
+    local slot = obj(8, {bValid = false, FilePath = str("path"), ArchiveName = str("slot7")})
+    ui.GetGameArchive = function() return slot end
+    ui.SaveGameArchive = function() saves, slot.bValid = saves + 1, true; return true end
     function FindFirstOf(name)
         return ({ResourceManage = template, DSGameInstanceSubsystem = ui})[name]
     end
@@ -65,7 +78,7 @@ local function trial(mode)
         return ({DSGameLevelSubsystem = {level}, RoadBuildingActor = {builder},
             DualRoadGeom = actors, BaseRampObject = ramps})[name] or {}
     end
-    local api = {clock = function() return clock end, level_supported = yes,
+    local api = {clock = function() return clock end, level_supported = yes, current_pawn = function() return pawn end,
         foreground = function() return foreground end, cm = function(m) return m * 100 end}
     local messages = capture(noop, api.clock, yes, 4096)
     messages.begin(1)
@@ -73,9 +86,10 @@ local function trial(mode)
     local state = edit.begin({method = method, params = {road_id = "0", side = "Right",
         native_class = 5, ramp_lanes = 1, template_key = mode == "create" and "RAMP" or "", design_speed_kmh = 70,
         points = {{x = -30, y = 0, z = 15}, {x = -100, y = -3, z = 15}}}}, pawn, api)
-    state.phase, state.backup = "editor", {name = "slot7"}
     local ok, err
     for _ = 1, 12 do
+        if mode == "stale_pre_backup" and state.phase == "save_ready" then selected = 0 end
+        if mode == "stale_post_backup" and state.phase == "editor" then pending_id = 2 end
         clock = clock + 300
         messages.drain()
         ok, err = pcall(edit.advance, state, api)
@@ -97,6 +111,23 @@ local function trial(mode)
     edit.complete(state, ok, err)
     messages.drain()
     local result = assert(messages.finish(1, ok, err).error)
+    if mode == "stale_pre_backup" or mode == "stale_post_backup" or mode == "stale_on_activation" then
+        local d = result.data
+        assert(result.code == "E_GAME_STATE" and d.first_click and d.dragging == false and d.modal_visible == false)
+        assert(clicks == 0 and releases == 0 and cancels == 0)
+        if mode == "stale_pre_backup" then
+            assert(d.phase == "pre_backup" and d.edit_road_id == 0 and not d.active_first_click)
+            assert(saves == 0 and activations == 0 and d.backup == nil)
+        elseif mode == "stale_post_backup" then
+            assert(d.phase == "post_backup" and d.pending_sync_road_id == 2 and d.operation_mode == 1)
+            assert(saves == 1 and activations == 0 and d.backup == "slot7" and d.submitted == false)
+        else
+            assert(d.phase == "before_input" and d.active_first_click and d.operation_mode == 2)
+            assert(saves == 1 and activations == 1 and d.backup == "slot7" and d.submitted == false)
+        end
+        return
+    end
+    assert(saves == 1 and activations == 1)
     assert(result.data.backup == "slot7" and result.data.submitted == false and cancels == 1)
     assert(not pressed)
     if mode == "lost_focus" then
@@ -113,13 +144,14 @@ local function trial(mode)
             end
         end
     end
-    if mode == "silent" or mode == "first_click" or mode == "create" then
+    if mode == "silent" or mode == "first_click" or mode == "create" or mode == "stale_idle" then
         assert(result.code == "E_NOT_APPLIED" and #result.data.messages == 0)
     else
         assert(result.code == "E_GAME_STATE")
         if mode == "tip" then assert(result.data.messages[1].message == "原文") end
     end
 end
-for _, mode in ipairs({"silent", "tip", "connection", "geometry", "cleanup_changed", "first_click", "create", "lost_focus"}) do
+for _, mode in ipairs({"silent", "tip", "connection", "geometry", "cleanup_changed", "first_click", "create", "lost_focus",
+    "stale_idle", "stale_pre_backup", "stale_post_backup", "stale_on_activation"}) do
     trial(mode)
 end
