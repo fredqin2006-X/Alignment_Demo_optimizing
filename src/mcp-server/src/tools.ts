@@ -52,6 +52,8 @@ const diverge = road.extend({
   exit_form: z.enum(["Direct", "Parallel"]).optional(), ramp_design_speed_kmh: num,
   ramp_control_points: points,
 });
+const rampDestination = road.extend({ s_nose_m: num, side: z.enum(["Left", "Right"]) });
+export type RampDestination = z.infer<typeof rampDestination>;
 const camera = z.strictObject({ location: point, yaw: num, pitch: num, arm_length_m: positive, fov: num.gt(0).lt(180) });
 const arm = z.strictObject({ arm_length_m: positive.optional() });
 const noop = z.strictObject({});
@@ -129,14 +131,20 @@ const rampReceipt = backedUp.extend({
     main_road_id: id, side: z.enum(["Left", "Right"]).optional(),
   })).optional(),
 });
-const rampOutput = z.union([ready, rampReceipt.extend({
+const appliedRamp = rampReceipt.extend({
   effect: z.literal("applied"), connection_status: z.literal("verified"), main_road_id: id, native_station_m: num,
-}), rampReceipt.extend({
+});
+const partialRamp = rampReceipt.extend({
   effect: z.literal("partial"), main_road_id: id.optional(), native_station_m: num.optional(),
   connection_status: z.enum(["unverified", "missing", "ambiguous", "different_parent", "side_unverified",
     "direction_unverified", "opposite_direction", "station_unverified", "verified"]),
   readback_error: z.looseObject({ message: z.string() }).optional(),
-})]);
+});
+const rampOutput = z.union([ready, appliedRamp, partialRamp]);
+const destinationReadback = {
+  requested_destination_road_id: id.optional(), native_destination_station_m: num.optional(),
+};
+const divergeOutput = z.union([ready, appliedRamp.extend(destinationReadback), partialRamp.extend(destinationReadback)]);
 const status = z.strictObject({
   product_version: id, game_build: id, level: z.string(), mode: z.string(), capabilities: z.array(id),
   executable_sha256: z.string().regex(/^[a-f0-9]{64}$/).nullable().optional(),
@@ -262,7 +270,7 @@ export const tools = {
   })),
   road_create: define("road.create", "创建或接续道路", create.extend({ backup, dry_run }),
     z.union([ready, backedUp.extend({ road_id: id })]), true),
-  road_diverge: define("road.diverge", "为主线创建出口，按原生连接核对驶出方向。分流前先调用 game_save 并确认 checkpoint.available 为 true", diverge.extend({ backup, dry_run }), rampOutput, true),
+  road_diverge: define("road.diverge", "为主线创建出口，按原生连接核对驶出方向。分流前先调用 game_save 并确认 checkpoint.available 为 true", diverge.extend({ backup, dry_run, destination: rampDestination.optional() }), divergeOutput, true),
   road_merge: define("road.merge", "为主线创建入口。首点吸附主线，后续控制点向上游布设，提交后核对驶入方向。合流前先调用 game_save 并确认 checkpoint.available 为 true",
     diverge.omit({ exit_form: true }).extend({ backup, dry_run }), rampOutput, true),
   road_delete: define("road.delete", "删除道路", road.extend({ backup, dry_run }),

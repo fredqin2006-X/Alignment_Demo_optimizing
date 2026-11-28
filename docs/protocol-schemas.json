@@ -7431,6 +7431,32 @@
           },
           "dry_run": {
             "type": "boolean"
+          },
+          "destination": {
+            "type": "object",
+            "properties": {
+              "road_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "s_nose_m": {
+                "type": "number"
+              },
+              "side": {
+                "type": "string",
+                "enum": [
+                  "Left",
+                  "Right"
+                ]
+              }
+            },
+            "required": [
+              "road_id",
+              "s_nose_m",
+              "side"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -7964,6 +7990,14 @@
                 "maxLength": 128
               },
               "native_station_m": {
+                "type": "number"
+              },
+              "requested_destination_road_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "native_destination_station_m": {
                 "type": "number"
               }
             },
@@ -8507,6 +8541,14 @@
                   "message"
                 ],
                 "additionalProperties": {}
+              },
+              "requested_destination_road_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "native_destination_station_m": {
+                "type": "number"
               }
             },
             "required": [
