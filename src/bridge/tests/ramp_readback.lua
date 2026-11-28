@@ -232,11 +232,16 @@ builder.CancelOperate = function() cancelled = cancelled + 1; mode = 1 end
 local state = {method = "road.connect", selected = true, source = 0, world = world, level = level,
     pawn = pawn, builder = builder, current_pawn = function() return pawn end, map = map,
     original_id = -1, original_geo = -1, before = {}, stamps = {}}
+local anchor = obj(200, {GetWorld = owner})
+local selected = anchor
+builder.GetCloRoadAnchor = function(_, id) if id == 0 then return anchor end end
+level.GetSelectedActor = function() return selected end
+level.ClearSelectedActor = function() selected = nil end
 builder.m_Core.EditRoadId, builder.m_Core.EditGeoIndex = 0, 2
 local outcome = {}
 edit.complete(state, false, outcome)
 assert(cancelled == 1 and mode == 1 and builder:GetEditRoadId() == -1 and builder:GetEditGeoIndex() == -1)
-assert(outcome.data.cleanup_verified and outcome.data.submitted == false)
+assert(selected == nil and outcome.data.cleanup_verified and outcome.data.submitted == false)
 
 builder.m_Core.EditRoadId, builder.m_Core.EditGeoIndex = 99, 2
 outcome = {}

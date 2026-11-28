@@ -2472,12 +2472,20 @@ local function cancel_unsubmitted_connect(state)
         return id == state.original_id or id == state.source or id == state.preview_id
     end
     if not owns_selection(b:GetEditRoadId()) then return false end
+    local selected_before = state.level:GetSelectedActor()
     b:CancelOperate()
     if not owns_selection(b:GetEditRoadId()) then return false end
+    local selected_after = state.level:GetSelectedActor()
+    if live(selected_after) then
+        if not same_object(selected_before, selected_after) then return false end
+        state.level:ClearSelectedActor()
+        if live(state.level:GetSelectedActor()) then return false end
+    end
     -- CancelOperate may return to EditGeo and retain the source selection.
     b.m_Core.EditRoadId = state.original_id
     b.m_Core.EditGeoIndex = state.original_geo
     if b:GetEditRoadId() ~= state.original_id or b:GetEditGeoIndex() ~= state.original_geo then return false end
+    verify_selection(state.level, b, state.world)
     require_editor_idle(b, "connect_cleanup", state.world)
     check_scope(state, actor_index(state.map, state.world))
     return preview_connector(state) == nil
