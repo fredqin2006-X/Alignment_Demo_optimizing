@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { createServer, type Socket } from "node:net";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -33,6 +34,8 @@ const server = createServer(socket => {
   client = socket;
   const reader = new LineReader();
   let ready = false;
+  const prefix = "op-" + randomUUID() + "-";
+  let lastWrite = -1;
   socket.on("error", () => socket.destroy());
   socket.once("close", () => { client = undefined; });
   socket.on("data", data => {
@@ -47,7 +50,7 @@ const server = createServer(socket => {
             if (!helloInput.safeParse(params).success) throw new RpcError("E_BAD_PARAMS", "握手参数无效");
             ready = true;
             socket.write(line({ ...reply, result: {
-              protocol_version: 1, bridge_version: "0.1.0-mock", game_build: gameBuild, capabilities: game.capabilities(false),
+              protocol_version: 1, operation_prefix: prefix, bridge_version: "0.1.0-mock", game_build: gameBuild, capabilities: game.capabilities(false),
             } }));
             return;
           }
@@ -56,7 +59,12 @@ const server = createServer(socket => {
           const input = spec.input.safeParse(params ?? {});
           if (!input.success) throw new RpcError("E_BAD_PARAMS", "方法参数无效", input.error.issues);
           const args = input.data as Record<string, unknown>;
-          const result = spec.output.parse(game.dispatch(method, args));
+          if (spec.write && !args.dry_run) {
+            if (Number(id) <= lastWrite) throw new RpcError("E_BAD_PARAMS", "写入序号已使用");
+            lastWrite = Number(id);
+          }
+          const result = spec.output.parse(game.dispatch(method, args, prefix + id));
+          if (spec.write && !args.dry_run && method === process.env.ALIGNMENT_MOCK_LOSE_REPLY) return;
           socket.write(line({ ...reply, result }));
         } catch (error) {
           const e = error instanceof RpcError ? error : new RpcError("E_INTERNAL", "模拟桥接处理失败");

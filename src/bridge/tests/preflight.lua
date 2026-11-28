@@ -5,6 +5,7 @@ local json = dofile(scripts .. "/json.lua")
 local map = "/Game/Maps/Levels/MapLevel05"
 local world = {IsValid = function() return true end, GetAddress = function() return 100 end}
 local function object(name, fields)
+    fields.GetAddress = fields.GetAddress or function() return tostring(fields) end
     fields.IsValid = function() return true end
     fields.GetFullName = function() return map .. "." .. name end
     fields.GetWorld = function() return world end
@@ -13,7 +14,7 @@ end
 local pawn = object("pawn", {IsLocallyControlled = function() return true end})
 local actor = object("road", {m_RightRoadID = 7})
 local level = object("level", {
-    GetOuter = function() return world end,
+    GetSelectedActor = function() return nil end, GetOuter = function() return world end,
     m_OperationTypeFirst = 8,
     IsCanSave = function() return true end,
     GetGameLevel = function() return 5 end,
@@ -39,8 +40,17 @@ local resources = object("templates", {GetCrossSections = function()
 end})
 local objects = {DSPawnGameLevel = {pawn}, DSGameLevelSubsystem = {level},
     RoadBuildingActor = {builder}, DualRoadGeom = {actor}}
+function StaticFindObject(path)
+    assert(path == "/Script/DSGame.Default__RoadBuildingActor")
+    return {RoadBuilding = function(_, out) out.Result = 0; return builder end}
+end
 function FindAllOf(class) return objects[class] or {} end
 function FindFirstOf(class)
+    if class == "GameEngine" then
+        local viewport = {IsValid = function() return true end, World = world}
+        return {IsValid = function() return true end, GameViewport = viewport}
+    end
+
     return ({DSGameInstanceSubsystem = archive, ResourceManage = resources})[class]
 end
 

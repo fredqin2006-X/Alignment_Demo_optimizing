@@ -2,6 +2,8 @@
 #define NOMINMAX
 #include <windows.h>
 #include <sddl.h>
+#include <objbase.h>
+#include <deque>
 #include <wincrypt.h>
 #include "lua.hpp"
 #include "json.hpp"
@@ -201,7 +203,7 @@ json native_edit(const std::string& method, const json& params) {
         if (!params.contains("road_id") || !params.at("road_id").is_string() ||
             !params.contains("template_key") || !params.at("template_key").is_string() ||
             (params.contains("dry_run") && !params.at("dry_run").is_boolean()) ||
-            params.size() != (params.contains("dry_run") ? 3u : 2u))
+            params.size() != 2 + params.count("dry_run") + params.count("backup"))
             return {{"error", error("E_BAD_PARAMS", "需要道路编号、模板键及可选的 dry_run")}};
         const bool dry = params.value("dry_run", false);
         auto reply = game_request(method, params, !dry);
@@ -216,7 +218,7 @@ json native_edit(const std::string& method, const json& params) {
             receipt["road"] = std::move(detail);
         } catch (const std::exception& ex) {
             json data = receipt.value("data", json::object());
-            data.update({{"road_id", params.at("road_id")}, {"backup", receipt.at("backup")},
+            data.update({{"road_id", params.at("road_id")}, {"backup", receipt.value("backup", json(nullptr))},
                 {"messages", receipt.at("game_messages")}, {"cross_section", receipt.at("cross_section")}});
             return {{"error", {{"code", "E_GAME_STATE"}, {"message", ex.what()}, {"data", std::move(data)}}}};
         }
@@ -225,7 +227,7 @@ json native_edit(const std::string& method, const json& params) {
     if (method == "cross_section.select") {
         if (!params.contains("template_key") || !params.at("template_key").is_string() ||
             (params.contains("dry_run") && !params.at("dry_run").is_boolean()) ||
-            params.size() != (params.contains("dry_run") ? 2u : 1u))
+            params.size() != 1 + params.count("dry_run") + params.count("backup"))
             return {{"error", error("E_BAD_PARAMS", "需要模板键及可选的 dry_run")}};
         return game_request(method, params, !params.value("dry_run", false));
     }
@@ -246,7 +248,7 @@ json native_edit(const std::string& method, const json& params) {
             (params.contains("extend_road_id") && (points.size() != 2 || mode != "Terrain")))
             return {{"error", error("E_GAME_STATE", "桥接未适配该控制点数量或接续高程模式")}};
 
-        json native_params = {{"template_key", params.at("cross_section")}, {"road_class", params.at("road_class")},
+        json native_params = {{"backup", params.value("backup", "none")}, {"template_key", params.at("cross_section")}, {"road_class", params.at("road_class")},
             {"design_speed_kmh", params.at("design_speed_kmh")}, {"points", points}, {"elevation_mode", mode}};
         if (params.contains("extend_road_id")) native_params["extend_road_id"] = params.at("extend_road_id");
         return game_request(method, native_params, true);
@@ -300,7 +302,7 @@ json native_edit(const std::string& method, const json& params) {
     auto points = params.at("ramp_control_points");
     read_points(points);
     points.at(0) = point_payload(start);
-    return game_request(method, {{"road_id", road.id}, {"points", points}, {"native_class", 5},
+    return game_request(method, {{"backup", params.value("backup", "none")}, {"road_id", road.id}, {"points", points}, {"native_class", 5},
         {"ramp_lanes", params.at("n_ramp")}, {"side", left ? "Left" : "Right"}, {"design_speed_kmh", params.at("ramp_design_speed_kmh")}, {"template_key", ""}}, true);
 }
 
@@ -340,7 +342,25 @@ json with_roads(const std::string& method, const json& params) {
     return game_request(method, focus);
 }
 
-json route(const json& request, bool& hello) {
+// One pipe thread owns the journal for the lifetime of the loaded bridge.
+struct Operation {
+    std::string id;
+    std::string method;
+    bool include_slots;
+    json receipt;
+};
+std::deque<Operation> operations;
+
+std::string new_operation_prefix() {
+    GUID guid;
+    wchar_t buffer[40];
+    if (FAILED(CoCreateGuid(&guid)) || !StringFromGUID2(guid, buffer, 40))
+        throw std::runtime_error("Cannot allocate operation prefix");
+    std::wstring text(buffer);
+    return "op-" + std::string(text.begin() + 1, text.end() - 1) + "-";
+}
+
+json route(const json& request, bool& hello, const std::string& prefix, int64_t& last_write) {
     const auto id = request.value("id", json(nullptr));
     json reply = {{"jsonrpc", "2.0"}, {"id", id}};
     const auto method = request.value("method", std::string{});
@@ -349,9 +369,23 @@ json route(const json& request, bool& hello) {
         reply["error"] = error("E_BAD_PARAMS", "请求格式无效");
     } else if (method == "bridge.hello" && !hello && params.value("protocol_version", 0) == 1) {
         hello = true;
-        reply["result"] = {{"protocol_version", 1}, {"bridge_version", "0.1.0"}, {"game_build", build}, {"capabilities", contract().capabilities(allow_write, std::nullopt, traffic_available())}};
+        reply["result"] = {{"protocol_version", 1}, {"operation_prefix", prefix}, {"bridge_version", "0.1.0"}, {"game_build", build}, {"capabilities", contract().capabilities(allow_write, std::nullopt, traffic_available())}};
     } else if (!hello || method == "bridge.hello") {
         reply["error"] = error("E_BAD_PARAMS", "握手无效");
+    } else if (method == "operation.get") {
+        const auto operation_id = params.at("operation_id").get<std::string>();
+        auto it = std::find_if(operations.begin(), operations.end(), [&](const auto& op) {
+            return op.id == operation_id;
+        });
+        if (it == operations.end()) reply["error"] = error("E_NOT_FOUND", "本次游戏会话中没有此操作回执");
+        else {
+            auto readback = game_request("operation.readback", {{"include_slots", it->include_slots}});
+            auto& result = reply["result"];
+            result = {{"operation_id", it->id}, {"method", it->method}, {"receipt", it->receipt}, {"current_readback", std::move(readback)}};
+            if (reply.dump().size() > max_frame) {
+                result["current_readback"] = {{"error", error("E_GAME_STATE", "当前读回与原操作回执合计超过帧长限制")}};
+            }
+        }
     } else if (method == "traffic.verify") {
         if (!traffic_available()) {
             reply["error"] = error("E_GAME_STATE", "桥接未适配此构建的原生交通读取");
@@ -412,13 +446,54 @@ json route(const json& request, bool& hello) {
             }
         } else reply["error"] = from_game.at("error");
     } else if (const char* feature = write_feature(method)) {
-        const auto denied = contract().write_error(feature, allow_write);
-        if (!denied.is_null()) reply["error"] = denied;
-        else {
-            try { reply.update(native_edit(method, params)); }
-            catch (const std::invalid_argument& e) { reply["error"] = error("E_BAD_PARAMS", e.what()); }
-            catch (const std::runtime_error& e) { reply["error"] = error("E_GAME_STATE", e.what()); }
+        const bool dry = params.value("dry_run", false);
+        const auto sequence = id.get<int64_t>();
+        if (!dry && sequence <= last_write) {
+            reply["error"] = error("E_BAD_PARAMS", "写入序号已使用，请查询原操作回执");
+            return reply;
         }
+        if (!dry) last_write = sequence;
+        const auto denied = contract().write_error(feature, allow_write);
+        json receipt;
+        if (!denied.is_null()) receipt["error"] = denied;
+        else if (params.contains("backup") && (method == "game.save" ||
+                (params["backup"] != "none" && params["backup"] != "slot")))
+            receipt["error"] = error("E_BAD_PARAMS", "未知备份方式");
+        else {
+            try { receipt = native_edit(method, params); }
+            catch (const json::exception&) { receipt["error"] = error("E_BAD_PARAMS", "桥接请求格式无效"); }
+            catch (const std::invalid_argument& e) { receipt["error"] = error("E_BAD_PARAMS", e.what()); }
+            catch (const std::runtime_error& e) { receipt["error"] = error("E_GAME_STATE", e.what()); }
+        }
+        if (!dry) {
+            const auto operation_id = prefix + std::to_string(sequence);
+            if (receipt.contains("result")) {
+                auto& result = receipt.at("result");
+                result["operation_id"] = operation_id;
+                result["effect"] = "applied";
+                if (method != "game.save" && !result.contains("backup")) result["backup"] = nullptr;
+            } else {
+                auto& failure = receipt.at("error");
+                auto& data = failure["data"];
+                data["operation_id"] = operation_id;
+                if (failure.at("code") == "E_TIMEOUT" || failure.at("code") == "E_GAME_STATE" ||
+                    failure.at("code") == "E_INTERNAL" || (data.value("submitted", false) &&
+                    failure.at("code") != "E_NOT_APPLIED" && failure.at("code") != "E_GAME_REJECTED"))
+                    data["effect"] = "unknown";
+            }
+            // Reserve a small envelope for operation.get, including a readback error
+            // when a large snapshot cannot travel alongside the original receipt.
+            reply.update(receipt);
+            if (reply.dump().size() > max_frame - 1024) {
+                reply = json::parse(bridge::response_frame(std::move(reply), max_frame - 1024));
+                receipt = reply.contains("result") ? json{{"result", reply.at("result")}} : json{{"error", reply.at("error")}};
+            }
+            const bool include_slots = method == "game.save" || (params.contains("backup") && params.at("backup") == "slot");
+            operations.push_back({operation_id, method, include_slots, std::move(receipt)});
+            if (operations.size() > 64) operations.pop_front();
+            return reply;
+        }
+        reply.update(receipt);
     } else reply["error"] = error("E_GAME_STATE", "桥接未适配该操作");
     return reply;
 }
@@ -433,6 +508,8 @@ bool write_frame(HANDLE pipe, std::string response) {
 
 void serve(HANDLE pipe) {
     bool hello = false;
+    const auto prefix = new_operation_prefix();
+    int64_t last_write = -1;
     std::string frame;
     char buffer[8192];
     DWORD size = 0;
@@ -447,7 +524,7 @@ void serve(HANDLE pipe) {
             frame.clear();
             if (!request.is_object()) return;
             json reply;
-            try { reply = route(request, hello); }
+            try { reply = route(request, hello, prefix, last_write); }
             catch (const json::exception&) {
                 reply = {{"jsonrpc", "2.0"}, {"id", request.value("id", json(nullptr))},
                     {"error", error("E_BAD_PARAMS", "桥接请求格式无效")}};

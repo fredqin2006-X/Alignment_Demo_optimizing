@@ -1,0 +1,8 @@
+Internal ctest changing into directory: E:/Codex-bulid/Alignment_Demo_optimizing/build/phase3-wp2/build/roadkit
+Test project E:/Codex-bulid/Alignment_Demo_optimizing/build/phase3-wp2/build/roadkit
+    Start 1: roadkit_tests
+1/1 Test #1: roadkit_tests ....................   Passed    0.05 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.06 sec

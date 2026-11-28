@@ -2,9 +2,9 @@
 
 `alignment-mcp` 使用 MCP stdio。桥接端监听 `\\.\pipe\alignment-bridge-v1`，UTF-8 NDJSON，单行 JSON 最大 4 MiB（换行符不计）。真实管道拒绝远端客户端，DACL 只授权启动游戏的 Windows 用户。桥接每次服务一个连接。断线重连使用 200 ms 起步的指数退避，上限 10 s，已发送的命令不会自动重放。
 
-每帧为 JSON-RPC 2.0 形状。请求使用整数 `id`、`method`、对象 `params` 和 `jsonrpc: "2.0"`。响应保留相同 `id`，附 `result` 或项目定义的字符串错误码对象 `error`。首帧是 `bridge.hello`，请求 `protocol_version: 1`，返回协议版本、桥接版本、游戏构建、可用 MCP 工具名数组 `capabilities`。握手能力反映构建与配置。进入关卡后可由 `game_status.capabilities` 获取当前可用操作。
+每帧为 JSON-RPC 2.0 形状。请求使用整数 `id`、`method`、对象 `params` 和 `jsonrpc: "2.0"`。响应保留相同 `id`，附 `result` 或项目定义的字符串错误码对象 `error`。首帧是 `bridge.hello`，请求 `protocol_version: 1`，返回协议版本、桥接版本、游戏构建、本连接的 `operation_prefix` 和可用 MCP 工具名数组 `capabilities`。握手能力反映构建与配置。进入关卡后可由 `game_status.capabilities` 获取当前可用操作。
 
-所有方法的 params 和 result 见 [protocol-schemas.json](protocol-schemas.json)。定义与程序共用，运行 `node src/mcp-server/dist/protocol-schema.js` 可重新导出。MCP 工具输入由同一 schema 校验。`tools/list` 列出 MCP 能处理的 21 个工具。某项操作在当前游戏构建上是否可用，以桥接的能力列表和调用回执为准。
+所有方法的 params 和 result 见 [protocol-schemas.json](protocol-schemas.json)。定义与程序共用，运行 `node src/mcp-server/dist/protocol-schema.js` 可重新导出。MCP 工具输入由同一 schema 校验。`tools/list` 列出 MCP 能处理的 22 个工具。某项操作在当前游戏构建上是否可用，以桥接的能力列表和调用回执为准。
 
 ## 单位与参数
 
@@ -27,17 +27,25 @@
 
 | 工具 | 提交请求及回执 |
 |---|---|
-| `cross_section_select` | 传 `template_key` 选择后续新建道路的活动模板。确认空槽备份后，桥接在同一世界的空闲编辑器调用 `OnCrossSectionKeyChanged`。下一帧开始读取 `m_CreateParams.SelectedCrossSectionKey`，读到目标值才返回 `selected_key`、`previous_key`、`backup` 和 `game_messages`。调用期间编辑器变忙会中止提交。 |
-| `cross_section_apply` | 传 `road_id` 和 `template_key`，对该道路发起整路换模板。先核对原生选区、目标和写前备份。原生确认框只有在可证明改动仅涉及目标时才确认；成功回执含 `road`、`cross_section`、前后键、备份与提示。能力由当前构建契约单独开启。 |
+| `cross_section_select` | 传 `template_key` 选择后续新建道路的活动模板。桥接在同一世界的空闲编辑器调用 `OnCrossSectionKeyChanged`。下一帧开始读取 `m_CreateParams.SelectedCrossSectionKey`，读到目标值才返回 `selected_key`、`previous_key`、`backup` 和 `game_messages`。调用期间编辑器变忙会中止提交。 |
+| `cross_section_apply` | 传 `road_id` 和 `template_key`，对该道路发起整路换模板。先核对原生选区和目标。原生确认框只有在可证明改动仅涉及目标时才确认；成功回执含 `road`、`cross_section`、前后键、备份与提示。能力由当前构建契约单独开启。 |
 | `road_create` | 传控制点、等级、设计速度、横断面及可选高程模式。用 `extend_road_id` 指定接续目标。成功返回 `road_id`。 |
 | `road_diverge` | 传主线编号、鼻端里程、车道数、匝道设计速度和控制点，可指定侧向与形式。返回主线及匝道编号，桥接读到连接里程时附 `native_station_m`。 |
 | `road_delete` | 按 `road_id` 删除，成功返回 `ok: true`。 |
-| `edit_undo` | 撤销最近一次可撤销操作，返回 `operation`，如经存档恢复则可附 `restored_from`。 |
+| `edit_undo` | 撤销最近一次可撤销的桥接道路操作。优先使用经快照核对的原生撤销，也支持已有的限定范围删除逆操作。返回 `operation`。 |
 | `game_save` | 使用空槽保存，可传 `name`，回执以游戏实际存档名为准，槽号 `slot` 从 1 起算。 |
 
-`backup` 记录写前备份的实际存档名。支持提示捕获的桥接在提交回执中附 `game_messages`，按发生时间排列。当前构建逐项实测见[第二阶段报告](DEVELOPMENT-REPORT-phase2.md)。
+道路、横断面写入和撤销接受 `backup: "none" | "slot"`，缺省为 `none`，回执的 `backup` 为 null。`slot` 在变更前使用一个空手动槽，回执记录实际存档名。七槽均满时返回 `E_GAME_STATE`。独立检查点继续使用 `game_save`。支持提示捕获的桥接在提交回执中附 `game_messages`，按发生时间排列。当前构建逐项实测见[第二阶段报告](DEVELOPMENT-REPORT-phase2.md)。
 
-整路应用允许空闲编辑器按 ID 临时选路，也允许线形编辑器已选中请求道路。其他活动选区会阻止提交。原生校验可在有连接的道路上运行。确认时只允许已证明在请求范围内的变化，范围拒绝的 `error.data.scope` 记录原生字段、道路 ID 和相关数量。成功要求道路核心、原生 getter 和可见道路对象的模板键一致，且目标同步队列为空。重复应用同一键会在备份后返回当前读回。验证期间，仅主线实测使用的临时构建契约开放此工具。[WP5 回执与范围说明](../evidence/mcp/WP5/REPORT.md)
+整路应用允许空闲编辑器按 ID 临时选路，也允许线形编辑器已选中请求道路。其他活动选区会阻止提交。原生校验可在有连接的道路上运行。确认时只允许已证明在请求范围内的变化，范围拒绝的 `error.data.scope` 记录原生字段、道路 ID 和相关数量。成功要求道路核心、原生 getter 和可见道路对象的模板键一致，且目标同步队列为空。重复应用同一键返回当前读回。验证期间，仅主线实测使用的临时构建契约开放此工具。[WP5 回执与范围说明](../evidence/mcp/WP5/REPORT.md)
+
+## 操作查询
+
+每次正式写入（包括 `game_save`）均有 `operation_id`。桥接在握手时分配连接前缀，拼接该连接的十进制 JSON-RPC 请求序号生成 ID。正式写入使用严格递增的非负序号，因此客户端在发送写入前就能确定 ID。干运行只返回就绪回执。
+
+写入确认生效时返回 `effect: "applied"`。已发送写入遇到超时、断线或无法核对的读回时，查看错误的 `data.operation_id` 和 `data.effect: "unknown"`。重连后调用 `operation_get {"operation_id":"…"}`，桥接返回原方法、已保留的 `receipt.result` 或 `receipt.error`，并重新读取当前世界的道路编号、长度、平面端点、模板与编辑选区。原请求涉及手动槽时也读取槽号和存档名。当前读回在 `current_readback.result`，关卡不可读时返回 `current_readback.error`。查询与写入之间可能已经换档或发生其他编辑。
+
+台账在桥接内存中保留最近 64 次正式写入的回执，跨管道连接有效。进程重启、记录淘汰或原请求未到达桥接时，查询返回 `E_NOT_FOUND`。该错误本身不能确定先前写入的效果。MCP 客户端自动重连。调用方用原 ID 显式查询。
 
 ## 错误与超时
 

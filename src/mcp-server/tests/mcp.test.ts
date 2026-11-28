@@ -13,7 +13,7 @@ import { tools } from "../src/tools.js";
 
 test("write output validation preserves a truncated native success receipt", () => {
   const receipt = {
-    name: "slot", slot: 1, data: { truncated: true },
+    name: "slot", slot: 1, operation_id: "op-1", effect: "applied", data: { truncated: true },
     game_messages: [{ source: "message_box", message: "  中\n😀\u0000 ", ok_cancel: false, title: "", dialog_action: "acknowledged" }],
   };
   expect(tools.game_save.output.parse(receipt)).toEqual(receipt);
@@ -118,6 +118,7 @@ test("MCP SDK client invokes every legacy-contract capability over the mock pipe
     await dry("road_create", create);
     expect((await call("road_list")).structuredContent).toEqual({ roads: [] });
     const created = (await call("road_create", create)).structuredContent;
+    await call("operation_get", { operation_id: created?.operation_id });
     const road_id = created?.road_id;
     expect(road_id).toBeTypeOf("string");
     const original = (await call("road_get", { road_id })).structuredContent;
@@ -148,7 +149,7 @@ test("MCP SDK client invokes every legacy-contract capability over the mock pipe
     expect((await call("edit_undo")).structuredContent?.operation).toBe("road_delete");
     expect((await call("cross_section_get", { road_id })).structuredContent).toEqual(section);
     expect([...called].sort()).toEqual((status?.capabilities as string[]).sort());
-    expect(listing.tools).toHaveLength(21);
+    expect(listing.tools).toHaveLength(22);
   } finally { await close(); }
 }, 15_000);
 
@@ -163,7 +164,7 @@ test("selects only the active template on the new contract", async () => {
     expect(await select({ template_key: "absent" })).toMatchObject({ code: "E_NOT_FOUND" });
     expect(await select({ template_key: "MOCK_3L", road_id: "0" })).toMatchObject({ code: "E_BAD_PARAMS" });
     expect(await select({ template_key: "MOCK_3L", dry_run: true })).toEqual({ dry_run: true, ready: true });
-    expect(await select({ template_key: "MOCK_3L" })).toEqual({
+    expect(await select({ template_key: "MOCK_3L", backup: "slot" })).toMatchObject({
       previous_key: "", selected_key: "MOCK_3L", backup: "Mock_Backup_1", game_messages: [],
     });
     expect(await select({ template_key: "" })).toMatchObject({ previous_key: "MOCK_3L", selected_key: "" });
@@ -274,14 +275,33 @@ test("preserves the exact game rejection in both MCP representations and all sou
     const last = { source: "message_box", message, title: "道路编辑", ok_cancel: false, time: 2 };
     expect(result.isError).toBe(true);
     expect(result.content).toEqual([{ type: "text", text: message }]);
-    expect(result.structuredContent).toEqual({ code: "E_GAME_REJECTED", message, data: {
+    expect(result.structuredContent).toMatchObject({ code: "E_GAME_REJECTED", message, data: {
       ...last, messages: [{ source: "tips_warning", message: "请选择连接点", type: 1, time: 1 }, last],
     } });
     const noChange = await client.callTool({ name: "game_save" });
     expect(noChange.isError).toBe(true);
-    expect(noChange.structuredContent).toEqual({
+    expect(noChange.structuredContent).toMatchObject({
       code: "E_NOT_APPLIED", message: "游戏未执行该操作，也没有给出提示", data: { before: { roads: [] }, after: { roads: [] } },
     });
     expect((await client.callTool({ name: "road_list" })).structuredContent).toEqual({ roads: [] });
   } finally { await close(); }
 });
+
+
+test("lost write reply times out, then MCP queries the committed road without replaying", async () => {
+  const { client, close } = await setup(true, ["--allow-write"], { ALIGNMENT_MOCK_LOSE_REPLY: "road.create" });
+  try {
+    const timedOut = await client.callTool({ name: "road_create", arguments: create }, CallToolResultSchema, { timeout: 40_000 });
+    expect(timedOut.isError).toBe(true);
+    expect(timedOut.structuredContent).toMatchObject({ code: "E_TIMEOUT", data: { effect: "unknown", operation_id: expect.any(String) } });
+    const { operation_id } = timedOut.structuredContent!.data as { operation_id: string };
+    const get = async () => (await client.callTool({ name: "operation_get", arguments: { operation_id } })).structuredContent;
+    await expect.poll(get).toMatchObject({
+      operation_id, method: "road.create", receipt: { result: { operation_id, effect: "applied", road_id: "mock-1", backup: null } },
+      current_readback: { result: { roads: [{ road_id: "mock-1" }] } },
+    });
+    await client.callTool({ name: "road_delete", arguments: { road_id: "mock-1" } });
+    expect(await get()).toMatchObject({ receipt: { result: { road_id: "mock-1" } }, current_readback: { result: { roads: [] } } });
+    expect((await client.callTool({ name: "operation_get", arguments: { operation_id: "missing" } })).structuredContent?.code).toBe("E_NOT_FOUND");
+  } finally { await close(); }
+}, 45_000);

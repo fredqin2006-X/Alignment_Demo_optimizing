@@ -30,9 +30,19 @@ end
 
 local function current_pawn()
     local pawns = FindAllOf("DSPawnGameLevel") or {}
+    local engine = FindFirstOf("GameEngine")
+    local viewport = valid(engine) and engine.GameViewport
+    local world = valid(viewport) and viewport.World
+    if not valid(world) then return end
+    local current
     for _, pawn in ipairs(pawns) do
-        if valid(pawn) and pawn:IsLocallyControlled() then return pawn end
+        if valid(pawn) and pawn:IsLocallyControlled() and
+            valid(pawn:GetWorld()) and pawn:GetWorld():GetAddress() == world:GetAddress() then
+            if current then fail("E_GAME_STATE", "当前世界的本地建造角色有歧义") end
+            current = pawn
+        end
     end
+    return current
 end
 edit_api.current_pawn = current_pawn
 
@@ -67,7 +77,7 @@ local function native_cross_section(actor)
 end
 
 local function editor_snapshot(actor, builder)
-    builder = builder or FindFirstOf("RoadBuildingActor")
+    builder = builder or road_edit.editor_in_world(actor:GetWorld())
     if not valid(builder) then return nil end
     local summary
     builder.m_Core.Map_Road:ForEach(function(_, item)
@@ -206,12 +216,17 @@ local function dispatch(job)
         local name = pawn:GetFullName()
         return {mode = "level", level = name:match("/Game/[%w_/%-]+") or ""}
     end
+    if method == "operation.readback" then
+        if not pawn then fail("E_GAME_STATE", "当前没有自由建造关卡") end
+        return road_edit.operation_readback(pawn, p.include_slots)
+    end
     if method == "road.capture" then
         if not pawn then fail("E_GAME_STATE", "当前没有建造关卡") end
         local map = pawn:GetFullName():match("/Game/[%w_/%-]+")
         local roads, bytes = {}, 0
-        local connections = road_edit.connections(map)
-        for _, actor in ipairs(road_edit.road_actors(map)) do
+        local world = pawn:GetWorld()
+        local connections = road_edit.connections(map, false, world)
+        for _, actor in ipairs(road_edit.road_actors(map, world)) do
             local id = tostring(actor.m_RightRoadID)
             local class = road_edit.class_name(actor.m_eRoadCustomType)
             local wanted = not p.road_ids
@@ -290,7 +305,7 @@ LoopInGameThreadWithDelay(40, function()
         local edit = pending_edit
         local ok, result
         if not job_active(edit.generation) or clock_ms() >= edit.deadline then
-            ok, result = false, {code = "E_TIMEOUT", message = "道路编辑超时，请检查写前存档与路网状态"}
+            ok, result = false, {code = "E_TIMEOUT", message = "道路编辑超时，请用 operation_get 查询当前状态"}
         else
             ok, result = pcall(messages.drain)
             if ok then ok, result = pcall(road_edit.advance, edit.state, edit_api) end

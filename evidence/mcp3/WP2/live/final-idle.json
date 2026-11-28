@@ -1,0 +1,15 @@
+{
+  "executable_hashes": [
+    {
+      "file": "DSGame/Binaries/Win64/DSGame-Win64-Shipping.exe",
+      "sha256": "7EAD11E2085C690D2C08554A4160D4857C1EB9D7CC866B7BC2A436A44B042F6D"
+    },
+    {
+      "file": "DSGame.exe",
+      "sha256": "B49B8028294D87B31D64BAAE8D297DBB1CE20A0D327AF5493CA92BB232A08152"
+    }
+  ],
+  "running_games": 0,
+  "bridge_pipes": 0,
+  "session_relays": 0
+}

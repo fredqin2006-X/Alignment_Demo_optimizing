@@ -5,6 +5,7 @@ local json = dofile(scripts .. "/json.lua")
 local make = dofile(scripts .. "/../tests/widget_fixture.lua")
 local function text(value) return {ToString = function() return value end} end
 local function object(fields)
+    fields.GetAddress = fields.GetAddress or function() return tostring(fields) end
     fields.IsValid = function() return true end
     fields.GetFullName = function() return "/Game/Maps/Levels/MapLevel05.Fixture" end
     return fields
@@ -56,11 +57,21 @@ local builder = object({GetWorld = current_world, m_CreateParams = params,
     end,
 })
 local pawn = object({IsLocallyControlled = function() return true end, GetWorld = current_world})
-local level = object({GetOuter = current_world, IsCanSave = function() return true end, GetGameLevel = function() return 5 end})
-function FindAllOf(class)
-    return ({RoadBuildingActor = {builder}, DSPawnGameLevel = {pawn}, DSGameLevelSubsystem = {level}})[class] or {}
+local level = object({GetSelectedActor = function() return nil end, GetOuter = current_world, IsCanSave = function() return true end, GetGameLevel = function() return 5 end})
+function StaticFindObject(path)
+    assert(path == "/Script/DSGame.Default__RoadBuildingActor")
+    return {RoadBuilding = function(_, out) out.Result = 0; return builder end}
 end
-function FindFirstOf(class) return ({DSGameInstanceSubsystem = archive, ResourceManage = resources})[class] end
+function FindAllOf(class)
+    return ({RoadBuildingActor = {builder}, DSPawnGameLevel = {pawn}, DSGameLevelSubsystem = {level},
+        DualRoadGeom = {object({GetWorld = current_world, m_RightRoadID = 0}), object({GetWorld = current_world, m_RightRoadID = 1})}})[class] or {}
+end
+function FindFirstOf(class)
+    if class == "GameEngine" then
+        local viewport = {IsValid = function() return true end, World = world}
+        return {IsValid = function() return true end, GameViewport = viewport}
+    end
+    return ({DSGameInstanceSubsystem = archive, ResourceManage = resources})[class] end
 local bindings = {start = function() end, clock_ms = function() return clock end, level_supported = function() return true end,
     take = function() local next_request = request; request = nil; return next_request end,
     job_active = function(id) return id == generation end,
@@ -71,7 +82,7 @@ dofile(scripts .. "/main.lua")
 local function run(action, dry)
     mode, reply = action, nil
     generation = generation + 1
-    request = json.encode({generation = generation, method = "cross_section.select", params = {template_key = "B", dry_run = dry}})
+    request = json.encode({generation = generation, method = "cross_section.select", params = {backup = "slot", template_key = "B", dry_run = dry}})
     for _ = 1, 30 do
         clock = clock + 100
         tick()

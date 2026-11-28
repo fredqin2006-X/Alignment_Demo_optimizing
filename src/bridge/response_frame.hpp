@@ -26,16 +26,22 @@ inline std::size_t escaped_prefix(const std::string& value, std::size_t budget) 
 
 // Keep the primary rejection text first, then its fields, then the newest
 // chronological suffix of messages. Include the full JSON-RPC envelope in the budget.
-inline std::string response_frame(nlohmann::json reply) {
+inline std::string response_frame(nlohmann::json reply, std::size_t budget = max_frame) {
     using json = nlohmann::json;
     auto frame = reply.dump();
-    if (frame.size() <= max_frame) return frame;
+    if (frame.size() <= budget) return frame;
 
     const bool failed = reply.contains("error");
     auto& body = reply.at(failed ? "error" : "result");
     const auto oversized = [&]() {
+        json recovery = {{"truncated", true}};
+        const json& metadata = failed && body.contains("data") ? body.at("data") : body;
+        if (metadata.contains("operation_id")) {
+            recovery["operation_id"] = metadata.at("operation_id");
+            recovery["effect"] = "unknown";
+        }
         return json{{"jsonrpc", "2.0"}, {"id", reply.at("id").is_number_integer() ? reply.at("id") : json(nullptr)},
-            {"error", {{"code", "E_INTERNAL"}, {"message", "桥接响应超出帧长限制"}, {"data", {{"truncated", true}}}}}}.dump();
+            {"error", {{"code", "E_INTERNAL"}, {"message", "桥接响应超出帧长限制"}, {"data", recovery}}}}.dump();
     };
     if (!body.is_object() || (body.contains("data") && !body["data"].is_object())) return oversized();
     auto& data = body["data"];
@@ -63,18 +69,18 @@ inline std::string response_frame(nlohmann::json reply) {
     reserve(data, "title");
     reserve(data, "type");
     auto base = reply.dump().size();
-    if (failed && base > max_frame) {
+    if (failed && base > budget) {
         // An oversized readback must not replace the actual game rejection.
         for (auto it = data.begin(); it != data.end();) {
             const auto& name = it.key();
-            if (name == "truncated" || name == "source" || name == "title" || name == "type" ||
+            if (name == "operation_id" || name == "effect" || name == "truncated" || name == "source" || name == "title" || name == "type" ||
                 name == "ok_cancel" || name == "messages" || name == "dialog_action") ++it;
             else it = data.erase(it);
         }
         base = reply.dump().size();
     }
-    if (base > max_frame) return oversized();
-    auto remaining = max_frame - base;
+    if (base > budget) return oversized();
+    auto remaining = budget - base;
     auto fill = [&]() {
         for (auto field = fields.begin(); field != fields.end(); ++field) {
             auto count = escaped_prefix(field->value, remaining);

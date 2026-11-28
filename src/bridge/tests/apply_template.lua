@@ -19,7 +19,7 @@ local function trial(case)
         return ui.widget(fields)
     end
     local pawn = obj({IsLocallyControlled = function() return true end})
-    local level = obj({GetOuter = function() return world end, IsCanSave = function() return true end,
+    local level = obj({GetSelectedActor = function() return nil end, GetOuter = function() return world end, IsCanSave = function() return true end,
         GetGameLevel = function() return 5 end})
     local slot = obj({bValid = false, FilePath = str("file"), ArchiveName = str("backup")})
     local archive = obj({m_TipsWidget = ui.tips(), GetGameArchive = function() return slot end,
@@ -113,6 +113,10 @@ local function trial(case)
                 end
             end
         end})
+    function StaticFindObject(path)
+        assert(path == "/Script/DSGame.Default__RoadBuildingActor")
+        return {RoadBuilding = function(_, out) out.Result = 0; return b end}
+    end
     function FindAllOf(name)
         return ({RoadBuildingActor = {b}, DSGameLevelSubsystem = {level}, DualRoadGeom = solo and {a} or {a, outside},
             DSMessageWidget = box and {box} or {}})[name] or {}
@@ -126,7 +130,7 @@ local function trial(case)
         scoped_operation = messages.scoped_operation, capture_road = function(rec)
             return {road_id = tostring(rec.m_RightRoadID), template_key = rec.m_CrossSectionKey:ToString()}
         end}
-    local job = {method = "cross_section.apply", params = {road_id = "0", template_key = "B", dry_run = case == "dry"}}
+    local job = {method = "cross_section.apply", params = {backup = "slot", road_id = "0", template_key = "B", dry_run = case == "dry"}}
     messages.begin(1, job.method, "0")
     local state = edit.begin(job, pawn, api)
     if case == "dry" then assert(state.ready and calls == 0 and saves == 0 and core.EditRoadId == -1); return end

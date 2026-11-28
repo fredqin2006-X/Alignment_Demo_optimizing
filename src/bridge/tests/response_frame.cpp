@@ -41,10 +41,11 @@ int main() {
     reply["error"]["message"] = fixture;
     auto preserved = transmit(reply).at("error");
     check(preserved.at("message") == fixture, "full primary text takes priority over history");
+    reply["error"]["data"]["operation_id"] = "op-1";
     reply["error"]["data"]["after"] = {{"snapshot", huge}};
     const auto large_readback = transmit(reply).at("error");
     check(large_readback.at("code") == "E_GAME_REJECTED" && large_readback.at("message") == fixture &&
-        large_readback.at("data").at("truncated"), "oversized readback preserves the native rejection");
+        large_readback.at("data").at("operation_id") == "op-1" && large_readback.at("data").at("truncated"), "oversized readback preserves the native rejection");
 
     json success = {{"jsonrpc", "2.0"}, {"id", 12345}, {"result", {{"road_id", "7"},
         {"game_messages", {{{"source", "tips_warning"}, {"message", huge}, {"type", ""}},
@@ -57,7 +58,11 @@ int main() {
     const auto partial = history.front().at("message").get<std::string>();
     check(!partial.empty() && partial.size() < huge.size() && huge.compare(0, partial.size(), partial) == 0,
         "older entry truncated on character boundary");
+    success["result"]["operation_id"] = "op-2";
     success["result"]["road_id"] = huge;
+    const auto bounded = json::parse(bridge::response_frame(success, max_frame - 1024));
+    check(bounded.dump().size() <= max_frame - 1024 && bounded["error"]["data"]["effect"] == "unknown"
+        && bounded["error"]["data"]["operation_id"] == "op-2", "large receipt remains queryable");
     check(transmit(success).at("error").at("data").at("truncated"), "unrepresentable result yields bounded error");
     std::cout << "4 MiB JSON-RPC boundary and receipt cases passed\n";
 }
