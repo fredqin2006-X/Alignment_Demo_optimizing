@@ -883,8 +883,9 @@ function M.verify_reload(state, pawn, readback)
     match_slot(cp, level)
     local editor = M.editor_in_world(world)
     if tostring(editor:GetAddress()) == state.old_editor then fail("E_GAME_STATE", "尚未观察到活动编辑器重建") end
-    local loaded = level.m_LoadedGame
-    if not live(loaded) or tostring(loaded.GameTime) ~= cp.identity.game_time then fail("E_GAME_STATE", "尚未核对载入存档") end
+    -- The native loader owns m_LoadedGame and can retire it before the new
+    -- editor has settled. Verify the trusted slot and the rebuilt editor's
+    -- committed state without dereferencing that transient object.
     if #readback.roads ~= #cp.roads then fail("E_GAME_STATE", "重载后道路集合未匹配") end
     for i, r in ipairs(readback.roads) do
         local s = cp.roads[i]
@@ -923,12 +924,17 @@ local function advance_reload(state, api)
             if accepted == false then last_reload = nil end
             fail("E_GAME_STATE", "原生读档未确认接受请求")
         end
+        state.next_verify = api.clock() + 500
         return
     end
     -- Map/pawn/editor can disappear or coexist briefly during the native load.
     -- Only readbacks are polled. A timeout never re-enters the load phase.
+    local now = api.clock()
+    if now < state.next_verify then return end
+    state.next_verify = now + 500
     local ok, level, editor, readback = pcall(function()
         local pawn = api.current_pawn()
+        if not live(pawn) then fail("E_GAME_STATE", "尚未观察到活动建造角色") end
         local read = M.operation_readback(pawn, false)
         local l, e = M.verify_reload(state, pawn, read)
         return l, e, read
@@ -1246,7 +1252,7 @@ function M.begin(job, pawn, api)
         -- A timed-out native load may outlive the pipe job. Wait for a stable
         -- new editor before any further write, even if the player has since
         -- changed a road and the original checkpoint no longer matches.
-        if tostring(builder:GetAddress()) == last_reload.old_editor or not live(level.m_LoadedGame) then
+        if tostring(builder:GetAddress()) == last_reload.old_editor then
             fail("E_GAME_STATE", "上一读档请求尚未观察到新的活动编辑器")
         end
         verify_reloaded_core(builder, actor_index(map, world))

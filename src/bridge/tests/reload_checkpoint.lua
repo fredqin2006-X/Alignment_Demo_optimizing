@@ -58,8 +58,9 @@ function FindAllOf(name)
     return ({RoadBuildingActor = {builder}, DSGameLevelSubsystem = {level}, DualRoadGeom = {actor}})[name]
 end
 function StaticFindObject() return {RoadBuilding = function(_, out) out.Result = 0; return builder end} end
+local now = 0
 local api = {level_supported = function(s) return s == map end, current_pawn = function() return pawn end,
-    clock = function() return 0 end}
+    clock = function() return now end}
 local function begin(method, params) return edit.begin({method = method, params = params}, pawn, api) end
 local save = begin("game.save", {capture_checkpoint = true})
 assert(not edit.advance(save, api))
@@ -80,11 +81,13 @@ busy = true
 assert(not pcall(edit.advance, state, api) and loads == 0)
 busy = false
 assert(not edit.advance(state, api) and loads == 1)
-level.m_LoadedGame = obj(52, {GameTime = 321})
+level.m_LoadedGame = {IsValid = function() error("transient loaded object must never be read") end}
+now = now + 500
 assert(not edit.advance(state, api)) -- old editor in same world
 assert(not pcall(begin, "game.save", {dry_run = true})) -- delayed load still owns editor
 builder = editor(11)
 geom.ES = 121
+now = now + 500
 assert(not edit.advance(state, api))
 local timeout = {code = "E_TIMEOUT"}
 edit.complete(state, false, timeout)
@@ -93,8 +96,12 @@ assert(edit.operation_readback(pawn, false, "reload").reload_status == "unknown"
 geom.ES = 120
 assert(edit.operation_readback(pawn, false, "reload").reload_status == "verified" and loads == 1)
 level.m_OperationTypeFirst, mode = 0, 0
+assert(not edit.advance(state, api) and level.m_OperationTypeFirst == 0) -- wait for a scheduled readback
+now = now + 500
 assert(not edit.advance(state, api) and level.m_OperationTypeFirst == 8)
+now = now + 500
 assert(not edit.advance(state, api) and mode == 1)
+now = now + 500
 local done = edit.advance(state, api)
 edit.complete(state, true, done)
 assert(done.reloaded and done.slot == saved.slot and done.name == saved.name and done.road_ids[1] == "1")

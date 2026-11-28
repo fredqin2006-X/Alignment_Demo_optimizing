@@ -293,7 +293,10 @@ local function dispatch(job)
             method == "game.reload_checkpoint" and {load_attempted = false} or nil) end
         local long_job = method == "edit.undo" or method == "game.reload_checkpoint"
         local deadline = clock_ms() + (long_job and 46000 or 20000)
-        if not p.dry_run then messages.begin(job.generation, method, p.road_id) end
+        -- Loading retires the old editor and its widgets. Road-edit feedback
+        -- sampling retains those objects for the lifetime of a write.
+        local capture_messages = not p.dry_run and method ~= "game.reload_checkpoint"
+        if capture_messages then messages.begin(job.generation, method, p.road_id) end
         local ok, state = pcall(road_edit.begin, job, pawn, edit_api)
         if not ok then
             if method == "game.reload_checkpoint" and type(state) == "table" then
@@ -303,8 +306,10 @@ local function dispatch(job)
             error(state, 0)
         end
         if state.dry_run then return state end
-        state.feedback_context = feedback_context(state.builder)
-        messages.track(state)
+        if capture_messages then
+            state.feedback_context = feedback_context(state.builder)
+            messages.track(state)
+        end
         pending_edit = {generation = job.generation, deadline = deadline, state = state}
         return nil
     end
