@@ -1,6 +1,6 @@
 # MapLevel05 整路换模板的三个原生提示
 
-Steam Build 26976905，EXE SHA-256 `7ead11e2085c690d2c08554a4160d4857c1eb9d7cc866b7bc2a436a44b042f6d`。本次只读 EXE 和未挂钩 JMAP，WP1 的 383 项见证全部复现。**三条文字均见于磁盘，已有回执证实的模板拒绝为 0/3。** 下文的 RVA 均相对 EXE 映像基址；额外分支可用 `objdump -d -M intel --start-address=0x1457ea4b0 --stop-address=0x1457eabff <EXE>` 复核。[复核脚本](../WP1/static/g1-cross-section/check_evidence.py) · [回放](../WP1/static/g1-cross-section/replay.txt) · [指令与字面量](../WP1/static/g1-cross-section/native.tsv)
+Steam Build 26976905，EXE SHA-256 `7ead11e2085c690d2c08554a4160d4857c1eb9d7cc866b7bc2a436a44b042f6d`。本次只读 EXE 和未挂钩 JMAP，WP1 的 383 项见证全部复现。**三条文字均见于磁盘，下列条件取自静态分析。后续实机已捕获“匝道不能单向切换双向”，见[回执](../WP4/run-rq3bXc/receipts.jsonl)及[同次截图](../WP4/run-rq3bXc/img_ramp_refusal.jpg)。** 下文的 RVA 均相对 EXE 映像基址；额外分支可用 `objdump -d -M intel --start-address=0x1457ea4b0 --stop-address=0x1457eabff <EXE>` 复核。[复核脚本](../WP1/static/g1-cross-section/check_evidence.py) · [回放](../WP1/static/g1-cross-section/replay.txt) · [指令与字面量](../WP1/static/g1-cross-section/native.tsv)
 
 ## 先确认点中了哪条路
 

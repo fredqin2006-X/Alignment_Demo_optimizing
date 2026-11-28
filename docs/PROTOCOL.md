@@ -23,18 +23,19 @@
 
 ## 写入与接入前提
 
-以下六个工具都支持 `dry_run: true`。桥接检查版本契约、`allow_write`、关卡、编辑器状态及请求引用的目标。检查通过时只返回 `{"dry_run":true,"ready":true}`，不提交道路、建立撤销记录或占用存档槽。实际提交时，游戏仍可拒绝该请求。MCP 服务只校验参数格式，游戏决定操作能否生效。
+以下写入工具都支持 `dry_run: true`。桥接检查版本契约、`allow_write`、关卡、编辑器状态及请求引用的目标。检查通过时只返回 `{"dry_run":true,"ready":true}`，不提交道路、建立撤销记录或占用存档槽。实际提交时，游戏仍可拒绝该请求。MCP 服务只校验参数格式，游戏决定操作能否生效。
 
 | 工具 | 提交请求及回执 |
 |---|---|
 | `cross_section_select` | 传 `template_key` 选择后续新建道路的活动模板。确认空槽备份后，桥接在同一世界的空闲编辑器调用 `OnCrossSectionKeyChanged`。下一帧开始读取 `m_CreateParams.SelectedCrossSectionKey`，读到目标值才返回 `selected_key`、`previous_key`、`backup` 和 `game_messages`。调用期间编辑器变忙会中止提交。 |
+| `cross_section_apply` | 传 `road_id` 和 `template_key`，对该道路发起整路换模板。先核对原生选区、目标和写前备份。原生确认框只有在可证明改动仅涉及目标时才确认；成功回执含 `road`、`cross_section`、前后键、备份与提示。能力由当前构建契约单独开启。 |
 | `road_create` | 传控制点、等级、设计速度、横断面及可选高程模式。用 `extend_road_id` 指定接续目标。成功返回 `road_id`。 |
 | `road_diverge` | 传主线编号、鼻端里程、车道数、匝道设计速度和控制点，可指定侧向与形式。返回主线及匝道编号，桥接读到连接里程时附 `native_station_m`。 |
 | `road_delete` | 按 `road_id` 删除，成功返回 `ok: true`。 |
 | `edit_undo` | 撤销最近一次可撤销操作，返回 `operation`，如经存档恢复则可附 `restored_from`。 |
 | `game_save` | 使用空槽保存，可传 `name`，回执以游戏实际存档名为准，槽号 `slot` 从 1 起算。 |
 
-`backup` 记录写前备份的实际存档名。支持提示捕获的桥接在提交回执中附 `game_messages`，按发生时间排列。新版游戏的可写构建与原生操作仍需按开发计划复验。 [开发计划](MCP-PLAN.md)
+`backup` 记录写前备份的实际存档名。支持提示捕获的桥接在提交回执中附 `game_messages`，按发生时间排列。当前构建逐项实测见[第二阶段报告](DEVELOPMENT-REPORT-phase2.md)。
 
 ## 错误与超时
 
