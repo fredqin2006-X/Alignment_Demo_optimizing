@@ -1,3 +1,4 @@
+// Archived phase acceptance script.
 // Run inside this checkout's dev-env profile after tools/wp2-session.ps1 -Action start.
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";

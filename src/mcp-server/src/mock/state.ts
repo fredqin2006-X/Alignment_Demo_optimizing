@@ -50,6 +50,7 @@ type Options = {
   digest: string;
   contract?: { features: string[]; levels: string[] };
   inLevel: boolean;
+  map?: string;
   editorBusy: boolean;
   feedbackMethod?: string;
   rejectMethod?: string;
@@ -61,7 +62,7 @@ type Options = {
 
 export class MockGame {
   private get levelSupported() {
-    return this.options.inLevel && !!this.options.contract?.levels.includes("MapLevel05");
+    return this.options.inLevel && !!this.options.contract?.levels.includes(this.options.map ?? "MapLevel05");
   }
   capabilities(checkLevel = true) {
     const contract = this.options.contract;
@@ -396,7 +397,7 @@ export class MockGame {
       case "game.status": {
         const caps = this.capabilities();
         return {
-          game_build: gameBuild, mode: "mock", level: this.options.inLevel ? "/Game/Maps/Levels/MapLevel05" : "",
+          game_build: gameBuild, mode: "mock", level: this.options.inLevel ? "/Game/Maps/Levels/" + (this.options.map ?? "MapLevel05") : "",
           executable_sha256: this.options.digest, executable_verified: !!this.options.contract,
           contract_hit: !!this.options.contract, contract_features: this.options.contract?.features ?? [],
           contract_levels: this.options.contract?.levels ?? [], level_supported: this.levelSupported,

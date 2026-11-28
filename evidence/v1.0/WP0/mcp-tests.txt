@@ -1,0 +1,11 @@
+> test
+> vitest run
+
+
+ RUN  v4.1.12 E:/Codex-bulid/Alignment_Demo_optimizing/src/mcp-server
+
+
+ Test Files  5 passed (5)
+      Tests  53 passed (53)
+   Start at  22:49:37
+   Duration  44.39s (transform 286ms, setup 0ms, import 1.42s, tests 55.40s, environment 0ms)

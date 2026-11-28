@@ -1,9 +1,13 @@
-import { writeFileSync } from "node:fs";
-import { toolEntries, helloInput, helloOutput, schemas } from "./tools.js";
+import { readFileSync, writeFileSync } from "node:fs";
+import { baseToolNames, toolEntries, helloInput, helloOutput, schemas } from "./tools.js";
+
+const contracts = JSON.parse(readFileSync(new URL("../../bridge/build-contracts.json", import.meta.url), "utf8")) as
+  Record<string, { features: string[] }>;
+const releaseTools = new Set([...baseToolNames, ...Object.values(contracts).flatMap(entry => entry.features)]);
 
 const methods = Object.fromEntries([
   ["bridge.hello", { params: schemas(helloInput), result: schemas(helloOutput) }],
-  ...toolEntries.map(([tool, spec]) => [spec.method, {
+  ...toolEntries.filter(([tool]) => releaseTools.has(tool)).map(([tool, spec]) => [spec.method, {
     tool, write: spec.write, params: schemas(spec.input), result: schemas(spec.output),
   }]),
 ]);

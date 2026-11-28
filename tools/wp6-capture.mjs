@@ -1,4 +1,4 @@
-// Attach only to the coordinator's already started isolated WP2 session.
+// Archived phase 3 scenario, limited to MapLevel05.
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { execFile, spawn } from "node:child_process";
@@ -16,9 +16,7 @@ if (flag !== "--live" || !(id === "prepare" || Object.hasOwn(cases,id))) {
   console.error("After slot allocation: node tools/wp6-capture.mjs --live prepare|CASE [survey-target.json]");
   process.exit(2);
 }
-const alternate = process.env.WP6_MAP04_CANDIDATE === "1";
-if (alternate) assert.equal(id, "forbidden-crossing", "Map04 is scoped to the forbidden-area scenario");
-const map = alternate ? "/Game/Maps/Levels/MapLevel04" : defaultMap;
+const map = defaultMap;
 const { Run } = await import("../src/mcp-server/dist/write-scenario.js");
 const { archives, digest, exe, expectedHash, repo } = await import("../src/mcp-server/dist/wp7-session.js");
 const require = createRequire(new URL("../src/mcp-server/package.json", import.meta.url));
@@ -85,7 +83,7 @@ async function latestSurvey(offset) {
   const data = nativeRows(await probeSlice(offset,(await stat(probe)).size));
   const last = data.filter(r=>r.event==="wp6_survey" || r.event==="wp6_survey_error").at(-1);
   assert(last?.event === "wp6_survey" && last.data.map === basename(map),
-    "Missing current map survey; inspect WP6_SURVEY_MAP and probe read errors");
+    "Missing MapLevel05 survey; inspect ALIGNMENT_SURVEY and probe read errors");
   return last;
 }
 async function startBurst() {
@@ -171,7 +169,7 @@ try {
     }
     const survey = await latestSurvey(session.offset);
     await save(join(dir,"survey.json"),survey);
-    const args = request(id,parent,survey.data,target,alternate);
+    const args = request(id,parent,survey.data,target);
     const pre = await run.editorPreflight(tool,args);
     assert(!pre.isError && pre.structuredContent?.ready,"Preflight failed, see receipt");
     const before = await snapshot();

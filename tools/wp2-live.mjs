@@ -1,3 +1,4 @@
+// Archived phase acceptance script.
 // Run only with the isolated dev-env profile and the relay bound to its Shipping PID.
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";

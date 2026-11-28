@@ -1,4 +1,5 @@
 #Requires -Version 5.1
+# Archived phase acceptance script.
 # Offline OCR of completed captures. Windows PowerShell provides WinRT projection.
 param([Parameter(Mandatory)][string]$Folder, [Parameter(Mandatory)][string]$ExpectedText)
 $ErrorActionPreference = 'Stop'

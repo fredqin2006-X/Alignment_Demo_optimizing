@@ -4,12 +4,13 @@ import { CallToolRequestSchema, ListToolsRequestSchema, type CallToolResult } fr
 import { readFile, stat } from "node:fs/promises";
 import { isAbsolute } from "node:path";
 import { BridgeClient, RpcError, errorCodes, maxBytes, pipeName } from "./rpc.js";
-import { schemas, toolEntries } from "./tools.js";
+import { baseToolNames, schemas, toolEntries } from "./tools.js";
+import { productVersion } from "./product-version.js";
 
 const screenshotRoot = process.env.ALIGNMENT_SCREENSHOT_ROOT;
 const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 const bridge = new BridgeClient(process.env.ALIGNMENT_PIPE ?? pipeName);
-const server = new Server({ name: "alignment-mcp", version: "0.1.0" }, { capabilities: { tools: {} } });
+const server = new Server({ name: "alignment-mcp", version: productVersion }, { capabilities: { tools: {} } });
 // MCP clients validate structuredContent on error replies as well as successes.
 const errorSchema = {
   type: "object", required: ["code", "message"], additionalProperties: false,
@@ -40,8 +41,13 @@ async function readScreenshot(path: string) {
 }
 
 server.setRequestHandler(ListToolsRequestSchema, async () => {
-  const reload = await bridge.advertises("game_reload_checkpoint");
-  const entries = toolEntries.filter(([name]) => name !== "game_reload_checkpoint" || reload);
+  let available = baseToolNames;
+  try {
+    available = new Set((await bridge.request("game.status", {}) as { capabilities: string[] }).capabilities);
+  } catch {
+    // A disconnected client can discover the standard read tools and obtain connection errors.
+  }
+  const entries = toolEntries.filter(([name]) => available.has(name));
   return { tools: entries.map(([name, spec]) => ({
     name,
     description: spec.description + (spec.write && (spec.method.startsWith("vehicle_trial.") || name === "game_reload_checkpoint") ? "。需要 allow_write。" :

@@ -376,7 +376,9 @@ json route(const json& request, bool& hello, const std::string& prefix, int64_t&
         reply["error"] = error("E_BAD_PARAMS", "请求格式无效");
     } else if (method == "bridge.hello" && !hello && params.value("protocol_version", 0) == 1) {
         hello = true;
-        reply["result"] = {{"protocol_version", 1}, {"operation_prefix", prefix}, {"bridge_version", "0.1.0"}, {"game_build", build}, {"capabilities", contract().capabilities(allow_write, std::nullopt, traffic_available())}};
+        reply["result"] = {{"protocol_version", 1}, {"operation_prefix", prefix}, {"bridge_version", ALIGNMENT_PRODUCT_VERSION},
+            {"product_version", ALIGNMENT_PRODUCT_VERSION}, {"game_build", build},
+            {"capabilities", contract().capabilities(allow_write, std::nullopt, traffic_available())}};
     } else if (!hello || method == "bridge.hello") {
         reply["error"] = error("E_BAD_PARAMS", "握手无效");
     } else if (method == "design.review" || method == "feedback.ack") {
@@ -488,6 +490,7 @@ json route(const json& request, bool& hello, const std::string& prefix, int64_t&
             reply["result"] = from_game.at("result");
             if (method == "game.status") {
                 reply["result"]["game_build"] = build;
+                reply["result"]["product_version"] = ALIGNMENT_PRODUCT_VERSION;
                 reply["result"].update(contract().status(allow_write, reply["result"].at("level").get<std::string>(), traffic_available()));
                 reply["result"]["coordinate_system"] = "UE_LEFT_HANDED_Z_UP_METERS";
             }
@@ -634,7 +637,7 @@ void run() noexcept {
             65536, 65536, 0, &security));
         LocalFree(descriptor);
         if (!pipe.valid()) throw std::runtime_error("Cannot bind local bridge pipe: " + std::to_string(GetLastError()));
-        log("AlignmentBridge 0.1.0 started for " + build + " SHA-256=" + selected.sha256 +
+        log("AlignmentBridge " ALIGNMENT_PRODUCT_VERSION " started for " + build + " SHA-256=" + selected.sha256 +
             (selected.hit ? " (contract hit)" : " (unknown executable)"));
         while (true) {
             if (!ConnectNamedPipe(pipe.get(), nullptr) && GetLastError() != ERROR_PIPE_CONNECTED)

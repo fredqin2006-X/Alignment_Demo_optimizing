@@ -1,3 +1,4 @@
+// Archived phase acceptance script.
 // One scenario per fresh WP2 isolated session, using its PID-bound relay.
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";

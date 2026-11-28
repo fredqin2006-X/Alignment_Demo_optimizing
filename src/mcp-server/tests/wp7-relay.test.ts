@@ -24,7 +24,7 @@ test.skipIf(process.platform !== "win32")("WP7 relay recovers from a timed-out c
       if (method === "stall") return;
       if (method === "drop") { socket.destroy(); return; }
       const result = method === "bridge.hello" ?
-        { protocol_version:1,operation_prefix:"fixture-",bridge_version:"fixture",game_build:"fixture",capabilities:[] } : { method };
+        { protocol_version:1,operation_prefix:"fixture-",bridge_version:"fixture",product_version:"fixture",game_build:"fixture",capabilities:[] } : { method };
       socket.write(JSON.stringify({jsonrpc:"2.0",id,result}) + "\n");
     }));
   });

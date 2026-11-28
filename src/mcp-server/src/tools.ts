@@ -128,7 +128,7 @@ const rampOutput = z.union([ready, rampReceipt.extend({
   readback_error: z.looseObject({ message: z.string() }).optional(),
 })]);
 const status = z.strictObject({
-  game_build: id, level: z.string(), mode: z.string(), capabilities: z.array(id),
+  product_version: id, game_build: id, level: z.string(), mode: z.string(), capabilities: z.array(id),
   executable_sha256: z.string().regex(/^[a-f0-9]{64}$/).nullable().optional(),
   contract_hit: z.boolean().optional(), contract_features: z.array(id).optional(),
   contract_levels: z.array(id).optional(), level_supported: z.boolean().optional(),
@@ -139,7 +139,7 @@ const define = (method: string, description: string, input: z.ZodType, output: z
 
 export const helloInput = z.strictObject({ protocol_version: z.literal(1) });
 export const helloOutput = z.strictObject({
-  protocol_version: z.literal(1), operation_prefix: id, bridge_version: id, game_build: id, capabilities: z.array(id),
+  protocol_version: z.literal(1), operation_prefix: id, bridge_version: id, product_version: id, game_build: id, capabilities: z.array(id),
 });
 const bakedRoadLink = z.strictObject({
   element_type: z.enum(["road", "junction"]), element_id: id,
@@ -263,5 +263,7 @@ export const tools = {
 };
 
 export const toolEntries = Object.entries(tools);
+const optionalReadTools = new Set(["design_review", "feedback_ack", "road_evaluate", "vehicle_trial_get", "traffic_verify"]);
+export const baseToolNames = new Set(toolEntries.filter(([name, spec]) => !spec.write && !optionalReadTools.has(name)).map(([name]) => name));
 export const schemas = (schema: z.ZodType) => z.toJSONSchema(schema, { target: "draft-7" });
 

@@ -61,7 +61,6 @@ export class BridgeClient {
   private delay = 200;
   private nextId = 1;
   private operationPrefix = "";
-  private capabilities: string[] = [];
   private readonly pending = new Map<number, Pending>();
 
   constructor(readonly path = pipeName) {}
@@ -106,7 +105,6 @@ export class BridgeClient {
         try {
           const hello = helloOutput.parse(await this.send(socket, "bridge.hello", { protocol_version: 1 }, 5000));
           this.operationPrefix = hello.operation_prefix;
-          this.capabilities = hello.capabilities;
           if (socket.destroyed) return;
           clearTimeout(deadline);
           this.delay = 200;
@@ -156,11 +154,6 @@ export class BridgeClient {
       this.pending.set(id, { resolve, reject, timer, operationId });
       socket.write(frame);
     });
-  }
-
-  async advertises(feature: string) {
-    try { await this.connect(); } catch { return false; }
-    return this.ready && this.capabilities.includes(feature);
   }
 
   async request(method: string, params: unknown, timeout = 5000) {

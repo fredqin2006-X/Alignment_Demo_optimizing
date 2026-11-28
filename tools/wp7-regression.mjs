@@ -1,3 +1,4 @@
+// Archived phase acceptance script.
 // Run in a fresh dev-env map using the production stdio server. The independent
 // agent gets a separate empty map; this regression is never counted as its work.
 import assert from "node:assert/strict";

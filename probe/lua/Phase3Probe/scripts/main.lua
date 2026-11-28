@@ -121,10 +121,9 @@ ExecuteInGameThreadWithDelay(1200, function()
         hook("/Script/DSGame." .. path, function(context) return {object = address(context:get())} end)
     end
     local modules = {"trial", "evaluation"}
-    local survey_map = os.getenv("WP6_SURVEY_MAP")
-    if survey_map and survey_map ~= "" then
+    if os.getenv("ALIGNMENT_SURVEY") == "1" then
         local ok, err = pcall(function()
-            assert(loadfile(scripts .. "wp6_survey.lua"))()(emit, survey_map, json.encode)
+            assert(loadfile(scripts .. "wp6_survey.lua"))()(emit, "MapLevel05", json.encode)
         end)
         if not ok then emit("module_error", {module = "wp6_survey", error = tostring(err)}) end
     end

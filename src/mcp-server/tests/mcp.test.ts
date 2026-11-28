@@ -69,6 +69,15 @@ test("published schemas match every advertised MCP tool", async () => {
   try {
     const doc = JSON.parse(await readFile(new URL("../../../docs/protocol-schemas.json", import.meta.url), "utf8"));
     const { tools } = await client.listTools();
+    const status = (await client.callTool({ name: "game_status" })).structuredContent;
+    expect(client.getServerVersion()?.version).toBe("1.0.0");
+    expect(status?.product_version).toBe("1.0.0");
+    expect(tools.map(entry => entry.name).sort()).toEqual([...(status?.capabilities as string[])].sort());
+    expect(tools.some(entry => ["vehicle_trial_start", "vehicle_trial_abort"].includes(entry.name))).toBe(false);
+    for (const method of ["vehicle_trial_start", "vehicle_trial_abort"]) {
+      const reply = await client.callTool({ name: method, arguments: method.endsWith("abort") ? { run_id: "missing" } : {} });
+      expect(reply).toMatchObject({ isError: true, structuredContent: { code: "E_GAME_STATE" } });
+    }
     expect(Object.keys(doc.methods)).toHaveLength(tools.length + 1);
     expect(doc.methods["bridge.hello"]).toBeDefined();
     for (const tool of tools) {
@@ -80,6 +89,18 @@ test("published schemas match every advertised MCP tool", async () => {
         spec.result, expect.objectContaining({ required: ["code", "message"] }),
       ] });
     }
+  } finally { await close(); }
+});
+
+test("the teaching map is outside the publish contract, including with writes enabled", async () => {
+  const { client, close } = await setup(true, ["--allow-write"], {
+    ...selectionBuild, ALIGNMENT_MOCK_MAP: "MapLevel04",
+  });
+  try {
+    const status = (await client.callTool({ name: "game_status" })).structuredContent;
+    expect(status).toMatchObject({ level: "/Game/Maps/Levels/MapLevel04", level_supported: false, allow_write: false });
+    expect((await client.listTools()).tools.map(entry => entry.name).sort()).toEqual([...(status?.capabilities as string[])].sort());
+    expect((await client.callTool({ name: "road_create", arguments: create })).structuredContent?.code).toBe("E_GAME_STATE");
   } finally { await close(); }
 });
 
@@ -152,7 +173,7 @@ test("MCP SDK client invokes every legacy-contract capability over the mock pipe
     expect((await call("edit_undo")).structuredContent?.operation).toBe("road_delete");
     expect((await call("cross_section_get", { road_id })).structuredContent).toEqual(section);
     expect([...called].sort()).toEqual((status?.capabilities as string[]).sort());
-    expect(listing.tools.map(tool => tool.name).sort()).toEqual(Object.keys(tools).filter(name => name !== "game_reload_checkpoint" || (status?.capabilities as string[]).includes(name)).sort());
+    expect(listing.tools.map(tool => tool.name).sort()).toEqual([...(status?.capabilities as string[])].sort());
   } finally { await close(); }
 }, 15_000);
 
@@ -353,6 +374,7 @@ test("WP4 candidate reads per-road sources and scopes trial writes over the mock
   const env = { ...selectionBuild, ALIGNMENT_MOCK_CONTRACTS: fileURLToPath(candidate) };
   const { client, close } = await setup(true, ["--allow-write"], env);
   try {
+    expect((await client.listTools()).tools.map(tool => tool.name)).toEqual(expect.arrayContaining(["vehicle_trial_start", "vehicle_trial_abort"]));
     const call = async (name: string, args: Record<string, unknown> = {}) =>
       (await client.callTool({ name, arguments: args })).structuredContent!;
     const road = await call("road_create", create);

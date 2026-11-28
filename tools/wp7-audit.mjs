@@ -1,3 +1,4 @@
+// Archived phase acceptance script.
 // Audit one independent agent's actual MCP request/response transcript.
 import assert from "node:assert/strict";
 import { readFile, readdir, writeFile } from "node:fs/promises";

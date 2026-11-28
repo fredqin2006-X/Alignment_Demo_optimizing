@@ -1,3 +1,4 @@
+// Archived phase acceptance script.
 // Stdio client for the independent agent. Supply one MCP call as JSON per line.
 // The host prepares the isolated map and PID-bound relay with wp2-session.ps1.
 import assert from "node:assert/strict";

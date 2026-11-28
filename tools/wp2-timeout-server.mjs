@@ -1,3 +1,4 @@
+// Archived phase acceptance script.
 // Exercise the production stdio server with a short client-side deadline for a single real create.
 import {BridgeClient} from "../src/mcp-server/dist/rpc.js";
 const request = BridgeClient.prototype.request;
