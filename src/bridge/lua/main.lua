@@ -15,7 +15,6 @@ local edit_api = {clock = clock_ms, cm = to_cm, metres = to_m, foreground = is_f
 local pending_shot
 local pending_camera
 local shot_count = 0
-local design_data
 
 local function fail(code, message)
     error({code = code, message = message}, 0)
@@ -45,24 +44,6 @@ local function number(value, label)
     if not finite(value) then fail("E_BAD_PARAMS", "无效数值 " .. label) end
     return value
 end
-
-local function game_limits(road_class, design_speed)
-    if not valid(design_data) then
-        local name = "/Game/Blueprints/DataTables/DT_RoadDesignStandard.DT_RoadDesignStandard"
-        design_data = StaticFindObject(name)
-        if not valid(design_data) then design_data = LoadAsset(name) end
-    end
-    if not valid(design_data) then return nil end
-    local key = (road_class == "Expressway" and "JTG_D20_MOTORWAY_" or "JTG_D20_CLASS_A_") .. design_speed
-    local row = design_data:FindRow(key)
-    if not row then return nil end
-    return {
-        ["LANE-WIDTH"] = row.LaneWidth, ["GRADE-MAX"] = row.MaxGrade,
-        ["RADIUS-MIN"] = row.MinRadiusGeneral, ["SUPERELEVATION-MAX"] = row.MaxSuperelevation,
-        ["LD-SIGHT"] = row.MinStoppingSightDistance,
-    }
-end
-edit_api.game_limits = game_limits
 
 local function native_cross_section(actor)
     local xs = {left = {}, right = {}}
@@ -146,7 +127,7 @@ local function target_camera(pawn, patch)
 
     if position then
         local moved = pawn:K2_SetActorLocation(position, false, {}, true)
-        if not moved then fail("E_NATIVE_REJECTED", "游戏未移动镜头支点") end
+        if not moved then fail("E_GAME_STATE", "原生镜头位置设置失败") end
     end
     if patch.yaw ~= nil or patch.pitch ~= nil or patch.arm_length_m ~= nil then
         pawn:SetGoalRotatorAndArmLength3D({Pitch = target_pitch, Yaw = target_yaw, Roll = 0}, to_cm(target_arm))
@@ -192,6 +173,7 @@ local function dispatch(job)
         if not pawn then fail("E_GAME_STATE", "当前没有自由建造关卡") end
         local deadline = clock_ms() + (method == "edit.undo" and 46000 or 20000)
         local state = road_edit.begin(job, pawn, edit_api)
+        if state.dry_run then return state end
         pending_edit = {generation = job.generation, deadline = deadline, state = state}
         return nil
     end
@@ -219,7 +201,7 @@ local function dispatch(job)
                 local speed = actor.m_RSDLElementData.DesignSpeed
                 roads[#roads + 1] = {
                     road_id = id, road_class = class, template_key = actor.m_CrossSectionKey:ToString(),
-                    design_speed_kmh = speed, game_limits = class ~= "Ramp" and game_limits(class, speed) or nil,
+                    design_speed_kmh = speed,
                     right_xodr = right, left_xodr = left,
                     editor_snapshot = right == "" and left == "" and editor_snapshot(actor) or nil,
                     native_cross_section = native_cross_section(actor),
