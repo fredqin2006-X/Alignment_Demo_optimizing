@@ -442,4 +442,3 @@ nlohmann::json read_runtime_traffic(const nlohmann::json& routes, std::string_vi
     result["scope"] = "loaded_world";
     return result;
 }
-

@@ -49,6 +49,9 @@ const receipt = z.strictObject({ game_messages: gameMessages });
 const backedUp = receipt.extend({ backup: id.optional() });
 const status = z.strictObject({
   game_build: id, level: z.string(), mode: z.string(), capabilities: z.array(id),
+  executable_sha256: z.string().regex(/^[a-f0-9]{64}$/).nullable().optional(),
+  contract_hit: z.boolean().optional(), contract_features: z.array(id).optional(),
+  contract_levels: z.array(id).optional(), level_supported: z.boolean().optional(),
   allow_write: z.boolean(), executable_verified: z.boolean().optional(), coordinate_system: z.literal("UE_LEFT_HANDED_Z_UP_METERS"),
 });
 const define = (method: string, description: string, input: z.ZodType, output: z.ZodType, write = false) =>

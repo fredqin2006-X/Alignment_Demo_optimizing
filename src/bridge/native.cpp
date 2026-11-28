@@ -112,6 +112,11 @@ const BuildContract& contract() {
     return selected;
 }
 
+bool traffic_available() {
+    static const bool available = contract().supports("traffic_verify") && traffic_reader_available(contract().sha256);
+    return available;
+}
+
 std::string read_build() {
     const auto path = module_path(nullptr);
     DWORD ignored;
@@ -296,11 +301,11 @@ json route(const json& request, bool& hello) {
         reply["error"] = error("E_BAD_PARAMS", "请求格式无效");
     } else if (method == "bridge.hello" && !hello && params.value("protocol_version", 0) == 1) {
         hello = true;
-        reply["result"] = {{"protocol_version", 1}, {"bridge_version", "0.1.0"}, {"game_build", build}, {"capabilities", contract().capabilities(allow_write)}};
+        reply["result"] = {{"protocol_version", 1}, {"bridge_version", "0.1.0"}, {"game_build", build}, {"capabilities", contract().capabilities(allow_write, std::nullopt, traffic_available())}};
     } else if (!hello || method == "bridge.hello") {
         reply["error"] = error("E_BAD_PARAMS", "握手无效");
     } else if (method == "traffic.verify") {
-        if (!contract().supports("traffic_verify")) {
+        if (!traffic_available()) {
             reply["error"] = error("E_GAME_STATE", "桥接未适配此构建的原生交通读取");
             return reply;
         }
@@ -354,7 +359,7 @@ json route(const json& request, bool& hello) {
             reply["result"] = from_game.at("result");
             if (method == "game.status") {
                 reply["result"]["game_build"] = build;
-                reply["result"].update(contract().status(allow_write, reply["result"].at("level").get<std::string>()));
+                reply["result"].update(contract().status(allow_write, reply["result"].at("level").get<std::string>(), traffic_available()));
                 reply["result"]["coordinate_system"] = "UE_LEFT_HANDED_Z_UP_METERS";
             }
         } else reply["error"] = from_game.at("error");
@@ -413,6 +418,7 @@ void run() noexcept {
         allow_write = config.value("allow_write", false);
         build = read_build();
         const auto& selected = contract();
+        if (selected.supports("traffic_verify") && !traffic_available()) log("Traffic ABI check failed");
         PSECURITY_DESCRIPTOR descriptor = current_user_descriptor();
         if (!descriptor) throw std::runtime_error("Cannot restrict named pipe to current user");
         SECURITY_ATTRIBUTES security{sizeof(SECURITY_ATTRIBUTES), descriptor, FALSE};
@@ -495,7 +501,7 @@ extern "C" __declspec(dllexport) int alignment_level_supported(lua_State* state)
 }
 extern "C" __declspec(dllexport) int alignment_traffic_runtime(lua_State* state) {
     try {
-        if (!contract().supports("traffic_verify")) return 0;
+        if (!traffic_available()) return 0;
         auto routes = json::array();
         if (!lua_isnoneornil(state, 1)) {
             std::size_t size = 0;

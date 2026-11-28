@@ -41,10 +41,10 @@ bool BuildContract::supports_level(const std::string& map_path) const {
     return false;
 }
 
-BuildContract::json BuildContract::capabilities(bool allow_write, std::optional<std::string> level) const {
+BuildContract::json BuildContract::capabilities(bool allow_write, std::optional<std::string> level, bool traffic_abi_ok) const {
     json result = {"game_status", "camera_get", "camera_set", "camera_move", "camera_orbit", "camera_zoom",
         "camera_focus", "view_screenshot", "road_list", "road_get", "terrain_sample", "cross_section_templates"};
-    if (supports("traffic_verify")) result.push_back("traffic_verify");
+    if (traffic_abi_ok && supports("traffic_verify")) result.push_back("traffic_verify");
     if (allow_write && !levels.empty() && (!level || supports_level(*level))) {
         for (const auto& tool : write_tools)
             if (supports(tool.feature)) result.push_back(tool.feature);
@@ -52,8 +52,8 @@ BuildContract::json BuildContract::capabilities(bool allow_write, std::optional<
     return result;
 }
 
-BuildContract::json BuildContract::status(bool allow_write, const std::string& level) const {
-    const auto available = capabilities(allow_write, level);
+BuildContract::json BuildContract::status(bool allow_write, const std::string& level, bool traffic_abi_ok) const {
+    const auto available = capabilities(allow_write, level, traffic_abi_ok);
     const bool writable = std::any_of(std::begin(write_tools), std::end(write_tools), [&](const WriteTool& tool) {
         return std::find(available.begin(), available.end(), tool.feature) != available.end();
     });
