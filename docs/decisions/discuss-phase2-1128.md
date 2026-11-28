@@ -3,7 +3,7 @@
 - **日期**：2026-11-28
 - **foreman plan**：`20261128-093617-btcr`（discuss · complex · 组 `phase2-1128`）
 - **议题**：[../../briefs/03-phase2-discussion.md](../../briefs/03-phase2-discussion.md)
-- **结论落地**：[../PHASE2-PLAN.md](../PHASE2-PLAN.md)
+- **结论落地**：原 `docs/PHASE2-PLAN.md`（2026-11-28 作废并删除：游戏更新了原生横断面系统，项目改为 MCP 接入。本记录仅作历史保留；其中 D12 同鼻端 `3→2+1` 偏离和 D13"宜"级只警告两项继续适用于 MCP 写入，现行规则见 [Agents.md](../../Agents.md)）
 
 ## 参与情况
 
@@ -70,7 +70,7 @@
 
 ## 最终方案
 
-见 [PHASE2-PLAN.md](../PHASE2-PLAN.md)。相对 Claude Code 席的原方案：
+见原 PHASE2-PLAN（已删除）。相对 Claude Code 席的原方案：
 1. 界面退路从"Lua UMG → 伴随窗口"改为直接退到伴随窗口，并需用户同意；Lua UMG 不再排期。
 2. 写入方式加入"玩家在环"（来自 GLM），作为界面模式的主方式。
 3. 分流形态加入双车道出口 `3→2+2`（来自 Gemini），探针先行。
@@ -92,4 +92,4 @@
 - **D18**：执行方可以自行启动隔离游戏副本，用脚本注入键鼠和截图。
 - **D19**：规划分支合并进 `main`。
 
-至此没有待拍板事项，详见 PHASE2-PLAN §5。
+至此没有待拍板事项（原计划已作废，见文首说明）。
