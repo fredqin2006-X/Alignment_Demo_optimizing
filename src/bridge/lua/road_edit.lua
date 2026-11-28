@@ -195,15 +195,18 @@ local function scoped_road_actors(candidates, world, scope, editor, committed)
         if type(core) == "table" then error(core, 0) end
         actor_scope_error("scope_source_unavailable")
     end
-    local visible, result, retired = {}, {}, {}
+    local visible, result, absent, retire_roads = {}, {}, {}, {}
     for _, actor in ipairs(candidates) do
         local id, address = actor.m_RightRoadID, actor:GetAddress()
         local before = scope.roads[address]
-        local known = not registered[address] and before and before.id == id and before.name == actor:GetFullName()
+        local known = before and before.id == id and before.name == actor:GetFullName()
+        if registered[address] and core[id] and known then before.retired = nil end
         local replaced = by_id[id] and by_id[id] ~= address
-        -- Preserve registered actors and core IDs without a proved
-        -- replacement, even when a visible object predates the load.
-        if not (known and (not core[id] or replaced)) then
+        -- A draft may claim a recycled core ID before it is registered.
+        -- A previously proved retirement applies to the old object only.
+        if known and not registered[address] and (before.retired or not core[id] or replaced) then
+            if committed then retire_roads[address] = before end
+        else
             result[#result + 1] = actor
             visible[address] = true
             if committed and (not core[id] or not registered[address]) then
@@ -220,13 +223,14 @@ local function scoped_road_actors(candidates, world, scope, editor, committed)
             if not by_id[id] then actor_scope_error("core_road_unregistered", id) end
         end
     end
-    for _, before in pairs(scope.roads) do
+    for address, before in pairs(scope.roads) do
         if not core[before.id] and not by_id[before.id] then
-            retired[before.id] = true
-            if before.left then retired[before.left] = true end
+            absent[before.id] = true
+            if before.left then absent[before.left] = true end
+            if committed and not registered[address] then retire_roads[address] = before end
         end
     end
-    return result, {retired = retired, ramps = scope.ramps}
+    return result, {absent = absent, ramps = scope.ramps, retire_roads = retire_roads}
 end
 
 function M.road_actors(map, world, committed)
@@ -267,6 +271,13 @@ local function actor_index(map, world, committed)
     return roads
 end
 
+local function matches_ramp_identity(before, object, connection)
+    return before and before.name == object:GetFullName()
+        and before.main == connection.MainRoadId.RoadId and before.ramp == connection.SubRoadID.RoadId
+        and before.out == object.m_RoadOut and before.head == connection.outIsSubHead
+        and before.station == connection.outMainRoadS
+end
+
 local function preload_actor_scope(state)
     local roads, ramps, native_ids = {}, {}, {}
     local core = core_road_ids(state.builder)
@@ -294,13 +305,14 @@ local function preload_actor_scope(state)
         if live(object) and matches_scope(object, state.map, state.world) then
             local connection = object.m_ConnetData
             local main, ramp = connection.MainRoadId.RoadId, connection.SubRoadID.RoadId
-            local address, name = object:GetAddress(), object:GetFullName()
+            local address = object:GetAddress()
             local before = previous and previous.ramps[address]
-            if native_ids[main] and native_ids[ramp] then
-                ramps[address] = {main = main, ramp = ramp, name = name}
-            elseif before and before.main == main and before.ramp == ramp and before.name == name then
+            if matches_ramp_identity(before, object, connection) then
                 ramps[address] = before
                 retained_endpoints[main], retained_endpoints[ramp] = true, true
+            elseif native_ids[main] and native_ids[ramp] then
+                ramps[address] = {main = main, ramp = ramp, name = object:GetFullName(),
+                    out = object.m_RoadOut, head = connection.outIsSubHead, station = connection.outMainRoadS}
             end
         end
     end
@@ -397,9 +409,10 @@ local function include_core_connections(result, canonical, builder)
     end
 end
 
-function M.connections(map, with_side, world, builder)
+function M.connections(map, with_side, world, builder, committed)
     local result, canonical = {}, {}
-    local actors, scope = M.road_actors(map, world, false)
+    local actors, scope = M.road_actors(map, world, committed == true)
+    local proof = committed and scope and {roads = scope.retire_roads, ramps = {}}
     for _, actor in ipairs(actors) do
         local right, left = actor.m_RightRoadID, actor.m_LeftRoadID
         canonical[right] = {id = right, side = "Right"}
@@ -409,11 +422,15 @@ function M.connections(map, with_side, world, builder)
         if live(object) and matches_scope(object, map, world) then
             local c = object.m_ConnetData
             local main_id, ramp_id = c.MainRoadId.RoadId, c.SubRoadID.RoadId
-            local before = scope and scope.ramps[object:GetAddress()]
-            local retired = before and before.main == main_id and before.ramp == ramp_id
-                and before.name == object:GetFullName()
-                and ((scope.retired[main_id] and not canonical[main_id]) or
-                    (scope.retired[ramp_id] and not canonical[ramp_id]))
+            local address = scope and object:GetAddress()
+            local before = address and scope.ramps[address]
+            local retired = false
+            if matches_ramp_identity(before, object, c) then
+                local endpoint_absent = (scope.absent[main_id] and not canonical[main_id])
+                    or (scope.absent[ramp_id] and not canonical[ramp_id])
+                retired = before.retired or endpoint_absent
+                if proof and endpoint_absent then proof.ramps[address] = before end
+            end
             if main_id >= 0 and ramp_id >= 0 and not retired then
                 local main, sub = canonical[c.MainRoadId.RoadId], canonical[c.SubRoadID.RoadId]
                 local id = tostring(main and main.id or c.MainRoadId.RoadId)
@@ -432,7 +449,7 @@ function M.connections(map, with_side, world, builder)
         end
     end
     if builder then include_core_connections(result, canonical, builder) end
-    return result
+    return result, proof
 end
 
 local function core_road(builder, id)
@@ -1153,7 +1170,7 @@ local function topology_snapshot(read, world, editor, include_lanes)
     end
 
     local physical, links = pcall(M.connections, read.level, true, world)
-    local merged, indexed = pcall(M.connections, read.level, true, world, editor)
+    local merged, indexed, proof = pcall(M.connections, read.level, true, world, editor, true)
     if not physical then difference(snapshot.missing, "unavailable", "physical_connections", nil, "BaseRampObject") end
     if not merged then difference(snapshot.missing, "unavailable", "reciprocal_connections", nil, "RampManager.Map_Ramps") end
     if not merged and not physical then return snapshot end
@@ -1180,7 +1197,7 @@ local function topology_snapshot(read, world, editor, include_lanes)
             end
         end
     end
-    return snapshot
+    return snapshot, proof
 end
 
 local function checkpoints_topology(expected, current)
@@ -1283,7 +1300,7 @@ local function reload_observation(state, pawn, read)
     require_editor_idle(editor, "reload", world)
 
     local topology, differences = "unverified", {}
-    local ok, snapshot = pcall(function()
+    local ok, snapshot, proof = pcall(function()
         match_slot(cp, level)
         verify_reloaded_core(editor, actor_index(cp.map, world, true))
         return topology_snapshot(read or read_roads(pawn), world, editor, true)
@@ -1294,13 +1311,20 @@ local function reload_observation(state, pawn, read)
         difference(differences, "unavailable", data and data.field == "actor_scope" and "actor_scope" or "checkpoint_readback",
             data and data.road_id and tostring(data.road_id), error_text(snapshot))
     end
-    return level, editor, topology, differences
+    return level, editor, topology, differences, proof
 end
 
-local function verify_context(state, pawn, editor)
+local function verify_context(state, pawn, editor, proof)
     local world, address = tostring(pawn:GetWorld():GetAddress()), tostring(editor:GetAddress())
     state.verified_context = world .. "/" .. address
-    if state.actor_scope and world == state.old_world then state.actor_scope.editor = address end
+    if state.actor_scope and world == state.old_world then
+        state.actor_scope.editor = address
+        -- Persist only identities witnessed by the committed, verified read.
+        if proof then
+            for _, before in pairs(proof.roads) do before.retired = true end
+            for _, before in pairs(proof.ramps) do before.retired = true end
+        end
+    end
     state.pending = false
 end
 
@@ -1334,12 +1358,12 @@ function M.operation_readback(pawn, include_slots, reload_id)
     if reload_id then
         result.reloaded, result.topology, result.reload_status, result.topology_differences = false, "unverified", "unknown", {}
         if last_reload and last_reload.id == reload_id then
-            local ok, level, editor, topology, differences = pcall(reload_observation, last_reload, pawn, result.roads and result)
+            local ok, level, editor, topology, differences, proof = pcall(reload_observation, last_reload, pawn, result.roads and result)
             if ok then
                 last_reload.reloaded = true
                 result.reloaded, result.topology, result.topology_differences = true, topology, differences
                 if topology == "verified" and level.m_OperationTypeFirst == 8 and editor:GetOperateType() ~= 0 then
-                    verify_context(last_reload, pawn, editor)
+                    verify_context(last_reload, pawn, editor, proof)
                     result.reload_status = "verified"
                     result._checkpoint_origin = {context = last_reload.verified_context,
                         save_id = last_reload.save_id, reload_id = last_reload.id}
@@ -1396,7 +1420,7 @@ local function advance_reload(state, api)
     if now < state.next_verify then return end
     state.next_verify = now + 500
     local pawn
-    local ok, level, editor, topology, differences = pcall(function()
+    local ok, level, editor, topology, differences, proof = pcall(function()
         pawn = api.current_pawn()
         if not live(pawn) then fail("E_GAME_STATE", "尚未观察到活动建造角色") end
         return reload_observation(state, pawn)
@@ -1420,7 +1444,7 @@ local function advance_reload(state, api)
         return
     end
     if topology ~= "verified" and now < state.settle_until then return end
-    if topology == "verified" then verify_context(last_reload, pawn, editor) end
+    if topology == "verified" then verify_context(last_reload, pawn, editor, proof) end
     local ok_read, read = pcall(read_roads, pawn)
     local ids = {}
     if ok_read then for _, row in ipairs(read.roads) do ids[#ids + 1] = row.road_id end end

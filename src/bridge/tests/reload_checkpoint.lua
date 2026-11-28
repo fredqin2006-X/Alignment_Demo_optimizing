@@ -36,11 +36,12 @@ local function fixture(is_exit, main_only)
             Elevations = {ControlPoints = entries({}), Curves = entries({})}}
         local points = entries({{S = 0, T = 0, Point = pos}, {S = 320, T = 0, Point = pos}})
         actors[id] = obj(40 + id, {GetWorld = get_world, IsA = function() return true end,
-            m_RightRoadID = id, m_LeftRoadID = -1, m_CrossSectionKey = key,
+            m_RightRoadID = id, m_LeftRoadID = -1, m_CrossSectionKey = key, m_CrossSectionLaneParam = entries({}),
             m_strOpenDRIVE_Right = str(""), m_strOpenDRIVE_Left = str(""),
             m_RoadGeomDrawPoints_Right = {RoadGeomDrawPoints_L = points, RoadGeomDrawPoints_R = points}})
     end
     local indexed, busy, physical = true, false, true
+    local physical_ramps = {ramp}
     local function editor(address)
         local pair = {MainRoadId = ramp.m_ConnetData.MainRoadId.RoadId, RampRoadId = 2, bAsOut = ramp.m_RoadOut}
         local function row(rows, ramp_in, ramp_out)
@@ -93,7 +94,7 @@ local function fixture(is_exit, main_only)
     end
     function FindAllOf(name)
         return ({RoadBuildingActor = {builder}, DSGameLevelSubsystem = {level}, DualRoadGeom = actors,
-            BaseRampObject = physical and {ramp} or {}})[name]
+            BaseRampObject = physical and physical_ramps or {}})[name]
     end
     function StaticFindObject(name)
         if name == "/Script/DSGame.DualRoadGeom" then return road_class end
@@ -190,14 +191,64 @@ local function fixture(is_exit, main_only)
         expect_scope_error("registry_owner_unavailable")
         registry.GetOuter = function() return engine end
 
-        -- A new native road may reuse the retired exit ID while its old actor
-        -- remains visible. The current registration wins across road reads.
-        local new_exit = obj(56, setmetatable({}, {__index = exit}))
-        new_exit.GetFullName = function() return map .. ".new_exit" end
-        actors[4], roads[2] = new_exit, exit_road
-        registry.m_GameRoad = entries({replacement, new_exit})
-        assert(#edit.road_actors(map, world) == 2 and edit.road_actors(map, world)[2] == new_exit)
+        -- An unrelated interim road reuses the short exit ID, then another
+        -- main-only reload retires it too. The old physical exit stays live.
+        local interim = obj(56, setmetatable({}, {__index = exit}))
+        actors[4], roads[2] = interim, exit_road
+        registry.m_GameRoad = entries({replacement, interim})
         assert(#edit.operation_readback(pawn, false).roads == 2)
+        local interim_connections = edit.connections(map, true, world, builder)
+        loading = reload("main-only-again")
+        assert(not advance(loading))
+        roads = entries({main_road})
+        registry.m_GameRoad = entries({replacement})
+        builder = editor(12)
+        receipt = advance(loading, 500)
+        assert(receipt and receipt.topology == "verified" and #receipt.road_ids == 1)
+
+        -- The new preview claims the same core ID while still unregistered.
+        -- The committed reader must reject this transient state, and Submit
+        -- must still accept the draft without either surviving old actor.
+        local draft = obj(57, setmetatable({}, {__index = exit}))
+        actors[5], roads[2] = draft, exit_road
+        local ok, diagnostic = pcall(edit.road_actors, map, world)
+        assert(not ok and diagnostic.data.reason == "visible_actor_unregistered")
+        local preview = edit.road_actors(map, world, false)
+        local draft_connections = edit.connections(map, true, world, builder)
+
+        local new_station = ramp_station + 60
+        local new_ramp = obj(71, {GetWorld = get_world, m_RoadOut = is_exit, m_ConnetData = {
+            MainRoadId = {RoadId = 1}, SubRoadID = {RoadId = 2}, outMainRoadS = new_station, outIsSubHead = is_exit}})
+        builder.IsCanPushRoads = function() return true end
+        builder.GetRoadsNeedSync = function(_, id, out)
+            if id == 2 then out[1] = {get = function() return {X = 2, Y = 1} end} end
+        end
+        local submitted = 0
+        builder.SubmitDualRoads = function(_, flags)
+            assert(#flags == 1 and flags[1].X == 2)
+            submitted = submitted + 1
+            indexed = true
+            physical_ramps[2] = new_ramp
+            registry.m_GameRoad = entries({replacement, draft})
+        end
+        local state = {phase = "preview_readback", method = "road.diverge", branch = true, builder = builder,
+            pawn = pawn, world = world, level = level, map = map, current_pawn = api.current_pawn,
+            before = {[1] = replacement}, stamps = {}, profile = {key = "test"}, params = {parent = 1, side = "Right"}}
+        local placed_ok, placed = pcall(advance, state)
+        assert(placed_ok, type(placed) == "table" and placed.message or tostring(placed))
+        assert(not next(interim_connections), "old ramp leaked when an interim road reused its ID")
+        assert(#preview == 2 and preview[2] == draft, "retired actors leaked into the unregistered draft")
+        assert(not next(draft_connections))
+        assert(submitted == 1 and placed.effect == "applied" and placed.connection_status == "verified")
+        assert(#placed.observed_connections == 1 and placed.native_station_m == new_station and placed.ramp_road_id == "2")
+        assert(#edit.operation_readback(pawn, false).roads == 2)
+
+        -- A recycled address with a changed identity remains visible and
+        -- cannot pass the active topology check as a retired object.
+        local old_ramp_name = ramp.GetFullName
+        ramp.GetFullName = function() return map .. ".reused_ramp_address" end
+        assert(#edit.connections(map, true, world, builder)["1"] == 2)
+        ramp.GetFullName = old_ramp_name
         return
     end
 
@@ -241,6 +292,8 @@ local function fixture(is_exit, main_only)
     local done = advance(state, 500)
     assert(done.reloaded and done.topology == "verified" and #done.topology_differences == 0 and #done.road_ids == 3)
     assert(done.editor ~= done.previous_editor and done.world == done.previous_world and done.checkpoint_id == "save")
+    local persisted = edit.connections(map, true, world, builder)["1"]
+    assert(#persisted == 1 and persisted[1].native_station_m == ramp_station) -- saved endpoints and the same physical object survived
 
     -- Confirmed lane and connection changes report their own differences.
     state = reload("mismatch")
