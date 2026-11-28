@@ -390,14 +390,19 @@ local function lane_section_count(actor)
     return count
 end
 
-local function dialog_in_view()
-    local found
+local function visible_dialogs()
+    local found, count = nil, 0
     for _, widget in ipairs(FindAllOf("DSMessageWidget") or {}) do
         if live(widget) and widget:IsInViewport() then
-            if found then fail("E_GAME_STATE", "关卡出现多个确认对话框") end
-            found = widget
+            found, count = widget, count + 1
         end
     end
+    return found, count
+end
+
+local function dialog_in_view()
+    local found, count = visible_dialogs()
+    if count > 1 then fail("E_GAME_STATE", "关卡出现多个确认对话框") end
     return found
 end
 
@@ -554,23 +559,47 @@ local function extension_base(b, map, actor, p, profile, api)
     return geometry.ES
 end
 
-local function selection_idle(builder, allowed_id, scoped_dialog)
+local busy_message = {pre_backup = "存档前编辑器状态已变化", post_backup = "保存期间编辑器状态已变化"}
+
+local function require_editor_idle(builder, phase, world, allowed_id, scoped_dialog)
     local params, mode = builder.m_CreateParams, builder:GetOperateType()
-    -- None and EditGeo can retain the previous Create gesture after submission.
-    local creating = mode == 2 and (params.bFirst_Click or params.bSecond_Press or params.bSecond_Release or params.bThird_Click)
-    if (mode ~= 0 and mode ~= 1 and mode ~= 2) or creating or
-        (builder:GetEditRoadId() >= 0 and builder:GetEditRoadId() ~= allowed_id) or
-        builder:IsDragging() or (not scoped_dialog and dialog_in_view()) then
-        fail("E_GAME_STATE", "请先完成当前编辑并关闭游戏对话框")
+    local id = builder:GetEditRoadId()
+    local ok, dragging = pcall(function() return builder:IsDragging() end)
+    local _, modals = visible_dialogs()
+    local data = {phase = phase, edit_road_id = id, operation_mode = mode,
+        first_click = params.bFirst_Click == true,
+        second_press = params.bSecond_Press == true, second_release = params.bSecond_Release == true,
+        third_click = params.bThird_Click == true, dragging_supported = ok and type(dragging) == "boolean",
+        modal_visible = modals > 0, modal_count = modals}
+    if data.dragging_supported then data.dragging = dragging end
+    data.active_first_click = mode == 2 and data.first_click
+    local creating = data.active_first_click or mode == 2 and (data.second_press or data.second_release or data.third_click)
+    if (mode ~= 0 and mode ~= 1 and mode ~= 2) or creating or (id ~= -1 and id ~= allowed_id)
+        or data.dragging ~= false or modals > (scoped_dialog and 1 or 0) then
+        fail("E_GAME_STATE", busy_message[phase] or "请先完成当前编辑并关闭游戏对话框", data)
     end
-    local pending_id
+    -- None/EditGeo can retain a completed Create gesture across submission or reload.
+    -- WP6 can disregard that bit only for committed roads in the active editor's world.
+    local committed = world and data.first_click and actor_index(nil, world)
     builder.m_Core.Map_Road:ForEach(function(_, entry)
-        local id = entry:get().RoadId
+        local road_id = entry:get().RoadId
         local flags = {}
-        builder:GetRoadsNeedSync(id, flags)
-        if #flags > 0 then pending_id = id; return true end
+        builder:GetRoadsNeedSync(road_id, flags)
+        if #flags > 0 then data.pending_sync_road_id = road_id
+        elseif committed and not committed[road_id] then data.preview_road_id = road_id
+        else
+            if committed then committed[road_id] = nil end
+            return
+        end
+        data.road_id = tostring(road_id)
+        return true
     end)
-    if pending_id then fail("E_GAME_STATE", "道路仍有待同步的编辑", {road_id = tostring(pending_id)}) end
+    if data.road_id then fail("E_GAME_STATE", "道路仍有待同步的编辑", data) end
+    if committed then data.unmatched_actor_road_id = next(committed) end
+    if data.unmatched_actor_road_id then
+        fail("E_GAME_STATE", "可见道路与原生编辑器不同步", data)
+    end
+    return data
 end
 
 local function selected_keys(builder)
@@ -583,7 +612,7 @@ local function native_key(builder, id)
     return type(key) == "string" and key or key:ToString()
 end
 
-local function apply_world(state)
+local function active_editor(state)
     local pawn = state.current_pawn()
     local world = live(pawn) and pawn:GetWorld()
     if not live(world) or not live(state.world) or not live(state.builder) then return false end
@@ -596,7 +625,7 @@ local function apply_world(state)
 end
 
 local function apply_roads(state)
-    if not apply_world(state) then fail("E_GAME_STATE", "横断面操作期间关卡或编辑器已切换") end
+    if not active_editor(state) then fail("E_GAME_STATE", "横断面操作期间关卡或编辑器已切换") end
     local actors = actor_index(state.map, state.world)
     local actor, road = actors[state.id], core_road(state.builder, state.id)
     if not actor or not road or not state.builder:HasRoad(state.id) or #road.Geometries == 0 then
@@ -747,7 +776,7 @@ end
 local function apply_baseline(state, prepared, dialog)
     local b, id = state.builder, state.id
     local actors, actor, road = apply_roads(state)
-    selection_idle(b, id, dialog)
+    require_editor_idle(b, state.phase, nil, id, dialog)
     local expected_id = prepared and id or state.original_id
     local expected_geo = prepared and state.geo or state.original_geo
     if b:GetOperateType() ~= state.mode or b:GetEditRoadId() ~= expected_id or b:GetEditGeoIndex() ~= expected_geo
@@ -762,7 +791,7 @@ local function begin_apply(p, pawn, map, world, level, builder, api)
     local id = tonumber(p.road_id)
     if not id or id < 0 or tostring(id) ~= p.road_id then fail("E_NOT_FOUND", "道路编号不存在") end
     if not api.scoped_operation then fail("E_GAME_STATE", "当前桥接未提供横断面确认回调") end
-    selection_idle(builder, id)
+    require_editor_idle(builder, "preflight", nil, id)
     local state = {phase = "save_ready", method = "cross_section.apply", id = id, key = p.template_key,
         pawn = pawn, map = map, world = world, builder = builder, level = level, current_pawn = api.current_pawn,
         original_id = builder:GetEditRoadId(), original_geo = builder:GetEditGeoIndex(), mode = builder:GetOperateType(),
@@ -874,11 +903,8 @@ function M.begin(job, pawn, api)
         fail("E_GAME_STATE", "桥接未适配当前关卡的写入操作")
     end
     local selecting = method == "cross_section.select" or method == "cross_section.apply"
-    local world
-    if selecting then
-        world = pawn:GetWorld()
-        if not live(world) then fail("E_GAME_STATE", "当前没有建造关卡") end
-    end
+    local world = pawn:GetWorld()
+    if not live(world) then fail("E_GAME_STATE", "当前没有建造关卡") end
     local level = in_world("DSGameLevelSubsystem", map, world)
     if not level then fail("E_GAME_STATE", "关卡编辑子系统未就绪") end
     local builder = in_world("RoadBuildingActor", map, world)
@@ -891,28 +917,28 @@ function M.begin(job, pawn, api)
         end
         if not found then fail("E_NOT_FOUND", "未找到请求的原生横断面模板") end
         if method == "cross_section.apply" then return begin_apply(p, pawn, map, world, level, builder, api) end
-        selection_idle(builder)
+        require_editor_idle(builder, "preflight")
         available_save(level)
         if p.dry_run then return {dry_run = true, ready = true} end
         return {phase = "save_ready", method = method, level = level, builder = builder, world = world,
             key = p.template_key, before = selected_keys(builder), ready = api.clock() + 3000}
     end
-    if dialog_in_view() or builder.m_CreateParams.bFirst_Click or builder:GetEditRoadId() >= 0 then
-        fail("E_GAME_STATE", "请先完成当前编辑并关闭游戏对话框")
-    end
+    local editor = require_editor_idle(builder, "preflight", world)
     if method == "game.save" then
         if p.dry_run then
             available_save(level)
             return {dry_run = true, ready = true}
         end
-        return {phase = "save_ready", method = method, level = level, pawn = pawn, builder = builder, ready = api.clock() + 3000}
+        return {phase = "save_ready", method = method, level = level, pawn = pawn, builder = builder,
+            world = world, map = map, current_pawn = api.current_pawn, ready = api.clock() + 3000}
     end
     local uses_pointer = method == "road.create" or method == "road.diverge"
     if uses_pointer and not api.foreground() then fail("E_GAME_STATE", "游戏窗口需要保持前台") end
-    local before = actor_index(map)
+    local before = actor_index(map, world)
     local undo = method == "edit.undo" and last_edit or nil
-    if uses_pointer and (level.m_OperationTypeFirst ~= 8 or builder:GetOperateType() == 0) then
-        fail("E_GAME_STATE", "请先在游戏道路面板选择一个模板，初始化原生编辑器")
+    if uses_pointer and (level.m_OperationTypeFirst ~= 8 or editor.operation_mode == 0) then
+        editor.level_operation_type = level.m_OperationTypeFirst
+        fail("E_GAME_STATE", "请先在游戏道路面板选择一个模板，初始化原生编辑器", editor)
     end
     if method == "edit.undo" then
         if not undo then fail("E_NOT_FOUND", "没有可撤销的桥接操作") end
@@ -968,6 +994,7 @@ function M.begin(job, pawn, api)
     end
     return {phase = "save_ready", ready = api.clock() + 3000,
         method = method, params = p, pawn = pawn, map = map, level = level, builder = builder,
+        world = world, current_pawn = api.current_pawn,
         before = before, stamps = capture_stamps(builder, before), uses_pointer = uses_pointer, branch = branch, extension = extension, profile = profile,
         deleting = deleting, undo = undo, native_undo = use_native, parent_before = parent_before,
         index = 1}
@@ -1270,7 +1297,7 @@ function M.advance(state, api)
             return
         end
         if state.phase ~= "backup" then
-            selection_idle(state.builder)
+            require_editor_idle(state.builder, state.phase)
             if selected_keys(state.builder).selected_key ~= state.before.selected_key then
                 fail("E_GAME_STATE", "备份期间活动模板已改变")
             end
@@ -1351,9 +1378,9 @@ function M.advance(state, api)
         if not live(state.level) then fail("E_GAME_STATE", "关卡编辑子系统未就绪") end
         if not state.level:IsCanSave() and api.clock() < state.ready then return end
         -- Selection has already checked its mode, active edit and sync queue above.
-        if state.method ~= "cross_section.select" and state.method ~= "cross_section.apply" and
-            (state.builder:GetEditRoadId() >= 0 or state.builder.m_CreateParams.bFirst_Click or dialog_in_view()) then
-            fail("E_GAME_STATE", "存档前编辑器状态已变化")
+        if state.method ~= "cross_section.select" and state.method ~= "cross_section.apply" then
+            if not active_editor(state) then fail("E_GAME_STATE", "存档前关卡或编辑器已切换") end
+            require_editor_idle(state.builder, "pre_backup", state.world)
         end
         state.receipt = begin_save(state.level)
         state.phase = "backup"
@@ -1377,10 +1404,9 @@ function M.advance(state, api)
     end
     if state.phase == "preview_readback" then return preview_readback(state, api) end
     if state.phase == "editor" then
-        if builder:GetEditRoadId() >= 0 or builder.m_CreateParams.bFirst_Click or dialog_in_view() then
-            fail("E_GAME_STATE", "保存期间编辑器状态已变化")
-        end
-        local actors = actor_index(state.map)
+        if not active_editor(state) then fail("E_GAME_STATE", "保存期间关卡或编辑器已切换") end
+        local editor = require_editor_idle(builder, "post_backup", state.world)
+        local actors = actor_index(state.map, state.world)
         check_scope(state, actors)
         check_ramp_parent(state.undo, builder, state.map, actors)
         if state.undo and road_stamp(builder, actors[state.undo.id], state.undo.id) ~= state.undo.stamp then
@@ -1400,9 +1426,10 @@ function M.advance(state, api)
         end
         if state.deleting then return remove_road(state, api) end
         if state.extension then return position_extension(state, api) end
-        state.has_started = true
         builder:OnCrossSectionKeyChanged(state.profile.key)
         if builder:GetOperateType() ~= 2 then fail("E_GAME_STATE", "原生建路模式未激活") end
+        if editor.first_click then require_editor_idle(builder, "before_input", state.world) end
+        state.has_started = true
         state.phase = "position"
     end
     if state.phase == "position" then
@@ -1448,7 +1475,7 @@ function M.advance(state, api)
 end
 
 function M.complete(state, ok, details)
-    if state.prepared and apply_world(state) then
+    if state.prepared and active_editor(state) then
         local b = state.builder
         if b:GetEditRoadId() == state.id and b:GetEditGeoIndex() == state.geo and not b:IsDragging() and not dialog_in_view() then
             b.m_Core.EditRoadId = state.original_id

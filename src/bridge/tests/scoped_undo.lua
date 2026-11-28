@@ -3,6 +3,7 @@ local scripts = assert(arg[1])
 local map = "/Game/Maps/Levels/MapLevel05"
 local function yes() return true end
 local function noop() end
+local world = {IsValid = yes, GetAddress = function() return 100 end}
 local function array(items)
     function items:ForEach(visit)
         for i, value in ipairs(self) do visit(i, {get = function() return value end}) end
@@ -11,6 +12,7 @@ local function array(items)
 end
 local function object(id, fields)
     fields.IsValid, fields.GetAddress = yes, function() return id end
+    fields.GetWorld = function() return world end
     fields.GetFullName = function() return map .. "." .. id end
     return fields
 end
@@ -19,7 +21,7 @@ local function str(value) return {ToString = function() return value end} end
 local function trial(mode)
     local edit = dofile(scripts .. "/road_edit.lua")
     local key = str("EXPWY")
-    local levels = object(1, {m_OperationTypeFirst = 8})
+    local levels = object(1, {m_OperationTypeFirst = 8, GetOuter = function() return world end})
     local pawn = object(2, {IsLocallyControlled = yes,
         BroadcastMouseRightPressed = noop, BroadcastMouseRightReleased = noop,
         Controller = {GetViewportSize = function(_, x, y) x[1], y[1] = 1000, 800 end,
@@ -47,9 +49,12 @@ local function trial(mode)
         m_CreateParams = {bFirst_Click = false, bCreateRamp = false}, op = 1,
         GetOperateType = function(b) return b.op end, SetOperateType = function(b, op) b.op = op end,
         GetEditRoadId = function(b) return b.m_Core.EditRoadId end,
+        IsDragging = function() return false end,
         GetEditGeoIndex = function(b) return b.m_Core.EditGeoIndex end, IsCanPushRoads = yes,
         OnCrossSectionKeyChanged = function(b) b.op = 2 end,
-        GetRoadsNeedSync = function(_, id, out) out[1] = {get = function() return {X = id, Y = 1} end} end,
+        GetRoadsNeedSync = function(_, id, out)
+            if #roads == 0 then out[1] = {get = function() return {X = id, Y = 1} end} end
+        end,
         SubmitDualRoads = function(b) roads = {actor}; b.m_CreateParams.bFirst_Click = false end,
         IsCanUndo = function() return mode ~= "fallback" end,
         HasRoad = function(b, id) return id == 7 and b.m_Core == created end,
@@ -74,7 +79,8 @@ local function trial(mode)
         return ({RoadBuildingActor = {builder}, DSGameLevelSubsystem = {levels}, DualRoadGeom = roads})[class] or {}
     end
     local now = 0
-    local api = {level_supported = yes, foreground = yes, cm = function(n) return n * 100 end, clock = function() return now end,
+    local api = {level_supported = yes, foreground = yes, current_pawn = function() return pawn end,
+        cm = function(n) return n * 100 end, clock = function() return now end,
         remove_element = function(b, id, visible_dialog)
             assert(id == 7 and b:GetEditRoadId() == id and not visible_dialog())
             remove_calls = remove_calls + 1

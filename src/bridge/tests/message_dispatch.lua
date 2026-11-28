@@ -10,7 +10,13 @@ function LoopInGameThreadWithDelay(_, fn) tick = fn end
 local function yes() return true end
 local function param(v) return {get = function() return v end} end
 local function value(v) return {ToString = function() return v end} end
+local world = {IsValid = yes, GetAddress = function() return 100 end}
+local next_address = 0
 local function object(fields)
+    next_address = next_address + 1
+    local address = next_address
+    fields.GetAddress = function() return address end
+    fields.GetWorld = function() return world end
     fields.IsValid = yes
     fields.GetFullName = function() return "/Game/Maps/Levels/MapLevel05.Fixture" end
     return fields
@@ -32,8 +38,11 @@ local archive = object({GetGameArchive = function() if not unreadable then retur
         if mode == "saved" then slot.bValid = true end
         return slot.bValid
     end})
-local objects = {DSMessageWidget = {w}, DSGameLevelSubsystem = {object({GetGameLevel = function() return 5 end, IsCanSave = yes})},
+local objects = {DSMessageWidget = {w}, DSGameLevelSubsystem = {object({GetOuter = function() return world end,
+    GetGameLevel = function() return 5 end, IsCanSave = yes})},
     DSPawnGameLevel = {object({IsLocallyControlled = yes})}, RoadBuildingActor = {object({
+        GetOperateType = function() return 0 end, IsDragging = function() return false end,
+        m_Core = {Map_Road = {ForEach = function() end}},
         m_CreateParams = {bFirst_Click = false}, GetEditRoadId = function() return -1 end})}}
 function FindAllOf(class) return objects[class] or {} end
 function FindFirstOf(class) if class == "DSGameInstanceSubsystem" then return archive end end
