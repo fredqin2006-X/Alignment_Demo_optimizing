@@ -1,8 +1,8 @@
 # ALIGNMENT Demo：游戏 MCP 接入开发计划（第三阶段）
 
 > 版本 v2.0 · 2026-11-28 · 作者 Claude（claude-opus-5-5）· 基线提交 `main` b305e65
-> **本文是项目唯一的开发计划。** v1.2（第二阶段，WP0–WP8）已结束，全文保留在 git 历史（`b305e65:docs/MCP-PLAN.md`），结果见[第二阶段报告](DEVELOPMENT-REPORT-phase2.md)、[第二阶段验收审查](reviews/phase2-acceptance-1128.md)和本文 §7。
-> 每个工作包都按可以直接派给执行方的格式写。派出时附上 §5「执行方通用约束」。本计划经 Foreman 讨论定稿：[议题](../briefs/05-phase3-discussion.md) · [决策记录](../briefs/05-phase3-decision.md)。
+> **本文是项目唯一的开发计划。** v1.2（第二阶段，WP0–WP8）已结束，全文保留在 git 历史（`b305e65:docs/MCP-PLAN.md`），结果见[第二阶段报告](../phase2/DEVELOPMENT-REPORT.md)、[第二阶段验收审查](../phase2/ACCEPTANCE-REVIEW-1128.md)和本文 §7。
+> 每个工作包都按可以直接派给执行方的格式写。派出时附上 §5「执行方通用约束」。本计划经 Foreman 讨论定稿：[议题](../../briefs/05-phase3-discussion.md) · [决策记录](../../briefs/05-phase3-decision.md)。
 
 ## 0. 摘要
 
@@ -33,7 +33,7 @@
 
 ## 2. 现状（2026-11-28，`main` b305e65）
 
-第二阶段交付 21 个 MCP 工具，MapLevel05 一轮实机全部成功，离线测试 53 项通过（本文写作时复跑结果一致）。交付时桥接已卸载，游戏目录与基线清单一致。逐项审查见[第二阶段验收审查](reviews/phase2-acceptance-1128.md)，结论为**有条件验收**。第三阶段要解决的缺陷如下：
+第二阶段交付 21 个 MCP 工具，MapLevel05 一轮实机全部成功，离线测试 53 项通过（本文写作时复跑结果一致）。交付时桥接已卸载，游戏目录与基线清单一致。逐项审查见[第二阶段验收审查](../phase2/ACCEPTANCE-REVIEW-1128.md)，结论为**有条件验收**。第三阶段要解决的缺陷如下：
 
 | # | 缺陷 | 依据 | 处理 |
 |---|---|---|---|
@@ -84,7 +84,7 @@
 
 ### 3.2 G2 定稿的工具契约（2026-11-28）
 
-G2 依据 WP1 的两次原生观测以及 WP2 的两份重载验收档定稿。下表是实现与验收的契约，工具须经过各自工作包验证后才能列入该构建的能力表。[WP1 逐项证据](../probe/PHASE3-RECON.md) · [WP2 逐笔验收](../evidence/mcp3/WP2/live/REPORT.md)
+G2 依据 WP1 的两次原生观测以及 WP2 的两份重载验收档定稿。下表是实现与验收的契约，工具须经过各自工作包验证后才能列入该构建的能力表。[WP1 逐项证据](../../probe/PHASE3-RECON.md) · [WP2 逐笔验收](../../evidence/mcp3/WP2/live/REPORT.md)
 
 | 工具 | 输入 | 回执与覆盖范围 | 工作包 |
 |---|---|---|---|
@@ -96,7 +96,7 @@ G2 依据 WP1 的两次原生观测以及 WP2 的两份重载验收档定稿。�
 | `vehicle_trial_start/get/abort` | 启动用游戏当前车辆的 NearbyOd 原生设定。查询可传 `run_id`，中止必传 `run_id` | 返回运行身份、原生 RunState、EndReason、DesignAcceptance、ProblemCards、WorstIntervals、RouteId、RouteVersion 和覆盖范围。验证活动世界、车辆与 RunId，对旧运行不能中止新的试验。当前 `NearbyOd/0` 仅能归属该次试验。 | WP4 |
 | `road_merge` | 主路 `road_id`、`s_nose_m`、`n_before`、`n_main_after`、`n_ramp`、`side`、`ramp_design_speed_kmh`、`ramp_control_points`、`backup`、布尔 `dry_run`，沿用分流输入的单位及可选字段语义 | 返回 §3.1 回执及 `main_road_id, ramp_road_id, native_station_m`，须由原生连接对象证实是入口；方向或持久连接不能证实时须呈现实际读回及其边界。纳入 WP5。 | WP5 |
 
-**预览覆盖。** 保留布尔 `dry_run: true` 的接入预检。建路和分流在取消后仍有待同步道路，换模板也缺少全量恢复证据。所有写工具均不发布 `dry_run: "preview"`、`reject_in_preview` 或相应能力声明，默认按 §3.1 报告已生效写入的反馈。`E_GAME_FEEDBACK` 为保留码。标准表透传目前仅有静态依据，暂缓公开。[取消前后读回](../probe/PHASE3-RECON.md)
+**预览覆盖。** 保留布尔 `dry_run: true` 的接入预检。建路和分流在取消后仍有待同步道路，换模板也缺少全量恢复证据。所有写工具均不发布 `dry_run: "preview"`、`reject_in_preview` 或相应能力声明，默认按 §3.1 报告已生效写入的反馈。`E_GAME_FEEDBACK` 为保留码。标准表透传目前仅有静态依据，暂缓公开。[取消前后读回](../../probe/PHASE3-RECON.md)
 
 ### 3.3 G2 定稿的反馈与交付规则
 
@@ -295,37 +295,37 @@ G2 已按下列完成标准的取消恢复条件关闭原生预览，第 3、4 �
 
 | WP | 最终状态 | 分支 / 提交 | 报告 |
 |---|---|---|---|
-| WP0 | 通过 | `mcp/wp0` | [环境与构建](../evidence/mcp/WP0/offline-build.md) |
-| WP1 | 未达成（三种原生拒绝只取得一种） | `mcp/wp1` · `5aad23f` | [原生接口报告](../probe/NATIVE-API.md) |
-| WP2 | 通过 | `mcp/wp2` · `cf12cc8` | [离线拆除与测试](../evidence/mcp/WP2/mcp-report.md) |
-| G1 | 通过 | `8b7d181` | [实机选择](../evidence/mcp/WP5/live-select.jsonl) |
-| WP3 | 通过 | `mcp/wp3` · `49e4e9e` | [实机读取](../evidence/mcp/WP3/live-reads.jsonl) |
-| WP4 | 未达成（真实拒绝逐字核对 1/3） | `mcp/wp4` · `1b8810c` | [拒绝回执](../evidence/mcp/WP4/run-rq3bXc/receipts.jsonl) |
-| WP5 | 未达成（三个工具缺少游戏拒绝回执） | `mcp/wp5` · `44c63ea` | [原生工具与回执](../evidence/mcp/WP5/REPORT.md) |
-| WP6 | 未达成（建路、分流缺少原生拒绝） | `mcp/wp6` · `ebd11df` | [编辑入口与撤销](../evidence/mcp/WP6/REPORT.md) |
-| WP7 | 通过 | `mcp/wp7` · `b671e3e` | [实机结果](../evidence/mcp/WP7/run-D0hTIm/summary.json) |
-| WP8 | 通过（交付时已卸载） | `mcp/wp8` · `32f3c16` | [卸载验收](../evidence/mcp/WP8/uninstalled.txt) |
+| WP0 | 通过 | `mcp/wp0` | [环境与构建](../../evidence/mcp/WP0/offline-build.md) |
+| WP1 | 未达成（三种原生拒绝只取得一种） | `mcp/wp1` · `5aad23f` | [原生接口报告](../../probe/NATIVE-API.md) |
+| WP2 | 通过 | `mcp/wp2` · `cf12cc8` | [离线拆除与测试](../../evidence/mcp/WP2/mcp-report.md) |
+| G1 | 通过 | `8b7d181` | [实机选择](../../evidence/mcp/WP5/live-select.jsonl) |
+| WP3 | 通过 | `mcp/wp3` · `49e4e9e` | [实机读取](../../evidence/mcp/WP3/live-reads.jsonl) |
+| WP4 | 未达成（真实拒绝逐字核对 1/3） | `mcp/wp4` · `1b8810c` | [拒绝回执](../../evidence/mcp/WP4/run-rq3bXc/receipts.jsonl) |
+| WP5 | 未达成（三个工具缺少游戏拒绝回执） | `mcp/wp5` · `44c63ea` | [原生工具与回执](../../evidence/mcp/WP5/REPORT.md) |
+| WP6 | 未达成（建路、分流缺少原生拒绝） | `mcp/wp6` · `ebd11df` | [编辑入口与撤销](../../evidence/mcp/WP6/REPORT.md) |
+| WP7 | 通过 | `mcp/wp7` · `b671e3e` | [实机结果](../../evidence/mcp/WP7/run-D0hTIm/summary.json) |
+| WP8 | 通过（交付时已卸载） | `mcp/wp8` · `32f3c16` | [卸载验收](../../evidence/mcp/WP8/uninstalled.txt) |
 
-第二阶段未达成的负向验收转入本阶段 WP6。验收结论见[第二阶段验收审查](reviews/phase2-acceptance-1128.md)。
+第二阶段未达成的负向验收转入本阶段 WP6。验收结论见[第二阶段验收审查](../phase2/ACCEPTANCE-REVIEW-1128.md)。
 
 ### 第三阶段（v2.0）
 
 | WP | 状态 | 分支 / 提交 | 报告 |
 |---|---|---|---|
-| WP1 | 已交付两轮实机侦察。逐路质量、车辆试验、合流方向及重载入口已取证。非空设计日志、界面原生等级及无残留预览未达成 | `mcp3/wp1` · `03cd440`、`1959d29` | [逐项结论与原始证据](../probe/PHASE3-RECON.md) |
-| G2 | 已定稿，原生评估、车辆试验及有方向读回的合流进入实现，严格预览关闭 | `mcp3/g2` · `7c901a3` | [原生证据](../probe/PHASE3-RECON.md)，工具契约见 §3.2–3.3 |
-| WP2 | 三项验收场景均达成。22 次连续默认写入零备份，两份新档重载续写正确，建路超时后重查只新增一条路。额外的短匝道样本重载后连接读回为空，原因待查 | `mcp3/wp2` · `c9f4d3d`、`1b175bd` | [实机报告](../evidence/mcp3/WP2/live/REPORT.md) |
-| WP3 | 已验收合入。四次短匝道写入为 `applied / pending`，重连审查保留原文并返回 `issues`。原生拒绝逐字返回，调用方确认按版本留痕。部分撤销后经检查点恢复，审查为 `not_evaluated`。同一编辑器完整撤销尚未达成 | `mcp3/wp3` · `f62601f`、`f2be2c9`，合入 `11b9034` | [同轮回执](../evidence/mcp3/WP3/integrated-snapshot.json) · [实机及离线验收](../evidence/mcp3/WP3/REPORT.md) |
-| WP4 | 逐路数值与游戏界面对照完成，车辆故障、主动中止及旧运行查询已复核。原生 `Passed`、实机超时和严格预览未达成 | `mcp3/wp4` · `3a74027` | [同档实机记录](../evidence/mcp3/WP4/REPORT.md) |
-| WP5 | 出口和入口修正、保存与重载均已达成。完整匝道撤销与整路模板撤销未达成 | `mcp3/wp5` · `102a644`，集成验收 `35e9ff7` | [验收记录](../evidence/mcp3/WP5/REPORT.md) |
-| WP6 | 三类已生效告警的回执与截图已逐字核对。备用图查到四个原生禁区，教学期间的建路预检仍被拦截。建路和分流的原生拒绝均未达成 | `mcp3/wp6` · `3b8cd92`，集成验收 `35e9ff7` | [同档告警、地图普查及预检](../evidence/mcp3/WP6/REPORT.md) |
-| WP7 | 30 个工具完成同轮回归。独立 agent 修正告警并保存、重载、续写，最终只剩三条交付道路，审查 `issues: []`。首笔超时按原 ID 恢复，无重复写入 | `mcp3/wp7` · `6e56ac3`、`ea4b9bc` | [同轮回归与独立验收](../evidence/mcp3/WP7/REPORT.md) |
-| WP8 | 文档和 schema 已核验，发布构建安装、MCP 握手和卸载均已复验，最终游戏目录与基线一致 | `mcp3/wp8` · `82d4d1f` | [第三阶段开发与验收报告](DEVELOPMENT-REPORT-phase3.md) · [发布及卸载证据](../evidence/mcp3/WP8/REPORT.md) |
+| WP1 | 已交付两轮实机侦察。逐路质量、车辆试验、合流方向及重载入口已取证。非空设计日志、界面原生等级及无残留预览未达成 | `mcp3/wp1` · `03cd440`、`1959d29` | [逐项结论与原始证据](../../probe/PHASE3-RECON.md) |
+| G2 | 已定稿，原生评估、车辆试验及有方向读回的合流进入实现，严格预览关闭 | `mcp3/g2` · `7c901a3` | [原生证据](../../probe/PHASE3-RECON.md)，工具契约见 §3.2–3.3 |
+| WP2 | 三项验收场景均达成。22 次连续默认写入零备份，两份新档重载续写正确，建路超时后重查只新增一条路。额外的短匝道样本重载后连接读回为空，原因待查 | `mcp3/wp2` · `c9f4d3d`、`1b175bd` | [实机报告](../../evidence/mcp3/WP2/live/REPORT.md) |
+| WP3 | 已验收合入。四次短匝道写入为 `applied / pending`，重连审查保留原文并返回 `issues`。原生拒绝逐字返回，调用方确认按版本留痕。部分撤销后经检查点恢复，审查为 `not_evaluated`。同一编辑器完整撤销尚未达成 | `mcp3/wp3` · `f62601f`、`f2be2c9`，合入 `11b9034` | [同轮回执](../../evidence/mcp3/WP3/integrated-snapshot.json) · [实机及离线验收](../../evidence/mcp3/WP3/REPORT.md) |
+| WP4 | 逐路数值与游戏界面对照完成，车辆故障、主动中止及旧运行查询已复核。原生 `Passed`、实机超时和严格预览未达成 | `mcp3/wp4` · `3a74027` | [同档实机记录](../../evidence/mcp3/WP4/REPORT.md) |
+| WP5 | 出口和入口修正、保存与重载均已达成。完整匝道撤销与整路模板撤销未达成 | `mcp3/wp5` · `102a644`，集成验收 `35e9ff7` | [验收记录](../../evidence/mcp3/WP5/REPORT.md) |
+| WP6 | 三类已生效告警的回执与截图已逐字核对。备用图查到四个原生禁区，教学期间的建路预检仍被拦截。建路和分流的原生拒绝均未达成 | `mcp3/wp6` · `3b8cd92`，集成验收 `35e9ff7` | [同档告警、地图普查及预检](../../evidence/mcp3/WP6/REPORT.md) |
+| WP7 | 30 个工具完成同轮回归。独立 agent 修正告警并保存、重载、续写，最终只剩三条交付道路，审查 `issues: []`。首笔超时按原 ID 恢复，无重复写入 | `mcp3/wp7` · `6e56ac3`、`ea4b9bc` | [同轮回归与独立验收](../../evidence/mcp3/WP7/REPORT.md) |
+| WP8 | 文档和 schema 已核验，发布构建安装、MCP 握手和卸载均已复验，最终游戏目录与基线一致 | `mcp3/wp8` · `82d4d1f` | [第三阶段开发与验收报告](DEVELOPMENT-REPORT.md) · [发布及卸载证据](../../evidence/mcp3/WP8/REPORT.md) |
 
 ## 8. 参考资料
 
-- [接口协议](PROTOCOL.md) · [使用手册](USER-GUIDE.md) · [协议 schema](protocol-schemas.json)
-- [第二阶段开发与验收报告](DEVELOPMENT-REPORT-phase2.md) · [第二阶段验收审查](reviews/phase2-acceptance-1128.md)
-- [第三阶段计划讨论议题](../briefs/05-phase3-discussion.md) · [决策记录](../briefs/05-phase3-decision.md)
-- [原生接口报告](../probe/NATIVE-API.md) · [建路与分流拒绝分支](../evidence/mcp/WP6/showtip-reachability.md)
-- [第一阶段报告](DEVELOPMENT-REPORT-phase1.md)、[第一阶段审查](reviews/phase1-review-1128.md)（历史记录）
+- [接口协议](../PROTOCOL.md) · [使用手册](../USER-GUIDE.md) · [协议 schema](../protocol-schemas.json)
+- [第二阶段开发与验收报告](../phase2/DEVELOPMENT-REPORT.md) · [第二阶段验收审查](../phase2/ACCEPTANCE-REVIEW-1128.md)
+- [第三阶段计划讨论议题](../../briefs/05-phase3-discussion.md) · [决策记录](../../briefs/05-phase3-decision.md)
+- [原生接口报告](../../probe/NATIVE-API.md) · [建路与分流拒绝分支](../../evidence/mcp/WP6/showtip-reachability.md)
+- [第一阶段报告](../phase1/DEVELOPMENT-REPORT.md)、[第一阶段审查](../phase1/REVIEW-1128.md)（历史记录）

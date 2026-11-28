@@ -10,4 +10,4 @@
 
 ![场景 C 重新启动游戏后的原生渐变](../../../evidence/phase1/images/img_alignment_taper_reloaded.png)
 
-[主验收报告及前后对照](../../../docs/DEVELOPMENT-REPORT-phase1.md) · [严格规则边界回执](../../../evidence/phase1/real-rule-checks.txt)
+[主验收报告及前后对照](../../../docs/phase1/DEVELOPMENT-REPORT.md) · [严格规则边界回执](../../../evidence/phase1/real-rule-checks.txt)

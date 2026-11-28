@@ -1,11 +1,11 @@
 # 第二阶段 MCP 桥接验收审查
 
-> 2026-11-28 · 审查方 Claude（claude-opus-5-5）· 对象：`main` b305e65 及[第二阶段报告](../DEVELOPMENT-REPORT-phase2.md)
+> 2026-11-28 · 审查方 Claude（claude-opus-5-5）· 对象：`main` b305e65 及[第二阶段报告](DEVELOPMENT-REPORT.md)
 > 交叉讨论：Foreman 计划 `20261128-170543-h00o`（gpt-6.2-sol、gemini-4-neon、gpt-6.2-astra）。[决策记录](../../briefs/05-phase3-decision.md)
 
 ## 结论：有条件验收
 
-第二阶段交付的 MCP 能读取并驱动游戏原生的道路编辑和横断面系统，正向能力有实机证据。但对项目目标“让 agent 建出符合游戏标准的道路”而言，还有两类关键缺口：一是 agent 拿不到可强制处理的游戏反馈，二是 agent 无法在多次迭代中持续写入。这些缺口转入第三阶段，见 [MCP-PLAN v2.0](../MCP-PLAN.md)。
+第二阶段交付的 MCP 能读取并驱动游戏原生的道路编辑和横断面系统，正向能力有实机证据。但对项目目标“让 agent 建出符合游戏标准的道路”而言，还有两类关键缺口：一是 agent 拿不到可强制处理的游戏反馈，二是 agent 无法在多次迭代中持续写入。这些缺口转入第三阶段，见 [MCP-PLAN v2.0](../phase3/MCP-PLAN-v2.0.md)。
 
 ## 复核结果
 
@@ -36,4 +36,4 @@
 
 ## 去向
 
-以上各项都已写入 [MCP-PLAN v2.0](../MCP-PLAN.md) 的 §2 缺陷表和 WP1–WP8。第二阶段 WP1、WP4、WP5、WP6 未达成的负向验收，保留原通过条件，转入第三阶段 WP6。
+以上各项都已写入 [MCP-PLAN v2.0](../phase3/MCP-PLAN-v2.0.md) 的 §2 缺陷表和 WP1–WP8。第二阶段 WP1、WP4、WP5、WP6 未达成的负向验收，保留原通过条件，转入第三阶段 WP6。

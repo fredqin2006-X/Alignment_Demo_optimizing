@@ -34,7 +34,7 @@
 - 通过 `ABaseRampObject.m_ConnetData` 读取到主线 0、匝道 2、连接里程 276.145 m。重载后保持。右幅含匝道相关的车道段，左幅的分段边界不同。
 - 直接提交路径实测 `m_SnapshotCursor=0`、`IsCanUndo=false`。现有游戏撤销栈尚未验证可以撤回桥接提交。更多实测、保存和截图见开发报告。
 
-[自动提交探针日志](../evidence/phase1/traces/native-write-probe.log) · [MCP 与存档重载证据](../docs/DEVELOPMENT-REPORT-phase1.md)
+[自动提交探针日志](../evidence/phase1/traces/native-write-probe.log) · [MCP 与存档重载证据](../docs/phase1/DEVELOPMENT-REPORT.md)
 
 ## 独立道路删除与近期操作撤销
 

@@ -19,4 +19,4 @@
 
 在未挂钩的本构建转储上复核了 383 处机器指令、注册项、名称和常量。模板面板调用同一个 `OnCrossSectionKeyChanged(InKey)`。没有编辑目标时，原生函数更新新建模板。存在编辑目标时，它从 `m_Core.EditRoadId` 重新查找道路，验证新模板，随后显示确认框或通过游戏提示返回失败。确认回调还会处理相关道路和快照，因此不能简单地给 Actor 的模板字段赋值。[可重放的静态记录](../evidence/mcp/WP1/static/g1-cross-section/replay.txt) · [分支、回调和提示来源](../evidence/mcp/WP1/static/g1-cross-section/native.tsv)
 
-该代码路径包含“是否切换横断面”“该道路无法切换横断面”“匝道不能单向切换双向”“主线左侧存在匝道”等文本。它们是指定版本可执行文件中的字面量。是否能由 MCP 请求实际触发、界面最终显示什么文字、道路能否在重载后维持变更，分别以实机回执和截图为准。当前没有定位到接收起止里程并直接套用模板的入口。[复核脚本](../evidence/mcp/WP1/static/g1-cross-section/check_evidence.py) · [阶段实机结果](../docs/DEVELOPMENT-REPORT-phase2.md)
+该代码路径包含“是否切换横断面”“该道路无法切换横断面”“匝道不能单向切换双向”“主线左侧存在匝道”等文本。它们是指定版本可执行文件中的字面量。是否能由 MCP 请求实际触发、界面最终显示什么文字、道路能否在重载后维持变更，分别以实机回执和截图为准。当前没有定位到接收起止里程并直接套用模板的入口。[复核脚本](../evidence/mcp/WP1/static/g1-cross-section/check_evidence.py) · [阶段实机结果](../docs/phase2/DEVELOPMENT-REPORT.md)

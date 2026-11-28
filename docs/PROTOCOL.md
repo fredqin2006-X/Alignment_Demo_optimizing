@@ -36,7 +36,7 @@
 | `edit_undo` | 撤销最近一次可撤销的桥接道路操作。优先使用经快照核对的原生撤销，也支持已有的限定范围删除逆操作。返回 `operation`。 |
 | `game_save` | 使用空槽保存，可传 `name`，回执以游戏实际存档名为准，槽号 `slot` 从 1 起算。 |
 
-道路、横断面写入和撤销接受 `backup: "none" | "slot"`，缺省为 `none`，回执的 `backup` 为 null。`slot` 在变更前使用一个空手动槽，回执记录实际存档名。七槽均满时返回 `E_GAME_STATE`。独立检查点继续使用 `game_save`。支持提示捕获的桥接在提交回执中附 `game_messages`，按发生时间排列。[第三阶段开发与实机报告](DEVELOPMENT-REPORT-phase3.md)
+道路、横断面写入和撤销接受 `backup: "none" | "slot"`，缺省为 `none`，回执的 `backup` 为 null。`slot` 在变更前使用一个空手动槽，回执记录实际存档名。七槽均满时返回 `E_GAME_STATE`。独立检查点继续使用 `game_save`。支持提示捕获的桥接在提交回执中附 `game_messages`，按发生时间排列。[第三阶段开发与实机报告](phase3/DEVELOPMENT-REPORT.md)
 
 整路应用允许空闲编辑器按 ID 临时选路，也允许线形编辑器已选中请求道路。其他活动选区会阻止提交。原生校验可在有连接的道路上运行。确认时只允许已证明在请求范围内的变化，范围拒绝的 `error.data.scope` 记录原生字段、道路 ID 和相关数量。成功要求道路核心、原生 getter 和可见道路对象的模板键一致，且目标同步队列为空。重复应用同一键返回当前读回。[WP2 重载续写实测](../evidence/mcp3/WP2/live/REPORT.md) · [WP3 原生拒绝](../evidence/mcp3/WP3/REPORT.md)
 
