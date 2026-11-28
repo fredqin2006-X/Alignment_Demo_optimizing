@@ -1,0 +1,18 @@
+{
+  "receipt_line": 30,
+  "receipt_time": "2026-11-28T12:00:41.715Z",
+  "exact_message": "匝道长度不足",
+  "native_events": [
+    {
+      "utc": "2026-11-28T12:00:41Z",
+      "data": {
+        "object": "UI_Tips_C /Engine/Transient.GameEngine_2147482588:BP_GameInstance_C_2147482525.UI_Tips_C_2147482404",
+        "Message": "匝道长度不足",
+        "Time": 2.5,
+        "phase": "bp_post"
+      },
+      "tick_ms": 45149656,
+      "event": "/Game/Blueprints/UI/Popups/Tips/UI_Tips.UI_Tips_C:ShowTip"
+    }
+  ]
+}

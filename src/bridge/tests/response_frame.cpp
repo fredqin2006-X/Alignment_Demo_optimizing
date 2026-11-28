@@ -64,5 +64,10 @@ int main() {
     check(bounded.dump().size() <= max_frame - 1024 && bounded["error"]["data"]["effect"] == "unknown"
         && bounded["error"]["data"]["operation_id"] == "op-2", "large receipt remains queryable");
     check(transmit(success).at("error").at("data").at("truncated"), "unrepresentable result yields bounded error");
+    success["result"]["effect"] = "partial";
+    success["result"]["restoration"] = {{"ramp_removed",true},{"geometry",false}};
+    const auto recovered = transmit(success).at("error").at("data");
+    check(recovered.at("effect") == "partial" && recovered.at("restoration") == success["result"]["restoration"],
+        "frame overflow preserves observed partial removal");
     std::cout << "4 MiB JSON-RPC boundary and receipt cases passed\n";
 }

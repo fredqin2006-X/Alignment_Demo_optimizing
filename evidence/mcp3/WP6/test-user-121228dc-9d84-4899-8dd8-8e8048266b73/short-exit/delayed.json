@@ -1,0 +1,1066 @@
+{
+  "utc": "2026-11-28T12:06:31.725Z",
+  "roads": {
+    "0": {
+      "road": {
+        "road_id": "0",
+        "road_class": "Expressway",
+        "design_speed_kmh": 120,
+        "length_m": 320.91846992627,
+        "min_lane_count": 6,
+        "max_lane_count": 6,
+        "control_points": [
+          {
+            "x": 140.91060370386,
+            "y": -161.03096147158,
+            "z": 11.967867944682
+          },
+          {
+            "x": 139.92613655776,
+            "y": 159.88599844836,
+            "z": 14.740798891731
+          }
+        ],
+        "sections": [
+          {
+            "s_start_m": 0,
+            "s_end_m": 320.91846992627,
+            "xs": {
+              "left": [
+                {
+                  "id": "1",
+                  "type": "Median",
+                  "width_m": 1.5
+                },
+                {
+                  "id": "2",
+                  "type": "Curb",
+                  "width_m": 0.75
+                },
+                {
+                  "id": "3",
+                  "type": "Driving",
+                  "width_m": 3.75
+                },
+                {
+                  "id": "4",
+                  "type": "Driving",
+                  "width_m": 3.75
+                },
+                {
+                  "id": "5",
+                  "type": "Driving",
+                  "width_m": 3.75
+                },
+                {
+                  "id": "6",
+                  "type": "Curb",
+                  "width_m": 0.5
+                },
+                {
+                  "id": "7",
+                  "type": "HardShoulder",
+                  "width_m": 2.5
+                },
+                {
+                  "id": "8",
+                  "type": "SoftShoulder",
+                  "width_m": 0.75
+                }
+              ],
+              "right": [
+                {
+                  "id": "-1",
+                  "type": "Median",
+                  "width_m": 1.5
+                },
+                {
+                  "id": "-2",
+                  "type": "Curb",
+                  "width_m": 0.75
+                },
+                {
+                  "id": "-3",
+                  "type": "Driving",
+                  "width_m": 3.75
+                },
+                {
+                  "id": "-4",
+                  "type": "Driving",
+                  "width_m": 3.75
+                },
+                {
+                  "id": "-5",
+                  "type": "Driving",
+                  "width_m": 3.75
+                },
+                {
+                  "id": "-6",
+                  "type": "Curb",
+                  "width_m": 0.5
+                },
+                {
+                  "id": "-7",
+                  "type": "HardShoulder",
+                  "width_m": 2.5
+                },
+                {
+                  "id": "-8",
+                  "type": "SoftShoulder",
+                  "width_m": 0.75
+                }
+              ]
+            }
+          }
+        ],
+        "width_polys": [],
+        "links": [],
+        "link_coverage": "editor_geometry",
+        "template_key": "EXPWY_6L_34.5m",
+        "ramp_connections": [
+          {
+            "ramp_road_id": "1",
+            "native_station_m": 159.32893124292,
+            "direction": "exit",
+            "m_RoadOut": true,
+            "outIsSubHead": true,
+            "source": "BaseRampObject",
+            "station_source": "outMainRoadS",
+            "native_main_id": 0,
+            "native_ramp_id": 1,
+            "core_direction": "exit",
+            "core_evidence": [
+              {
+                "owner_road_id": 0,
+                "field": "Ramps",
+                "bAsOut": true
+              },
+              {
+                "owner_road_id": 1,
+                "field": "RampOut",
+                "bAsOut": true
+              }
+            ]
+          }
+        ]
+      },
+      "section": {
+        "road_id": "0",
+        "template_key": "EXPWY_6L_34.5m",
+        "lanes": [
+          {
+            "id": 8,
+            "type": 3,
+            "width": 0.75,
+            "height": 0,
+            "GuardrailParam": {
+              "IsLaneGuardrail": false,
+              "Type": 0,
+              "Index": 0,
+              "Dir": 0,
+              "OffsetT": 0,
+              "SideTag": 0,
+              "LRTag": 0
+            },
+            "LaneMarkParam": {
+              "MarkerType": 0,
+              "MarkerColor": 4,
+              "MarkerWidth": 0,
+              "MarkerOffset": 0,
+              "MarkerLength": 0,
+              "MarkerSpacing": 0,
+              "BoundarySideTag": 3,
+              "BoundaryLRTag": 1
+            },
+            "GreenBeltParam": {
+              "bIsGreenBelt": false,
+              "Key": "None",
+              "Spacing": 0,
+              "FrontClearance": 0,
+              "BackClearance": 0,
+              "LateralOffset": 0
+            }
+          },
+          {
+            "id": 7,
+            "type": 2,
+            "width": 2.5,
+            "height": 0,
+            "GuardrailParam": {
+              "IsLaneGuardrail": false,
+              "Type": 0,
+              "Index": 0,
+              "Dir": 0,
+              "OffsetT": 0,
+              "SideTag": 0,
+              "LRTag": 0
+            },
+            "LaneMarkParam": {
+              "MarkerType": 0,
+              "MarkerColor": 4,
+              "MarkerWidth": 0,
+              "MarkerOffset": 0,
+              "MarkerLength": 0,
+              "MarkerSpacing": 0,
+              "BoundarySideTag": 3,
+              "BoundaryLRTag": 1
+            },
+            "GreenBeltParam": {
+              "bIsGreenBelt": false,
+              "Key": "None",
+              "Spacing": 0,
+              "FrontClearance": 0,
+              "BackClearance": 0,
+              "LateralOffset": 0
+            }
+          },
+          {
+            "id": 6,
+            "type": 6,
+            "width": 0.5,
+            "height": 0,
+            "GuardrailParam": {
+              "IsLaneGuardrail": false,
+              "Type": 0,
+              "Index": 0,
+              "Dir": 0,
+              "OffsetT": 0,
+              "SideTag": 0,
+              "LRTag": 0
+            },
+            "LaneMarkParam": {
+              "MarkerType": 0,
+              "MarkerColor": 4,
+              "MarkerWidth": 0,
+              "MarkerOffset": 0,
+              "MarkerLength": 0,
+              "MarkerSpacing": 0,
+              "BoundarySideTag": 3,
+              "BoundaryLRTag": 1
+            },
+            "GreenBeltParam": {
+              "bIsGreenBelt": false,
+              "Key": "None",
+              "Spacing": 0,
+              "FrontClearance": 0,
+              "BackClearance": 0,
+              "LateralOffset": 0
+            }
+          },
+          {
+            "id": 5,
+            "type": 1,
+            "width": 3.75,
+            "height": 0,
+            "GuardrailParam": {
+              "IsLaneGuardrail": false,
+              "Type": 0,
+              "Index": 0,
+              "Dir": 0,
+              "OffsetT": 0,
+              "SideTag": 0,
+              "LRTag": 0
+            },
+            "LaneMarkParam": {
+              "MarkerType": 1,
+              "MarkerColor": 4,
+              "MarkerWidth": 0.2,
+              "MarkerOffset": 0,
+              "MarkerLength": 0,
+              "MarkerSpacing": 0,
+              "BoundarySideTag": 3,
+              "BoundaryLRTag": 1
+            },
+            "GreenBeltParam": {
+              "bIsGreenBelt": false,
+              "Key": "None",
+              "Spacing": 0,
+              "FrontClearance": 0,
+              "BackClearance": 0,
+              "LateralOffset": 0
+            }
+          },
+          {
+            "id": 4,
+            "type": 1,
+            "width": 3.75,
+            "height": 0,
+            "GuardrailParam": {
+              "IsLaneGuardrail": false,
+              "Type": 0,
+              "Index": 0,
+              "Dir": 0,
+              "OffsetT": 0,
+              "SideTag": 0,
+              "LRTag": 0
+            },
+            "LaneMarkParam": {
+              "MarkerType": 2,
+              "MarkerColor": 4,
+              "MarkerWidth": 0.15,
+              "MarkerOffset": 0,
+              "MarkerLength": 6,
+              "MarkerSpacing": 9,
+              "BoundarySideTag": 3,
+              "BoundaryLRTag": 1
+            },
+            "GreenBeltParam": {
+              "bIsGreenBelt": false,
+              "Key": "None",
+              "Spacing": 0,
+              "FrontClearance": 0,
+              "BackClearance": 0,
+              "LateralOffset": 0
+            }
+          },
+          {
+            "id": 3,
+            "type": 1,
+            "width": 3.75,
+            "height": 0,
+            "GuardrailParam": {
+              "IsLaneGuardrail": false,
+              "Type": 0,
+              "Index": 0,
+              "Dir": 0,
+              "OffsetT": 0,
+              "SideTag": 0,
+              "LRTag": 0
+            },
+            "LaneMarkParam": {
+              "MarkerType": 2,
+              "MarkerColor": 4,
+              "MarkerWidth": 0.15,
+              "MarkerOffset": 0,
+              "MarkerLength": 6,
+              "MarkerSpacing": 9,
+              "BoundarySideTag": 3,
+              "BoundaryLRTag": 1
+            },
+            "GreenBeltParam": {
+              "bIsGreenBelt": false,
+              "Key": "None",
+              "Spacing": 0,
+              "FrontClearance": 0,
+              "BackClearance": 0,
+              "LateralOffset": 0
+            }
+          },
+          {
+            "id": 2,
+            "type": 6,
+            "width": 0.75,
+            "height": 0,
+            "GuardrailParam": {
+              "IsLaneGuardrail": false,
+              "Type": 0,
+              "Index": 0,
+              "Dir": 0,
+              "OffsetT": 0,
+              "SideTag": 0,
+              "LRTag": 0
+            },
+            "LaneMarkParam": {
+              "MarkerType": 1,
+              "MarkerColor": 5,
+              "MarkerWidth": 0.2,
+              "MarkerOffset": 0,
+              "MarkerLength": 0,
+              "MarkerSpacing": 0,
+              "BoundarySideTag": 3,
+              "BoundaryLRTag": 1
+            },
+            "GreenBeltParam": {
+              "bIsGreenBelt": false,
+              "Key": "None",
+              "Spacing": 0,
+              "FrontClearance": 0,
+              "BackClearance": 0,
+              "LateralOffset": 0
+            }
+          },
+          {
+            "id": 1,
+            "type": 9,
+            "width": 1.5,
+            "height": 0,
+            "GuardrailParam": {
+              "IsLaneGuardrail": true,
+              "Type": 2,
+              "Index": 21102,
+              "Dir": -1,
+              "OffsetT": -0.5,
+              "SideTag": 1,
+              "LRTag": 2
+            },
+            "LaneMarkParam": {
+              "MarkerType": 0,
+              "MarkerColor": 4,
+              "MarkerWidth": 0,
+              "MarkerOffset": 0,
+              "MarkerLength": 0,
+              "MarkerSpacing": 0,
+              "BoundarySideTag": 3,
+              "BoundaryLRTag": 1
+            },
+            "GreenBeltParam": {
+              "bIsGreenBelt": false,
+              "Key": "None",
+              "Spacing": 0,
+              "FrontClearance": 0,
+              "BackClearance": 0,
+              "LateralOffset": 0
+            }
+          },
+          {
+            "id": 0,
+            "type": 0,
+            "width": 0,
+            "height": 0,
+            "GuardrailParam": {
+              "IsLaneGuardrail": true,
+              "Type": 0,
+              "Index": 11001,
+              "Dir": 0,
+              "OffsetT": 0,
+              "SideTag": 1,
+              "LRTag": 0
+            },
+            "LaneMarkParam": {
+              "MarkerType": 0,
+              "MarkerColor": 4,
+              "MarkerWidth": 0,
+              "MarkerOffset": 0,
+              "MarkerLength": 0,
+              "MarkerSpacing": 0,
+              "BoundarySideTag": 1,
+              "BoundaryLRTag": 0
+            },
+            "GreenBeltParam": {
+              "bIsGreenBelt": false,
+              "Key": "None",
+              "Spacing": 0,
+              "FrontClearance": 0,
+              "BackClearance": 0,
+              "LateralOffset": 0
+            }
+          },
+          {
+            "id": -1,
+            "type": 9,
+            "width": 1.5,
+            "height": 0,
+            "GuardrailParam": {
+              "IsLaneGuardrail": true,
+              "Type": 2,
+              "Index": 21101,
+              "Dir": 1,
+              "OffsetT": 0.5,
+              "SideTag": 1,
+              "LRTag": 1
+            },
+            "LaneMarkParam": {
+              "MarkerType": 0,
+              "MarkerColor": 4,
+              "MarkerWidth": 0,
+              "MarkerOffset": 0,
+              "MarkerLength": 0,
+              "MarkerSpacing": 0,
+              "BoundarySideTag": 3,
+              "BoundaryLRTag": 2
+            },
+            "GreenBeltParam": {
+              "bIsGreenBelt": false,
+              "Key": "None",
+              "Spacing": 0,
+              "FrontClearance": 0,
+              "BackClearance": 0,
+              "LateralOffset": 0
+            }
+          },
+          {
+            "id": -2,
+            "type": 6,
+            "width": 0.75,
+            "height": 0,
+            "GuardrailParam": {
+              "IsLaneGuardrail": false,
+              "Type": 0,
+              "Index": 0,
+              "Dir": 0,
+              "OffsetT": 0,
+              "SideTag": 0,
+              "LRTag": 0
+            },
+            "LaneMarkParam": {
+              "MarkerType": 1,
+              "MarkerColor": 5,
+              "MarkerWidth": 0.2,
+              "MarkerOffset": 0,
+              "MarkerLength": 0,
+              "MarkerSpacing": 0,
+              "BoundarySideTag": 3,
+              "BoundaryLRTag": 2
+            },
+            "GreenBeltParam": {
+              "bIsGreenBelt": false,
+              "Key": "None",
+              "Spacing": 0,
+              "FrontClearance": 0,
+              "BackClearance": 0,
+              "LateralOffset": 0
+            }
+          },
+          {
+            "id": -3,
+            "type": 1,
+            "width": 3.75,
+            "height": 0,
+            "GuardrailParam": {
+              "IsLaneGuardrail": false,
+              "Type": 0,
+              "Index": 0,
+              "Dir": 0,
+              "OffsetT": 0,
+              "SideTag": 0,
+              "LRTag": 0
+            },
+            "LaneMarkParam": {
+              "MarkerType": 2,
+              "MarkerColor": 4,
+              "MarkerWidth": 0.15,
+              "MarkerOffset": 0,
+              "MarkerLength": 6,
+              "MarkerSpacing": 9,
+              "BoundarySideTag": 3,
+              "BoundaryLRTag": 2
+            },
+            "GreenBeltParam": {
+              "bIsGreenBelt": false,
+              "Key": "None",
+              "Spacing": 0,
+              "FrontClearance": 0,
+              "BackClearance": 0,
+              "LateralOffset": 0
+            }
+          },
+          {
+            "id": -4,
+            "type": 1,
+            "width": 3.75,
+            "height": 0,
+            "GuardrailParam": {
+              "IsLaneGuardrail": false,
+              "Type": 0,
+              "Index": 0,
+              "Dir": 0,
+              "OffsetT": 0,
+              "SideTag": 0,
+              "LRTag": 0
+            },
+            "LaneMarkParam": {
+              "MarkerType": 2,
+              "MarkerColor": 4,
+              "MarkerWidth": 0.15,
+              "MarkerOffset": 0,
+              "MarkerLength": 6,
+              "MarkerSpacing": 9,
+              "BoundarySideTag": 3,
+              "BoundaryLRTag": 2
+            },
+            "GreenBeltParam": {
+              "bIsGreenBelt": false,
+              "Key": "None",
+              "Spacing": 0,
+              "FrontClearance": 0,
+              "BackClearance": 0,
+              "LateralOffset": 0
+            }
+          },
+          {
+            "id": -5,
+            "type": 1,
+            "width": 3.75,
+            "height": 0,
+            "GuardrailParam": {
+              "IsLaneGuardrail": false,
+              "Type": 0,
+              "Index": 0,
+              "Dir": 0,
+              "OffsetT": 0,
+              "SideTag": 0,
+              "LRTag": 0
+            },
+            "LaneMarkParam": {
+              "MarkerType": 1,
+              "MarkerColor": 4,
+              "MarkerWidth": 0.2,
+              "MarkerOffset": 0,
+              "MarkerLength": 0,
+              "MarkerSpacing": 0,
+              "BoundarySideTag": 3,
+              "BoundaryLRTag": 2
+            },
+            "GreenBeltParam": {
+              "bIsGreenBelt": false,
+              "Key": "None",
+              "Spacing": 0,
+              "FrontClearance": 0,
+              "BackClearance": 0,
+              "LateralOffset": 0
+            }
+          },
+          {
+            "id": -6,
+            "type": 6,
+            "width": 0.5,
+            "height": 0,
+            "GuardrailParam": {
+              "IsLaneGuardrail": false,
+              "Type": 0,
+              "Index": 0,
+              "Dir": 0,
+              "OffsetT": 0,
+              "SideTag": 0,
+              "LRTag": 0
+            },
+            "LaneMarkParam": {
+              "MarkerType": 0,
+              "MarkerColor": 4,
+              "MarkerWidth": 0,
+              "MarkerOffset": 0,
+              "MarkerLength": 0,
+              "MarkerSpacing": 0,
+              "BoundarySideTag": 3,
+              "BoundaryLRTag": 2
+            },
+            "GreenBeltParam": {
+              "bIsGreenBelt": false,
+              "Key": "None",
+              "Spacing": 0,
+              "FrontClearance": 0,
+              "BackClearance": 0,
+              "LateralOffset": 0
+            }
+          },
+          {
+            "id": -7,
+            "type": 2,
+            "width": 2.5,
+            "height": 0,
+            "GuardrailParam": {
+              "IsLaneGuardrail": false,
+              "Type": 0,
+              "Index": 0,
+              "Dir": 0,
+              "OffsetT": 0,
+              "SideTag": 0,
+              "LRTag": 0
+            },
+            "LaneMarkParam": {
+              "MarkerType": 0,
+              "MarkerColor": 4,
+              "MarkerWidth": 0,
+              "MarkerOffset": 0,
+              "MarkerLength": 0,
+              "MarkerSpacing": 0,
+              "BoundarySideTag": 3,
+              "BoundaryLRTag": 2
+            },
+            "GreenBeltParam": {
+              "bIsGreenBelt": false,
+              "Key": "None",
+              "Spacing": 0,
+              "FrontClearance": 0,
+              "BackClearance": 0,
+              "LateralOffset": 0
+            }
+          },
+          {
+            "id": -8,
+            "type": 3,
+            "width": 0.75,
+            "height": 0,
+            "GuardrailParam": {
+              "IsLaneGuardrail": false,
+              "Type": 0,
+              "Index": 0,
+              "Dir": 0,
+              "OffsetT": 0,
+              "SideTag": 0,
+              "LRTag": 0
+            },
+            "LaneMarkParam": {
+              "MarkerType": 0,
+              "MarkerColor": 4,
+              "MarkerWidth": 0,
+              "MarkerOffset": 0,
+              "MarkerLength": 0,
+              "MarkerSpacing": 0,
+              "BoundarySideTag": 3,
+              "BoundaryLRTag": 2
+            },
+            "GreenBeltParam": {
+              "bIsGreenBelt": false,
+              "Key": "None",
+              "Spacing": 0,
+              "FrontClearance": 0,
+              "BackClearance": 0,
+              "LateralOffset": 0
+            }
+          }
+        ]
+      }
+    },
+    "1": {
+      "road": {
+        "road_id": "1",
+        "road_class": "Ramp",
+        "design_speed_kmh": 70,
+        "length_m": 30.115221309403,
+        "min_lane_count": 1,
+        "max_lane_count": 1,
+        "control_points": [
+          {
+            "x": 130.66188409617,
+            "y": -1.7329354173837,
+            "z": 13.344565050258
+          },
+          {
+            "x": 126.35093762719,
+            "y": 13.590944362756,
+            "z": 13.460708849538
+          },
+          {
+            "x": 113.70932194708,
+            "y": 14.418773939192,
+            "z": 13.726426705361
+          }
+        ],
+        "sections": [
+          {
+            "s_start_m": 0,
+            "s_end_m": 30.115221309403,
+            "xs": {
+              "left": [
+                {
+                  "id": "1",
+                  "type": "Curb",
+                  "width_m": 0.5
+                },
+                {
+                  "id": "2",
+                  "type": "HardShoulder",
+                  "width_m": 0.5
+                },
+                {
+                  "id": "3",
+                  "type": "SoftShoulder",
+                  "width_m": 0.75
+                }
+              ],
+              "right": [
+                {
+                  "id": "-1",
+                  "type": "Driving",
+                  "width_m": 3.75
+                },
+                {
+                  "id": "-2",
+                  "type": "Curb",
+                  "width_m": 0.5
+                },
+                {
+                  "id": "-3",
+                  "type": "HardShoulder",
+                  "width_m": 2.5
+                },
+                {
+                  "id": "-4",
+                  "type": "SoftShoulder",
+                  "width_m": 0.75
+                }
+              ]
+            }
+          }
+        ],
+        "width_polys": [],
+        "links": [],
+        "link_coverage": "editor_geometry",
+        "template_key": "RAMP_1L_9.25m",
+        "ramp_connections": []
+      },
+      "section": {
+        "road_id": "1",
+        "template_key": "RAMP_1L_9.25m",
+        "lanes": [
+          {
+            "id": 3,
+            "type": 3,
+            "width": 0.75,
+            "height": 0,
+            "GuardrailParam": {
+              "IsLaneGuardrail": true,
+              "Type": 2,
+              "Index": 21001,
+              "Dir": 1,
+              "OffsetT": 0,
+              "SideTag": 2,
+              "LRTag": 1
+            },
+            "LaneMarkParam": {
+              "MarkerType": 0,
+              "MarkerColor": 4,
+              "MarkerWidth": 0,
+              "MarkerOffset": 0,
+              "MarkerLength": 0,
+              "MarkerSpacing": 0,
+              "BoundarySideTag": 3,
+              "BoundaryLRTag": 1
+            },
+            "GreenBeltParam": {
+              "bIsGreenBelt": false,
+              "Key": "None",
+              "Spacing": 0,
+              "FrontClearance": 0,
+              "BackClearance": 0,
+              "LateralOffset": 0
+            }
+          },
+          {
+            "id": 2,
+            "type": 2,
+            "width": 0.5,
+            "height": 0,
+            "GuardrailParam": {
+              "IsLaneGuardrail": false,
+              "Type": 0,
+              "Index": 0,
+              "Dir": 0,
+              "OffsetT": 0,
+              "SideTag": 0,
+              "LRTag": 0
+            },
+            "LaneMarkParam": {
+              "MarkerType": 0,
+              "MarkerColor": 4,
+              "MarkerWidth": 0,
+              "MarkerOffset": 0,
+              "MarkerLength": 0,
+              "MarkerSpacing": 0,
+              "BoundarySideTag": 3,
+              "BoundaryLRTag": 1
+            },
+            "GreenBeltParam": {
+              "bIsGreenBelt": false,
+              "Key": "None",
+              "Spacing": 0,
+              "FrontClearance": 0,
+              "BackClearance": 0,
+              "LateralOffset": 0
+            }
+          },
+          {
+            "id": 1,
+            "type": 6,
+            "width": 0.5,
+            "height": 0,
+            "GuardrailParam": {
+              "IsLaneGuardrail": false,
+              "Type": 0,
+              "Index": 0,
+              "Dir": 0,
+              "OffsetT": 0,
+              "SideTag": 0,
+              "LRTag": 0
+            },
+            "LaneMarkParam": {
+              "MarkerType": 0,
+              "MarkerColor": 4,
+              "MarkerWidth": 0,
+              "MarkerOffset": 0,
+              "MarkerLength": 0,
+              "MarkerSpacing": 0,
+              "BoundarySideTag": 3,
+              "BoundaryLRTag": 1
+            },
+            "GreenBeltParam": {
+              "bIsGreenBelt": false,
+              "Key": "None",
+              "Spacing": 0,
+              "FrontClearance": 0,
+              "BackClearance": 0,
+              "LateralOffset": 0
+            }
+          },
+          {
+            "id": 0,
+            "type": 0,
+            "width": 0,
+            "height": 0,
+            "GuardrailParam": {
+              "IsLaneGuardrail": false,
+              "Type": 0,
+              "Index": 0,
+              "Dir": 0,
+              "OffsetT": 0,
+              "SideTag": 0,
+              "LRTag": 0
+            },
+            "LaneMarkParam": {
+              "MarkerType": 1,
+              "MarkerColor": 4,
+              "MarkerWidth": 0.2,
+              "MarkerOffset": 0,
+              "MarkerLength": 0,
+              "MarkerSpacing": 0,
+              "BoundarySideTag": 1,
+              "BoundaryLRTag": 0
+            },
+            "GreenBeltParam": {
+              "bIsGreenBelt": false,
+              "Key": "None",
+              "Spacing": 0,
+              "FrontClearance": 0,
+              "BackClearance": 0,
+              "LateralOffset": 0
+            }
+          },
+          {
+            "id": -1,
+            "type": 1,
+            "width": 3.75,
+            "height": 0,
+            "GuardrailParam": {
+              "IsLaneGuardrail": false,
+              "Type": 0,
+              "Index": 0,
+              "Dir": 0,
+              "OffsetT": 0,
+              "SideTag": 0,
+              "LRTag": 0
+            },
+            "LaneMarkParam": {
+              "MarkerType": 1,
+              "MarkerColor": 4,
+              "MarkerWidth": 0.2,
+              "MarkerOffset": 0,
+              "MarkerLength": 0,
+              "MarkerSpacing": 0,
+              "BoundarySideTag": 3,
+              "BoundaryLRTag": 2
+            },
+            "GreenBeltParam": {
+              "bIsGreenBelt": false,
+              "Key": "None",
+              "Spacing": 0,
+              "FrontClearance": 0,
+              "BackClearance": 0,
+              "LateralOffset": 0
+            }
+          },
+          {
+            "id": -2,
+            "type": 6,
+            "width": 0.5,
+            "height": 0,
+            "GuardrailParam": {
+              "IsLaneGuardrail": false,
+              "Type": 0,
+              "Index": 0,
+              "Dir": 0,
+              "OffsetT": 0,
+              "SideTag": 0,
+              "LRTag": 0
+            },
+            "LaneMarkParam": {
+              "MarkerType": 0,
+              "MarkerColor": 4,
+              "MarkerWidth": 0,
+              "MarkerOffset": 0,
+              "MarkerLength": 0,
+              "MarkerSpacing": 0,
+              "BoundarySideTag": 3,
+              "BoundaryLRTag": 2
+            },
+            "GreenBeltParam": {
+              "bIsGreenBelt": false,
+              "Key": "None",
+              "Spacing": 0,
+              "FrontClearance": 0,
+              "BackClearance": 0,
+              "LateralOffset": 0
+            }
+          },
+          {
+            "id": -3,
+            "type": 2,
+            "width": 2.5,
+            "height": 0,
+            "GuardrailParam": {
+              "IsLaneGuardrail": false,
+              "Type": 0,
+              "Index": 0,
+              "Dir": 0,
+              "OffsetT": 0,
+              "SideTag": 0,
+              "LRTag": 0
+            },
+            "LaneMarkParam": {
+              "MarkerType": 0,
+              "MarkerColor": 4,
+              "MarkerWidth": 0,
+              "MarkerOffset": 0,
+              "MarkerLength": 0,
+              "MarkerSpacing": 0,
+              "BoundarySideTag": 3,
+              "BoundaryLRTag": 2
+            },
+            "GreenBeltParam": {
+              "bIsGreenBelt": false,
+              "Key": "None",
+              "Spacing": 0,
+              "FrontClearance": 0,
+              "BackClearance": 0,
+              "LateralOffset": 0
+            }
+          },
+          {
+            "id": -4,
+            "type": 3,
+            "width": 0.75,
+            "height": 0,
+            "GuardrailParam": {
+              "IsLaneGuardrail": true,
+              "Type": 2,
+              "Index": 21002,
+              "Dir": -1,
+              "OffsetT": 0,
+              "SideTag": 2,
+              "LRTag": 2
+            },
+            "LaneMarkParam": {
+              "MarkerType": 0,
+              "MarkerColor": 4,
+              "MarkerWidth": 0,
+              "MarkerOffset": 0,
+              "MarkerLength": 0,
+              "MarkerSpacing": 0,
+              "BoundarySideTag": 3,
+              "BoundaryLRTag": 2
+            },
+            "GreenBeltParam": {
+              "bIsGreenBelt": false,
+              "Key": "None",
+              "Spacing": 0,
+              "FrontClearance": 0,
+              "BackClearance": 0,
+              "LateralOffset": 0
+            }
+          }
+        ]
+      }
+    }
+  },
+  "archives": []
+}

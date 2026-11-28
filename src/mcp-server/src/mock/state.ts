@@ -1,3 +1,4 @@
+import { MockTrial } from "./trial.js";
 import type { z } from "zod";
 import { randomUUID } from "node:crypto";
 import { RpcError, gameBuild } from "../rpc.js";
@@ -10,6 +11,7 @@ type Section = { s_start_m: number; s_end_m: number; xs: CrossSection };
 type Link = { from_lane: string; to_lane: string };
 type Road = {
   parent?: string;
+  connection?: {native_station_m: number; direction: "entry" | "exit" | "unknown"; m_RoadOut?: boolean; outIsSubHead?: boolean};
   template_key: string;
   road_id: string; road_class: string; design_speed_kmh: number; length_m: number;
   control_points: Point[]; sections: Section[]; links: Link[];
@@ -43,6 +45,7 @@ function mockActorLane(lane: Lane, fallbackId: number) {
 const driveCount = (xs: CrossSection) => [...xs.left, ...xs.right].filter(l => ["Driving", "Auxiliary", "Ramp"].includes(l.type)).length;
 const segment = (a: Point, b: Point) => Math.hypot(b.x - a.x, b.y - a.y);
 const writes = new Set(toolEntries.filter(([, tool]) => tool.write).map(([, tool]) => tool.method));
+const roadEdits = new Set(["road.create", "road.diverge", "road.merge", "road.delete", "edit.undo", "cross_section.apply"]);
 type Options = {
   digest: string;
   contract?: { features: string[]; levels: string[] };
@@ -51,6 +54,9 @@ type Options = {
   feedbackMethod?: string;
   rejectMethod?: string;
   notAppliedMethod?: string;
+  incompleteReload?: boolean;
+  rampObservation?: "entry" | "exit" | "missing" | "unknown";
+  partialRampUndo?: boolean;
 };
 
 export class MockGame {
@@ -62,11 +68,14 @@ export class MockGame {
     return toolEntries.filter(([name, tool]) => {
       if (["design.review","feedback.ack"].includes(tool.method)) return contract?.features.includes(name);
       if (tool.method === "traffic.verify") return contract?.features.includes(name);
+      if (tool.method === "road.evaluate" || tool.method === "vehicle_trial.get")
+        return !!contract?.features.includes(name) && (!checkLevel || this.levelSupported);
       if (!tool.write) return true;
       return this.allowWrite && contract?.features.includes(name) && contract.levels.length > 0 &&
         (!checkLevel || this.levelSupported);
     }).map(([name]) => name);
   }
+  private trial = new MockTrial();
   private camera: Camera = { location: { x: 0, y: 0, z: 0 }, yaw: 0, pitch: -45, arm_length_m: 100, fov: 75 };
   private roads = new Map<string, Road>();
   private history: { operation: string; roads: Map<string, Road> }[] = [];
@@ -74,7 +83,12 @@ export class MockGame {
   private nextSave = 1;
   private selectedKey = "";
   private slots: string[] = [];
-  private operations = new Map<string, { method: string; includeSlots: boolean; receipt: Request }>();
+  private editor = 1;
+  private lastReload?: { id: string; roads: Map<string, Road> };
+  private slotTokens = new Map<number, string>();
+  private operations = new Map<string, { method: string; includeSlots: boolean; receipt: Request;
+    checkpoint?: { roads: Map<string, Road>; slot: number; token: string; key: string; nextId: number;
+      versions: MockGame["versions"]; issues: MockGame["issues"]; reloadId?: string } }>();
 
   private versions: Record<string,string> = {};
   private issues = new Map<string,{item:z.infer<typeof feedbackItem>; owner?:string; reason?:string; scope:Record<string,string>}>();
@@ -102,8 +116,17 @@ export class MockGame {
     for(const id of ids){
       if(this.roads.has(id))this.versions[id]=op;else delete this.versions[id];
       for(const [key,issue] of this.issues){
-        if(issue.owner===id && (!this.roads.has(id)||!before.has(id)))this.issues.delete(key);
+        if(result.effect !== "partial" && issue.owner===id && (!this.roads.has(id)||!before.has(id)))this.issues.delete(key);
         else if(id in issue.scope){issue.scope[id]=op;delete issue.reason;}
+      }
+    }
+    if (result.effect === "partial") {
+      let index = 0;
+      for (const [key, issue] of [...this.issues]) {
+        if (!ids.some(id => id in issue.scope)) continue;
+        const feedback_id = op + "/carry/" + ++index;
+        this.issues.delete(key);
+        this.issues.set(feedback_id, { ...issue, item: { ...issue.item, feedback_id } });
       }
     }
     const feedback:z.infer<typeof feedbackItem>[]=[];
@@ -122,6 +145,25 @@ export class MockGame {
   }
 
   constructor(readonly allowWrite: boolean, readonly screenshot: string, private readonly options: Options) {}
+
+  private editedSinceReload(reloadId: string) {
+    let afterVerifiedReload = false;
+    for (const [id, op] of this.operations) {
+      const result = op.receipt.result as Request | undefined;
+      if (id === reloadId) {
+        afterVerifiedReload = op.method === "game.reload_checkpoint" && result?.reloaded === true;
+        if (!afterVerifiedReload) return false;
+      } else if (afterVerifiedReload && roadEdits.has(op.method)) {
+        const failure = op.receipt.error as { data?: Request } | undefined;
+        const body = result ?? failure?.data;
+        if (!body || body.dry_run || (!result && body.submitted === false)) continue;
+        if (!(result && body.effect === "applied") && body.effect !== "partial") continue;
+        if (!result && op.method === "edit.undo" && body.ramp_present === false) return true;
+        if (Array.isArray(body.affected_road_ids) && body.affected_road_ids.length > 0) return true;
+      }
+    }
+    return false;
+  }
 
   private get(id: unknown) {
     const road = this.roads.get(id as string);
@@ -163,11 +205,15 @@ export class MockGame {
     return road_id;
   }
 
-  private write(method: string, p: Request) {
+  private write(method: string, p: Request, operationId?: string) {
     if (!this.options.contract) throw new RpcError("E_VERSION_MISMATCH", "模拟构建未适配写入");
     if (!this.options.contract.features.includes(method.replace(".", "_")))
       throw new RpcError("E_GAME_STATE", "桥接未适配此构建的写入操作");
     if (!this.allowWrite) throw new RpcError("E_WRITE_DISABLED", "道路写入未开启");
+    if (method.startsWith("vehicle_trial.")) {
+      if (!this.levelSupported) throw new RpcError("E_GAME_STATE", "当前世界没有试验车辆");
+      return this.trial.dispatch(method, p.run_id);
+    }
     if (!this.levelSupported || this.options.editorBusy) throw new RpcError("E_GAME_STATE", "关卡或编辑器未就绪");
     if (p.road_id !== undefined) this.get(p.road_id);
     if (p.extend_road_id !== undefined) this.get(p.extend_road_id);
@@ -206,8 +252,8 @@ export class MockGame {
           if (road.parent || [...this.roads.values()].some(r => r.parent === road.road_id))
             throw new RpcError("E_GAME_STATE", "确认已取消，无法证明变更仅影响目标道路", { backup });
           const xs = this.section(template_key);
-          this.roads.set(road.road_id, { ...road, template_key, sections: road.sections.map(s => ({ ...s, xs })) });
-          this.history = [];
+            this.saveUndo("cross_section_apply");
+            this.roads.set(road.road_id, { ...road, template_key, sections: road.sections.map(s => ({ ...s, xs })) });
         }
         return { road_id: road.road_id, template_key, previous_key, backup, game_messages: [],
           road: this.dispatch("road.get", p), cross_section: this.dispatch("cross_section.get", p) };
@@ -220,12 +266,28 @@ export class MockGame {
           p.road_class as string, p.design_speed_kmh as number, this.section(p.cross_section), parent?.road_id);
         return { road_id, backup, game_messages: [] };
       }
-      case "road.diverge": {
+      case "road.diverge":
+      case "road.merge": {
         const main = this.get(p.road_id);
-        this.saveUndo("road_diverge");
-        const ramp_road_id = this.addRoad(p.ramp_control_points as Point[], main.road_class, p.ramp_design_speed_kmh as number, template);
-        this.get(ramp_road_id).parent = main.road_id;
-        return { backup, main_road_id: main.road_id, ramp_road_id, native_station_m: p.s_nose_m, game_messages: [] };
+        const requested = method === "road.merge" ? "entry" : "exit";
+        const actual = this.options.rampObservation ?? requested;
+        this.saveUndo(method.replace(".", "_"));
+        const ramp_road_id = this.addRoad(p.ramp_control_points as Point[], "Ramp", p.ramp_design_speed_kmh as number, template);
+        const common = { backup, requested_main_road_id: main.road_id, requested_direction: requested, ramp_road_id,
+          connection_coverage: "live_native_objects", game_messages: [] };
+        if (actual === "missing") return { ...common, effect: "partial", connection_status: "missing",
+          affected_road_ids: [ramp_road_id], observed_connections: [] };
+        const connection = { native_station_m: p.s_nose_m as number, direction: actual,
+          ...(actual !== "unknown" && { m_RoadOut: actual === "exit", outIsSubHead: actual === "exit" }) };
+        Object.assign(this.get(ramp_road_id), { parent: main.road_id, connection });
+        if (this.options.partialRampUndo) {
+          const control_points = main.control_points.map((point, i) => i === 0 ? { ...point, z: point.z + 1 } : point);
+          this.roads.set(main.road_id, { ...main, control_points });
+        }
+        return { ...common, main_road_id: main.road_id, native_station_m: connection.native_station_m,
+          effect: actual === requested ? "applied" : "partial", affected_road_ids: [ramp_road_id, main.road_id],
+          connection_status: actual === requested ? "verified" : actual === "unknown" ? "direction_unverified" : "opposite_direction",
+          observed_connections: [{ ...connection, main_road_id: main.road_id, ramp_road_id, side: p.side ?? "Right" }] };
       }
       case "road.delete":
         this.saveUndo("road_delete");
@@ -233,13 +295,48 @@ export class MockGame {
         return { ok: true, backup, game_messages: [] };
       case "edit.undo": {
         const previous = this.history.pop()!;
+        const removed = [...this.roads.values()].find(road => road.parent && !previous.roads.has(road.road_id));
+        const changedParent = removed?.parent && this.options.partialRampUndo ? this.get(removed.parent) : undefined;
         this.roads = previous.roads;
+        if (removed && changedParent) {
+          this.roads.set(changedParent.road_id, changedParent);
+          return { operation: previous.operation.replace("_", "."), effect: "partial", backup, game_messages: [],
+            ramp_road_id: removed.road_id, main_road_id: changedParent.road_id,
+            restoration: { ramp_removed: true, lanes: true, sections: true, geometry: false, connections: true } };
+        }
         return { operation: previous.operation, backup, game_messages: [] };
       }
       case "game.save": {
         const name = p.name as string ?? "Mock_Save_" + this.nextSave++;
         this.slots.push(name);
+        if (operationId && this.options.contract.features.includes("game_reload_checkpoint")) {
+          const token = randomUUID(), slot = this.slots.length;
+          this.slotTokens.set(slot, token);
+          this.operations.get(operationId)!.checkpoint = { roads: structuredClone(this.roads), slot, token,
+            nextId: this.nextId, key: this.selectedKey, versions: { ...this.versions }, issues: structuredClone(this.issues) };
+        }
         return { name, slot: this.slots.length, game_messages: [] };
+      }
+      case "game.reload_checkpoint": {
+        const save = this.operations.get(p.save_operation_id as string), cp = save?.checkpoint;
+        if (!cp || !save?.receipt.result || save.method !== "game.save") throw new RpcError("E_NOT_FOUND", "没有可核对的保存回执");
+        if (cp.reloadId && !this.editedSinceReload(cp.reloadId))
+          throw new RpcError("E_BAD_PARAMS", "请查询原重载回执", { reload_operation_id: cp.reloadId });
+        if (this.slotTokens.get(cp.slot) !== cp.token) throw new RpcError("E_GAME_STATE", "原保存槽已变化");
+        cp.reloadId = operationId;
+        const previous_editor = String(this.editor++);
+        this.roads = structuredClone(cp.roads);
+        this.versions = { ...cp.versions };
+        this.issues = structuredClone(cp.issues);
+        this.history = [];
+        this.nextId = cp.nextId;
+        this.selectedKey = cp.key;
+        this.lastReload = undefined;
+        if (this.options.incompleteReload) throw new RpcError("E_TIMEOUT", "未完成重载读回", { load_attempted: true });
+        this.lastReload = { id: operationId!, roads: cp.roads };
+        return { reloaded: true, save_operation_id: p.save_operation_id, level: "/Game/Maps/Levels/MapLevel05",
+          previous_world: "mock", world: "mock", previous_editor, editor: String(this.editor),
+          road_ids: [...this.roads.keys()], slot: cp.slot, name: this.slots[cp.slot - 1] };
       }
       default: throw new RpcError("E_BAD_PARAMS", "未知写入方法");
     }
@@ -267,7 +364,10 @@ export class MockGame {
         return { road_id, template_key, length_m, start_m: { x: first.x, y: first.y }, end_m: { x: last.x, y: last.y } };
       });
       const result = { level: "/Game/Maps/Levels/MapLevel05", world: "mock", selected_key: this.selectedKey,
-        edit_road_id: -1, roads, ...(op.includeSlots && { slots: this.slots.map((name, i) => ({ slot: i + 1, name })) }) };
+        edit_road_id: -1, roads, ...(op.method === "game.reload_checkpoint" && {
+          reload_status: this.lastReload && this.lastReload.id === p.operation_id &&
+            JSON.stringify([...this.lastReload.roads]) === JSON.stringify([...this.roads]) ? "verified" : "unknown",
+        }), ...(op.includeSlots && { slots: this.slots.map((name, i) => ({ slot: i + 1, name })) }) };
       return { operation_id: p.operation_id, method: op.method, receipt: op.receipt, current_readback: { result } };
     }
     if (writes.has(method)) {
@@ -275,18 +375,20 @@ export class MockGame {
       const operation_id = operationId ?? "op-" + randomUUID();
       if (this.operations.has(operation_id)) throw new RpcError("E_BAD_PARAMS", "写入序号已使用");
       const receipt: Request = {};
-      this.operations.set(operation_id, { method, receipt, includeSlots: method === "game.save" || p.backup === "slot" });
-      if (this.operations.size > 64) this.operations.delete(this.operations.keys().next().value!);
+      this.operations.set(operation_id, { method, receipt, includeSlots: method === "game.save" || method === "game.reload_checkpoint" || p.backup === "slot" });
       try {
-        const before=new Map(this.roads);
-        const result={ ...this.write(method, p), operation_id, effect: "applied" };
-        receipt.result = method==="game.save" ? result : this.recordFeedback(method,operation_id,result,before);
+        const before = new Map(this.roads);
+        const result = { effect: "applied", ...this.write(method, p, operation_id), operation_id };
+        receipt.result = method === "game.save" || method === "game.reload_checkpoint" || method.startsWith("vehicle_trial.")
+          ? result : this.recordFeedback(method,operation_id,result,before);
         return receipt.result;
       } catch (err) {
         if (!(err instanceof RpcError)) throw err;
-        const data = { ...err.data as Request, operation_id, ...(err.code === "E_GAME_STATE" && { effect: "unknown" }) };
+        const data = { ...err.data as Request, operation_id, ...(["E_GAME_STATE", "E_TIMEOUT"].includes(err.code) && { effect: "unknown" }) };
         receipt.error = { code: err.code, message: err.message, data };
         throw new RpcError(err.code, err.message, data);
+      } finally {
+        if (this.operations.size > 64) this.operations.delete(this.operations.keys().next().value!);
       }
     }
     const cam = this.camera;
@@ -323,9 +425,25 @@ export class MockGame {
         });
         return { roads: roads.slice(0, (p.limit as number | undefined) ?? 100).map(r => this.summary(r)) };
       }
+      case "vehicle_trial.get":
+      case "road.evaluate": {
+        if (!this.levelSupported || !this.options.contract?.features.includes(method.replace(".", "_")))
+          throw new RpcError("E_GAME_STATE", "当前构建或关卡未开放此评估接口");
+        if (method === "vehicle_trial.get") return this.trial.dispatch(method, p.run_id);
+        const road = this.get(p.road_id);
+        const dual = Number(road.road_id.replace("mock-", ""));
+        return { road_id: road.road_id, dual_id: dual, design_standard_logs: {
+          property: {ok: true, value: []}, getter: {ok: true, value: []}},
+          quality_items: {ok: true, value: [{ Name: "模拟长度", Description: "模拟道路长度", Unit: "m",
+            Value: road.length_m, Score: -1 }]}, quantity_report: {ok: false, error: "模拟器无工程量报告"},
+          coverage: {world: "mock-world", actor: road.road_id, phase: "evaluation", dual_ids: [dual],
+            quantity_attribution: "unknown", road_version_known: false, verdict: "not_evaluated"} };
+      }
       case "road.get": {
         const r = this.get(p.road_id);
-        return { ...this.summary(r), ...(r.template_key && { template_key: r.template_key }), sections: r.sections, control_points: r.control_points, links: r.links, width_polys: [] };
+        const ramp_connections = [...this.roads.values()].filter(child => child.parent === r.road_id && child.connection)
+          .map(child => ({ ramp_road_id: child.road_id, ...child.connection }));
+        return { ...this.summary(r), ...(r.template_key && { template_key: r.template_key }), sections: r.sections, control_points: r.control_points, links: r.links, width_polys: [], ramp_connections };
       }
       case "cross_section.templates": return { templates: mockTemplates };
       case "cross_section.get": {

@@ -1,0 +1,335 @@
+{
+  "status": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"game_build\":\"5.8.4-58902052\",\"level\":\"/Game/Maps/Levels/MapLevel04\",\"mode\":\"level\",\"capabilities\":[\"game_status\",\"operation_get\",\"camera_get\",\"camera_set\",\"camera_move\",\"camera_orbit\",\"camera_zoom\",\"camera_focus\",\"view_screenshot\",\"road_list\",\"road_get\",\"terrain_sample\",\"cross_section_templates\",\"cross_section_get\",\"design_review\",\"road_create\"],\"executable_sha256\":\"7ead11e2085c690d2c08554a4160d4857c1eb9d7cc866b7bc2a436a44b042f6d\",\"contract_hit\":true,\"contract_features\":[\"road_create\",\"design_review\"],\"contract_levels\":[\"MapLevel04\"],\"level_supported\":true,\"allow_write\":true,\"executable_verified\":true,\"coordinate_system\":\"UE_LEFT_HANDED_Z_UP_METERS\"}"
+      }
+    ],
+    "structuredContent": {
+      "game_build": "5.8.4-58902052",
+      "level": "/Game/Maps/Levels/MapLevel04",
+      "mode": "level",
+      "capabilities": [
+        "game_status",
+        "operation_get",
+        "camera_get",
+        "camera_set",
+        "camera_move",
+        "camera_orbit",
+        "camera_zoom",
+        "camera_focus",
+        "view_screenshot",
+        "road_list",
+        "road_get",
+        "terrain_sample",
+        "cross_section_templates",
+        "cross_section_get",
+        "design_review",
+        "road_create"
+      ],
+      "executable_sha256": "7ead11e2085c690d2c08554a4160d4857c1eb9d7cc866b7bc2a436a44b042f6d",
+      "contract_hit": true,
+      "contract_features": [
+        "design_review",
+        "road_create"
+      ],
+      "contract_levels": [
+        "MapLevel04"
+      ],
+      "level_supported": true,
+      "allow_write": true,
+      "executable_verified": true,
+      "coordinate_system": "UE_LEFT_HANDED_Z_UP_METERS"
+    }
+  },
+  "event": {
+    "data": {
+      "roads": [
+        {
+          "id": 0,
+          "bAllowModify": true,
+          "geometry": [
+            {
+              "BP": [
+                78329.58485804,
+                -31481.943678573
+              ],
+              "EP": [
+                90182.711687441,
+                -37873.083566009
+              ],
+              "ES": 13466.376078761,
+              "BS": 0
+            }
+          ],
+          "bAllowCreateRamp": true,
+          "sync_od": true
+        },
+        {
+          "id": 2,
+          "bAllowModify": true,
+          "geometry": [
+            {
+              "BP": [
+                -60541.62166042,
+                -13698.917865691
+              ],
+              "EP": [
+                -60567.051917999,
+                -802.57279863824
+              ],
+              "ES": 14080.266522497,
+              "BS": 0
+            },
+            {
+              "BP": [
+                -60567.051917999,
+                -802.57279863824
+              ],
+              "EP": [
+                -59827.376228488,
+                23.642556164978
+              ],
+              "ES": 15189.357060842,
+              "BS": 14080.266522497
+            },
+            {
+              "BP": [
+                -59827.376228488,
+                23.642556164978
+              ],
+              "EP": [
+                -60308.32059263,
+                5814.5283412093
+              ],
+              "ES": 21604.485234343,
+              "BS": 15189.357060842
+            },
+            {
+              "BP": [
+                -60308.320590774,
+                5814.5283394004
+              ],
+              "EP": [
+                -62161.007656319,
+                6974.1607019885
+              ],
+              "ES": 23790.165123805,
+              "BS": 21604.485234343
+            },
+            {
+              "BP": [
+                -62161.007656319,
+                6974.1607019885
+              ],
+              "EP": [
+                -64341.318830167,
+                14006.487731034
+              ],
+              "ES": 31606.503669884,
+              "BS": 23790.165123805
+            },
+            {
+              "BP": [
+                -64341.31882974,
+                14006.487731692
+              ],
+              "EP": [
+                -61881.290372402,
+                18114.351842991
+              ],
+              "ES": 36423.409664527,
+              "BS": 31606.503669884
+            },
+            {
+              "BP": [
+                -61881.290372402,
+                18114.351842991
+              ],
+              "EP": [
+                -58090.124111316,
+                22981.535731318
+              ],
+              "ES": 42592.88457103,
+              "BS": 36423.409664527
+            },
+            {
+              "BP": [
+                -58090.124110803,
+                22981.535730918
+              ],
+              "EP": [
+                -54687.384010931,
+                28101.35178782
+              ],
+              "ES": 48754.263152582,
+              "BS": 42592.88457103
+            },
+            {
+              "BP": [
+                -54687.384010931,
+                28101.35178782
+              ],
+              "EP": [
+                -53959.428456288,
+                37707.258659356
+              ],
+              "ES": 58599.591104709,
+              "BS": 48754.263152582
+            }
+          ],
+          "bAllowCreateRamp": true,
+          "sync_od": false
+        }
+      ],
+      "selected": 2,
+      "editor": "BP_RoadBuidling_C /Game/Maps/Levels/MapLevel04.MapLevel04:PersistentLevel.BP_RoadBuidling_C_UAID_08BFB839BFF5811303_1656148622",
+      "covering": {
+        "650dd124-414a17ad-0971fcb1-c0882b36": [],
+        "a0c17c97-405bd55d-2fdb969f-7500daef": [],
+        "45a04072-4eb5dd63-0c66f689-c241a3cd": [],
+        "fc97a72b-4f213680-e05325a3-95dd6215": []
+      },
+      "bEnforceForbidArea": true,
+      "passing": [],
+      "map": "MapLevel04",
+      "world": "World /Game/Maps/Levels/MapLevel04.MapLevel04",
+      "actors": {
+        "650dd124-414a17ad-0971fcb1-c0882b36": {
+          "bounds_extent_cm": [
+            35505,
+            42092,
+            0
+          ],
+          "origin_cm": [
+            -21007,
+            27326,
+            8590.966463089
+          ],
+          "name": "ForbidAreaActor /Game/Maps/Levels/MapLevel04.MapLevel04:PersistentLevel.ForbidAreaActor_UAID_08BFB839BFF5750A03_1550814988",
+          "bounds_center_cm": [
+            -21007,
+            27326,
+            8590.966463089
+          ]
+        },
+        "a0c17c97-405bd55d-2fdb969f-7500daef": {
+          "bounds_extent_cm": [
+            33847.5,
+            49349,
+            0
+          ],
+          "origin_cm": [
+            -26392.5,
+            -10692,
+            11279.702186584
+          ],
+          "name": "ForbidAreaActor /Game/Maps/Levels/MapLevel04.MapLevel04:PersistentLevel.ForbidAreaActor_UAID_08BFB839BFF5750A03_1550817990",
+          "bounds_center_cm": [
+            -26392.5,
+            -10692,
+            11279.702186584
+          ]
+        },
+        "45a04072-4eb5dd63-0c66f689-c241a3cd": {
+          "bounds_extent_cm": [
+            39554.5,
+            17957,
+            0
+          ],
+          "origin_cm": [
+            46158.5,
+            55675,
+            7731.4078807831
+          ],
+          "name": "ForbidAreaActor /Game/Maps/Levels/MapLevel04.MapLevel04:PersistentLevel.ForbidAreaActor_UAID_08BFB839BFF5750A03_1550812987",
+          "bounds_center_cm": [
+            46158.5,
+            55675,
+            7731.4078807831
+          ]
+        },
+        "fc97a72b-4f213680-e05325a3-95dd6215": {
+          "bounds_extent_cm": [
+            11774,
+            42481,
+            0
+          ],
+          "origin_cm": [
+            18378,
+            -3824,
+            14196.634292603
+          ],
+          "name": "ForbidAreaActor /Game/Maps/Levels/MapLevel04.MapLevel04:PersistentLevel.ForbidAreaActor_UAID_08BFB839BFF5750A03_1550816989",
+          "bounds_center_cm": [
+            18378,
+            -3824,
+            14196.634292603
+          ]
+        }
+      },
+      "history_cursor": 5
+    },
+    "utc": "2026-11-28T12:50:51Z",
+    "event": "wp6_survey",
+    "tick_ms": 48159156
+  },
+  "camera": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"location\":{\"x\":-210.07,\"y\":273.26,\"z\":73.412163085937},\"yaw\":0,\"pitch\":-84.956210890884,\"arm_length_m\":550,\"fov\":90}"
+      }
+    ],
+    "structuredContent": {
+      "location": {
+        "x": -210.07,
+        "y": 273.26,
+        "z": 73.412163085937
+      },
+      "yaw": 0,
+      "pitch": -84.956210890884,
+      "arm_length_m": 550,
+      "fov": 90
+    }
+  },
+  "roads": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"roads\":[{\"road_id\":\"0\",\"road_class\":\"Class3\",\"design_speed_kmh\":40,\"length_m\":134.66376078760734,\"min_lane_count\":2,\"max_lane_count\":2}]}"
+      }
+    ],
+    "structuredContent": {
+      "roads": [
+        {
+          "road_id": "0",
+          "road_class": "Class3",
+          "design_speed_kmh": 40,
+          "length_m": 134.66376078760734,
+          "min_lane_count": 2,
+          "max_lane_count": 2
+        }
+      ]
+    }
+  },
+  "area": {
+    "bounds_extent_cm": [
+      35505,
+      42092,
+      0
+    ],
+    "origin_cm": [
+      -21007,
+      27326,
+      8590.966463089
+    ],
+    "name": "ForbidAreaActor /Game/Maps/Levels/MapLevel04.MapLevel04:PersistentLevel.ForbidAreaActor_UAID_08BFB839BFF5750A03_1550814988",
+    "bounds_center_cm": [
+      -21007,
+      27326,
+      8590.966463089
+    ]
+  }
+}

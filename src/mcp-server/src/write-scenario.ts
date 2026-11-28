@@ -85,11 +85,18 @@ export function checkRoad(actual: Body, saved: Body) {
       index++;
     }
   }
-  const connections = z.array(z.object({ ramp_road_id: z.string(), native_station_m: z.number() }));
+  const connections = z.array(z.object({ ramp_road_id: z.string(), native_station_m: z.number().nullish(),
+    direction: z.string().optional() }));
   const sorted = (v: unknown) => connections.parse(v ?? []).sort((a,b) => a.ramp_road_id.localeCompare(b.ramp_road_id));
   const a = sorted(actual.ramp_connections), b = sorted(saved.ramp_connections);
   assert.deepEqual(a.map(c => c.ramp_road_id), b.map(c => c.ramp_road_id), "Ramp connections changed");
-  a.forEach((c,i) => assert(Math.abs(c.native_station_m - b[i].native_station_m) <= 0.05, "Ramp station changed"));
+  a.forEach((c,i) => {
+    if (b[i].direction !== undefined) assert.equal(c.direction, b[i].direction, "Ramp direction changed");
+    const before = b[i].native_station_m;
+    assert(before != null && c.native_station_m != null,
+      `Ramp ${c.ramp_road_id} topology matched; station unverified (before=${before ?? "unavailable"}, after=${c.native_station_m ?? "unavailable"})`);
+    assert(Math.abs(c.native_station_m - before) <= 0.05, "Ramp station changed");
+  });
 }
 
 export class Run {
@@ -224,7 +231,7 @@ export class Run {
   }
   async list() { return roadIds(await this.call("road_list", { limit: 1000 })); }
   detail(id: string) { return this.call("road_get", { road_id: id }); }
-  async create(x: 0 | 180, backup: "none" | "slot" = "none") {
+  async create(x: number, backup: "none" | "slot" = "none") {
     const endY = x === 0 ? 180 : 160;
     const before = await this.list();
     const created = await this.commit("road_create", { backup, road_class: "Expressway", design_speed_kmh: 120, cross_section: template,

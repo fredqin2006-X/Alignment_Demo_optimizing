@@ -12,6 +12,8 @@ local messages = assert(loadfile(scripts .. "game_messages.lua"))()(RegisterHook
 local is_foreground = bind("is_foreground")
 local traffic_runtime = bind("traffic_runtime")
 local road_edit = assert(loadfile(scripts .. "road_edit.lua"))()
+local evaluate = assert(loadfile(scripts .. "road_evaluation.lua"))()
+local trial, poll_trial = assert(loadfile(scripts .. "vehicle_trial.lua"))()(clock_ms, bind("trial_token"))
 local pending_edit
 local edit_api = {clock = clock_ms, cm = to_cm, metres = to_m, foreground = is_foreground,
     level_supported = bind("level_supported"), remove_element = messages.remove_element,
@@ -20,8 +22,8 @@ local pending_shot
 local pending_camera
 local shot_count = 0
 
-local function fail(code, message)
-    error({code = code, message = message}, 0)
+local function fail(code, message, data)
+    error({code = code, message = message, data = data}, 0)
 end
 
 local function valid(object)
@@ -196,6 +198,15 @@ local function screenshot(job, pawn)
     pending_shot = {generation = job.generation, path = path, deadline = clock_ms() + 3000}
 end
 
+local function assessment_world()
+    local engine = FindFirstOf("GameEngine")
+    local viewport = valid(engine) and engine.GameViewport
+    local world = valid(viewport) and viewport.World
+    local map = valid(world) and world:GetFullName():match("(/Game/[%w_/%-]+)%.")
+    if not map or not edit_api.level_supported(map) then fail("E_GAME_STATE", "当前世界不在评估关卡契约内") end
+    return world, engine
+end
+
 -- Copy only confirmed edit targets. A removed road has no post-write log to read.
 local function feedback_context(editor)
     return tostring(editor:GetWorld():GetAddress()) .. "/" .. tostring(editor:GetAddress())
@@ -217,7 +228,7 @@ local function read_design_logs(editor, id, row)
     if ok then row.logs = logs end
 end
 
-local function edit_observations(state, result)
+local function edit_observations(state, result, lost_context)
     local rows, seen = {}, {}
     local function add(id, removed)
         if id == nil or seen[tostring(id)] then return end
@@ -225,25 +236,37 @@ local function edit_observations(state, result)
         seen[id] = true
         local row = {road_id = id, removed = removed == true}
         rows[#rows + 1] = row
-        if removed then return end
+        if removed or lost_context then return end
         read_design_logs(state.builder, id, row)
     end
     if state.undo then
-        add(state.undo.id, not state.builder:HasRoad(state.undo.id))
+        local removed = result.restoration and result.restoration.ramp_removed
+        if removed == nil then removed = not state.builder:HasRoad(state.undo.id) end
+        add(state.undo.id, removed)
         add(state.undo.main)
     elseif state.method == "road.delete" then
         add(state.params.parent, true)
+    elseif result.affected_road_ids then
+        for _, id in ipairs(result.affected_road_ids) do add(id) end
     else
         add(result.main_road_id)
         add(result.ramp_road_id)
         if result.previous_key == nil or result.previous_key ~= result.template_key then add(result.road_id) end
     end
-    return {context = feedback_context(state.builder), roads = rows}
+    local context = state.feedback_context
+    return {context = context, checkpoint_origin = road_edit.checkpoint_origin(context), roads = rows}
 end
 
 local function dispatch(job)
     local method, p = job.method, job.params
     local pawn = current_pawn()
+    if method == "road.evaluate" or method:match("^vehicle_trial%.") then
+        local world, engine = assessment_world()
+        if method == "road.evaluate" then
+            return evaluate(engine, world, p.road_id, road_edit.editor_in_world)
+        end
+        return trial(method, p, world, pawn ~= nil)
+    end
     if method == "feedback.evaluate" then
         if not pawn then fail("E_GAME_STATE", "当前没有自由建造关卡") end
         local editor = road_edit.editor_in_world(pawn:GetWorld())
@@ -260,18 +283,33 @@ local function dispatch(job)
         if not pawn then fail("E_GAME_STATE", "当前没有自由建造关卡") end
         local context = feedback_context(road_edit.editor_in_world(pawn:GetWorld()))
         local late, truncated = messages.take_late()
-        return {context = context, late = late, truncated = truncated}
+        return {context = context, checkpoint_origin = road_edit.checkpoint_origin(context), late = late, truncated = truncated}
     end
     if method == "cross_section.templates" then return road_edit.read_templates() end
     if method == "cross_section.get" then return road_edit.read_section(pawn, p.road_id) end
-    if method == "road.create" or method == "road.diverge" or method == "road.delete" or
-        method == "edit.undo" or method == "game.save" or method == "cross_section.select" or method == "cross_section.apply" then
-        if not pawn then fail("E_GAME_STATE", "当前没有自由建造关卡") end
-        local deadline = clock_ms() + (method == "edit.undo" and 46000 or 20000)
-        if not p.dry_run then messages.begin(job.generation, method, p.road_id) end
-        local state = road_edit.begin(job, pawn, edit_api)
+    if method == "road.create" or method == "road.diverge" or method == "road.merge" or method == "road.delete" or
+        method == "edit.undo" or method == "game.save" or method == "game.reload_checkpoint" or method == "cross_section.select" or method == "cross_section.apply" then
+        if not pawn then fail("E_GAME_STATE", "当前没有自由建造关卡",
+            method == "game.reload_checkpoint" and {load_attempted = false} or nil) end
+        local long_job = method == "edit.undo" or method == "game.reload_checkpoint"
+        local deadline = clock_ms() + (long_job and 46000 or 20000)
+        -- Loading retires the old editor and its widgets. Road-edit feedback
+        -- sampling retains those objects for the lifetime of a write.
+        local capture_messages = not p.dry_run and method ~= "game.reload_checkpoint"
+        if capture_messages then messages.begin(job.generation, method, p.road_id) end
+        local ok, state = pcall(road_edit.begin, job, pawn, edit_api)
+        if not ok then
+            if method == "game.reload_checkpoint" and type(state) == "table" then
+                state.data = state.data or {}
+                state.data.load_attempted = false
+            end
+            error(state, 0)
+        end
         if state.dry_run then return state end
-        messages.track(state)
+        if capture_messages then
+            state.feedback_context = feedback_context(state.builder)
+            messages.track(state)
+        end
         pending_edit = {generation = job.generation, deadline = deadline, state = state}
         return nil
     end
@@ -282,21 +320,33 @@ local function dispatch(job)
     end
     if method == "operation.readback" then
         if not pawn then fail("E_GAME_STATE", "当前没有自由建造关卡") end
-        return road_edit.operation_readback(pawn, p.include_slots)
+        return road_edit.operation_readback(pawn, p.include_slots, p.reload_id)
     end
     if method == "road.capture" then
         if not pawn then fail("E_GAME_STATE", "当前没有建造关卡") end
         local map = pawn:GetFullName():match("/Game/[%w_/%-]+")
         local roads, bytes = {}, 0
         local world = pawn:GetWorld()
-        local connections = road_edit.connections(map, false, world)
-        for _, actor in ipairs(road_edit.road_actors(map, world)) do
+        local actors = road_edit.road_actors(map, world)
+        local builder, connections, core_error
+        if #actors > 0 then
+            local ok, value = pcall(function()
+                builder = road_edit.editor_in_world(world)
+                return road_edit.connections(map, false, world, builder)
+            end)
+            if ok then connections = value else
+                core_error = type(value) == "table" and value.message or tostring(value)
+                connections = road_edit.connections(map, false, world)
+            end
+        end
+        for _, actor in ipairs(actors) do
             local id = tostring(actor.m_RightRoadID)
             local class = road_edit.class_name(actor.m_eRoadCustomType)
             local wanted = not p.road_ids
             for _, requested in ipairs(p.road_ids or {}) do if requested == id then wanted = true end end
             if class and wanted and (not p.road_id or p.road_id == id) then
-                local record = capture_road(actor, class, connections[id])
+                local record = capture_road(actor, class, connections[id], builder)
+                record.ramp_core_error = core_error
                 bytes = bytes + #record.right_xodr + #record.left_xodr
                 if bytes > 1500000 then fail("E_GAME_STATE", "路网快照过大，请按道路编号读取") end
                 roads[#roads + 1] = record
@@ -356,7 +406,13 @@ end
 
 local function respond(generation, ok, value)
     local drained, reason = pcall(messages.drain)
-    if not drained then ok, value = false, reason end
+    if not drained then
+        if ok and type(value) == "table" and (value.connection_coverage or value.restoration) then
+            value.effect, value.readback_error = "partial", {message = tostring(reason)}
+        else
+            ok, value = false, reason
+        end
+    end
     local reply = messages.finish(generation, ok, value)
     local encoded, response = pcall(json.encode, reply)
     if not encoded then response = json.encode({error = {code = "E_INTERNAL", message = "原生结果无法编码"}}) end
@@ -378,6 +434,12 @@ LoopInGameThreadWithDelay(40, function()
         pending_edit = nil
         local cleaned, detail = pcall(road_edit.complete, edit.state, ok, result)
         if not cleaned then ok, result = false, detail end
+        if not ok and edit.state.ramp_receipt then
+            local partial = edit.state.ramp_receipt
+            partial.effect = "partial"
+            partial.readback_error = type(result) == "table" and result or {message = tostring(result)}
+            ok, result = true, partial
+        end
         ok, result = road_edit.finish_observations(edit.state, ok, result, edit_observations)
         respond(edit.generation, ok, result)
         return false
@@ -419,6 +481,7 @@ LoopInGameThreadWithDelay(40, function()
         finish(event.generation, json.encode({result = camera}))
         return false
     end
+    poll_trial(function() return assessment_world(), current_pawn() ~= nil end)
     local request = take()
     if not request then return false end
     local work_ok, job = pcall(json.decode, request)

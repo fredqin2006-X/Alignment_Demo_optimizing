@@ -1,0 +1,42 @@
+{
+  "mode": "roads",
+  "pid": 22972,
+  "profile": "test-user-36172dd0-a3ce-4a53-99ff-c6061cbd66cd",
+  "seen": [
+    "game_status",
+    "terrain_sample",
+    "road_list",
+    "camera_set",
+    "cross_section_templates",
+    "camera_get",
+    "traffic_verify",
+    "view_screenshot",
+    "camera_move",
+    "camera_zoom",
+    "camera_orbit",
+    "camera_focus",
+    "road_create",
+    "road_get",
+    "cross_section_get",
+    "cross_section_select",
+    "cross_section_apply",
+    "edit_undo",
+    "road_delete",
+    "game_save",
+    "operation_get",
+    "road_diverge",
+    "road_evaluate",
+    "feedback_ack",
+    "design_review"
+  ],
+  "errors": [
+    "Error: game_reload_checkpoint: {\"code\":\"E_NOT_CONNECTED\",\"message\":\"连接中断，请查询操作回执\",\"data\":{\"operation_id\":\"op-BE6B35B1-ED80-4202-9CA7-111960C86410-85\",\"effect\":\"unknown\"}}"
+  ],
+  "archives": [
+    {
+      "path": "Saved/DSRecord/Archive/Level_5/Manual_1.dsarchive",
+      "bytes": 1500969,
+      "sha256": "D347720E37F44B2B46C5AE53CB83325AB0A3FC37536FD0DDDAD2F0652ED68298"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "transcribed_from_frame": "前方长度不足：110.096 - 98.563",
+  "frame": {
+    "name": "frame-639314645075044651.jpg",
+    "utc": "2026-11-28T12:08:27.504Z",
+    "sha256": "3DE8F19A9B1B2E35DBF80BDECDD9604872FEE28C1671761CF479FA304FC109E4"
+  },
+  "native_tip": {
+    "event": "/Game/Blueprints/UI/Popups/Tips/UI_Tips.UI_Tips_C:ShowTip",
+    "tick_ms": 45614406,
+    "data": {
+      "phase": "bp_post",
+      "Time": 2.5,
+      "object": "UI_Tips_C /Engine/Transient.GameEngine_2147482588:BP_GameInstance_C_2147482525.UI_Tips_C_2147482404",
+      "Message": "前方长度不足：110.096 - 98.563"
+    },
+    "utc": "2026-11-28T12:08:26Z"
+  },
+  "submissions": [
+    {
+      "event": "/Script/DSGame.RoadBuildingActor:SubmitDualRoads",
+      "tick_ms": 45614390,
+      "data": {
+        "object": "0x7ff1cf88c000"
+      },
+      "utc": "2026-11-28T12:08:26Z"
+    }
+  ],
+  "raw_native_sha256": "5aa5cf64c95fd1a459d1ed23c03c60e0a8c9244a1689e7f356f080911c04a8f6",
+  "files": {
+    "survey.json": "f3c7058de9cdd42df6c7bf0c592d018e5693b407e9af9ab16f8e66786d090e6e",
+    "survey-after.json": "c78eca9fc5ed712d6cedb1646bfe94164de892a57a4ab26ca8e2e5da63e3625c",
+    "before.json": "6e2237af90a03460db87f3ac127a05de2f6e256e8a6b5ea8682bf26136c475c8",
+    "after.json": "599382dc24d19c9a8989160af8c08e7dd388292ee6483ee1447b04d6931c40df",
+    "delayed.json": "930f94582aaf8f13e40cdf33974e751d88d10338c9d2a0555ca28f29adda81dc",
+    "operation.json": "20da9340373441d80d6bc2a666c4904b6121253fab32a13440a00689aaa2ff8b",
+    "response.json": "b4e4b0e2dbf7633a3eba1078adb347b5fe7c775e228230a0705d8991c461a32f",
+    "native.jsonl.gz": "4b61b4ed14b5b1f34ee9636d3910f00e0ad467f3b2640e4038f51ad3e8c98201",
+    "receipts.jsonl": "5abd2d6ddeccb9035429167324c66dec230aa1d4a53f7564cf15b566fda5d7d8",
+    "archive-manifest.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "frames.json": "a2d0baf1c75bc16100b9d526235fea6938d3b001aeb5405ad90c813d1495ecc2",
+    "candidate.json": "e7c3e51f67587c6a8f4f7f416f4bc94150ce1b60d22d534fca55e5523b729c6f"
+  }
+}

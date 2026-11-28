@@ -1,0 +1,15 @@
+✔ finish and recover historical passed (1.9366ms)
+✔ finish and recover historical failed (0.3538ms)
+✔ abort once and validate after building return (0.548ms)
+✔ natural completion before abort does not claim an operator abort (1.9904ms)
+✔ latched timeout cleans up scoped active run and reports error (0.3241ms)
+✔ post-return native RunId mismatch fails (0.6899ms)
+✔ a new vehicle reusing native RunId after return is independent of history (0.3521ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 119.4679

@@ -1,0 +1,112 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "游戏反馈（已生效，待处理）：\n道路 0、1　匝道长度不足\n{\"operation_id\":\"op-B8F0B768-1270-42DE-A74B-A84F63ED9646-11\",\"effect\":\"applied\",\"game_messages\":[{\"source\":\"show_tip\",\"message\":\"匝道长度不足\",\"duration\":2.5,\"phase\":\"submit\",\"time\":45495859}],\"affected_road_ids\":[\"1\",\"0\"],\"feedback\":[{\"feedback_id\":\"op-B8F0B768-1270-42DE-A74B-A84F63ED9646-11/1\",\"operation_id\":\"op-B8F0B768-1270-42DE-A74B-A84F63ED9646-11\",\"source\":\"show_tip\",\"phase\":\"submit\",\"message\":\"匝道长度不足\",\"native_severity\":null,\"native_type\":null,\"road_id\":null,\"attribution\":\"operation\",\"road_versions\":{\"0\":\"op-B8F0B768-1270-42DE-A74B-A84F63ED9646-11\",\"1\":\"op-B8F0B768-1270-42DE-A74B-A84F63ED9646-11\"},\"station_start_m\":null,\"station_end_m\":null,\"value\":null,\"raw\":{\"duration\":2.5,\"message\":\"匝道长度不足\",\"phase\":\"submit\",\"source\":\"show_tip\",\"time\":45495859},\"actionable\":true}],\"review_state\":\"pending\",\"evaluation\":{\"design_standard_logs\":{\"0\":[],\"1\":[]},\"coverage\":[{\"road_id\":\"1\",\"road_version\":\"op-B8F0B768-1270-42DE-A74B-A84F63ED9646-11\",\"phase\":\"evaluation\",\"evaluator\":\"FCloRoad.Logs_DesignStandard\",\"status\":\"read\"},{\"road_id\":\"0\",\"road_version\":\"op-B8F0B768-1270-42DE-A74B-A84F63ED9646-11\",\"phase\":\"evaluation\",\"evaluator\":\"FCloRoad.Logs_DesignStandard\",\"status\":\"read\"}]},\"backup\":null,\"requested_main_road_id\":\"0\",\"requested_direction\":\"exit\",\"ramp_road_id\":\"1\",\"connection_coverage\":\"live_native_objects\",\"observed_connections\":[{\"ramp_road_id\":\"1\",\"native_station_m\":159.32893124292,\"direction\":\"exit\",\"m_RoadOut\":true,\"outIsSubHead\":true,\"source\":\"BaseRampObject\",\"station_source\":\"outMainRoadS\",\"native_main_id\":0,\"native_ramp_id\":1,\"core_direction\":\"exit\",\"core_evidence\":[{\"owner_road_id\":0,\"field\":\"Ramps\",\"bAsOut\":true},{\"owner_road_id\":1,\"field\":\"RampOut\",\"bAsOut\":true}],\"main_road_id\":\"0\",\"side\":\"Right\"}],\"connection_status\":\"verified\",\"main_road_id\":\"0\",\"native_station_m\":159.32893124292}"
+    }
+  ],
+  "structuredContent": {
+    "operation_id": "op-B8F0B768-1270-42DE-A74B-A84F63ED9646-11",
+    "effect": "applied",
+    "game_messages": [
+      {
+        "source": "show_tip",
+        "message": "匝道长度不足",
+        "duration": 2.5,
+        "phase": "submit",
+        "time": 45495859
+      }
+    ],
+    "affected_road_ids": [
+      "1",
+      "0"
+    ],
+    "feedback": [
+      {
+        "feedback_id": "op-B8F0B768-1270-42DE-A74B-A84F63ED9646-11/1",
+        "operation_id": "op-B8F0B768-1270-42DE-A74B-A84F63ED9646-11",
+        "source": "show_tip",
+        "phase": "submit",
+        "message": "匝道长度不足",
+        "native_severity": null,
+        "native_type": null,
+        "road_id": null,
+        "attribution": "operation",
+        "road_versions": {
+          "0": "op-B8F0B768-1270-42DE-A74B-A84F63ED9646-11",
+          "1": "op-B8F0B768-1270-42DE-A74B-A84F63ED9646-11"
+        },
+        "station_start_m": null,
+        "station_end_m": null,
+        "value": null,
+        "raw": {
+          "duration": 2.5,
+          "message": "匝道长度不足",
+          "phase": "submit",
+          "source": "show_tip",
+          "time": 45495859
+        },
+        "actionable": true
+      }
+    ],
+    "review_state": "pending",
+    "evaluation": {
+      "design_standard_logs": {
+        "0": [],
+        "1": []
+      },
+      "coverage": [
+        {
+          "road_id": "1",
+          "road_version": "op-B8F0B768-1270-42DE-A74B-A84F63ED9646-11",
+          "phase": "evaluation",
+          "evaluator": "FCloRoad.Logs_DesignStandard",
+          "status": "read"
+        },
+        {
+          "road_id": "0",
+          "road_version": "op-B8F0B768-1270-42DE-A74B-A84F63ED9646-11",
+          "phase": "evaluation",
+          "evaluator": "FCloRoad.Logs_DesignStandard",
+          "status": "read"
+        }
+      ]
+    },
+    "backup": null,
+    "requested_main_road_id": "0",
+    "requested_direction": "exit",
+    "ramp_road_id": "1",
+    "connection_coverage": "live_native_objects",
+    "observed_connections": [
+      {
+        "ramp_road_id": "1",
+        "native_station_m": 159.32893124292,
+        "direction": "exit",
+        "m_RoadOut": true,
+        "outIsSubHead": true,
+        "source": "BaseRampObject",
+        "station_source": "outMainRoadS",
+        "native_main_id": 0,
+        "native_ramp_id": 1,
+        "core_direction": "exit",
+        "core_evidence": [
+          {
+            "owner_road_id": 0,
+            "field": "Ramps",
+            "bAsOut": true
+          },
+          {
+            "owner_road_id": 1,
+            "field": "RampOut",
+            "bAsOut": true
+          }
+        ],
+        "main_road_id": "0",
+        "side": "Right"
+      }
+    ],
+    "connection_status": "verified",
+    "main_road_id": "0",
+    "native_station_m": 159.32893124292
+  }
+}

@@ -1,11 +1,11 @@
 # ALIGNMENT Demo 游戏 MCP 接入
 
-在 Windows 上，用支持 stdio 的 MCP 客户端读取 ALIGNMENT Demo 的道路、原生横断面、镜头和交通状态，也可以调用游戏的道路编辑和保存操作。游戏负责判定操作结果，桥接把捕获到的游戏拒绝提示原文返回给客户端。
+在 Windows 上，用支持 stdio 的 MCP 客户端读取 ALIGNMENT Demo 的道路、原生横断面、镜头和交通状态，也可以调用游戏的道路编辑和保存操作。游戏拒绝时，客户端收到游戏原文。道路已写入但带有游戏提示时，回执保留原文，交付前用 `design_review` 查看哪些道路版本仍有待处理项。
 
 ## 从源码运行
 
 1. 在 Windows x64 安装 PowerShell 7、Node.js 20.19 或更高版本（含 npm）和 Python 3，确保 Windows 自带的 `curl.exe`、`tar.exe` 可用。
-2. 在仓库根目录运行离线构建。首次运行需要网络下载依赖。脚本校验原生依赖的 SHA-256，构建 Win64 桥接与 TypeScript 服务，并运行桥接、roadkit 和 MCP 测试。
+2. 在仓库根目录运行构建。首次运行需要网络下载依赖。脚本校验原生依赖的 SHA-256，构建 Win64 桥接与 TypeScript 服务，并运行桥接、roadkit 和 MCP 测试。
 
 ```powershell
 Set-Location E:/Codex-bulid/Alignment_Demo_optimizing
@@ -29,9 +29,11 @@ $manifest = './tools/baseline/game-manifest.txt'
 
 ## 能力与验收
 
-本次 Steam 构建的逐工具实测、存档重载、拒绝提示和安装完整性记录见[第二阶段开发与验收报告](docs/DEVELOPMENT-REPORT-phase2.md)。
+第三阶段已核验按需备份、超时后查询、原生反馈、逐路评估及入口合流。MapLevel05 上，22 次连续默认编辑未占用手动槽，两份新档均能重载续写。分流和合流均实测取得游戏原文并核对修正前后的路网。[第三阶段开发与验收报告](docs/DEVELOPMENT-REPORT-phase3.md)
 
 `game_status.capabilities` 给出此刻可用的工具。桥接根据游戏 EXE 的实际 SHA-256、已适配能力、安装时的写入开关和当前关卡决定能否写入。选择活动横断面模板会影响随后新建的道路。对独立的已建整路换模板使用 `cross_section_apply`。读取已建道路的车道、护栏、标线和绿化带参数使用 `cross_section_get`。[使用手册与实测回执](docs/USER-GUIDE.md) · [构建契约](src/bridge/build-contracts.json)
 
-- 开发者构建、离线调试和协议导出见[桥接开发说明](src/bridge/README.md)。独占游戏、从新存档复验的场景见[开发者实机场景](tests/scenarios/WP7/run.md)。
+- 编辑默认使用 `backup: "none"`。可用 `game_save` 建检查点，或在一次编辑上指定 `backup: "slot"`。写入超时后按原 `operation_id` 调用 `operation_get`，先核对原回执和当前路网。[操作步骤](docs/USER-GUIDE.md) · [超时后读回](evidence/mcp3/WP2/live/REPORT.md)
+- 有待处理反馈时，已生效的写入返回 `review_state: "pending"`，`design_review` 返回 `E_DESIGN_REVIEW_PENDING` 和 `verdict: "issues"`。调用方显式接受时用 `feedback_ack` 登记理由。缺少当前道路版本的正向原生证据时，审查结果为 `not_evaluated` 或仍有 `issues`。[反馈协议](docs/PROTOCOL.md) · [实际审查与确认](evidence/mcp3/WP3/integrated-snapshot.json)
+- 开发者构建、离线调试和协议导出见[桥接开发说明](src/bridge/README.md)。第二阶段的工具实测与独占复验步骤见[第二阶段报告](docs/DEVELOPMENT-REPORT-phase2.md)和[第二阶段开发者实机场景](tests/scenarios/WP7/run.md)。
 - 工具参数、结果、错误和单位见[接口协议](docs/PROTOCOL.md)及[机器可读 schema](docs/protocol-schemas.json)。工作包和验收进度见[项目开发计划](docs/MCP-PLAN.md)。

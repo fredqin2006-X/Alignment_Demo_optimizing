@@ -62,6 +62,7 @@
   "affected_road_ids": ["0", "1"],       // 读回确认的新建或修改道路，含被连接的主线
   "feedback": [                          // 本次写入期间及写后评估中，游戏给出的全部反馈
     {
+      "feedback_id": "…",                 // 台账中可由 feedback_ack 引用的稳定 ID
       "source": "show_tip | message_box | tools_warning | tools_error | geo_metric | design_standard_log | fail_info",
       "phase": "preview | submit | post_apply | evaluation | null",
       "message": "匝道长度不足",           // 游戏原文，逐字保留
@@ -88,6 +89,7 @@ G2 依据 WP1 的两次原生观测以及 WP2 的两份重载验收档定稿。�
 | 工具 | 输入 | 回执与覆盖范围 | 工作包 |
 |---|---|---|---|
 | `operation_get` | `operation_id` | 保留 WP2 实现的 `method`、原始 `receipt` 与 `current_readback`。原回执和当前读回各自保留结果或错误。 | WP2 |
+| `game_reload_checkpoint` | 本次游戏会话内成功执行 `game_save` 的 `save_operation_id` | 供 WP7 agent 在公开 MCP 内完成重载。由保存回执定位本关的槽并核对存档身份，调用原生 `LoadGameArchive`。回执关联原保存操作、槽及当前重新载入的道路状态。读回不足时返回效果未知并允许按操作 ID 重查。 | WP7 |
 | `design_review` | 可选 `road_ids: string[]`，缺省覆盖本会话改动的道路及其连接道路 | `verdict, issues, accepted_by_caller, coverage`。每项列出反馈 ID、操作 ID、可归属的道路和版本、阶段、游戏原文、原生等级与可用里程。仍有待处理反馈时返回 `E_DESIGN_REVIEW_PENDING` 和 `isError:true`，错误数据保留整份审查。 | WP3 |
 | `feedback_ack` | `feedback_id, reason`（非空） | 返回原反馈 ID 及确认理由，按原道路版本列入 `accepted_by_caller`，保留游戏原判。 | WP3 |
 | `road_evaluate` | `road_id` | 返回 `road_id, dual_id, design_standard_logs, quality_items, quantity_report, coverage`。各来源标明是否成功读到。质量项保留 Name、Description、Unit、Value、Score。工程量记录实际传入的 DualID，多路共用数据的归属未知。 | WP4 |
@@ -313,12 +315,12 @@ G2 已按下列完成标准的取消恢复条件关闭原生预览，第 3、4 �
 | WP1 | 已交付两轮实机侦察。逐路质量、车辆试验、合流方向及重载入口已取证。非空设计日志、界面原生等级及无残留预览未达成 | `mcp3/wp1` · `03cd440`、`1959d29` | [逐项结论与原始证据](../probe/PHASE3-RECON.md) |
 | G2 | 已定稿，原生评估、车辆试验及有方向读回的合流进入实现，严格预览关闭 | `mcp3/g2` · `7c901a3` | [原生证据](../probe/PHASE3-RECON.md)，工具契约见 §3.2–3.3 |
 | WP2 | 三项验收场景均达成。22 次连续默认写入零备份，两份新档重载续写正确，建路超时后重查只新增一条路。额外的短匝道样本重载后连接读回为空，原因待查 | `mcp3/wp2` · `c9f4d3d`、`1b175bd` | [实机报告](../evidence/mcp3/WP2/live/REPORT.md) |
-| WP3 | 正在实现原文反馈、台账和交付审查 | `mcp3/wp3` | — |
-| WP4 | 正在实现逐路评估与车辆试验，待 WP3 集成后实测 | `mcp3/wp4` | — |
-| WP5 | 正在实现按原生连接方向核对合流和分流 | `mcp3/wp5` | — |
-| WP6 | 正在准备拒绝及告警的取证场景 | `mcp3/wp6` | — |
-| WP7 | 正在准备公开 MCP 客户端与同会话检查点重载，端到端验收待 WP2–WP6 | `mcp3/wp7` | — |
-| WP8 | 未开始 | — | — |
+| WP3 | 已验收合入。四次短匝道写入为 `applied / pending`，重连审查保留原文并返回 `issues`。原生拒绝逐字返回，调用方确认按版本留痕。部分撤销后经检查点恢复，审查为 `not_evaluated`。同一编辑器完整撤销尚未达成 | `mcp3/wp3` · `f62601f`、`f2be2c9`，合入 `11b9034` | [同轮回执](../evidence/mcp3/WP3/integrated-snapshot.json) · [实机及离线验收](../evidence/mcp3/WP3/REPORT.md) |
+| WP4 | 逐路数值与游戏界面对照完成，车辆故障、主动中止及旧运行查询已复核。原生 `Passed`、实机超时和严格预览未达成 | `mcp3/wp4` · `3a74027` | [同档实机记录](../evidence/mcp3/WP4/REPORT.md) |
+| WP5 | 出口和入口修正、保存与重载均已达成。完整匝道撤销与整路模板撤销未达成 | `mcp3/wp5` · `102a644`，集成验收 `35e9ff7` | [验收记录](../evidence/mcp3/WP5/REPORT.md) |
+| WP6 | 三类已生效告警的回执与截图已逐字核对。备用图查到四个原生禁区，教学期间的建路预检仍被拦截。建路和分流的原生拒绝均未达成 | `mcp3/wp6` · `3b8cd92`，集成验收 `35e9ff7` | [同档告警、地图普查及预检](../evidence/mcp3/WP6/REPORT.md) |
+| WP7 | 30 个工具完成同轮回归。独立 agent 修正告警并保存、重载、续写，最终只剩三条交付道路，审查 `issues: []`。首笔超时按原 ID 恢复，无重复写入 | `mcp3/wp7` · `6e56ac3`、`ea4b9bc` | [同轮回归与独立验收](../evidence/mcp3/WP7/REPORT.md) |
+| WP8 | 文档和 schema 已核验，发布构建安装、MCP 握手和卸载均已复验，最终游戏目录与基线一致 | `mcp3/wp8` · `82d4d1f` | [第三阶段开发与验收报告](DEVELOPMENT-REPORT-phase3.md) · [发布及卸载证据](../evidence/mcp3/WP8/REPORT.md) |
 
 ## 8. 参考资料
 

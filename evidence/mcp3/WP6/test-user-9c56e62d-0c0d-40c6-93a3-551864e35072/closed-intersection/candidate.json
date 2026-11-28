@@ -1,0 +1,5 @@
+{
+  "id": "closed-intersection",
+  "message": "封闭式道路禁止设置平面交叉路口",
+  "status": "receipt_and_immediate_readback_checked; visual_and_native_review_pending"
+}

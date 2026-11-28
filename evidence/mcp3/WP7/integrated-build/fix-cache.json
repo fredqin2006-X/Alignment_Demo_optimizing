@@ -1,0 +1,82 @@
+[
+  {
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\-1.-1.Elevations",
+    "sha256": "AD06378E4014ADF86FF9A2AA8BCFB3C5FF90F8920B1C609D0BDC7796FF5FB6A4",
+    "archive": "build\\phase3-candidate\\fix-cache\\-1.-1.Elevations"
+  },
+  {
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\-1.-2.Elevations",
+    "sha256": "26A8C0C2CFEFFBBBDB9E29F6B9816F8A07B89625CD94BB27B09752B45A7E878A",
+    "archive": "build\\phase3-candidate\\fix-cache\\-1.-2.Elevations"
+  },
+  {
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\-1.0.Elevations",
+    "sha256": "A3FADFC0E5AE368768F1DCC527548236F978A0ADCE8C13290D1B08CC33E17B82",
+    "archive": "build\\phase3-candidate\\fix-cache\\-1.0.Elevations"
+  },
+  {
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\-1.1.Elevations",
+    "sha256": "6E1C7521169FD2D71410041F6DF00883A293320443AC73E2FF59386C18E3A654",
+    "archive": "build\\phase3-candidate\\fix-cache\\-1.1.Elevations"
+  },
+  {
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\-2.-1.Elevations",
+    "sha256": "E144695836264BBEF0FF15328DFAC45C7DC940441EDF3688EC9E089865B3E62F",
+    "archive": "build\\phase3-candidate\\fix-cache\\-2.-1.Elevations"
+  },
+  {
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\-2.-2.Elevations",
+    "sha256": "46B0CF046A3B34DBC18D9116039A1F747D697D228C49534C72D722AC6A118053",
+    "archive": "build\\phase3-candidate\\fix-cache\\-2.-2.Elevations"
+  },
+  {
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\-2.0.Elevations",
+    "sha256": "93EC14231B22177146EACACA4A0D7345E10A43FB9E4B73FBBB26658D854ED30A",
+    "archive": "build\\phase3-candidate\\fix-cache\\-2.0.Elevations"
+  },
+  {
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\-2.1.Elevations",
+    "sha256": "A271C8F76A76116DF0786C89DFAA316DCBE5FF33DEE0F501C5587DA0E4470086",
+    "archive": "build\\phase3-candidate\\fix-cache\\-2.1.Elevations"
+  },
+  {
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\0.-1.Elevations",
+    "sha256": "401CAE51626EA61369C299C975E1BF8EDF01D03F457FE6685E03CC4452DB9C2D",
+    "archive": "build\\phase3-candidate\\fix-cache\\0.-1.Elevations"
+  },
+  {
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\0.-2.Elevations",
+    "sha256": "F0D08420202BDB6CFDF53EFCC671F5389695C3DE581147A22CA3730184B1CEF0",
+    "archive": "build\\phase3-candidate\\fix-cache\\0.-2.Elevations"
+  },
+  {
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\0.0.Elevations",
+    "sha256": "79EA4E89386BDA64F5F44E5D30FFE19E076BD0AD843F870A96D8C06AE1D3051C",
+    "archive": "build\\phase3-candidate\\fix-cache\\0.0.Elevations"
+  },
+  {
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\0.1.Elevations",
+    "sha256": "C7D5811007677507EA6FE7456101D57B494E4889DB203E6CB707FF8C012AF12F",
+    "archive": "build\\phase3-candidate\\fix-cache\\0.1.Elevations"
+  },
+  {
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\1.-1.Elevations",
+    "sha256": "4DD728385F68539EACE1C5849C070CF4763589CDD87AFF77D6BD4343C7459F8C",
+    "archive": "build\\phase3-candidate\\fix-cache\\1.-1.Elevations"
+  },
+  {
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\1.-2.Elevations",
+    "sha256": "88189A7C9CBAB89B26FDBB91D172688FF1A45DEB4CB59D4513953400DB794FCE",
+    "archive": "build\\phase3-candidate\\fix-cache\\1.-2.Elevations"
+  },
+  {
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\1.0.Elevations",
+    "sha256": "A905D251F672B20BCA455C747C728FC0F6D4DC816479795C7DB7AC4E8067765D",
+    "archive": "build\\phase3-candidate\\fix-cache\\1.0.Elevations"
+  },
+  {
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\1.1.Elevations",
+    "sha256": "7816DC956F89CB26AE8742D8DCC360E5D6006953C891CC4D42CA8BC02AC25601",
+    "archive": "build\\phase3-candidate\\fix-cache\\1.1.Elevations"
+  }
+]

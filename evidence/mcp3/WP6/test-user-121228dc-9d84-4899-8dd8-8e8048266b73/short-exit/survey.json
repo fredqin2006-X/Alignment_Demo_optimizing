@@ -1,0 +1,17 @@
+{
+  "data": {
+    "actors": [],
+    "world": "World /Game/Maps/Levels/MapLevel05.MapLevel05",
+    "roads": [],
+    "passing": [],
+    "covering": [],
+    "bEnforceForbidArea": true,
+    "selected": -1,
+    "map": "MapLevel05",
+    "editor": "BP_RoadBuidling_C /Game/Maps/Levels/MapLevel05.MapLevel05:PersistentLevel.BP_RoadBuidling_C_2147476997",
+    "history_cursor": 0
+  },
+  "utc": "2026-11-28T12:06:10Z",
+  "tick_ms": 45478187,
+  "event": "wp6_survey"
+}

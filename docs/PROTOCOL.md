@@ -4,7 +4,7 @@
 
 每帧为 JSON-RPC 2.0 形状。请求使用整数 `id`、`method`、对象 `params` 和 `jsonrpc: "2.0"`。响应保留相同 `id`，附 `result` 或项目定义的字符串错误码对象 `error`。首帧是 `bridge.hello`，请求 `protocol_version: 1`，返回协议版本、桥接版本、游戏构建、本连接的 `operation_prefix` 和可用 MCP 工具名数组 `capabilities`。握手能力反映构建与配置。进入关卡后可由 `game_status.capabilities` 获取当前可用操作。
 
-所有方法的 params 和 result 见 [protocol-schemas.json](protocol-schemas.json)。定义与程序共用，运行 `node src/mcp-server/dist/protocol-schema.js` 可重新导出。MCP 工具输入由同一 schema 校验。`tools/list` 列出 MCP 能处理的 22 个工具。某项操作在当前游戏构建上是否可用，以桥接的能力列表和调用回执为准。
+所有方法的 params 和 result 见 [protocol-schemas.json](protocol-schemas.json)。定义与程序共用，运行 `node src/mcp-server/dist/protocol-schema.js` 可重新导出。MCP 工具输入由同一 schema 校验。schema 定义 30 个 MCP 工具，其中部分工具按连接时的构建能力决定是否发布。当前地图上可调用的操作以 `game_status.capabilities` 和写入回执为准。
 
 ## 单位与参数
 
@@ -30,14 +30,25 @@
 | `cross_section_select` | 传 `template_key` 选择后续新建道路的活动模板。桥接在同一世界的空闲编辑器调用 `OnCrossSectionKeyChanged`。下一帧开始读取 `m_CreateParams.SelectedCrossSectionKey`，读到目标值才返回 `selected_key`、`previous_key`、`backup` 和 `game_messages`。调用期间编辑器变忙会中止提交。 |
 | `cross_section_apply` | 传 `road_id` 和 `template_key`，对该道路发起整路换模板。先核对原生选区和目标。原生确认框只有在可证明改动仅涉及目标时才确认；成功回执含 `road`、`cross_section`、前后键、备份与提示。能力由当前构建契约单独开启。 |
 | `road_create` | 传控制点、等级、设计速度、横断面及可选高程模式。用 `extend_road_id` 指定接续目标。成功返回 `road_id`。 |
-| `road_diverge` | 传主线编号、鼻端里程、车道数、匝道设计速度和控制点，可指定侧向与形式。返回主线及匝道编号，桥接读到连接里程时附 `native_station_m`。 |
+| `road_diverge` | 传主线编号、鼻端里程、车道数、匝道设计速度和控制点，可指定侧向与形式。核心或可见连接读回须核对驶出方向。 |
+| `road_merge` | 与分流共用原生布点，省略出口形式。核对驶入方向、主线、侧别与原生连接里程后返回 `applied`。两种工具发现新路但未核对完整时返回 `partial`、`connection_status` 与实际读回。入口在当前构建的 MapLevel05 开放。[合流实机与重载信息](../evidence/mcp3/WP5/REPORT.md) |
 | `road_delete` | 按 `road_id` 删除，成功返回 `ok: true`。 |
 | `edit_undo` | 撤销最近一次可撤销的桥接道路操作。优先使用经快照核对的原生撤销，也支持已有的限定范围删除逆操作。返回 `operation`。 |
 | `game_save` | 使用空槽保存，可传 `name`，回执以游戏实际存档名为准，槽号 `slot` 从 1 起算。 |
 
-道路、横断面写入和撤销接受 `backup: "none" | "slot"`，缺省为 `none`，回执的 `backup` 为 null。`slot` 在变更前使用一个空手动槽，回执记录实际存档名。七槽均满时返回 `E_GAME_STATE`。独立检查点继续使用 `game_save`。支持提示捕获的桥接在提交回执中附 `game_messages`，按发生时间排列。当前构建逐项实测见[第二阶段报告](DEVELOPMENT-REPORT-phase2.md)。
+道路、横断面写入和撤销接受 `backup: "none" | "slot"`，缺省为 `none`，回执的 `backup` 为 null。`slot` 在变更前使用一个空手动槽，回执记录实际存档名。七槽均满时返回 `E_GAME_STATE`。独立检查点继续使用 `game_save`。支持提示捕获的桥接在提交回执中附 `game_messages`，按发生时间排列。[第三阶段开发与实机报告](DEVELOPMENT-REPORT-phase3.md)
 
-整路应用允许空闲编辑器按 ID 临时选路，也允许线形编辑器已选中请求道路。其他活动选区会阻止提交。原生校验可在有连接的道路上运行。确认时只允许已证明在请求范围内的变化，范围拒绝的 `error.data.scope` 记录原生字段、道路 ID 和相关数量。成功要求道路核心、原生 getter 和可见道路对象的模板键一致，且目标同步队列为空。重复应用同一键返回当前读回。验证期间，仅主线实测使用的临时构建契约开放此工具。[WP5 回执与范围说明](../evidence/mcp/WP5/REPORT.md)
+整路应用允许空闲编辑器按 ID 临时选路，也允许线形编辑器已选中请求道路。其他活动选区会阻止提交。原生校验可在有连接的道路上运行。确认时只允许已证明在请求范围内的变化，范围拒绝的 `error.data.scope` 记录原生字段、道路 ID 和相关数量。成功要求道路核心、原生 getter 和可见道路对象的模板键一致，且目标同步队列为空。重复应用同一键返回当前读回。[WP2 重载续写实测](../evidence/mcp3/WP2/live/REPORT.md) · [WP3 原生拒绝](../evidence/mcp3/WP3/REPORT.md)
+
+## 原生逐路评估与车辆试验
+
+`road_evaluate {road_id}` 按当前世界的已注册道路解析右侧 RoadID 和 DualID。设计日志在 `design_standard_logs.property` 与 `.getter`，质量项在 `quality_items`，工程量在 `quantity_report`。每个来源独立返回 `{ok:true,value}` 或 `{ok:false,error}`。空列表、原文、负值和原生数值均保留。工程量可能被多条道路共用，`coverage.dual_ids` 记录调用实际使用的编号，`quantity_attribution` 为 `unknown`。
+
+`vehicle_trial_get {}` 读取当前车辆，`vehicle_trial_get {run_id}` 查询指定运行。候选构建中的 `vehicle_trial_start {}` 在当前受支持世界的唯一试验车辆上调用原生 NearbyOd 设计验证。`vehicle_trial_abort {run_id}` 对匹配的活动运行调用原生 OperatorAbort。候选启动和中止须开启写入，均有操作台账回执。传给 get/abort 的 `run_id` 是桥接签发的字符串。桥接核对世界、车辆、组件、原生 RunId、RouteId 与 RouteVersion。[候选实机及发布边界](../evidence/mcp3/WP4/REPORT.md)
+
+`snapshot` 包含原生 Spec、运行状态、结束原因和 Evaluation，`evaluation` 独立记录 GetEvaluation 的结果。启动和中止还返回 `native_return`。原生正常完成且两次读取一致时可报告运行级 `verdict: passed`；原生终态失败且两次读取一致时可报告 `failed`。OperatorAbort、未完成、冲突或缺失读回均为 `not_evaluated`。运行首次观察后限时 120 秒，超时返回 `E_TIMEOUT` 和当时可读的原始结果，超期的 Passed 仍保留在原始字段中。当前 NearbyOd/0 仅覆盖该次试验，`coverage.road_version_known` 为 false。
+
+活动试验每 500 ms 尝试读取一次。桥接在本次加载期间保留最近 64 个已观察终态。传完整运行身份查询归档时，`observation: historical` 标明结果来源，`building_pawn_active` 描述本次查询时的活动建造角色。结果保留观测时的车辆、世界、原生编号及试验级结论。无参查询只读当前车辆。跨桥接重载、记录淘汰或角色消失前未观察到终态时，历史读回可能不可用。
 
 ## 操作查询
 
@@ -94,9 +105,13 @@ MCP 读取与镜头超时 5 s，普通写入超时 30 s。`edit_undo` 的 MCP �
 
 ## 第三阶段反馈与审查
 
+`game_reload_checkpoint({save_operation_id})` 使用本次游戏会话内成功的 `game_save` 回执。一次回载核实后，如果后续真实道路编辑的回执确认道路已变更（含实测部分生效），可新发请求回到同一检查点。每次回载重新计算此条件。读取、保存、预检、仅切换模板或未提交的错误都不会放行。重复请求返回最近的 `reload_operation_id`；回载超时后先用 `operation_get` 查询原操作，结果仍未知时禁止重放。
+
 MapLevel05 当前构建的道路写回执保留原有字段，新增 `affected_road_ids`、`feedback`、`review_state` 和 `evaluation`。道路版本为桥接本次游戏会话内的修订标识。每条反馈保留独立 ID、操作归属、来源、时序、游戏原文及原始类型。能从游戏证明时才填写道路、里程、数值和原生等级，其余字段为 null。日志函数名本身不提供等级。原生确认框及确认动作保存在回执中。有操作归属的未知等级界面提示进入待处理。
 
-已生效且有待处理反馈时，工具成功返回，文本首行为「游戏反馈（已生效，待处理）：」，后接道路范围、逐条原文和 JSON。应先读回并修正，再调用 `design_review`。未生效且具备原生拒绝证据时，唯一文本块逐字返回游戏原文。`operation_get` 重查原回执与当前读回。已证实匝道移除但主线恢复不全时，错误数据保留 `effect: partial` 和实际读回。
+已生效且有待处理反馈时，工具成功返回，文本首行为「游戏反馈（已生效，待处理）：」，后接道路范围、逐条原文和 JSON。应先读回并修正，再调用 `design_review`。未生效且具备原生拒绝证据时，唯一文本块逐字返回游戏原文。`operation_get` 重查原回执与当前读回。已证实匝道移除但主线恢复不全时，撤销回执保留 `effect: partial`、主线与匝道编号，以及 `restoration` 中实测完成的各项核对结果。
+
+重载后 `road_get.ramp_connections` 可从活动编辑器的 `Map_Ramps` 主路和匝道互证驶入或驶出方向。只读到 ID 和方向时，`native_station_m` 为 null，`station_source` 为 `unavailable`。里程一致性需要两次都读到原生里程。
 
 `design_review({road_ids?})` 每次按当前活动编辑器及请求范围重新读取 `FCloRoad.Logs_DesignStandard`，省略范围时读取本会话经写入确认的道路和连接道路。每条覆盖行记录道路版本、读取状态及原始日志。当前版本的新非空日志产生稳定反馈 ID，重复审查保持该 ID。空数组、读取失败、数值、截断和过期记录均不构成通过，空日志保留仍适用的界面提示。存在待处理项时，错误码为 `E_DESIGN_REVIEW_PENDING`，完整审查位于 `data`，`verdict` 为 `issues`。调用方使用 `feedback_ack({feedback_id,reason})` 在当前版本登记非空理由，随后可从 `accepted_by_caller` 读取。已确认删除或撤销的对象退出其版本的审查。重新连接相同桥接进程与活动编辑器可读回同一账本。
 

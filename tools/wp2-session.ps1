@@ -12,6 +12,11 @@ if ($Action -eq 'close') {
         & $helper -Action close -GamePid $game.Id -UserDir $session.userDir
         if (!$game.WaitForExit(30000)) { throw 'Isolated game did not close' }
     }
+    $relayProcess = Get-CimInstance Win32_Process -Filter "ProcessId=$($session.relayPid)"
+    if ($relayProcess -and $relayProcess.CommandLine -match ('-RelayName\s+' + [regex]::Escape($session.relay) + '(?:\s|$)')) {
+        $relay = Get-Process -Id $session.relayPid -ErrorAction SilentlyContinue
+        if ($relay -and !$relay.WaitForExit(10000)) { throw 'Isolated relay did not close' }
+    }
     & $helper -Action idle
     return
 }

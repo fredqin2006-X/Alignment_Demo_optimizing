@@ -1,0 +1,90 @@
+{
+  "event": "wp6_survey",
+  "tick_ms": 45552218,
+  "utc": "2026-11-28T12:07:24Z",
+  "data": {
+    "bEnforceForbidArea": true,
+    "map": "MapLevel05",
+    "editor": "BP_RoadBuidling_C /Game/Maps/Levels/MapLevel05.MapLevel05:PersistentLevel.BP_RoadBuidling_C_2147476997",
+    "passing": [],
+    "history_cursor": 0,
+    "actors": [],
+    "world": "World /Game/Maps/Levels/MapLevel05.MapLevel05",
+    "covering": [],
+    "roads": [
+      {
+        "geometry": [
+          {
+            "BP": [
+              14090.721118428,
+              -16102.909916004
+            ],
+            "ES": 32091.530851739,
+            "BS": 0,
+            "EP": [
+              13992.389700437,
+              15988.470287102
+            ]
+          }
+        ],
+        "id": 0,
+        "sync_od": true,
+        "bAllowModify": true,
+        "bAllowCreateRamp": true
+      },
+      {
+        "geometry": [
+          {
+            "BP": [
+              13065.906494258,
+              -173.29491990385
+            ],
+            "ES": 1639.8214724135,
+            "BS": 0,
+            "EP": [
+              12634.979877454,
+              1358.8221657573
+            ]
+          },
+          {
+            "BP": [
+              12634.979877454,
+              1358.8221657573
+            ],
+            "ES": 3011.0555635291,
+            "BS": 1639.8214724135,
+            "EP": [
+              11370.940719439,
+              1441.8778803824
+            ]
+          }
+        ],
+        "id": 1,
+        "sync_od": true,
+        "bAllowModify": true,
+        "bAllowCreateRamp": true
+      },
+      {
+        "geometry": [
+          {
+            "BP": [
+              3036.7100076681,
+              -12036.018617105
+            ],
+            "ES": 24530.548767022,
+            "BS": 0,
+            "EP": [
+              3808.3766984026,
+              12482.389841228
+            ]
+          }
+        ],
+        "id": 2,
+        "sync_od": true,
+        "bAllowModify": true,
+        "bAllowCreateRamp": true
+      }
+    ],
+    "selected": -1
+  }
+}

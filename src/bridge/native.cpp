@@ -13,6 +13,7 @@
 #include "road_read.hpp"
 #include "traffic_read.hpp"
 #include "build_contract.hpp"
+#include "checkpoint.hpp"
 
 #include <algorithm>
 #include <array>
@@ -189,7 +190,8 @@ json game_request(const std::string& method, const json& params, bool edit = fal
         job.request = json{{"generation", generation}, {"method", method}, {"params", params}, {"build", build}}.dump();
     }
     std::unique_lock<std::mutex> lock(job_mutex);
-    const auto timeout = !edit ? 4500ms : method == "edit.undo" ? 50000ms : 24000ms;
+    const bool long_job = method == "edit.undo" || method == "game.reload_checkpoint";
+    const auto timeout = !edit ? 4500ms : long_job ? 50000ms : 24000ms;
     if (!completed.wait_for(lock, timeout, [&]{ return !job.response.empty(); })) {
         job.request.clear();
         return {{"error", error("E_TIMEOUT", "游戏线程未在时限内响应")}};
@@ -201,6 +203,13 @@ json game_request(const std::string& method, const json& params, bool edit = fal
 
 json point_payload(roadkit::Vec3 p) { return {{"x", p.x}, {"y", p.y}, {"z", p.z}}; }
 json native_edit(const std::string& method, const json& params) {
+    if (method == "vehicle_trial.start" || method == "vehicle_trial.abort") {
+        const bool abort = method == "vehicle_trial.abort";
+        if (params.size() != (abort ? 1u : 0u) || (abort && (!params.contains("run_id") ||
+                !params.at("run_id").is_string() || params.at("run_id").get_ref<const std::string&>().empty())))
+            return {{"error", error("E_BAD_PARAMS", "试验参数无效")}};
+        return game_request(method, params, true);
+    }
     if (method == "cross_section.apply") {
         if (!params.contains("road_id") || !params.at("road_id").is_string() ||
             !params.contains("template_key") || !params.at("template_key").is_string() ||
@@ -299,7 +308,7 @@ json native_edit(const std::string& method, const json& params) {
     const double length = std::hypot(b.x - a.x, b.y - a.y);
     if (length <= 0 || lane_center <= 0) return {{"error", error("E_GAME_STATE", "无法定位原生匝道起点")}};
     if (params.at("n_main_after") != observed_lanes)
-        return {{"error", error("E_GAME_STATE", "桥接未适配出口处主线车道数变更")}};
+        return {{"error", error("E_GAME_STATE", "桥接未适配匝道连接处主线车道数变更")}};
     if (left) lane_center = -lane_center;
     start.x -= lane_center * (b.y - a.y) / length;
     start.y += lane_center * (b.x - a.x) / length;
@@ -347,13 +356,7 @@ json with_roads(const std::string& method, const json& params) {
 }
 
 // One pipe thread owns the journal for the lifetime of the loaded bridge.
-struct Operation {
-    std::string id;
-    std::string method;
-    bool include_slots;
-    json receipt;
-};
-std::deque<Operation> operations;
+std::deque<bridge::Operation> operations;
 
 std::string new_operation_prefix() {
     GUID guid;
@@ -393,6 +396,7 @@ json route(const json& request, bool& hello, const std::string& prefix, int64_t&
         auto context = game_request("feedback.context",json::object());
         if (context.contains("error")) {reply.update(context); return reply;}
         const auto key = context.at("result").at("context").get<std::string>();
+        ledger.restore_checkpoint(key, context.at("result").value("checkpoint_origin",json(nullptr)));
         ledger.collect_late(context.at("result"),prefix + std::to_string(id.get<int64_t>()));
         if (ack) reply.update(ledger.acknowledge(key,params.at("feedback_id"),params.at("reason")));
         else {
@@ -411,13 +415,24 @@ json route(const json& request, bool& hello, const std::string& prefix, int64_t&
         });
         if (it == operations.end()) reply["error"] = error("E_NOT_FOUND", "本次游戏会话中没有此操作回执");
         else {
-            auto readback = game_request("operation.readback", {{"include_slots", it->include_slots}});
+            json query = {{"include_slots", it->include_slots}};
+            if (it->method == "game.reload_checkpoint") query["reload_id"] = it->id;
+            auto readback = game_request("operation.readback", query);
             auto& result = reply["result"];
             result = {{"operation_id", it->id}, {"method", it->method}, {"receipt", it->receipt}, {"current_readback", std::move(readback)}};
             if (reply.dump().size() > max_frame) {
                 result["current_readback"] = {{"error", error("E_GAME_STATE", "当前读回与原操作回执合计超过帧长限制")}};
             }
         }
+    } else if (method == "road.evaluate" || method == "vehicle_trial.get") {
+        const bool road = method == "road.evaluate";
+        const char* key = road ? "road_id" : "run_id";
+        if (!contract().supports(road ? "road_evaluate" : "vehicle_trial_get"))
+            reply["error"] = error("E_GAME_STATE", "当前构建未开放此原生评估接口");
+        else if (params.size() != params.count(key) || (road && !params.contains(key)) ||
+                (params.contains(key) && (!params.at(key).is_string() || params.at(key).get_ref<const std::string&>().empty())))
+            reply["error"] = error("E_BAD_PARAMS", "评估参数无效");
+        else reply.update(game_request(method, params));
     } else if (method == "traffic.verify") {
         if (!traffic_available()) {
             reply["error"] = error("E_GAME_STATE", "桥接未适配此构建的原生交通读取");
@@ -492,19 +507,46 @@ json route(const json& request, bool& hello, const std::string& prefix, int64_t&
                 (params["backup"] != "none" && params["backup"] != "slot")))
             receipt["error"] = error("E_BAD_PARAMS", "未知备份方式");
         else {
-            try { receipt = native_edit(method, params); }
+            try {
+                if (method == "game.reload_checkpoint") {
+                    receipt = bridge::reload_checkpoint(operations, params, prefix + std::to_string(sequence),
+                        [&](const json& trusted) { return game_request(method, trusted, true); });
+                } else if (method == "game.save" && !dry) {
+                    auto save = params;
+                    save["capture_checkpoint"] = contract().supports("game_reload_checkpoint");
+                    receipt = game_request(method, save, true);
+                } else receipt = native_edit(method, params);
+            }
             catch (const json::exception&) { receipt["error"] = error("E_BAD_PARAMS", "桥接请求格式无效"); }
             catch (const std::invalid_argument& e) { receipt["error"] = error("E_BAD_PARAMS", e.what()); }
             catch (const std::runtime_error& e) { receipt["error"] = error("E_GAME_STATE", e.what()); }
         }
         if (!dry) {
             const auto operation_id = prefix + std::to_string(sequence);
+            json checkpoint;
+            std::string verified_reload_id;
+            // Ledger normalization consumes _observations. Preserve the
+            // verified origin privately for recovery after a native timeout.
+            const json* body = nullptr;
+            if (receipt.contains("result")) body = &receipt.at("result");
+            else if (receipt.at("error").contains("data")) body = &receipt.at("error").at("data");
+            if (body && body->contains("_observations")) {
+                const auto& observation = body->at("_observations");
+                if (observation.contains("checkpoint_origin") && observation.at("checkpoint_origin").is_object())
+                    verified_reload_id = observation.at("checkpoint_origin").value("reload_id", "");
+            }
             if (receipt.contains("result")) {
                 auto& result = receipt.at("result");
-                result["operation_id"] = operation_id;
-                result["effect"] = "applied";
-                if (method != "game.save") ledger.record(result,operation_id,method,params);
-                if (method != "game.save" && !result.contains("backup")) result["backup"] = nullptr;
+                if (method == "game.save" && result.contains("_checkpoint")) {
+                    checkpoint = std::move(result.at("_checkpoint"));
+                    result.erase("_checkpoint");
+                    ledger.save_checkpoint(operation_id, checkpoint.at("context"));
+                }
+                if (method == "game.reload_checkpoint" && result.value("reloaded",false)) {
+                    const auto context = result.at("world").get<std::string>() + "/" + result.at("editor").get<std::string>();
+                    ledger.restore_checkpoint(context, {{"save_id",params.at("save_operation_id")},{"reload_id",operation_id}});
+                }
+                ledger.record_success(result,operation_id,method,params);
             } else {
                 auto& failure = receipt.at("error");
                 auto& data = failure["data"];
@@ -525,9 +567,12 @@ json route(const json& request, bool& hello, const std::string& prefix, int64_t&
                 reply = json::parse(bridge::response_frame(std::move(reply), max_frame - 1024));
                 receipt = reply.contains("result") ? json{{"result", reply.at("result")}} : json{{"error", reply.at("error")}};
             }
-            const bool include_slots = method == "game.save" || (params.contains("backup") && params.at("backup") == "slot");
-            operations.push_back({operation_id, method, include_slots, std::move(receipt)});
-            if (operations.size() > 64) operations.pop_front();
+            const bool include_slots = method == "game.save" || method == "game.reload_checkpoint" || (params.contains("backup") && params.at("backup") == "slot");
+            operations.push_back({operation_id, method, include_slots, std::move(receipt), std::move(checkpoint), {}, std::move(verified_reload_id)});
+            if (operations.size() > 64) {
+                ledger.forget_checkpoint(operations.front().id);
+                operations.pop_front();
+            }
             return reply;
         }
         reply.update(receipt);
@@ -666,6 +711,17 @@ extern "C" __declspec(dllexport) int alignment_finish(lua_State* state) { return
 extern "C" __declspec(dllexport) int alignment_to_m(lua_State* state) {
     lua_pushnumber(state, roadkit::coords::to_metres(lua_tonumber(state, 1)));
     return 1;
+}
+extern "C" __declspec(dllexport) int alignment_trial_token(lua_State* state) {
+    try {
+        auto token = new_operation_prefix();
+        token.replace(0, 3, "trial-");
+        token.pop_back();
+        lua_pushlstring(state, token.data(), token.size());
+        return 1;
+    } catch (const std::exception&) {
+        return luaL_error(state, "Cannot allocate trial token");
+    }
 }
 extern "C" __declspec(dllexport) int alignment_level_supported(lua_State* state) {
     size_t size = 0;

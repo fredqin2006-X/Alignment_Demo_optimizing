@@ -1,3 +1,4 @@
+import { roadEvaluation, trialResult } from "./assessment.js";
 import { z } from "zod";
 
 const num = z.number();
@@ -65,11 +66,18 @@ const summary = z.strictObject({
 });
 const link = z.strictObject({ from_lane: id, to_lane: id });
 const width = z.strictObject({ lane_id: id, s0_m: nonnegative, a: num, b: num, c: num, d: num });
+const rampConnection = z.strictObject({
+  ramp_road_id: id, native_station_m: num.nullish(), direction: z.enum(["entry", "exit", "unknown"]).optional(),
+  m_RoadOut: z.boolean().optional(), outIsSubHead: z.boolean().optional(),
+  source: z.enum(["BaseRampObject", "Map_Ramps"]).optional(), station_source: z.enum(["outMainRoadS", "unavailable"]).optional(),
+  native_main_id: z.int().optional(), native_ramp_id: z.int().optional(), core_direction: z.enum(["entry", "exit", "unknown"]).optional(),
+  core_evidence: z.array(z.strictObject({owner_road_id: z.int(), field: z.enum(["Ramps", "RampIn", "RampOut"]), bAsOut: z.boolean()})).optional(),
+});
 const roadDetail = summary.extend({
   control_points: points, sections: z.array(section), width_polys: z.array(width), links: z.array(link),
   link_coverage: z.enum(["lane_section_successors", "editor_geometry"]).optional(),
   template_key: id.optional(),
-  ramp_connections: z.array(z.strictObject({ ramp_road_id: id, native_station_m: nonnegative })).optional(),
+  ramp_connections: z.array(rampConnection).optional(), ramp_core_error: z.string().optional(),
 });
 const actorSection = road.extend({ template_key: z.string(), lanes: z.array(actorLane) });
 const ready = z.strictObject({ dry_run: z.literal(true), ready: z.literal(true) });
@@ -104,6 +112,21 @@ const receipt = writeBase.extend({ affected_road_ids:z.array(id), feedback:z.arr
   })
 });
 const backedUp = receipt.extend({ backup: id.nullable() });
+const rampReceipt = backedUp.extend({
+  requested_main_road_id: id, requested_direction: z.enum(["entry", "exit"]), ramp_road_id: id,
+  affected_road_ids: z.array(id), connection_coverage: z.literal("live_native_objects"),
+  observed_connections: z.array(rampConnection.extend({
+    main_road_id: id, side: z.enum(["Left", "Right"]).optional(),
+  })).optional(),
+});
+const rampOutput = z.union([ready, rampReceipt.extend({
+  effect: z.literal("applied"), connection_status: z.literal("verified"), main_road_id: id, native_station_m: num,
+}), rampReceipt.extend({
+  effect: z.literal("partial"), main_road_id: id.optional(), native_station_m: num.optional(),
+  connection_status: z.enum(["unverified", "missing", "ambiguous", "different_parent", "side_unverified",
+    "direction_unverified", "opposite_direction", "station_unverified", "verified"]),
+  readback_error: z.looseObject({ message: z.string() }).optional(),
+})]);
 const status = z.strictObject({
   game_build: id, level: z.string(), mode: z.string(), capabilities: z.array(id),
   executable_sha256: z.string().regex(/^[a-f0-9]{64}$/).nullable().optional(),
@@ -147,6 +170,7 @@ export const tools = {
         z.strictObject({ error: z.looseObject({ code: id, message: z.string() }) })]),
       current_readback: z.union([z.strictObject({ result: z.strictObject({
         level: z.string(), world: id, selected_key: z.string(), edit_road_id: z.int(),
+        reload_status: z.enum(["verified", "unknown"]).optional(),
         roads: z.array(z.strictObject({ road_id: id, template_key: z.string(), length_m: num, start_m: point2, end_m: point2 })),
         slots: z.array(z.strictObject({ slot: z.int(), name: z.string() })).optional(),
       }) }), z.strictObject({ error: z.looseObject({ code: id, message: z.string() }) })]),
@@ -162,6 +186,12 @@ export const tools = {
     width: z.int().min(1).max(8192).optional(), height: z.int().min(1).max(8192).optional(), hide_ui: z.boolean().optional(),
   }), z.strictObject({ path: z.string().min(1) })),
   road_list: define("road.list", "列出道路摘要", z.strictObject({ bbox: bbox.optional(), limit: z.int().min(1).max(1000).optional() }), z.strictObject({ roads: z.array(summary) })),
+  road_evaluate: define("road.evaluate", "读取已注册道路的原生规范日志、质量项和工程量", road, roadEvaluation),
+  vehicle_trial_start: define("vehicle_trial.start", "为当前车辆异步启动原生 NearbyOd 设计验证", noop,
+    trialResult.extend(writeBase.shape), true),
+  vehicle_trial_get: define("vehicle_trial.get", "按完整运行身份查询当前车辆试验", z.strictObject({ run_id: id.optional() }), trialResult),
+  vehicle_trial_abort: define("vehicle_trial.abort", "中止指定世界及车辆的当前运行", z.strictObject({ run_id: id }),
+    trialResult.extend(writeBase.shape), true),
   road_get: define("road.get", "读取道路、车道段和连接", road, roadDetail),
   cross_section_templates: define("cross_section.templates", "列出原生横断面模板", noop, z.strictObject({
     templates: z.array(templateRow),
@@ -213,14 +243,23 @@ export const tools = {
   })),
   road_create: define("road.create", "创建或接续道路", create.extend({ backup, dry_run }),
     z.union([ready, backedUp.extend({ road_id: id })]), true),
-  road_diverge: define("road.diverge", "为主线创建出口", diverge.extend({ backup, dry_run }),
-    z.union([ready, backedUp.extend({ main_road_id: id, ramp_road_id: id, native_station_m: num.optional() })]), true),
+  road_diverge: define("road.diverge", "为主线创建出口，按原生连接核对驶出方向", diverge.extend({ backup, dry_run }), rampOutput, true),
+  road_merge: define("road.merge", "为主线创建入口。首点吸附主线，后续控制点向上游布设，提交后核对驶入方向",
+    diverge.omit({ exit_form: true }).extend({ backup, dry_run }), rampOutput, true),
   road_delete: define("road.delete", "删除道路", road.extend({ backup, dry_run }),
     z.union([ready, backedUp.extend({ ok: z.literal(true) })]), true),
   edit_undo: define("edit.undo", "撤销最近的道路编辑", z.strictObject({ backup, dry_run }),
-    z.union([ready, backedUp.extend({ operation: id, restored_from: id.optional() })]), true),
+    z.union([ready, backedUp.extend({ operation: id, restored_from: id.optional(), main_road_id: id.optional(),
+      ramp_road_id: id.optional(), restoration: z.strictObject({ ramp_removed: z.boolean(), lanes: z.boolean().optional(),
+        sections: z.boolean().optional(), geometry: z.boolean().optional(), connections: z.boolean().optional() }).optional(),
+      readback_error: z.looseObject({ message: z.string() }).optional() })]), true),
   game_save: define("game.save", "创建原生存档", z.strictObject({ name: id.optional(), dry_run }),
     z.union([ready, writeBase.extend({ name: id, slot: z.int().positive().optional() })]), true),
+  game_reload_checkpoint: define("game.reload_checkpoint", "用本次游戏会话的成功 game_save 操作 ID 重载检查点。超时后用 operation_get 查询重载操作 ID",
+    z.strictObject({ save_operation_id: id }), writeBase.extend({
+      reloaded: z.literal(true), save_operation_id: id, level: id, world: id, previous_world: id,
+      previous_editor: id, editor: id, road_ids: z.array(id), slot: z.int().min(1).max(7), name: id,
+    }), true),
 };
 
 export const toolEntries = Object.entries(tools);

@@ -13,7 +13,7 @@ const screenshotRoot = process.env.ALIGNMENT_SCREENSHOT_ROOT ? resolve(process.e
 const screenshot = join(screenshotRoot, "alignment-mock.png");
 writeFileSync(screenshot, Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0WQAAAAASUVORK5CYII=", "base64"));
 const contracts: Record<string, { levels: string[]; features: string[] }> = JSON.parse(
-  readFileSync(new URL("../../../bridge/build-contracts.json", import.meta.url), "utf8"),
+  readFileSync(process.env.ALIGNMENT_MOCK_CONTRACTS ?? new URL("../../../bridge/build-contracts.json", import.meta.url), "utf8"),
 );
 const legacyFixture = "88f4b97770fdda3aa11859eb2d37fa1b301c2902a153ed147dae527c3b797402";
 const digest = process.argv.includes("--unverified-build") ? "0".repeat(64) :
@@ -25,8 +25,10 @@ const game = new MockGame(
     inLevel: !process.argv.includes("--outside-level"),
     editorBusy: process.argv.includes("--editor-busy"),
     feedbackMethod: process.env.ALIGNMENT_MOCK_FEEDBACK_METHOD,
+    partialRampUndo: process.env.ALIGNMENT_MOCK_PARTIAL_RAMP_UNDO === "1",
     rejectMethod: process.env.ALIGNMENT_MOCK_REJECT_METHOD,
     notAppliedMethod: process.env.ALIGNMENT_MOCK_NOT_APPLIED_METHOD,
+    incompleteReload: process.env.ALIGNMENT_MOCK_INCOMPLETE_RELOAD === "1",
   },
 );
 let client: Socket | undefined;

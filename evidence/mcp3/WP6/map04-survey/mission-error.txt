@@ -1,0 +1,1 @@
+Game window is not in foreground

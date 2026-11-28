@@ -1,0 +1,68 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "游戏反馈（已生效，待处理）：\n道路 4　封闭式道路禁止设置平面交叉路口\n{\"operation_id\":\"op-FD31AD51-802A-4580-8D7C-78CC79AA4218-26\",\"effect\":\"applied\",\"game_messages\":[{\"source\":\"show_tip\",\"message\":\"封闭式道路禁止设置平面交叉路口\",\"duration\":2.5,\"phase\":\"submit\",\"time\":45556609}],\"affected_road_ids\":[\"4\"],\"feedback\":[{\"feedback_id\":\"op-FD31AD51-802A-4580-8D7C-78CC79AA4218-26/1\",\"operation_id\":\"op-FD31AD51-802A-4580-8D7C-78CC79AA4218-26\",\"source\":\"show_tip\",\"phase\":\"submit\",\"message\":\"封闭式道路禁止设置平面交叉路口\",\"native_severity\":null,\"native_type\":null,\"road_id\":null,\"attribution\":\"operation\",\"road_versions\":{\"4\":\"op-FD31AD51-802A-4580-8D7C-78CC79AA4218-26\"},\"station_start_m\":null,\"station_end_m\":null,\"value\":null,\"raw\":{\"duration\":2.5,\"message\":\"封闭式道路禁止设置平面交叉路口\",\"phase\":\"submit\",\"source\":\"show_tip\",\"time\":45556609},\"actionable\":true}],\"review_state\":\"pending\",\"evaluation\":{\"design_standard_logs\":{\"4\":[]},\"coverage\":[{\"road_id\":\"4\",\"road_version\":\"op-FD31AD51-802A-4580-8D7C-78CC79AA4218-26\",\"phase\":\"evaluation\",\"evaluator\":\"FCloRoad.Logs_DesignStandard\",\"status\":\"read\"}]},\"backup\":null,\"road_id\":\"4\"}"
+    }
+  ],
+  "structuredContent": {
+    "operation_id": "op-FD31AD51-802A-4580-8D7C-78CC79AA4218-26",
+    "effect": "applied",
+    "game_messages": [
+      {
+        "source": "show_tip",
+        "message": "封闭式道路禁止设置平面交叉路口",
+        "duration": 2.5,
+        "phase": "submit",
+        "time": 45556609
+      }
+    ],
+    "affected_road_ids": [
+      "4"
+    ],
+    "feedback": [
+      {
+        "feedback_id": "op-FD31AD51-802A-4580-8D7C-78CC79AA4218-26/1",
+        "operation_id": "op-FD31AD51-802A-4580-8D7C-78CC79AA4218-26",
+        "source": "show_tip",
+        "phase": "submit",
+        "message": "封闭式道路禁止设置平面交叉路口",
+        "native_severity": null,
+        "native_type": null,
+        "road_id": null,
+        "attribution": "operation",
+        "road_versions": {
+          "4": "op-FD31AD51-802A-4580-8D7C-78CC79AA4218-26"
+        },
+        "station_start_m": null,
+        "station_end_m": null,
+        "value": null,
+        "raw": {
+          "duration": 2.5,
+          "message": "封闭式道路禁止设置平面交叉路口",
+          "phase": "submit",
+          "source": "show_tip",
+          "time": 45556609
+        },
+        "actionable": true
+      }
+    ],
+    "review_state": "pending",
+    "evaluation": {
+      "design_standard_logs": {
+        "4": []
+      },
+      "coverage": [
+        {
+          "road_id": "4",
+          "road_version": "op-FD31AD51-802A-4580-8D7C-78CC79AA4218-26",
+          "phase": "evaluation",
+          "evaluator": "FCloRoad.Logs_DesignStandard",
+          "status": "read"
+        }
+      ]
+    },
+    "backup": null,
+    "road_id": "4"
+  }
+}

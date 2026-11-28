@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { randomUUID } from "node:crypto";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
@@ -62,7 +63,9 @@ const create = {
 };
 
 test("published schemas match every advertised MCP tool", async () => {
-  const { client, close } = await setup(false);
+  const { client, close } = await setup(true, ["--allow-write"], {
+    ALIGNMENT_MOCK_EXE_SHA256: "7ead11e2085c690d2c08554a4160d4857c1eb9d7cc866b7bc2a436a44b042f6d",
+  });
   try {
     const doc = JSON.parse(await readFile(new URL("../../../docs/protocol-schemas.json", import.meta.url), "utf8"));
     const { tools } = await client.listTools();
@@ -149,11 +152,49 @@ test("MCP SDK client invokes every legacy-contract capability over the mock pipe
     expect((await call("edit_undo")).structuredContent?.operation).toBe("road_delete");
     expect((await call("cross_section_get", { road_id })).structuredContent).toEqual(section);
     expect([...called].sort()).toEqual((status?.capabilities as string[]).sort());
-    expect(listing.tools).toHaveLength(24);
+    expect(listing.tools.map(tool => tool.name).sort()).toEqual(Object.keys(tools).filter(name => name !== "game_reload_checkpoint" || (status?.capabilities as string[]).includes(name)).sort());
   } finally { await close(); }
 }, 15_000);
 
 const selectionBuild = { ALIGNMENT_MOCK_EXE_SHA256: "7ead11e2085c690d2c08554a4160d4857c1eb9d7cc866b7bc2a436a44b042f6d" };
+
+test.each([false, true])("public checkpoint reload and operation recovery, incomplete=%s", async incomplete => {
+  const { client, close } = await setup(true, ["--allow-write"], {
+    ...selectionBuild, ALIGNMENT_MOCK_INCOMPLETE_RELOAD: incomplete ? "1" : "0",
+  });
+  try {
+    const call = async (name: string, args: Record<string, unknown> = {}) =>
+      (await client.callTool({ name, arguments: args })).structuredContent!;
+    expect((await client.listTools()).tools.map(t => t.name)).toContain("game_reload_checkpoint");
+    const first = await call("road_create", create);
+    const save = await call("game_save");
+    const target = { save_operation_id: save.operation_id };
+    expect((await call("game_reload_checkpoint", { ...target, slot: 1 })).code).toBe("E_BAD_PARAMS");
+    expect((await call("game_reload_checkpoint", { save_operation_id: first.operation_id })).code).toBe("E_NOT_FOUND");
+    expect((await call("game_reload_checkpoint", { save_operation_id: "another-session" })).code).toBe("E_NOT_FOUND");
+    await call("road_delete", { road_id: first.road_id });
+    const reload = await call("game_reload_checkpoint", target);
+    const op = incomplete ? (reload.data as {operation_id: string}).operation_id : reload.operation_id;
+    if (incomplete) expect(reload).toMatchObject({ code: "E_TIMEOUT", data: { effect: "unknown" } });
+    else expect(reload).toMatchObject({ ...target, reloaded: true, slot: save.slot, name: save.name, road_ids: [first.road_id] });
+    expect(await call("game_reload_checkpoint", target)).toMatchObject({ code: "E_BAD_PARAMS", data: { reload_operation_id: op } });
+    expect(await call("operation_get", { operation_id: op })).toMatchObject({
+      receipt: incomplete ? { error: { data: { effect: "unknown" } } } : { result: { reloaded: true } },
+      current_readback: { result: { reload_status: incomplete ? "unknown" : "verified", roads: [{ road_id: first.road_id }] } },
+    });
+    if (!incomplete) {
+      expect(await call("road_create", { ...create, dry_run: true })).toMatchObject({ ready: true });
+      expect(await call("game_reload_checkpoint", target)).toMatchObject({ code: "E_BAD_PARAMS", data: { reload_operation_id: op } });
+      expect(await call("road_create", create)).toMatchObject({ effect: "applied" });
+      const repeated = await call("game_reload_checkpoint", target);
+      expect(repeated).toMatchObject({ ...target, reloaded: true, road_ids: [first.road_id] });
+      expect(repeated.operation_id).not.toBe(op);
+      expect(await call("game_reload_checkpoint", target)).toMatchObject({
+        code: "E_BAD_PARAMS", data: { reload_operation_id: repeated.operation_id },
+      });
+    }
+  } finally { await close(); }
+});
 test("selects only the active template on the new contract", async () => {
   const { client, close } = await setup(true, ["--allow-write"], selectionBuild);
   try {
@@ -306,6 +347,63 @@ test("lost write reply times out, then MCP queries the committed road without re
   } finally { await close(); }
 }, 45_000);
 
+
+test("WP4 candidate reads per-road sources and scopes trial writes over the mock pipe", async () => {
+  const candidate = new URL("../../../evidence/mcp3/WP4/candidate-contracts.json", import.meta.url);
+  const env = { ...selectionBuild, ALIGNMENT_MOCK_CONTRACTS: fileURLToPath(candidate) };
+  const { client, close } = await setup(true, ["--allow-write"], env);
+  try {
+    const call = async (name: string, args: Record<string, unknown> = {}) =>
+      (await client.callTool({ name, arguments: args })).structuredContent!;
+    const road = await call("road_create", create);
+    const evaluation = await call("road_evaluate", { road_id: road.road_id });
+    expect(evaluation).toMatchObject({ design_standard_logs: { getter: { ok: true, value: [] } },
+      quality_items: { ok: true }, quantity_report: { ok: false }, coverage: { verdict: "not_evaluated" } });
+    const started = await call("vehicle_trial_start");
+    expect(started).toMatchObject({ effect: "applied", coverage: { scope: "trial_only", route_id: "NearbyOd",
+      route_version: 0, road_version_known: false }, verdict: "not_evaluated" });
+    expect(await call("vehicle_trial_get", {run_id: started.run_id})).toMatchObject({run_id: started.run_id});
+    expect(await call("vehicle_trial_abort", {run_id: started.run_id})).toMatchObject({
+      snapshot: {RunState: 5, EndReason: 7}, verdict: "not_evaluated"});
+    expect(await call("vehicle_trial_get", {run_id: started.run_id})).toMatchObject({
+      run_id: started.run_id, observation: "historical", verdict: "not_evaluated", snapshot: {EndReason: 7}});
+    const next = await call("vehicle_trial_start");
+    expect(next.run_id).not.toEqual(started.run_id);
+    expect(await call("vehicle_trial_abort", {run_id: started.run_id})).toMatchObject({code: "E_NOT_FOUND"});
+    expect(await call("vehicle_trial_get", {run_id: next.run_id})).toMatchObject({snapshot: {RunState: 3}});
+  } finally { await close(); }
+}, 15_000);
+
+test("partial undo preserves changed parent, original receipt, text and pending feedback", async () => {
+  const {client, close} = await setup(true, ["--allow-write"], {...selectionBuild,
+    ALIGNMENT_MOCK_PARTIAL_RAMP_UNDO: "1", ALIGNMENT_MOCK_FEEDBACK_METHOD: "road.diverge"});
+  const call = (name: string, args: Record<string, unknown> = {}) =>
+    client.callTool({name, arguments: args}, CallToolResultSchema);
+  try {
+    const road_id = (await call("road_create", create)).structuredContent!.road_id;
+    const original = (await call("road_get", {road_id})).structuredContent!;
+    const ramp = (await call("road_diverge", {road_id, s_nose_m: 600, n_before: 3, n_main_after: 2,
+      n_ramp: 1, ramp_design_speed_kmh: 60, ramp_control_points: [{x:600,y:10,z:0},{x:810,y:80,z:0}]})).structuredContent!;
+    const changed = (await call("road_get", {road_id})).structuredContent!;
+    expect(changed.control_points).not.toEqual(original.control_points);
+    const undo = await call("edit_undo");
+    expect(undo.isError).not.toBe(true);
+    expect(undo.structuredContent).toMatchObject({effect:"partial", main_road_id:road_id, ramp_road_id:ramp.ramp_road_id,
+      restoration:{ramp_removed:true,geometry:false}, evaluation:{coverage:expect.arrayContaining([
+        expect.objectContaining({road_id,status:"read"}),expect.objectContaining({road_id:ramp.ramp_road_id,status:"removed"})])}});
+    expect(undo.content[0]).toMatchObject({text:expect.stringContaining("effect=partial")});
+    const query = await call("operation_get", {operation_id:undo.structuredContent!.operation_id});
+    expect((query.structuredContent!.receipt as {result:unknown}).result).toEqual(undo.structuredContent);
+    expect(query.content[0]).toMatchObject({text:expect.stringContaining('"effect":"partial"')});
+    const after = (await call("road_get", {road_id})).structuredContent!;
+    expect(after.control_points).toEqual(changed.control_points);
+    expect(after.ramp_connections).toEqual([]);
+    expect((await call("design_review", {road_ids:[road_id]})).structuredContent).toMatchObject({
+      code:"E_DESIGN_REVIEW_PENDING",data:{issues:[{message:"匝道长度不足",current_road_versions:{
+        [String(road_id)]:undo.structuredContent!.operation_id}}]}});
+  } finally { await close(); }
+});
+
 test("pending write, issues verdict, reconnect, scoped acknowledgement and confirmed retirement", async () => {
   const {client,close,env}=await setup(true,["--allow-write"],{...selectionBuild, ALIGNMENT_MOCK_FEEDBACK_METHOD:"road.create"});
   const reader=new Client({name:"wp3-reconnect",version:"1"});
@@ -324,6 +422,9 @@ test("pending write, issues verdict, reconnect, scoped acknowledgement and confi
     expect(review.structuredContent).toMatchObject({code:"E_DESIGN_REVIEW_PENDING",data:{verdict:"issues",
       issues:[{message:"匝道长度不足"}],coverage:{native_reads:[{road_id:id,status:"read",design_standard_logs:[]}]}}});
     const item=(write.structuredContent!.feedback as {feedback_id:string}[])[0];
+    const saved = await call("game_save");
+    expect(saved.isError).not.toBe(true);
+    const checkpoint = {save_operation_id: saved.structuredContent!.operation_id};
     const ack={feedback_id:item.feedback_id,reason:"原文已核阅"};
     expect((await call("feedback_ack",ack)).structuredContent).toMatchObject(ack);
     expect((await call("feedback_ack",ack)).structuredContent).toMatchObject(ack);
@@ -332,5 +433,10 @@ test("pending write, issues verdict, reconnect, scoped acknowledgement and confi
     await call("road_delete",{road_id:id});
     expect((await call("design_review")).structuredContent).toMatchObject({verdict:"not_evaluated",issues:[],accepted_by_caller:[]});
     expect((await call("feedback_ack",ack)).structuredContent).toMatchObject({code:"E_NOT_FOUND"});
+    expect((await call("game_reload_checkpoint",checkpoint)).structuredContent).toMatchObject({
+      reloaded:true, road_ids:[id],
+    });
+    expect((await call("design_review")).structuredContent).toMatchObject({code:"E_DESIGN_REVIEW_PENDING",
+      data:{issues:[{feedback_id:item.feedback_id,message:"匝道长度不足"}],accepted_by_caller:[]}});
   } finally {await reader.close();await close();}
 });

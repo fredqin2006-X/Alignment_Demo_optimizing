@@ -1,0 +1,38 @@
+{
+  "event": "wp6_survey",
+  "tick_ms": 45610515,
+  "data": {
+    "actors": [],
+    "map": "MapLevel05",
+    "world": "World /Game/Maps/Levels/MapLevel05.MapLevel05",
+    "editor": "BP_RoadBuidling_C /Game/Maps/Levels/MapLevel05.MapLevel05:PersistentLevel.BP_RoadBuidling_C_2147476998",
+    "roads": [
+      {
+        "bAllowCreateRamp": true,
+        "id": 0,
+        "geometry": [
+          {
+            "ES": 32091.514067362,
+            "BS": 0,
+            "EP": [
+              13992.283755966,
+              15988.409009796
+            ],
+            "BP": [
+              14090.801156086,
+              -16102.953838446
+            ]
+          }
+        ],
+        "bAllowModify": true,
+        "sync_od": true
+      }
+    ],
+    "passing": [],
+    "covering": [],
+    "history_cursor": 0,
+    "selected": -1,
+    "bEnforceForbidArea": true
+  },
+  "utc": "2026-11-28T12:08:22Z"
+}

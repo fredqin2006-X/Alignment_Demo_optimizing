@@ -53,7 +53,7 @@ if(BUILD_TESTING)
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/profile_readback.lua" "${CMAKE_CURRENT_SOURCE_DIR}/lua")
     add_test(NAME bridge_preflight COMMAND bridge_test_lua
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/preflight.lua" "${CMAKE_CURRENT_SOURCE_DIR}/lua")
-    foreach(case apply_template cross_sections select_template game_messages message_dispatch missing_preview)
+    foreach(case apply_template cross_sections select_template game_messages message_dispatch missing_preview reload_checkpoint assessment ramp_readback)
         add_test(NAME bridge_${case} COMMAND bridge_test_lua
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/${case}.lua" "${CMAKE_CURRENT_SOURCE_DIR}/lua")
     endforeach()

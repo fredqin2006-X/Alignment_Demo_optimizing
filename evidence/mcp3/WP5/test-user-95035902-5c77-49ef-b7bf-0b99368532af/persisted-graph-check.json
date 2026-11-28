@@ -1,0 +1,25 @@
+{
+  "receipt_sha256": "6c771632e938006f64b4b65b9fa382f6c727b392f150a7c761e8dfef6ab8c77f",
+  "roads": [
+    {
+      "id": "0",
+      "edited": 90,
+      "saved": 102,
+      "loaded": 163,
+      "initial_sections": 1,
+      "stable_sections": 4,
+      "stable_links": 18
+    },
+    {
+      "id": "1",
+      "edited": 92,
+      "saved": 104,
+      "loaded": 165,
+      "initial_sections": 1,
+      "stable_sections": 3,
+      "stable_links": 11
+    }
+  ],
+  "exit_station_m": 99.667044455861,
+  "output_scope": "compared same-run persisted lane graph, not pre-refresh partition data"
+}

@@ -1,0 +1,44 @@
+{
+  "transcribed_from_frame": "匝道长度不足",
+  "frame": {
+    "name": "frame-639314643884451950.jpg",
+    "utc": "2026-11-28T12:06:28.445Z",
+    "sha256": "1EEF63DB43C6CB1EC431A6869F7BBC85E856A489651A84F64A8ED2AAFD94D6AF"
+  },
+  "native_tip": {
+    "data": {
+      "object": "UI_Tips_C /Engine/Transient.GameEngine_2147482588:BP_GameInstance_C_2147482525.UI_Tips_C_2147482404",
+      "phase": "bp_post",
+      "Message": "匝道长度不足",
+      "Time": 2.5
+    },
+    "utc": "2026-11-28T12:06:27Z",
+    "tick_ms": 45495859,
+    "event": "/Game/Blueprints/UI/Popups/Tips/UI_Tips.UI_Tips_C:ShowTip"
+  },
+  "submissions": [
+    {
+      "data": {
+        "object": "0x7ff1c1db6aa0"
+      },
+      "utc": "2026-11-28T12:06:27Z",
+      "tick_ms": 45495843,
+      "event": "/Script/DSGame.RoadBuildingActor:SubmitDualRoads"
+    }
+  ],
+  "raw_native_sha256": "59f2cce6cf9e1cd761f2f957fcbe6dd00b76f27bdc0b6b2e612110047b5ca217",
+  "files": {
+    "survey.json": "085ae58edfc55bb6ff3be54633ba006f633d808086476a792e0c5c43801f59a3",
+    "survey-after.json": "327544550296e26954a182da568e5b992e435ec15b240d8a3ff938fcc1e9fce6",
+    "before.json": "3401ad2048c11d8734cb20650680db864df793da599a0b614bbab3b96d5433ef",
+    "after.json": "0f61be762b242874ae1fa324e5b3e241652b733a976d335237e0c3e1bb409f45",
+    "delayed.json": "1361e7850e522caa814a38caeb379432a1652c942bce50ee0e4e311cbea937a3",
+    "operation.json": "86a34fd27f1820ad735157bd8112ce0800a30c067afa85fcb149bd85d74065f3",
+    "response.json": "83f48e625df4d7b9f77b9410ce1f3dbac18eac0cee9d3c7f511f276e46f076e4",
+    "native.jsonl.gz": "984e7cdefd0d1fbc559e2760f4c48591a2c13faaa8b789ad8872e12aca31ef2b",
+    "receipts.jsonl": "6f6b59c7e604c00a17c0071071a934f505e8d2ecfdc331aa49c5c26a7fdd7772",
+    "archive-manifest.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "frames.json": "c7228f6b86e87be14b9b404b6d8a07196aa79c068ffa60d6d202c800185e2fc1",
+    "candidate.json": "e051393bd197b58e319b1c2d019f164d111718ae7fccbe46fab51f96830404ed"
+  }
+}

@@ -73,6 +73,13 @@ local function trial(case)
             a.m_strOpenDRIVE_Left = str('<OpenDRIVE><road name="side" id="91"></road></OpenDRIVE>')
         end
     end
+    local native_history = case == "solo_history"
+    if native_history then
+        core.NextRoadId, core.RecycledIds = 1, array()
+        core.JunctionManager.JunctionIdCount, core.OverlapManager.IdCount = 0, 0
+        core.JunctionManager.Map_RoadPassing, core.ConnectRoadManager.Map_ConnectRoads = array(), array()
+        a.m_RoadGeomDrawPoints_Right = {RoadGeomDrawPoints_R = array({{Point = {X = 0, Y = 0, Z = 0}}})}
+    end
     local pending, box
     local hooks = {}
     local b = obj({m_Core = core, m_CreateParams = {bFirst_Click = true}, GetOperateType = function() return 1 end,
@@ -83,10 +90,11 @@ local function trial(case)
             if pending and id == 0 then out[1] = {get = function() return {X = case == "outside_sync" and 1 or 0, Y = 1} end} end
         end,
         IsCanPushRoads = function() return true end,
-        SubmitDualRoads = function(_, flags)
+        SubmitDualRoads = function(builder, flags)
             assert(#flags == 1 and flags[1].X == 0 and core.EditRoadId == 0)
             pushes, pending = pushes + 1, false
             a.m_CrossSectionKey = target.CrossSectionKey
+            if native_history then builder.m_SnapshotCursor, builder.m_Snapshots[2] = 1, core end
         end,
         OnCrossSectionKeyChanged = function(_, key)
             assert(slot.bValid and core.EditRoadId == 0 and core.EditGeoIndex == 0 and key == "B")
@@ -113,6 +121,16 @@ local function trial(case)
                 end
             end
         end})
+    if native_history then
+        b.m_SnapshotCursor = 0
+        b.m_Snapshots = array({setmetatable({Map_Road = array({road(0)})}, {__index = core})})
+        b.IsCanUndo = function() return b.m_SnapshotCursor == 1 end
+        b.Undo = function()
+            assert(b.m_SnapshotCursor == 1)
+            b.m_SnapshotCursor = 0
+            target.CrossSectionKey, a.m_CrossSectionKey = str("A"), str("A")
+        end
+    end
     function StaticFindObject(path)
         assert(path == "/Script/DSGame.Default__RoadBuildingActor")
         return {RoadBuilding = function(_, out) out.Result = 0; return b end}
@@ -147,7 +165,14 @@ local function trial(case)
     if case == "retarget" then assert(core.EditRoadId == 1)
     elseif case == "selected" then assert(core.EditRoadId == 0 and core.EditGeoIndex == 0)
     else assert(core.EditRoadId == -1 and core.EditGeoIndex == -1) end
-    if case == "ok" or case == "selected" or case == "solo_self" or case == "solo_reciprocal" or case == "solo_left" or case == "solo_baked" then
+    if native_history then
+        assert(reply.result and target.CrossSectionKey:ToString() == "B")
+        local state = edit.begin({method = "edit.undo", params = {}}, pawn, api)
+        assert(state.native_undo and not state.deleting)
+        assert(edit.advance(state, api) == nil)
+        assert(edit.advance(state, api).operation == "cross_section.apply")
+        assert(core.Map_Road[1].RoadId == 0 and a.m_CrossSectionKey:ToString() == "A")
+    elseif case == "ok" or case == "selected" or case == "solo_self" or case == "solo_reciprocal" or case == "solo_left" or case == "solo_baked" then
         local r = assert(reply.result)
         assert(calls == 1 and confirmations == 1 and pushes == 1 and r.backup == "backup" and r.previous_key == "A")
         assert(r.road.road_id == "0" and r.road.template_key == "B" and r.cross_section.template_key == "B")
@@ -173,5 +198,5 @@ local function trial(case)
 end
 
 for _, name in ipairs({"dry", "ok", "selected", "connected", "refused", "silent", "retarget", "outside_sync", "backup_busy", "unknown_prompt", "one_button", "solo_self", "solo_reciprocal", "solo_left", "solo_baked",
-    "solo_foreign", "solo_foreign_manager", "solo_pending"}) do trial(name) end
+    "solo_foreign", "solo_foreign_manager", "solo_pending", "solo_history"}) do trial(name) end
 print("whole-road selection, backup, scoped confirmation, native rejection, targeted sync and readback passed")

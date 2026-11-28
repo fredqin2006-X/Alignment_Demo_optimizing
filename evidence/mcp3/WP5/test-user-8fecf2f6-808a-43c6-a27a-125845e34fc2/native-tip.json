@@ -1,0 +1,18 @@
+{
+  "receipt_line": 33,
+  "receipt_time": "2026-11-28T12:03:15.070Z",
+  "exact_message": "前方长度不足：110.098 - 98.558",
+  "native_events": [
+    {
+      "data": {
+        "phase": "bp_post",
+        "object": "UI_Tips_C /Engine/Transient.GameEngine_2147482588:BP_GameInstance_C_2147482525.UI_Tips_C_2147482404",
+        "Time": 2.5,
+        "Message": "前方长度不足：110.098 - 98.558"
+      },
+      "tick_ms": 45303000,
+      "utc": "2026-11-28T12:03:15Z",
+      "event": "/Game/Blueprints/UI/Popups/Tips/UI_Tips.UI_Tips_C:ShowTip"
+    }
+  ]
+}

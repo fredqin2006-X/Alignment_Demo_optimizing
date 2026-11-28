@@ -42,7 +42,7 @@ local function trial(mode)
             SetMouseLocation = function() moved_at = clock end}})
     local stale = mode:match("^stale_") ~= nil
     local selected, pending_id, saves, activations = -1, nil, 0, 0
-    local builder = obj(6, {m_Core = {Map_Road = roads}, m_CreateParams = {bFirst_Click = stale}, op = 1,
+    local builder = obj(6, {m_Core = {Map_Road = roads, RampManager = {Map_Ramps = array({})}}, m_CreateParams = {bFirst_Click = stale}, op = 1,
         GetEditRoadId = function() return selected end, GetOperateType = function(b) return b.op end,
         IsDragging = function() return false end,
         GetRoadsNeedSync = function(_, id, out) if id == pending_id then out[1] = {X = id, Y = 1} end end,
@@ -86,7 +86,7 @@ local function trial(mode)
         foreground = function() return foreground end, cm = function(m) return m * 100 end}
     local messages = capture(noop, api.clock, yes, 4096)
     messages.begin(1)
-    local method = mode == "create" and "road.create" or "road.diverge"
+    local method = mode == "create" and "road.create" or mode == "merge_silent" and "road.merge" or "road.diverge"
     local state = edit.begin({method = method, params = {backup = "slot", road_id = "0", side = "Right",
         native_class = 5, ramp_lanes = 1, template_key = mode == "create" and "RAMP" or "", design_speed_kmh = 70,
         points = {{x = -30, y = 0, z = 15}, {x = -100, y = -3, z = 15}}}}, pawn, api)
@@ -148,14 +148,14 @@ local function trial(mode)
             end
         end
     end
-    if mode == "silent" or mode == "first_click" or mode == "create" or mode == "stale_idle" then
+    if mode == "silent" or mode == "merge_silent" or mode == "first_click" or mode == "create" or mode == "stale_idle" then
         assert(result.code == "E_NOT_APPLIED" and #result.data.messages == 0)
     else
         assert(result.code == "E_GAME_STATE")
         if mode == "tip" then assert(result.data.messages[1].message == "原文") end
     end
 end
-for _, mode in ipairs({"silent", "tip", "connection", "geometry", "cleanup_changed", "first_click", "create", "lost_focus",
+for _, mode in ipairs({"silent", "merge_silent", "tip", "connection", "geometry", "cleanup_changed", "first_click", "create", "lost_focus",
     "stale_idle", "stale_pre_backup", "stale_post_backup", "stale_on_activation"}) do
     trial(mode)
 end

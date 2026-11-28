@@ -123,6 +123,9 @@ RoadSnapshot read_road(const nlohmann::json& source) {
     result.template_key = source.at("template_key");
     if (source.contains("ramp_connections") && source.at("ramp_connections").is_array())
         result.ramp_connections = source.at("ramp_connections");
+    result.ramp_core_error = source.value("ramp_core_error", "");
+    for (auto& link : result.ramp_connections)
+        if (!link.contains("native_station_m")) link["native_station_m"] = nullptr;
     const auto right = source.at("right_xodr").get<std::string>();
     const auto left = source.at("left_xodr").get<std::string>();
     const auto native = source.contains("native_cross_section") ?
@@ -174,6 +177,7 @@ nlohmann::json RoadSnapshot::detail() const {
     result["link_coverage"] = link_coverage;
     result["template_key"] = template_key;
     result["ramp_connections"] = ramp_connections;
+    if (!ramp_core_error.empty()) result["ramp_core_error"] = ramp_core_error;
     return result;
 }
 roadkit::Vec3 RoadSnapshot::location(double station) const {

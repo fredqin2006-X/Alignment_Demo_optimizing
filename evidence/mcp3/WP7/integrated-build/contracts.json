@@ -1,0 +1,38 @@
+{
+  "88f4b97770fdda3aa11859eb2d37fa1b301c2902a153ed147dae527c3b797402": {
+    "levels": [
+      "MapLevel05"
+    ],
+    "features": [
+      "traffic_verify",
+      "road_create",
+      "road_diverge",
+      "road_delete",
+      "edit_undo",
+      "game_save"
+    ]
+  },
+  "7ead11e2085c690d2c08554a4160d4857c1eb9d7cc866b7bc2a436a44b042f6d": {
+    "levels": [
+      "MapLevel05"
+    ],
+    "features": [
+      "traffic_verify",
+      "road_create",
+      "road_diverge",
+      "road_delete",
+      "edit_undo",
+      "game_save",
+      "cross_section_select",
+      "cross_section_apply",
+      "game_reload_checkpoint",
+      "design_review",
+      "feedback_ack",
+      "road_merge",
+      "road_evaluate",
+      "vehicle_trial_get",
+      "vehicle_trial_start",
+      "vehicle_trial_abort"
+    ]
+  }
+}

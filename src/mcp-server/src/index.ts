@@ -39,15 +39,18 @@ async function readScreenshot(path: string) {
   return bytes.toString("base64");
 }
 
-server.setRequestHandler(ListToolsRequestSchema, async () => ({
-  tools: toolEntries.map(([name, spec]) => ({
+server.setRequestHandler(ListToolsRequestSchema, async () => {
+  const reload = await bridge.advertises("game_reload_checkpoint");
+  const entries = toolEntries.filter(([name]) => name !== "game_reload_checkpoint" || reload);
+  return { tools: entries.map(([name, spec]) => ({
     name,
-    description: spec.description + (spec.write ? "。写操作需要 allow_write，dry_run 只检查接入前提。review_state 为 pending 时先读回并修正，勿原地重建。交付前必须调用 design_review。" : "。"),
+    description: spec.description + (spec.write && (spec.method.startsWith("vehicle_trial.") || name === "game_reload_checkpoint") ? "。需要 allow_write。" :
+      spec.write ? "。写操作需要 allow_write，dry_run 只检查接入前提。review_state 为 pending 时先读回并修正，勿原地重建。交付前必须调用 design_review。" : "。"),
     inputSchema: { ...schemas(spec.input), type: "object" as const },
     outputSchema: { type: "object" as const, anyOf: [schemas(spec.output), errorSchema] },
     annotations: { readOnlyHint: name !== "feedback_ack" && !spec.write && (!name.startsWith("camera_") || name === "camera_get") },
-  })),
-}));
+  })) };
+});
 
 server.setRequestHandler(CallToolRequestSchema, async ({ params }) => {
   const spec = toolEntries.find(([name]) => name === params.name)?.[1];
@@ -55,7 +58,8 @@ server.setRequestHandler(CallToolRequestSchema, async ({ params }) => {
   const input = spec.input.safeParse(params.arguments ?? {});
   if (!input.success) return failure(new RpcError("E_BAD_PARAMS", "工具参数无效", input.error.issues));
   try {
-    const timeout = spec.method === "edit.undo" ? 55_000 : spec.write ? 30_000 : 5000;
+    const longJob = spec.method === "edit.undo" || spec.method === "game.reload_checkpoint";
+    const timeout = longJob ? 55_000 : spec.write ? 30_000 : 5000;
     const response = await bridge.request(spec.method, input.data, timeout);
     const output = spec.output.safeParse(response);
     if (!output.success) {
@@ -68,6 +72,7 @@ server.setRequestHandler(CallToolRequestSchema, async ({ params }) => {
       return failure(new RpcError("E_INTERNAL", "桥接回执与请求的 dry_run 状态不符"));
     }
     let text = JSON.stringify(body);
+    if (body.effect === "partial") text = "操作部分生效（effect=partial）\n" + text;
     if (body.review_state === "pending" && Array.isArray(body.feedback)) {
       const alerts = body.feedback.filter(row => row.actionable).map(row => {
         const ids = row.road_id ?? Object.keys(row.road_versions).join("、");

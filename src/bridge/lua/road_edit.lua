@@ -1,5 +1,6 @@
 local M = {}
 local last_edit
+local last_reload
 
 local function fail(code, message, data)
     error({code = code, message = message, data = data}, 0)
@@ -188,7 +189,72 @@ local function verify_selection(level, builder, world)
     end
 end
 
-function M.connections(map, with_side, world)
+-- The active editor can restore ID pairs without respawning the physical ramp
+-- object. FCloRoadRampInfo has no station. Require reciprocal native records
+-- before treating its bAsOut as evidence of the connection's direction.
+local function include_core_connections(result, canonical, builder)
+    local pairs_by_main = {}
+    local function collect(owner, field, edge)
+        local main, sub = edge.MainRoadId, edge.RampRoadId
+        if not canonical[main] or not canonical[sub] or main == sub then return end
+        local list = pairs_by_main[main] or {}
+        pairs_by_main[main] = list
+        local evidence = list[sub] or {}
+        list[sub] = evidence
+        evidence[#evidence+1] = {owner_road_id = owner, field = field, bAsOut = edge.bAsOut}
+    end
+    builder.m_Core.RampManager.Map_Ramps:ForEach(function(key, value)
+        local owner = type(key) == "number" and key or key:get()
+        local row = value:get()
+        row.Ramps:ForEach(function(_, item) collect(owner, "Ramps", item:get()) end)
+        collect(owner, "RampIn", row.RampIn)
+        collect(owner, "RampOut", row.RampOut)
+    end)
+    for main, edges in pairs(pairs_by_main) do
+        local id = tostring(canonical[main].id)
+        result[id] = result[id] or {}
+        for sub, evidence in pairs(edges) do
+            local listed, reciprocal
+            for _, item in ipairs(evidence) do
+                if item.field == "Ramps" and item.owner_road_id == main then listed = item.bAsOut
+                elseif item.owner_road_id == sub and item.field == (item.bAsOut and "RampOut" or "RampIn") then
+                    reciprocal = item.bAsOut
+                end
+            end
+            local direction = "unknown"
+            if #evidence == 2 and type(listed) == "boolean" and listed == reciprocal then
+                direction = listed and "exit" or "entry"
+            end
+            local sub_id = tostring(canonical[sub].id)
+            local found, alias, alias_count = false, nil, 0
+            for _, link in ipairs(result[id]) do
+                if link.native_main_id == main and link.native_ramp_id == sub then
+                    link.core_evidence, link.core_direction = evidence, direction
+                    if link.direction ~= direction then link.direction = "unknown" end
+                    found = true
+                elseif link.native_ramp_id == sub and direction ~= "unknown" and link.direction == direction then
+                    local physical_main = canonical[link.native_main_id]
+                    if physical_main and physical_main.id == canonical[main].id then
+                        alias, alias_count = link, alias_count + 1
+                    end
+                end
+            end
+            -- Left-side connection objects use the main road's left native ID.
+            -- The editor's reciprocal index can name that same road by its right ID.
+            if not found and alias_count == 1 then
+                alias.core_evidence, alias.core_direction = evidence, direction
+                found = true
+            end
+            if not found then
+                table.insert(result[id], {ramp_road_id = sub_id, native_main_id = main, native_ramp_id = sub,
+                    source = "Map_Ramps", station_source = "unavailable", direction = direction,
+                    core_evidence = evidence, core_direction = direction})
+            end
+        end
+    end
+end
+
+function M.connections(map, with_side, world, builder)
     local result, canonical = {}, {}
     for _, actor in ipairs(M.road_actors(map, world)) do
         local right, left = actor.m_RightRoadID, actor.m_LeftRoadID
@@ -203,11 +269,19 @@ function M.connections(map, with_side, world)
                 local id = tostring(main and main.id or c.MainRoadId.RoadId)
                 result[id] = result[id] or {}
                 local list = result[id]
+                local out, head, station = object.m_RoadOut, c.outIsSubHead, c.outMainRoadS
+                if type(station) ~= "number" or station ~= station or math.abs(station) == math.huge then station = nil end
+                local direction = "unknown"
+                if type(out) == "boolean" and out == head then direction = out and "exit" or "entry" end
                 list[#list + 1] = {ramp_road_id = tostring(sub and sub.id or c.SubRoadID.RoadId),
-                    native_station_m = c.outMainRoadS, side = with_side and main and main.side or nil}
+                    source = "BaseRampObject", station_source = station and "outMainRoadS" or "unavailable",
+                    native_main_id = c.MainRoadId.RoadId, native_ramp_id = c.SubRoadID.RoadId,
+                    direction = direction, m_RoadOut = out, outIsSubHead = head,
+                    native_station_m = station, side = with_side and main and main.side or nil}
             end
         end
     end
+    if builder then include_core_connections(result, canonical, builder) end
     return result
 end
 
@@ -232,7 +306,7 @@ local function independent(builder, map, actor, id, permitted_main)
     if actor.m_PredecessorRoadIds >= 0 or actor.m_SuccessorRoadIds >= 0 then
         fail("E_GAME_STATE", "操作会涉及请求范围外的前后道路")
     end
-    for main, ramps in pairs(M.connections(map, false, builder:GetWorld())) do
+    for main, ramps in pairs(M.connections(map, false, builder:GetWorld(), builder)) do
         for _, ramp in ipairs(ramps) do
             if main == tostring(id) or
                 (ramp.ramp_road_id == tostring(id) and main ~= tostring(permitted_main)) then
@@ -405,10 +479,12 @@ local function finish_step(state, id)
     if h.visible_after and h.visible_before ~= h.visible_after and owns_step(state.builder, state.map, id, h) then return h end
 end
 
-local function connection_stamp(map, id, world)
+local function connection_stamp(map, id, world, builder)
     local entries = {}
-    for _, connection in ipairs(M.connections(map, true, world)[tostring(id)] or {}) do
-        entries[#entries+1] = string.format("%s:%s:%.9g", connection.ramp_road_id, connection.side or "?", connection.native_station_m)
+    for _, connection in ipairs(M.connections(map, true, world, builder)[tostring(id)] or {}) do
+        entries[#entries+1] = table.concat({connection.ramp_road_id, connection.side or "?",
+            connection.native_station_m and string.format("%.9g", connection.native_station_m) or "?",
+            connection.direction, tostring(connection.m_RoadOut), tostring(connection.outIsSubHead)}, ":")
     end
     table.sort(entries)
     return table.concat(entries, "|")
@@ -416,7 +492,7 @@ end
 
 local function check_ramp_parent(undo, builder, map, actors)
     if undo and undo.main and (road_stamp(builder, actors[undo.main], undo.main) ~= undo.parent_after or
-        connection_stamp(map, undo.main, builder:GetWorld()) ~= undo.connections_after) then
+        connection_stamp(map, undo.main, builder:GetWorld(), builder) ~= undo.connections_after) then
         fail("E_GAME_STATE", "匝道主线已经发生变化")
     end
 end
@@ -724,7 +800,7 @@ local function verify_reloaded_core(builder, actors)
     fail("E_GAME_STATE", "无法交叉读回重载后的道路核心或几何")
 end
 
-function M.operation_readback(pawn, include_slots)
+function M.operation_readback(pawn, include_slots, reload_id)
     local world = pawn:GetWorld()
     local editor = M.editor_in_world(world)
     local actors = actor_index(nil, world)
@@ -765,6 +841,13 @@ function M.operation_readback(pawn, include_slots)
             end
         end
     end
+    if reload_id then
+        result.reload_status = "unknown"
+        if last_reload and last_reload.id == reload_id then
+            local verified = pcall(M.verify_reload, last_reload, pawn, result)
+            if verified then result.reload_status = "verified" end
+        end
+    end
     return result
 end
 
@@ -776,6 +859,118 @@ local function active_editor(state, verify)
     verify_selection(state.level, editor, state.world)
     if verify and count > 1 then verify_reloaded_core(editor, actor_index(state.map, state.world)) end
     return true
+end
+
+-- FDateTime has 100 ns ticks. Keep the native int64 as decimal text across
+-- the Lua JSON encoder (which otherwise formats numbers with 14 digits).
+local function slot_identity(archive, level_id, slot)
+    local item = archive:GetGameArchive(false, level_id, slot)
+    if not live(item) or item.bValid ~= true or item.bAutoSave ~= false or item.GameLevel ~= level_id
+        or item.SlotIndex ~= slot or math.type(item.SaveTime.Ticks) ~= "integer" or item.SaveTime.Ticks <= 0 then
+        fail("E_GAME_STATE", "手动存档槽身份无法验证")
+    end
+    local name, path = item.ArchiveName:ToString(), item.FilePath:ToString()
+    if name == "" or path == "" then fail("E_GAME_STATE", "手动存档信息不完整") end
+    if math.type(item.GameTime) ~= "integer" then fail("E_GAME_STATE", "存档游戏时间不可读") end
+    return {name = name, path = path, ticks = tostring(item.SaveTime.Ticks), game_time = tostring(item.GameTime)}, item
+end
+
+local function match_slot(cp, level)
+    if level:GetGameLevel() ~= cp.level_id then fail("E_GAME_STATE", "检查点关卡已变化") end
+    local archive = FindFirstOf("DSGameInstanceSubsystem")
+    if not live(archive) or tostring(archive:GetAddress()) ~= cp.archive then fail("E_GAME_STATE", "存档子系统已变化") end
+    local current, item = slot_identity(archive, cp.level_id, cp.slot)
+    for k, v in pairs(cp.identity) do
+        if current[k] ~= v then fail("E_GAME_STATE", "原保存槽已变化") end
+    end
+    return archive, item
+end
+
+function M.verify_reload(state, pawn, readback)
+    local cp = state.checkpoint
+    local world = pawn:GetWorld()
+    if readback.level ~= cp.map then fail("E_GAME_STATE", "检查点地图不匹配") end
+    local level = world_level(world)
+    match_slot(cp, level)
+    local editor = M.editor_in_world(world)
+    if tostring(editor:GetAddress()) == state.old_editor then fail("E_GAME_STATE", "尚未观察到活动编辑器重建") end
+    -- The native loader owns m_LoadedGame and can retire it before the new
+    -- editor has settled. Verify the trusted slot and the rebuilt editor's
+    -- committed state without dereferencing that transient object.
+    if #readback.roads ~= #cp.roads then fail("E_GAME_STATE", "重载后道路集合未匹配") end
+    for i, r in ipairs(readback.roads) do
+        local s = cp.roads[i]
+        if r.road_id ~= s.road_id or r.template_key ~= s.template_key or math.abs(r.length_m - s.length_m) > 0.001
+            or math.abs(r.start_m.x - s.start_m.x) > 0.001 or math.abs(r.start_m.y - s.start_m.y) > 0.001
+            or math.abs(r.end_m.x - s.end_m.x) > 0.001 or math.abs(r.end_m.y - s.end_m.y) > 0.001 then
+            fail("E_GAME_STATE", "重载后道路几何或模板未匹配")
+        end
+    end
+    verify_selection(level, editor, world)
+    verify_reloaded_core(editor, actor_index(cp.map, world))
+    require_editor_idle(editor, "reload", world)
+    if last_reload and last_reload.id == state.id then
+        last_reload.verified_context = tostring(world:GetAddress()) .. "/" .. tostring(editor:GetAddress())
+    end
+    return level, editor
+end
+
+function M.checkpoint_origin(context)
+    if last_reload and last_reload.verified_context == context then
+        return {save_id = last_reload.save_id, reload_id = last_reload.id}
+    end
+end
+
+local function advance_reload(state, api)
+    if state.phase == "load" then
+        if not active_editor(state, true) then fail("E_GAME_STATE", "读档前活动编辑器已变化") end
+        require_editor_idle(state.builder, "reload", state.world)
+        local archive, item = match_slot(state.checkpoint, state.level)
+        state.phase = "verify_load"
+        state.load_attempted = true
+        last_edit = nil
+        last_reload = {id = state.id, save_id = state.save_id, checkpoint = state.checkpoint, old_editor = state.old_editor, pending = true}
+        local accepted = archive:LoadGameArchive(item)
+        if accepted ~= true then
+            if accepted == false then last_reload = nil end
+            fail("E_GAME_STATE", "原生读档未确认接受请求")
+        end
+        state.next_verify = api.clock() + 500
+        return
+    end
+    -- Map/pawn/editor can disappear or coexist briefly during the native load.
+    -- Only readbacks are polled. A timeout never re-enters the load phase.
+    local now = api.clock()
+    if now < state.next_verify then return end
+    state.next_verify = now + 500
+    local ok, level, editor, readback = pcall(function()
+        local pawn = api.current_pawn()
+        if not live(pawn) then fail("E_GAME_STATE", "尚未观察到活动建造角色") end
+        local read = M.operation_readback(pawn, false)
+        local l, e = M.verify_reload(state, pawn, read)
+        return l, e, read
+    end)
+    if not ok then state.last_check = type(level) == "table" and level.message or tostring(level); return end
+    if level.m_OperationTypeFirst ~= 8 then
+        if not state.open_requested then
+            state.open_requested = true
+            level:SetOperationTypeFirst(8) -- RoadNetWork_03, the design toolbar
+        end
+        return
+    end
+    if editor:GetOperateType() == 0 then
+        if not state.edit_requested then
+            state.edit_requested = true
+            editor:SetOperateType(1) -- EditGeo
+        end
+        return
+    end
+    last_reload.pending = false
+    local ids = {}
+    for _, r in ipairs(readback.roads) do ids[#ids + 1] = r.road_id end
+    return {reloaded = true, save_operation_id = state.save_id, level = readback.level, world = readback.world,
+        previous_world = state.old_world, previous_editor = state.old_editor, editor = tostring(editor:GetAddress()),
+        slot = state.checkpoint.slot + 1, name = state.checkpoint.identity.name, road_ids = ids}
 end
 
 local function apply_roads(state)
@@ -863,7 +1058,7 @@ local function isolation_blocker(state, actors, target)
         end
     end)
     if denied then return denied end
-    for main, ramps in pairs(M.connections(state.map, false, state.world)) do
+    for main, ramps in pairs(M.connections(state.map, false, state.world, state.builder)) do
         for _, ramp in ipairs(ramps) do
             if main == tostring(id) or ramp.ramp_road_id == tostring(id) then
                 return block("BaseRampObject.m_ConnetData", tonumber(main), tonumber(ramp.ramp_road_id), #ramps)
@@ -995,7 +1190,8 @@ local function apply_readback(state, api)
     if #flags == 0 and key == state.key and road.CrossSectionKey:ToString() == key and section.template_key == key
         and #section.lanes > 0 and (state.confirmed or state.before.template_key == key) then
         local record = api.capture_road(actor, M.class_name(actor.m_eRoadCustomType),
-            M.connections(state.map, false, state.world)[tostring(id)], b)
+            M.connections(state.map, false, state.world, b)[tostring(id)], b)
+        if state.history and state.confirmed then state.record = {id = id, stamp = road_stamp(b, actor, id)} end
         return {road_id = tostring(id), template_key = key, previous_key = state.before.template_key,
             road = record, cross_section = section, backup = state.backup_name}
     end
@@ -1017,6 +1213,7 @@ local function advance_apply(state, api)
     state.phase, state.ready = "apply_readback", api.clock() + 5000
     if state.before.template_key == state.key then return apply_readback(state, api) end
     local b = state.builder
+    state.history = history_start(b, state.map, state.id)
     if state.original_id == -1 then
         state.prepared = true
         b.m_Core.EditGeoIndex = state.geo
@@ -1062,6 +1259,20 @@ function M.begin(job, pawn, api)
     local builder, count = M.editor_in_world(world)
     verify_selection(level, builder, world)
     if count > 1 then verify_reloaded_core(builder, actor_index(map, world)) end
+    if last_reload and last_reload.pending then
+        -- A timed-out native load may outlive the pipe job. Wait for a stable
+        -- new editor before any further write, even if the player has since
+        -- changed a road and the original checkpoint no longer matches.
+        if tostring(builder:GetAddress()) == last_reload.old_editor then
+            fail("E_GAME_STATE", "上一读档请求尚未观察到新的活动编辑器")
+        end
+        verify_reloaded_core(builder, actor_index(map, world))
+        require_editor_idle(builder, "reload", world)
+        if not last_reload.verified_context then
+            M.operation_readback(pawn, false, last_reload.id)
+        end
+        last_reload.pending = false
+    end
     local needs_slot = method == "game.save" or p.backup == "slot"
     if p.backup ~= nil and p.backup ~= "slot" and p.backup ~= "none" then
         fail("E_BAD_PARAMS", "未知备份方式")
@@ -1083,14 +1294,21 @@ function M.begin(job, pawn, api)
             key = p.template_key, before = selected_keys(builder), ready = api.clock() + 3000}
     end
     local editor = require_editor_idle(builder, "preflight", world)
+    if method == "game.reload_checkpoint" then
+        if p.checkpoint.map ~= map then fail("E_GAME_STATE", "检查点属于其他地图") end
+        return {method = method, phase = "load", checkpoint = p.checkpoint, save_id = p.save_operation_id,
+            id = p.reload_id, builder = builder, world = world, level = level, map = map, pawn = pawn,
+            old_editor = tostring(builder:GetAddress()), old_world = tostring(world:GetAddress()), current_pawn = api.current_pawn}
+    end
     if method == "game.save" then
         if p.dry_run then
             return {dry_run = true, ready = true}
         end
         return {phase = "save_ready", method = method, level = level, pawn = pawn, builder = builder,
-            world = world, map = map, current_pawn = api.current_pawn, ready = api.clock() + 3000}
+            world = world, map = map, capture_checkpoint = p.capture_checkpoint, current_pawn = api.current_pawn, ready = api.clock() + 3000}
     end
-    local uses_pointer = method == "road.create" or method == "road.diverge"
+    local branch = method == "road.diverge" or method == "road.merge"
+    local uses_pointer = method == "road.create" or branch
     if uses_pointer and not api.foreground() then fail("E_GAME_STATE", "游戏窗口需要保持前台") end
     local before = actor_index(map, world)
     local undo = method == "edit.undo" and last_edit or nil
@@ -1107,7 +1325,6 @@ function M.begin(job, pawn, api)
         end
         p = {parent = undo.id}
     end
-    local branch = method == "road.diverge"
     local extension = p.extend_road_id ~= nil
     if extension or branch or method == "road.delete" then
         local id = extension and p.extend_road_id or p.road_id
@@ -1138,7 +1355,7 @@ function M.begin(job, pawn, api)
     if branch then
         local main = before[p.parent]
         parent_before = {geometry = road_stamp(builder, main, p.parent, true), lanes = section_stamp(main),
-            connections = connection_stamp(map, p.parent, world), sections = lane_section_count(main)}
+            connections = connection_stamp(map, p.parent, world, builder), sections = lane_section_count(main)}
     end
     local profile
     if deleting then
@@ -1157,10 +1374,24 @@ function M.begin(job, pawn, api)
         index = 1}
 end
 
+local function ramp_removal_observed(state, actors)
+    local undo = state.undo
+    if not undo or not undo.main then return end
+    if live(actors[undo.id]) or state.builder:HasRoad(undo.id) then
+        state.ramp_receipt = nil
+    elseif not state.ramp_receipt then
+        state.ramp_receipt = {effect = "partial", operation = undo.operation, backup = state.backup_name,
+            main_road_id = tostring(undo.main), ramp_road_id = tostring(undo.id), restoration = {ramp_removed = true}}
+    end
+    return state.ramp_receipt ~= nil
+end
+
 local function verify_removal(state, api)
     local b, id, map = state.builder, state.params.parent, state.map
     local after = actor_index(map, state.world)
-    check_scope(state, after, id, state.undo and state.undo.main)
+    local undo = state.undo
+    ramp_removal_observed(state, after)
+    check_scope(state, after, id, undo and undo.main)
     if b:HasRoad(id) or live(after[id]) then
         if api.clock() < state.ready then return end
         fail("E_GAME_STATE", "删除后仍能读到原生道路", {road_id = tostring(id), present_after = true})
@@ -1170,11 +1401,7 @@ local function verify_removal(state, api)
             fail("E_GAME_STATE", "删除后缺少未请求的道路")
         end
     end
-    local undo = state.undo
     if undo and undo.main then
-        if road_stamp(b, after[undo.main], undo.main, true) ~= undo.parent_before.geometry then
-            fail("E_GAME_STATE", "撤销后主线状态与写前不一致")
-        end
         state.phase = "ramp_readback"
         state.ready = api.clock() + 5500
         return
@@ -1207,7 +1434,9 @@ local function remove_road(state, api)
         end
         state.did_submit = true
         api.remove_element(b, id, dialog_in_view)
-        check_scope(state, actor_index(map, state.world), id, state.undo and state.undo.main)
+        local actors = actor_index(map, state.world)
+        ramp_removal_observed(state, actors)
+        check_scope(state, actors, id, state.undo and state.undo.main)
         for other in pairs(state.before) do
             if other >= 0 and other ~= id and not b:HasRoad(other) then
                 fail("E_GAME_STATE", "删除过程中出现意外的道路变动")
@@ -1334,11 +1563,62 @@ local function commit_extension(state, api)
     state.extension_length, state.ready, state.phase = expected, api.clock() + 5500, "extend_readback"
 end
 
+local function ramp_readback(state, current, actor, api)
+    local receipt = state.ramp_receipt
+    local parent, id = state.params.parent, state.preview_id
+    local matches = {}
+    for main, ramps in pairs(M.connections(state.map, true, state.world, state.builder)) do
+        for _, connection in ipairs(ramps) do
+            if connection.ramp_road_id == receipt.ramp_road_id then
+                connection.main_road_id = main
+                matches[#matches + 1] = connection
+            end
+        end
+    end
+    receipt.observed_connections = matches
+    local link = #matches == 1 and matches[1]
+    receipt.main_road_id = link and link.main_road_id or nil
+    receipt.native_station_m = link and link.native_station_m or nil
+    if #matches == 0 then receipt.connection_status = "missing"
+    elseif #matches > 1 then receipt.connection_status = "ambiguous"
+    elseif link.main_road_id ~= tostring(parent) then receipt.connection_status = "different_parent"
+    elseif link.direction == "unknown" then receipt.connection_status = "direction_unverified"
+    elseif link.direction ~= receipt.requested_direction then receipt.connection_status = "opposite_direction"
+    elseif link.native_station_m == nil then receipt.connection_status = "station_unverified"
+    elseif link.side ~= state.params.side then receipt.connection_status = "side_unverified"
+    else receipt.connection_status = "verified" end
+
+    local affected, seen = {receipt.ramp_road_id}, {[receipt.ramp_road_id] = true}
+    for _, observed in ipairs(matches) do
+        if current[tonumber(observed.main_road_id)] and not seen[observed.main_road_id] then
+            affected[#affected + 1] = observed.main_road_id
+            seen[observed.main_road_id] = true
+        end
+    end
+    receipt.affected_road_ids = affected
+    if receipt.connection_status ~= "verified" and api.clock() < state.ready then return end
+    if link and link.main_road_id == tostring(parent) then
+        state.record = {id = id, stamp = road_stamp(state.builder, actor, id),
+            main = parent, parent_before = state.parent_before,
+            parent_after = road_stamp(state.builder, current[parent], parent),
+            connections_after = connection_stamp(state.map, parent, state.world, state.builder)}
+    end
+    if receipt.connection_status == "verified" then receipt.effect = "applied" end
+    return receipt
+end
+
 local function created_readback(state, api)
     local map, p, builder, created = state.map, state.params, state.builder, state.preview_id
     local current = actor_index(map, state.world)
-    check_scope(state, current, created, p.parent)
     local actor = current[created]
+    if state.branch and live(actor) and not state.before[created] then
+        -- Positive evidence of a write survives a later scope, connection or cleanup failure.
+        state.ramp_receipt = {effect = "partial", backup = state.backup_name, ramp_road_id = tostring(created),
+            requested_main_road_id = tostring(p.parent), requested_direction = state.method == "road.merge" and "entry" or "exit",
+            affected_road_ids = {tostring(created)}, connection_status = "unverified",
+            connection_coverage = "live_native_objects"}
+    end
+    check_scope(state, current, created, p.parent)
     if not live(actor) or actor.m_CrossSectionKey:ToString() ~= state.profile.key or
         (p.parent and not live(current[p.parent])) then
         if api.clock() >= state.ready then
@@ -1348,25 +1628,7 @@ local function created_readback(state, api)
     end
     local info = {backup = state.backup_name}
     if state.branch then
-        for _, connection in ipairs(M.connections(map, true, state.world)[tostring(p.parent)] or {}) do
-            if connection.ramp_road_id == tostring(created) then
-                if connection.side ~= p.side then
-                    fail("E_GAME_STATE", "原生连接所在幅与请求不符", {road_id = tostring(created), side = connection.side})
-                end
-                info.main_road_id = tostring(p.parent)
-                info.ramp_road_id = connection.ramp_road_id
-                info.native_station_m = connection.native_station_m
-                state.record = {id = created, stamp = road_stamp(builder, actor, created),
-                    main = p.parent, parent_before = state.parent_before,
-                    parent_after = road_stamp(builder, current[p.parent], p.parent),
-                    connections_after = connection_stamp(map, p.parent, state.world)}
-                return info
-            end
-        end
-        if api.clock() >= state.ready then
-            fail("E_GAME_STATE", "匝道已生成，未读回请求的主线连接", {road_id = tostring(created)})
-        end
-        return
+        return ramp_readback(state, current, actor, api)
     end
     info.road_id = tostring(created)
     if state.grade then
@@ -1395,7 +1657,7 @@ local function unchanged_preview(state)
         local id = state.params.parent
         before.main_road_id, after.main_road_id = tostring(id), tostring(id)
         before.ramp_connections = state.parent_before.connections
-        after.ramp_connections = connection_stamp(state.map, id, state.world)
+        after.ramp_connections = connection_stamp(state.map, id, state.world, state.builder)
         before.lane_sections = state.parent_before.sections
         after.lane_sections = lane_section_count(actors[id])
         if before.ramp_connections ~= after.ramp_connections or before.lane_sections ~= after.lane_sections then
@@ -1433,6 +1695,7 @@ local function preview_readback(state, api)
 end
 
 function M.advance(state, api)
+    if state.method == "game.reload_checkpoint" then return advance_reload(state, api) end
     local before_edit = state.phase == "editor" or state.phase == "save_ready"
     if not active_editor(state, before_edit) then fail("E_GAME_STATE", "操作期间活动关卡或编辑器已切换") end
     if state.method == "cross_section.apply" then
@@ -1514,15 +1777,26 @@ function M.advance(state, api)
         local actors = actor_index(state.map, state.world)
         local main = actors[state.undo.main]
         local baseline = state.undo.parent_before
+        local absent = ramp_removal_observed(state, actors)
         check_scope(state, actors, state.undo.id, state.undo.main)
-        if live(main) and not actors[state.undo.id] and section_stamp(main) == baseline.lanes and
-            (baseline.sections == 0 or lane_section_count(main) == baseline.sections) and
-            road_stamp(state.builder, main, state.undo.main, true) == baseline.geometry and
-            connection_stamp(state.map, state.undo.main, state.world) == baseline.connections then
-            return {operation = state.undo.operation, backup = state.backup_name}
+        local restoration = {
+            ramp_removed = absent, lanes = live(main) == true and section_stamp(main) == baseline.lanes,
+            sections = live(main) == true and baseline.sections > 0 and lane_section_count(main) == baseline.sections,
+            geometry = live(main) == true and baseline.geometry ~= nil and
+                road_stamp(state.builder, main, state.undo.main, true) == baseline.geometry,
+            connections = live(main) == true and connection_stamp(state.map, state.undo.main, state.world, state.builder) == baseline.connections,
+        }
+        if absent and state.ramp_receipt then state.ramp_receipt.restoration = restoration end
+        if absent and restoration.lanes and restoration.sections and restoration.geometry and restoration.connections then
+            state.ramp_receipt.effect = "applied"
+            return state.ramp_receipt
         end
         if api.clock() >= state.ready then
-            fail("E_GAME_STATE", "匝道已删除，主线连接或车道段尚未恢复", {ramp_present = actors[state.undo.id] ~= nil})
+            if absent then
+                return state.ramp_receipt
+            end
+            fail("E_GAME_STATE", "再次读到匝道，无法核对撤销结果", {ramp_present = true,
+                actor_present = live(actors[state.undo.id]) == true, core_present = state.builder:HasRoad(state.undo.id)})
         end
         return
     end
@@ -1532,6 +1806,10 @@ function M.advance(state, api)
         -- Selection has already checked its mode, active edit and sync queue above.
         if state.method ~= "cross_section.select" and state.method ~= "cross_section.apply" then
             require_editor_idle(state.builder, "pre_backup", state.world)
+        end
+        if state.method == "game.save" and state.capture_checkpoint then
+            local ok, read = pcall(M.operation_readback, state.pawn, false)
+            if ok then state.saved_roads = read.roads end
         end
         state.receipt = begin_save(state.level)
         state.phase = "backup"
@@ -1544,7 +1822,18 @@ function M.advance(state, api)
             if api.clock() >= state.ready then fail("E_TIMEOUT", "未收到原生存档完成回执") end
             return
         end
-        if state.method == "game.save" then return backup end
+        if state.method == "game.save" then
+            if state.saved_roads then
+                local r = state.receipt
+                local ok, identity = pcall(slot_identity, r.archive, r.level_id, r.slot)
+                if ok and identity.name == backup.name then
+                    backup._checkpoint = {map = state.map, context = tostring(state.world:GetAddress()) .. "/" .. tostring(state.builder:GetAddress()),
+                        archive = tostring(r.archive:GetAddress()), level_id = r.level_id,
+                        slot = r.slot, identity = identity, roads = state.saved_roads}
+                end
+            end
+            return backup
+        end
         state.backup_name = backup.name
         state.phase = "editor"
         return
@@ -1627,11 +1916,11 @@ end
 -- The game has already finished the edit. A metadata getter may throw after
 -- that point; the caller still needs an identified receipt, without a retry.
 function M.finish_observations(state, ok, result, observe)
-    if state.method == "game.save" then return ok, result end
+    if state.method == "game.save" or state.method == "game.reload_checkpoint" then return ok, result end
     local removed = not ok and type(result) == "table" and result.data and result.data.ramp_present == false and state.undo
     if not ok and not removed then return ok, result end
     state.applied = ok
-    local read, observations = pcall(observe, state, ok and result or {})
+    local read, observations = pcall(observe, state, ok and result or {}, ok and result.readback_error ~= nil)
     if not ok then
         result.data.effect = "partial"
         if read then result.data._observations = observations else result.data.observation_unavailable = true end
@@ -1651,6 +1940,12 @@ function M.finish_observations(state, ok, result, observe)
 end
 
 function M.complete(state, ok, details)
+    if state.method == "game.reload_checkpoint" then
+        if not ok and type(details) == "table" then
+            details.data = {load_attempted = state.load_attempted == true, last_check = state.last_check}
+        end
+        return
+    end
     local verified, active = pcall(active_editor, state)
     if ok and (not verified or not active) then
         last_edit = nil
@@ -1671,7 +1966,7 @@ function M.complete(state, ok, details)
         if ok and state.record then
             state.record.history = finish_step(state, state.record.id)
             state.record.can_remove = state.record.stamp and
-                (state.method == "road.diverge" or (state.method == "road.create" and not state.extension))
+                (state.branch or (state.method == "road.create" and not state.extension))
             if not state.record.history and not state.record.can_remove then return end
             last_edit = state.record
             last_edit.builder = state.builder

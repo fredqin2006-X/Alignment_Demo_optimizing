@@ -1,0 +1,112 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "游戏反馈（已生效，待处理）：\n道路 0、2　前方长度不足：110.096 - 98.563\n{\"operation_id\":\"op-9622E8A4-FA1E-4FEC-BC6C-C670E53DBEE8-16\",\"effect\":\"applied\",\"game_messages\":[{\"source\":\"show_tip\",\"message\":\"前方长度不足：110.096 - 98.563\",\"duration\":2.5,\"phase\":\"submit\",\"time\":45614406}],\"affected_road_ids\":[\"2\",\"0\"],\"feedback\":[{\"feedback_id\":\"op-9622E8A4-FA1E-4FEC-BC6C-C670E53DBEE8-16/1\",\"operation_id\":\"op-9622E8A4-FA1E-4FEC-BC6C-C670E53DBEE8-16\",\"source\":\"show_tip\",\"phase\":\"submit\",\"message\":\"前方长度不足：110.096 - 98.563\",\"native_severity\":null,\"native_type\":null,\"road_id\":null,\"attribution\":\"operation\",\"road_versions\":{\"0\":\"op-9622E8A4-FA1E-4FEC-BC6C-C670E53DBEE8-16\",\"2\":\"op-9622E8A4-FA1E-4FEC-BC6C-C670E53DBEE8-16\"},\"station_start_m\":null,\"station_end_m\":null,\"value\":null,\"raw\":{\"duration\":2.5,\"message\":\"前方长度不足：110.096 - 98.563\",\"phase\":\"submit\",\"source\":\"show_tip\",\"time\":45614406},\"actionable\":true}],\"review_state\":\"pending\",\"evaluation\":{\"design_standard_logs\":{\"0\":[],\"2\":[]},\"coverage\":[{\"road_id\":\"2\",\"road_version\":\"op-9622E8A4-FA1E-4FEC-BC6C-C670E53DBEE8-16\",\"phase\":\"evaluation\",\"evaluator\":\"FCloRoad.Logs_DesignStandard\",\"status\":\"read\"},{\"road_id\":\"0\",\"road_version\":\"op-9622E8A4-FA1E-4FEC-BC6C-C670E53DBEE8-16\",\"phase\":\"evaluation\",\"evaluator\":\"FCloRoad.Logs_DesignStandard\",\"status\":\"read\"}]},\"backup\":null,\"requested_main_road_id\":\"0\",\"requested_direction\":\"entry\",\"ramp_road_id\":\"2\",\"connection_coverage\":\"live_native_objects\",\"observed_connections\":[{\"ramp_road_id\":\"2\",\"native_station_m\":110.09588106941,\"direction\":\"entry\",\"m_RoadOut\":false,\"outIsSubHead\":false,\"source\":\"BaseRampObject\",\"station_source\":\"outMainRoadS\",\"native_main_id\":0,\"native_ramp_id\":2,\"core_direction\":\"entry\",\"core_evidence\":[{\"owner_road_id\":0,\"field\":\"Ramps\",\"bAsOut\":false},{\"owner_road_id\":2,\"field\":\"RampIn\",\"bAsOut\":false}],\"main_road_id\":\"0\",\"side\":\"Right\"}],\"connection_status\":\"verified\",\"main_road_id\":\"0\",\"native_station_m\":110.09588106941}"
+    }
+  ],
+  "structuredContent": {
+    "operation_id": "op-9622E8A4-FA1E-4FEC-BC6C-C670E53DBEE8-16",
+    "effect": "applied",
+    "game_messages": [
+      {
+        "source": "show_tip",
+        "message": "前方长度不足：110.096 - 98.563",
+        "duration": 2.5,
+        "phase": "submit",
+        "time": 45614406
+      }
+    ],
+    "affected_road_ids": [
+      "2",
+      "0"
+    ],
+    "feedback": [
+      {
+        "feedback_id": "op-9622E8A4-FA1E-4FEC-BC6C-C670E53DBEE8-16/1",
+        "operation_id": "op-9622E8A4-FA1E-4FEC-BC6C-C670E53DBEE8-16",
+        "source": "show_tip",
+        "phase": "submit",
+        "message": "前方长度不足：110.096 - 98.563",
+        "native_severity": null,
+        "native_type": null,
+        "road_id": null,
+        "attribution": "operation",
+        "road_versions": {
+          "0": "op-9622E8A4-FA1E-4FEC-BC6C-C670E53DBEE8-16",
+          "2": "op-9622E8A4-FA1E-4FEC-BC6C-C670E53DBEE8-16"
+        },
+        "station_start_m": null,
+        "station_end_m": null,
+        "value": null,
+        "raw": {
+          "duration": 2.5,
+          "message": "前方长度不足：110.096 - 98.563",
+          "phase": "submit",
+          "source": "show_tip",
+          "time": 45614406
+        },
+        "actionable": true
+      }
+    ],
+    "review_state": "pending",
+    "evaluation": {
+      "design_standard_logs": {
+        "0": [],
+        "2": []
+      },
+      "coverage": [
+        {
+          "road_id": "2",
+          "road_version": "op-9622E8A4-FA1E-4FEC-BC6C-C670E53DBEE8-16",
+          "phase": "evaluation",
+          "evaluator": "FCloRoad.Logs_DesignStandard",
+          "status": "read"
+        },
+        {
+          "road_id": "0",
+          "road_version": "op-9622E8A4-FA1E-4FEC-BC6C-C670E53DBEE8-16",
+          "phase": "evaluation",
+          "evaluator": "FCloRoad.Logs_DesignStandard",
+          "status": "read"
+        }
+      ]
+    },
+    "backup": null,
+    "requested_main_road_id": "0",
+    "requested_direction": "entry",
+    "ramp_road_id": "2",
+    "connection_coverage": "live_native_objects",
+    "observed_connections": [
+      {
+        "ramp_road_id": "2",
+        "native_station_m": 110.09588106941,
+        "direction": "entry",
+        "m_RoadOut": false,
+        "outIsSubHead": false,
+        "source": "BaseRampObject",
+        "station_source": "outMainRoadS",
+        "native_main_id": 0,
+        "native_ramp_id": 2,
+        "core_direction": "entry",
+        "core_evidence": [
+          {
+            "owner_road_id": 0,
+            "field": "Ramps",
+            "bAsOut": false
+          },
+          {
+            "owner_road_id": 2,
+            "field": "RampIn",
+            "bAsOut": false
+          }
+        ],
+        "main_road_id": "0",
+        "side": "Right"
+      }
+    ],
+    "connection_status": "verified",
+    "main_road_id": "0",
+    "native_station_m": 110.09588106941
+  }
+}

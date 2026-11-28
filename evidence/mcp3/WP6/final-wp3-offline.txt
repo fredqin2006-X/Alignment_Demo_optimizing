@@ -1,0 +1,41 @@
+merge 9bfc9b0a532e94b9e64b72154d286ae58930cd05
+parents fd7dca04df8ddb759d984a71efe88c7e6f3bb400 f2be2c94e6aaa21c06971b271e232e978ef1f57e
+[bridge]
+ 1/12 Test  #1: bridge_feedback_ledger ...........   Passed    0.02 sec
+ 2/12 Test  #2: bridge_build_contract ............   Passed    0.01 sec
+ 3/12 Test  #3: bridge_scoped_undo ...............   Passed    0.03 sec
+ 4/12 Test  #4: bridge_profile_readback ..........   Passed    0.01 sec
+ 5/12 Test  #5: bridge_preflight .................   Passed    0.02 sec
+ 6/12 Test  #6: bridge_apply_template ............   Passed    0.05 sec
+ 7/12 Test  #7: bridge_cross_sections ............   Passed    0.01 sec
+ 8/12 Test  #8: bridge_select_template ...........   Passed    0.01 sec
+ 9/12 Test  #9: bridge_game_messages .............   Passed    0.01 sec
+10/12 Test #10: bridge_message_dispatch ..........   Passed    0.01 sec
+11/12 Test #11: bridge_missing_preview ...........   Passed    0.01 sec
+12/12 Test #12: bridge_response_frame ............   Passed    0.75 sec
+100% tests passed, 0 tests failed out of 12
+Total Test time (real) =   0.97 sec
+[roadkit]
+1/1 Test #1: roadkit_tests ....................   Passed    0.04 sec
+100% tests passed, 0 tests failed out of 1
+Total Test time (real) =   0.05 sec
+[mcp]
+ Test Files  4 passed (4)
+      Tests  44 passed (44)
+   Duration  43.19s (transform 299ms, setup 0ms, import 1.62s, tests 54.56s, environment 0ms)
+[wp6]
+✔ WP1 raw inputs survive the exit-to-entry API change (6.714ms)
+✔ unconfirmed area, permissive road, same road and other map cannot bind the refusal requests (4.6141ms)
+✔ commit branch, exact text and unchanged roads are all required for a refusal (2.5166ms)
+✔ applied intersection candidate requires a new road and attributed feedback with a reported phase and severity field (0.9194ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 149.4238
+22 pinned historical sources, 7 submit-to-tip observations
+generated schema blob 85e485f3f36a61f7ac55b4204c99eacfb79672b8
+accepted WP3 schema blob 85e485f3f36a61f7ac55b4204c99eacfb79672b8
