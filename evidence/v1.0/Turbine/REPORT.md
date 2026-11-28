@@ -45,12 +45,14 @@
 | `turbine-separated-noses`，原生连接候选 | 把南、北侧右转出口向中心移动后，两条右转仍可通行。北侧两出口鼻端的原生读回里程相差约 339 m，北到东仍提示“连续分合流位置过近，请调整鼻端间距”，三个主线驾驶车道均未找到该左转出口的路径。重载此前的槽 4 后，四个右转、西到北和东到南均通行。[逐端回执](turbine-separated-noses/receipts.jsonl) · [六条路径与存档](turbine-separated-noses/acceptance.json) |
 | `turbine-wider-noses-100`，原生连接候选 | 使用游戏的 100 km/h 双向六车道模板建南北线，同时再次扩大出口间隔。南到东连接段已生成，原生车道读回仍不足，返回 `partial`。[回执](turbine-wider-noses-100/receipts.jsonl) |
 | `turbine-short-offramps`，原生连接候选 | 加入两组独立跨线匝道，四个右转均通过路径核验。西到北入口写入回执后，游戏进程出现 `EXCEPTION_ACCESS_VIOLATION`，后续道路读取返回 `E_NOT_CONNECTED`。卸载后验收发现崩溃留下 121 个本轮生成的地形缓存，核对生成时间与基线差异后移入工作区隔离目录。再次核验得到 0 变更、0 缺失、0 新增。[回执](turbine-short-offramps/receipts.jsonl) · [原生崩溃摘要](turbine-short-offramps/crash-summary.json) · [缓存收尾](turbine-short-offramps/cache-recovery.json) · [恢复后基线](turbine-short-offramps/clean-after-recovery.txt) |
+| `turbine-short-offramps-retest`，原生连接候选 | 提交匝道后延迟读回，复测中游戏正常退出。四条右转和西到北、东到南、北到东三个左转在重载槽 5 后均经原生车道图逐段核验。最后的南到西在第三段接续触发采样失败，原生道路仍可读。场景保留槽 5 的七转向检查点。[七条路径与存档](turbine-short-offramps-retest/acceptance.json) · [原生回执](turbine-short-offramps-retest/receipts.jsonl) |
+| `turbine-lower-south-feeder`，原生连接候选 | 北、南出口采用短分流，再接独立跨线匝道。南到西的跨线段由等高改为从约 28.56 m 降到 18.75 m，错开西到北匝道的高度。南到西五个匝道连接均返回 `applied`。槽 6 重载为 `verified`，重连后八个转向逐段可达。[全互通核验与存档](turbine-lower-south-feeder/acceptance.json) · [原生回执](turbine-lower-south-feeder/receipts.jsonl) |
 
 ## 交付存档与结论
 
-本次保留 `turbine-north-last` 的百里坦途槽 4。24 条唯一道路包含两条双向六车道高速主线、四条左转和两条右转，四个直行方向的主线车道连续。西到北、北到东、东到南、南到西、西到南、东到北在同档重载后均经原生交通图逐段验证。北到西、南到东在四右转单独的存档里均验证通过。与全部左转合建的试验仍缺这两条右转，尚未达成全互通。核对记录内含隔离 `-UserDir`、槽号及存档 SHA-256。[试验存档索引](turbine-north-last/acceptance.json) · [四右转对照回执](connected-right/receipts.jsonl)
+百里坦途 `turbine-lower-south-feeder` 槽 6 是全互通试验存档。两条设计时速 120 km/h 的双向六车道高速主线分别沿东西、南北架设。交叉处的参考线估算高度为 12.74 m 和 34.38 m。存档重载通过拓扑核验，重连 MCP 后读取 50 条唯一道路。两条主线共查到 156 条车道后继，缺口为 0，四个直行方向连续。四条右转和四条左转的原生寻路结果均连续经过各自的出口、匝道和入口。核对记录内含隔离 `-UserDir`、槽号和存档 SHA-256。[全互通存档索引](turbine-lower-south-feeder/acceptance.json) · [七转向对照存档](turbine-short-offramps-retest/acceptance.json)
 
-保留存档的 `design_review` 为 `E_DESIGN_REVIEW_PENDING`。七条预览反馈均保留游戏原文“缓和曲线构建失败”，原生等级未知。“交通仿真路网重建失败：未能采样可通行车道”记录在失败的连接尝试回执中。每轮以 Steam 游戏文件基线校验收尾，最近一轮原生 EXE 哈希一致，资产 0 变更、0 缺失、0 新增。[审查与失败回执](turbine-north-last/receipts.jsonl) · [收尾基线](turbine-extra-decks/clean-after.txt)
+全互通试验的 `design_review` 为 `E_DESIGN_REVIEW_PENDING`，保留四条等级未知的原生预览提示“缓和曲线构建失败”。本轮道路构建、连通检验和存档均经 MCP 完成，车辆试验状态只读。游戏正常关闭并卸载测试扩展后，EXE 哈希一致，Steam 文件核验为 0 变更、0 缺失、0 新增。[审查回执](turbine-lower-south-feeder/receipts.jsonl) · [收尾基线](turbine-lower-south-feeder/clean-after.txt)
 
 ## 原生曲线提示
 
