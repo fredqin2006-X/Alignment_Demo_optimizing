@@ -24,3 +24,11 @@
 | roadkit CTest | 1/1 通过。[测试输出](roadkit-tests.txt) |
 | 三种真实游戏拒绝逐字对照、截图与回执，真实静默未生效和处理弹窗后的下一次写入 | 未达成。由用户负责实机验证，尚缺这些回执。该分支纳入的版本契约对上述 EXE 开放的写能力列表为空。[版本契约](../../../src/bridge/build-contracts.json) |
 | 文档链接 | 历史报告中两处链接仍指向 WP2 删除的 standards/SOURCES.md。[链接检查](links.txt) |
+
+## 选中道路与警告关联复验
+
+在集成基线 `be40452` 上，带原生警告的拒绝路径现在要求同一代请求中出现逐字节相同的新界面正文，并有未生效的读回或明确的原生保存失败。错误保留读回、备份、原始警告类型、界面来源和标题，按观察顺序附已配对的警告和所有保留的可见提示。成功、超时、确认问题、跨请求提示、预先显示的提示以及只有日志的警告均不触发提升。[捕获与判定](../../../src/bridge/lua/game_messages.lua) · [模板选择集成测试](../../../src/bridge/tests/select_template.lua)
+
+指定道路的原生换断面调用可通过 `scoped_operation(road_id, target_matches, visible_dialog, invoke)` 授权唯一的新确认框。调用前和确认时分别核对选区。已定位的三条 ShowTip 分支允许通过经验证的调用范围、实际显示正文、同一道路未变的模板键来关联。字符串仅用于比较，错误正文取自控件。[静态证据](../WP1/static/g1-cross-section/native.tsv) · [作用域回归](../../../src/bridge/tests/game_messages.lua)
+
+离线结果为桥接 CTest 10/10、MCP 29/29。此次未连接或启动游戏。真实语言、实际拒绝界面与回执仍待实机逐字对照；WP5 负责 apply 工具的集成测试。新提示若在采样间隔内消失且未触发可用回调，可能漏采。超过 4 MiB 关联预算、已被逐出或无法完整解码的警告不能佐证拒绝。重复同文事件按出现顺序一对一配对，游戏没有提供跨钩子的事件标识。[桥接测试](rejection-tests.txt) · [MCP 测试](rejection-mcp.txt)

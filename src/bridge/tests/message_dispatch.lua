@@ -18,11 +18,16 @@ end
 local slot = object({FilePath = value("p"), ArchiveName = value("n")})
 local raw = " \t\r\n中😀\\\"\0 "
 local w = make.box("", raw, false)
-local archive = object({GetGameArchive = function() return slot end,
+local unreadable
+local archive = object({GetGameArchive = function() if not unreadable then return slot end end,
     m_MessageBoxWidget = w, m_TipsWidget = make.tips(),
     SaveGameArchive = function()
-        if mode == "rejected" then
+        if mode == "rejected" or mode == "native_false" or mode == "contradiction" then
+            hooks["/Script/DSGame.DSTools:Warning"](nil, param(value(raw)), param(value(" \t ")))
             w.attached = true
+            unreadable = mode == "native_false"
+            slot.bValid = mode == "contradiction"
+            return false
         end
         if mode == "saved" then slot.bValid = true end
         return slot.bValid
@@ -41,6 +46,7 @@ package.loadlib = function(_, name) return bindings[name:sub(11)] or function() 
 dofile(scripts .. "/main.lua")
 local function run(id, how)
     generation, mode, response = id, how, nil
+    unreadable = false
     slot.bValid = false
     pending = json.encode({generation = id, params = {}, method = "game.save"})
     tick()
@@ -53,8 +59,9 @@ local function run(id, how)
 end
 
 local rejected = run(1, "rejected").error
-assert(rejected.code == "E_GAME_STATE" and rejected.data.messages[1].message == raw)
-assert(#rejected.data.messages == 1 and rejected.data.messages[1].dialog_action == "acknowledged")
+assert(rejected.code == "E_GAME_REJECTED" and rejected.message == raw and rejected.data.type == " \t ")
+assert(#rejected.data.messages == 2 and rejected.data.messages[1].source == "tips_warning")
+assert(rejected.data.messages[2].dialog_action == "acknowledged" and rejected.data.messages[2].message == raw)
 assert(rejected.data.before.valid == false and rejected.data.after.valid == false)
 assert(not w.attached and w.answer)
 local saved = run(2, "saved").result
@@ -63,4 +70,7 @@ assert(saved.game_messages[1].message == raw and saved.game_messages[1].source =
 local silent = run(3, "silent").error
 assert(silent.code == "E_NOT_APPLIED" and silent.message == "游戏未执行该操作，也没有给出提示")
 assert(silent.data.before.slot == 1 and silent.data.after.slot == 1 and #silent.data.messages == 0)
+local failed = run(4, "native_false").error
+assert(failed.code == "E_GAME_REJECTED" and failed.message == raw and failed.data.native_return.value == false)
+assert(run(5, "contradiction").error.code == "E_GAME_STATE")
 print("asynchronous dispatcher, no-effect readback and consecutive writes passed")
