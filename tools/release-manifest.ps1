@@ -45,15 +45,17 @@ Assert-PinnedUE4SS (Join-Path $downloads $archivePin.archive) $ue4ss $archivePin
 
 $artifactFiles = @($dll, $contracts, (Join-Path $repo 'src/bridge/config.json'),
     (Join-Path $repo 'src/mcp-server/package.json'), (Join-Path $repo 'src/mcp-server/package-lock.json'))
-$artifacts = @(
+$files = @(
     foreach ($path in $artifactFiles) {
         Assert-PlainPath $path
         Get-FileRecord $repo (Get-Item -LiteralPath $path)
     }
     Get-TreeRecords $repo (Join-Path $repo 'src/bridge/lua')
     Get-TreeRecords $repo $dist
-) | Sort-Object path -CaseSensitive
-if ('src/mcp-server/dist/index.js' -cnotin $artifacts.path) { throw 'Missing MCP server entry point in dist.' }
+)
+$artifacts = [Collections.Generic.SortedDictionary[string, object]]::new([StringComparer]::Ordinal)
+foreach ($file in $files) { $artifacts.Add($file.path, $file) }
+if (!$artifacts.ContainsKey('src/mcp-server/dist/index.js')) { throw 'Missing MCP server entry point in dist.' }
 
 $installedFiles = [ordered]@{}
 foreach ($mode in @('read_only', 'write')) {
@@ -71,7 +73,7 @@ $manifest = [ordered]@{
     source_commit = $sourceCommit
     build_contract_sha256 = Get-Sha256 $contracts
     dependencies = [ordered]@{ue4ss = $archivePin; node = [ordered]@{requirement = Get-NodeRequirement $repo}}
-    artifacts = @($artifacts)
+    artifacts = @($artifacts.Values)
     installed_files = $installedFiles
 }
 $json = ($manifest | ConvertTo-Json -Depth 16) + [char]10
