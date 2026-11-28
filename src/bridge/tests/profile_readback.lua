@@ -20,12 +20,12 @@ local road = {
     Elevations = {ControlPoints = array({{S = 0}, {S = 1000}}), Curves = array({curve})},
 }
 local end_point = {Point = {Z = 0}}
-local actor = {IsValid = yes, GetFullName = name, m_RightRoadID = 7, m_CrossSectionKey = road.CrossSectionKey,
+local actor = {IsValid = yes, GetAddress = function() return 7 end, GetFullName = name, m_RightRoadID = 7, m_CrossSectionLaneParam = array({}), m_CrossSectionKey = road.CrossSectionKey,
     m_strOpenDRIVE_Right = {ToString = function() return '<elevation a="0" b=".5" c="0" d="0" s="0"/>' end},
     m_RoadGeomDrawPoints_Right = {RoadGeomDrawPoints_R = array({{Point = {Z = 0}}, end_point})}}
 local submitted = false
 local builder = {
-    IsValid = yes, IsCanPushRoads = yes, m_Core = {Map_Road = array({road})},
+    GetEditRoadId = function() return -1 end, m_CreateParams = {}, CreateGeo = nop, IsValid = yes, IsCanPushRoads = yes, m_Core = {Map_Road = array({road})},
     GetRoadsNeedSync = function(_, id, out) out[1] = {get = function() return {X = id, Y = 1} end} end,
     SubmitDualRoads = function() submitted = true end,
 }
@@ -38,7 +38,7 @@ function FindAllOf(class)
 end
 local api = {foreground = yes, cm = function(m) return 100 * m end, clock = function() return 1 end}
 local state = {method = "road.create", phase = "click", index = 2, ready = 0, profile = {key = key()},
-    pawn = pawn, builder = builder, before = {}, map = map, backup = {name = "backup"},
+    pawn = pawn, builder = builder, before = {}, stamps = {}, map = map, backup = {name = "backup"},
     params = {elevation_mode = "LinearProfile", points = {{x = 0, y = 0, z = 0}, {x = 10, y = 0, z = 5}}}}
 assert(edit.advance(state, api) == nil)
 assert(submitted and state.phase == "grade_readback")

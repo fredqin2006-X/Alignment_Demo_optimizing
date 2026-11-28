@@ -1,0 +1,20 @@
+Shipping EXE SHA-256 recorded by WP1: 7EAD11E2085C690D2C08554A4160D4857C1EB9D7CC866B7BC2A436A44B042F6D
+DSGame.hpp SHA-256 78eed97c7cdc792b46b03f4d90129717fdba9e4b51fd889104722c9a31a4c400
+UE4SS_ObjectDump.txt SHA-256 beeb202f76878aff278effba0a0164c3a6dc6e5924181361be55c09ff50095f8
+DSGame.hpp:2949 void StaticGenerateRamp(const FIE_JunctionConnet& ConnetData, bool IsUpdataAlongLine);
+DSGame.hpp:3960 TArray<FRBCore> m_Snapshots;
+DSGame.hpp:3961 int32 m_SnapshotCursor;
+DSGame.hpp:3974 void Undo();
+DSGame.hpp:3975 void TryValidHit(bool bClicked);
+DSGame.hpp:3985 void SubmitDualRoads(const TArray<FVector2D>& Roads_Flag);
+DSGame.hpp:3993 void RoadBuilding(ESuccessOrFail& Result);
+DSGame.hpp:3995 void RemoveElement();
+DSGame.hpp:4003 void OnCrossSectionKeyChanged(FString InKey);
+DSGame.hpp:4017 void IsCanUndo();
+DSGame.hpp:4022 void GetRoadsNeedSync(int32 InRoadId, TArray<FVector2D>& OutRoads);
+DSGame.hpp:4044 void CreateGeo(bool bClicked);
+DSGame.hpp:4045 void ConsecutiveGeo(bool bClicked, bool bHead, bool bLine);
+DSGame.hpp:4048 void CancelOperate();
+DSGame.hpp:4887 void SaveGameArchive(const bool bAutoSave, const bool bSandboxMode, const int32 SlotIndex, FSaveGameArchiveCallback Callback);
+ObjectDump:50848 BoolProperty /Script/DSGame.DSGameInstanceSubsystem:SaveGameArchive:ReturnValue
+ObjectDump:53329 BoolProperty /Script/DSGame.RoadBuildingActor:IsCanUndo:ReturnValue

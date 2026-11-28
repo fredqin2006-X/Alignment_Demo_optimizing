@@ -194,8 +194,7 @@ local function dispatch(job)
         local connections = road_edit.connections(map)
         for _, actor in ipairs(road_edit.road_actors(map)) do
             local id = tostring(actor.m_RightRoadID)
-            local class = ({[0] = "Expressway", [1] = "Class1"})[actor.m_eRoadCustomType]
-            if actor.m_eRoadCustomType == 5 and p.for_traffic then class = "Ramp" end
+            local class = road_edit.class_name(actor.m_eRoadCustomType)
             local wanted = not p.road_ids
             for _, requested in ipairs(p.road_ids or {}) do if requested == id then wanted = true end end
             if class and wanted and (not p.road_id or p.road_id == id) then

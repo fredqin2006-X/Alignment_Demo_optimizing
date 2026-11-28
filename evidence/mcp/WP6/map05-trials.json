@@ -1,0 +1,202 @@
+{
+  "camera": {
+    "tool": "camera_set",
+    "arguments": {
+      "location": {
+        "x": 0,
+        "y": 0,
+        "z": 15
+      },
+      "yaw": 0,
+      "pitch": -80,
+      "arm_length_m": 1100,
+      "fov": 90
+    }
+  },
+  "successful_trials": {
+    "create_then_undo": [
+      {
+        "tool": "road_create",
+        "arguments": {
+          "road_class": "Expressway",
+          "cross_section": "EXPWY_6L_34.5m",
+          "design_speed_kmh": 120,
+          "elevation_mode": "Terrain",
+          "control_points": [
+            {
+              "x": -200,
+              "y": -150,
+              "z": 15
+            },
+            {
+              "x": 200,
+              "y": -150,
+              "z": 15
+            }
+          ]
+        }
+      },
+      {
+        "tool": "edit_undo",
+        "arguments": {}
+      }
+    ],
+    "create_then_delete": [
+      {
+        "tool": "road_create",
+        "arguments": {
+          "road_class": "Expressway",
+          "cross_section": "EXPWY_6L_34.5m",
+          "design_speed_kmh": 120,
+          "elevation_mode": "Terrain",
+          "control_points": [
+            {
+              "x": -200,
+              "y": -150,
+              "z": 15
+            },
+            {
+              "x": 200,
+              "y": -150,
+              "z": 15
+            }
+          ]
+        },
+        "bind": "temp_id"
+      },
+      {
+        "tool": "road_delete",
+        "arguments": {
+          "road_id": "${temp_id}"
+        }
+      }
+    ],
+    "main_exit_save": [
+      {
+        "tool": "road_create",
+        "arguments": {
+          "road_class": "Expressway",
+          "cross_section": "EXPWY_6L_34.5m",
+          "design_speed_kmh": 120,
+          "elevation_mode": "Terrain",
+          "control_points": [
+            {
+              "x": -250,
+              "y": 0,
+              "z": 15
+            },
+            {
+              "x": 250,
+              "y": 0,
+              "z": 15
+            }
+          ]
+        },
+        "bind": "main_id"
+      },
+      {
+        "tool": "road_diverge",
+        "arguments": {
+          "road_id": "${main_id}",
+          "s_nose_m": 220,
+          "n_before": 3,
+          "n_main_after": 3,
+          "n_ramp": 1,
+          "side": "Right",
+          "exit_form": "Direct",
+          "ramp_design_speed_kmh": 70,
+          "ramp_control_points": [
+            {
+              "x": -30,
+              "y": 0,
+              "z": 15
+            },
+            {
+              "x": 170,
+              "y": 90,
+              "z": 15
+            }
+          ]
+        }
+      },
+      {
+        "tool": "game_save",
+        "arguments": {}
+      }
+    ]
+  },
+  "rejection_candidates": {
+    "short_segment": {
+      "tool": "road_create",
+      "arguments": {
+        "road_class": "Expressway",
+        "cross_section": "EXPWY_6L_34.5m",
+        "design_speed_kmh": 120,
+        "elevation_mode": "Terrain",
+        "control_points": [
+          {
+            "x": -160,
+            "y": -130,
+            "z": 15
+          },
+          {
+            "x": -159.8,
+            "y": -130,
+            "z": 15
+          }
+        ]
+      }
+    },
+    "folded_alignment": {
+      "tool": "road_create",
+      "arguments": {
+        "road_class": "Expressway",
+        "cross_section": "EXPWY_6L_34.5m",
+        "design_speed_kmh": 120,
+        "elevation_mode": "Terrain",
+        "control_points": [
+          {
+            "x": -200,
+            "y": -155,
+            "z": 15
+          },
+          {
+            "x": 150,
+            "y": -155,
+            "z": 15
+          },
+          {
+            "x": -190,
+            "y": -152,
+            "z": 15
+          }
+        ]
+      }
+    },
+    "ramp_returns_to_main": {
+      "tool": "road_diverge",
+      "arguments": {
+        "road_id": "${main_id}",
+        "s_nose_m": 220,
+        "n_before": 3,
+        "n_main_after": 3,
+        "n_ramp": 1,
+        "side": "Right",
+        "exit_form": "Direct",
+        "ramp_design_speed_kmh": 70,
+        "ramp_control_points": [
+          {
+            "x": -30,
+            "y": 0,
+            "z": 15
+          },
+          {
+            "x": -100,
+            "y": -3,
+            "z": 15
+          }
+        ]
+      }
+    }
+  }
+}
