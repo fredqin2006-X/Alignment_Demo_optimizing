@@ -795,8 +795,8 @@ local function begin_save(receipt)
     return receipt
 end
 
-local function mouse(pawn, point, api)
-    if not api.foreground() then fail("E_GAME_STATE", "游戏窗口需要保持前台") end
+local function pointer_position(pawn, points, index, api, phase)
+    local point = points[index]
     local controller = pawn.Controller
     local viewport = {X = 0, Y = 0}
     local sizeX, sizeY = {}, {}
@@ -807,9 +807,25 @@ local function mouse(pawn, point, api)
     if not controller:ProjectWorldLocationToScreen(world, viewport, false)
         or not width or not height or viewport.X < 64 or viewport.X > width - 64
         or viewport.Y < 64 or viewport.Y > height * 0.70 then
-        fail("E_GAME_STATE", "控制点需要位于当前建造视口的可用区域")
+        local data = {phase = phase, point_index = index, submitted = false}
+        if phase == "viewport_preflight" or phase == "before_first_click" then data.first_click_sent = false end
+        fail("E_GAME_STATE", "控制点需要位于当前建造视口的可用区域", data)
     end
-    controller:SetMouseLocation(math.floor(viewport.X + 0.5), math.floor(viewport.Y + 0.5))
+    return viewport
+end
+
+local function validate_pointer_points(pawn, points, extension, api, phase)
+    -- An extension checks its existing anchor separately; only its endpoint
+    -- becomes a pointer target. Branch points already include the native nose.
+    for index = extension and 2 or 1, #points do
+        pointer_position(pawn, points, index, api, phase)
+    end
+end
+
+local function mouse(pawn, points, index, api)
+    if not api.foreground() then fail("E_GAME_STATE", "游戏窗口需要保持前台") end
+    local viewport = pointer_position(pawn, points, index, api, "position")
+    pawn.Controller:SetMouseLocation(math.floor(viewport.X + 0.5), math.floor(viewport.Y + 0.5))
 end
 
 local function submit(state, id, parent)
@@ -1909,6 +1925,7 @@ function M.begin(job, pawn, api)
         profile = template(p.template_key, p.road_class or M.class_name(p.native_class), p.design_speed_kmh, p.ramp_lanes)
         if extension then extension_base(builder, map, before[p.parent], p, profile, api) end
     end
+    if uses_pointer then validate_pointer_points(pawn, p.points, extension, api, "viewport_preflight") end
     return {phase = phase, ready = api.clock() + 3000, capture_checkpoint = p.capture_checkpoint,
         method = method, params = p, pawn = pawn, map = map, level = level, builder = builder,
         world = world, current_pawn = api.current_pawn,
@@ -2075,7 +2092,7 @@ local function position_extension(state, api)
     b.m_Core.EditRoadId, b.m_Core.EditGeoIndex = p.parent, 0
     if not b:CanOperate(5) then fail("E_GAME_STATE", "原生编辑器禁止该道路末端接续") end
     b:SetOperateType(5)
-    mouse(state.pawn, p.points[2], api)
+    mouse(state.pawn, p.points, 2, api)
     state.ready, state.phase = api.clock() + 240, "extend_click"
 end
 
@@ -2448,6 +2465,9 @@ function M.advance(state, api)
             state.phase, state.ready = "undo_readback", api.clock() + 5500
             return
         end
+        if state.uses_pointer then
+            validate_pointer_points(state.pawn, state.params.points, state.extension, api, "viewport_preflight")
+        end
         if not state.undo and not state.branch then
             state.history = history_start(builder, state.map, state.params.parent)
         end
@@ -2460,13 +2480,21 @@ function M.advance(state, api)
         state.phase = "position"
     end
     if state.phase == "position" then
-        mouse(state.pawn, state.params.points[state.index], api)
+        mouse(state.pawn, state.params.points, state.index, api)
         state.ready = api.clock() + 240
         state.phase = "click"
         return
     end
     if api.clock() < state.ready then return end
-    if state.phase == "extend_click" then return commit_extension(state, api) end
+    if state.phase == "extend_click" then
+        validate_pointer_points(state.pawn, state.params.points, true, api, "before_first_click")
+        return commit_extension(state, api)
+    end
+    if state.index == 1 then
+        validate_pointer_points(state.pawn, state.params.points, false, api, "before_first_click")
+    else
+        pointer_position(state.pawn, state.params.points, state.index, api, "before_click")
+    end
     local first_before = builder.m_CreateParams.bFirst_Click
     state.has_started = true
     -- Steam's creation gesture runs through the pawn's press and release handlers.
