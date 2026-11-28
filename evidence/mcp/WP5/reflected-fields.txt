@@ -1,0 +1,89 @@
+probe/dumps/7ead11e2/DSGame.hpp  sha256=78EED97C7CDC792B46B03F4D90129717FDBA9E4B51FD889104722C9A31A4C400
+struct FRSDLElementData : public FTableRowBase
+{
+    FText TemplateName;                                                               // 0x0008 (size: 0x10)
+    FString Standard;                                                                 // 0x0018 (size: 0x10)
+    ERoadCustomType RoadClass;                                                        // 0x0028 (size: 0x1)
+    EAccessType AccessType;                                                           // 0x0029 (size: 0x1)
+    FString TypeCode;                                                                 // 0x0030 (size: 0x10)
+    int32 DesignSpeed;                                                                // 0x0040 (size: 0x4)
+    double LeftWidth;                                                                 // 0x0058 (size: 0x8)
+    double RightWidth;                                                                // 0x0060 (size: 0x8)
+    double TotalWidth;                                                                // 0x0068 (size: 0x8)
+    FString WideningType;                                                             // 0x0070 (size: 0x10)
+    FString SectionExpr;                                                              // 0x0080 (size: 0x10)
+    class UTexture2D* TextureConfig;                                                  // 0x0090 (size: 0x8)
+    float Price;                                                                      // 0x0098 (size: 0x4)
+    FText Unit;                                                                       // 0x00A0 (size: 0x10)
+    FText Description;                                                                // 0x00B0 (size: 0x10)
+    bool IsBridgeSep;                                                                 // 0x00C0 (size: 0x1)
+    FString BridgeConfig;                                                             // 0x00C8 (size: 0x10)
+    int32 LeftGuardrailIndex;                                                         // 0x00D8 (size: 0x4)
+    int32 RightGuardrailIndex;                                                        // 0x00DC (size: 0x4)
+    int32 CenterGuardrailIndex;                                                       // 0x00E0 (size: 0x4)
+    FString BridgeElementKey;                                                         // 0x00E8 (size: 0x10)
+    bool IsHideUI;                                                                    // 0x00F8 (size: 0x1)
+
+}; // Size: 0x100
+struct FRoadSectionLaneParam
+{
+    int32 LaneId;                                                                     // 0x0000 (size: 0x4)
+    ELaneType LaneType;                                                               // 0x0004 (size: 0x1)
+    double LaneWidth;                                                                 // 0x0008 (size: 0x8)
+    double LaneHeight;                                                                // 0x0010 (size: 0x8)
+    FLaneGuardrailParam GuardrailParam;                                               // 0x0018 (size: 0x20)
+    FRoadSectionLaneMarkParam LaneMarkParam;                                          // 0x0038 (size: 0x30)
+    FLaneGreenBeltParam GreenBeltParam;                                               // 0x0068 (size: 0x30)
+
+}; // Size: 0x98
+struct FLaneGreenBeltParam
+{
+    bool bIsGreenBelt;                                                                // 0x0000 (size: 0x1)
+    FName Key;                                                                        // 0x0004 (size: 0x8)
+    double Spacing;                                                                   // 0x0010 (size: 0x8)
+    double FrontClearance;                                                            // 0x0018 (size: 0x8)
+    double BackClearance;                                                             // 0x0020 (size: 0x8)
+    double LateralOffset;                                                             // 0x0028 (size: 0x8)
+
+}; // Size: 0x30
+struct FLaneGuardrailParam
+{
+    bool IsLaneGuardrail;                                                             // 0x0000 (size: 0x1)
+    EGuardrailType Type;                                                              // 0x0001 (size: 0x1)
+    int32 Index;                                                                      // 0x0004 (size: 0x4)
+    int32 Dir;                                                                        // 0x0008 (size: 0x4)
+    double OffsetT;                                                                   // 0x0010 (size: 0x8)
+    int32 SideTag;                                                                    // 0x0018 (size: 0x4)
+    int32 LRTag;                                                                      // 0x001C (size: 0x4)
+
+}; // Size: 0x20
+struct FRoadSectionLaneMarkParam
+{
+    EMarkerType MarkerType;                                                           // 0x0000 (size: 0x1)
+    ERoadMarkColor MarkerColor;                                                       // 0x0001 (size: 0x1)
+    double MarkerWidth;                                                               // 0x0008 (size: 0x8)
+    double MarkerOffset;                                                              // 0x0010 (size: 0x8)
+    double MarkerLength;                                                              // 0x0018 (size: 0x8)
+    double MarkerSpacing;                                                             // 0x0020 (size: 0x8)
+    int32 BoundarySideTag;                                                            // 0x0028 (size: 0x4)
+    int32 BoundaryLRTag;                                                              // 0x002C (size: 0x4)
+
+}; // Size: 0x30
+struct FRoadBuilding_CreateParams
+{
+    bool bFirst_Click;                                                                // 0x0000 (size: 0x1)
+    bool bSecond_Press;                                                               // 0x0001 (size: 0x1)
+    bool bSecond_Release;                                                             // 0x0002 (size: 0x1)
+    bool bThird_Click;                                                                // 0x0003 (size: 0x1)
+    bool bCreateRamp;                                                                 // 0x0004 (size: 0x1)
+    bool bCreateSeparate;                                                             // 0x0005 (size: 0x1)
+    bool bCreateArc;                                                                  // 0x0006 (size: 0x1)
+    FVector Point_First;                                                              // 0x0008 (size: 0x18)
+    FVector Point_Second;                                                             // 0x0020 (size: 0x18)
+    FVector Point_Third;                                                              // 0x0038 (size: 0x18)
+    FString UsedCrossSectionKey;                                                      // 0x0050 (size: 0x10)
+    FString SelectedCrossSectionKey;                                                  // 0x0060 (size: 0x10)
+    bool bUseLockR;                                                                   // 0x00D8 (size: 0x1)
+    double LockRadius;                                                                // 0x00E0 (size: 0x8)
+
+}; // Size: 0xE8

@@ -26,6 +26,8 @@ int main(int argc, char** argv) {
     check(contains(base, "road_get") && contains(base, "view_screenshot") &&
         contains(base, "camera_set") && !contains(base, "traffic_verify"), "baseline capabilities");
     check(unknown.write_error("game_save", true).at("code") == "E_VERSION_MISMATCH", "unknown write");
+    check(contains(base, "cross_section_templates") && contains(base, "cross_section_get") &&
+        !contains(base, "cross_section_apply") && !contains(base, "cross_section_undo"), "read-only cross sections");
     check(BuildContract::lookup("").status(true, map).at("executable_sha256").is_null(), "failed hash");
 
     for (const auto& [hash, entry] : table.items()) {
@@ -46,7 +48,7 @@ int main(int argc, char** argv) {
     candidate.levels = {"MapLevel05"};
     check(candidate.supports_level(map) && !candidate.supports_level("") &&
         !candidate.supports_level("/Game/Other/MapLevel05") && !candidate.supports_level(map + "0"), "level identity");
-    const char* methods[] = {"game.save", "road.create", "road.diverge", "road.delete", "edit.undo"};
+    const char* methods[] = {"game.save", "road.create", "road.diverge", "road.delete", "edit.undo", "cross_section.select"};
     for (const auto* method : methods) {
         const std::string enabled = write_feature(method);
         candidate.features = {enabled};

@@ -6,6 +6,7 @@
 namespace {
 struct WriteTool { const char* method; const char* feature; };
 constexpr WriteTool write_tools[] = {
+    {"cross_section.select", "cross_section_select"},
     {"road.create", "road_create"}, {"road.diverge", "road_diverge"},
     {"road.delete", "road_delete"}, {"edit.undo", "edit_undo"}, {"game.save", "game_save"}
 };
@@ -43,7 +44,7 @@ bool BuildContract::supports_level(const std::string& map_path) const {
 
 BuildContract::json BuildContract::capabilities(bool allow_write, std::optional<std::string> level, bool traffic_abi_ok) const {
     json result = {"game_status", "camera_get", "camera_set", "camera_move", "camera_orbit", "camera_zoom",
-        "camera_focus", "view_screenshot", "road_list", "road_get", "terrain_sample", "cross_section_templates"};
+        "camera_focus", "view_screenshot", "road_list", "road_get", "terrain_sample", "cross_section_templates", "cross_section_get"};
     if (traffic_abi_ok && supports("traffic_verify")) result.push_back("traffic_verify");
     if (allow_write && !levels.empty() && (!level || supports_level(*level))) {
         for (const auto& tool : write_tools)

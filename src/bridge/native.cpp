@@ -197,6 +197,13 @@ json game_request(const std::string& method, const json& params, bool edit = fal
 
 json point_payload(roadkit::Vec3 p) { return {{"x", p.x}, {"y", p.y}, {"z", p.z}}; }
 json native_edit(const std::string& method, const json& params) {
+    if (method == "cross_section.select") {
+        if (!params.contains("template_key") || !params.at("template_key").is_string() ||
+            (params.contains("dry_run") && !params.at("dry_run").is_boolean()) ||
+            params.size() != (params.contains("dry_run") ? 2u : 1u))
+            return {{"error", error("E_BAD_PARAMS", "需要模板键及可选的 dry_run")}};
+        return game_request(method, params, !params.value("dry_run", false));
+    }
     const bool dry_run = params.value("dry_run", false);
     // Preflight reads only the named targets and editor state on the game thread.
     if (dry_run || method == "game.save" || method == "edit.undo" || method == "road.delete")
@@ -354,7 +361,7 @@ json route(const json& request, bool& hello) {
         catch (const std::invalid_argument& e) { reply["error"] = error("E_BAD_PARAMS", e.what()); }
         catch (const std::runtime_error& e) { reply["error"] = error("E_GAME_STATE", e.what()); }
     } else if (method == "game.status" || method.rfind("camera.", 0) == 0 || method == "view.screenshot" ||
-        method == "terrain.sample" || method == "cross_section.templates") {
+        method == "terrain.sample" || method == "cross_section.templates" || method == "cross_section.get") {
         const auto from_game = game_request(method, params);
         if (from_game.contains("result")) {
             reply["result"] = from_game.at("result");

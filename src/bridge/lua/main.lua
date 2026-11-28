@@ -171,8 +171,9 @@ local function dispatch(job)
     local method, p = job.method, job.params
     local pawn = current_pawn()
     if method == "cross_section.templates" then return road_edit.read_templates() end
+    if method == "cross_section.get" then return road_edit.read_section(pawn, p.road_id) end
     if method == "road.create" or method == "road.diverge" or method == "road.delete" or
-        method == "edit.undo" or method == "game.save" then
+        method == "edit.undo" or method == "game.save" or method == "cross_section.select" then
         if not pawn then fail("E_GAME_STATE", "当前没有自由建造关卡") end
         local deadline = clock_ms() + (method == "edit.undo" and 46000 or 20000)
         if not p.dry_run then messages.begin(job.generation) end

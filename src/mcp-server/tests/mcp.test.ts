@@ -73,12 +73,14 @@ test("published schemas match every advertised MCP tool", async () => {
         .find(entry => entry.tool === tool.name)!;
       expect(spec.tool).toBe(tool.name);
       expect(tool.inputSchema).toEqual({ ...spec.params, type: "object" });
-      expect(tool.outputSchema).toEqual({ ...spec.result, type: "object" });
+      expect(tool.outputSchema).toEqual({ type: "object", anyOf: [
+        spec.result, expect.objectContaining({ required: ["code", "message"] }),
+      ] });
     }
   } finally { await close(); }
 });
 
-test("MCP SDK client invokes all 18 tools over the mock pipe", async () => {
+test("MCP SDK client invokes every legacy-contract capability over the mock pipe", async () => {
   const { client, close } = await setup(true, ["--allow-write"]);
   try {
     const listing = await client.listTools();
@@ -92,7 +94,8 @@ test("MCP SDK client invokes all 18 tools over the mock pipe", async () => {
       expect(new Ajv({ strict: false }).validate(spec!.outputSchema!, response.structuredContent)).toBe(true);
       return response;
     };
-    expect((await call("game_status")).structuredContent?.mode).toBe("mock");
+    const status = (await call("game_status")).structuredContent;
+    expect(status?.mode).toBe("mock");
     await call("camera_get");
     expect((await call("camera_set", { arm_length_m: 245 })).structuredContent?.arm_length_m).toBe(245);
     await call("camera_move", { dx_m: 1, dy_m: 2, dz_m: 3, frame: "view" });
@@ -100,7 +103,12 @@ test("MCP SDK client invokes all 18 tools over the mock pipe", async () => {
     await call("camera_zoom", { factor: 0.9 });
     await call("camera_focus", { point: { x: 3, y: 2, z: 1 } });
     expect((await call("view_screenshot")).content.some(x => x.type === "image")).toBe(true);
-    await call("cross_section_templates");
+    const rows = (await call("cross_section_templates")).structuredContent?.templates;
+    expect(rows).toMatchObject([
+      { TypeCode: "MOCK_3L", key: "MOCK_3L", SectionExpr: "(T3.75*3)", TemplateName: "模拟三车道" },
+      { TypeCode: "", key: "", SectionExpr: "", IsHideUI: true },
+    ]);
+    expect(rows).not.toEqual(expect.arrayContaining([expect.objectContaining({ lanes: expect.anything() })]));
     await call("terrain_sample", { points: [{ x: 1, y: 2 }] });
     expect((await call("road_list")).structuredContent?.roads).toEqual([]);
     const ready = { dry_run: true, ready: true };
@@ -113,6 +121,13 @@ test("MCP SDK client invokes all 18 tools over the mock pipe", async () => {
     expect(road_id).toBeTypeOf("string");
     const original = (await call("road_get", { road_id })).structuredContent;
     expect(original?.design_speed_kmh).toBe(97);
+    const section = (await call("cross_section_get", { road_id })).structuredContent;
+    expect(section).toMatchObject({ road_id, template_key: "MOCK_3L", lanes: [-1, -2, -3].map(id => ({
+      id, type: 1, width: 3.75, height: 0, GuardrailParam: { Index: -1 },
+      LaneMarkParam: { MarkerType: 0 }, GreenBeltParam: { Key: "None" },
+    })) });
+    expect((await client.callTool({ name: "cross_section_select", arguments: { template_key: "MOCK_3L" } })).structuredContent?.code).toBe("E_GAME_STATE");
+    expect((await call("cross_section_get", { road_id })).structuredContent).toEqual(section);
     const diverge = {
       road_id, s_nose_m: 600, n_before: 8, n_main_after: 2, n_ramp: 1, ramp_design_speed_kmh: 60,
       ramp_control_points: [{ x: 600, y: 10, z: 0 }, { x: 810, y: 80, z: 0 }],
@@ -127,11 +142,44 @@ test("MCP SDK client invokes all 18 tools over the mock pipe", async () => {
     await call("traffic_verify", { road_ids: [road_id] });
     expect((await call("game_save")).structuredContent?.name).toBe("Mock_Save_1");
     await call("road_delete", { road_id });
+    expect((await client.callTool({ name: "cross_section_get", arguments: { road_id } })).structuredContent?.code).toBe("E_NOT_FOUND");
     expect((await call("edit_undo")).structuredContent?.operation).toBe("road_delete");
-    expect([...called].sort()).toEqual(listing.tools.map(t => t.name).sort());
-    expect(listing.tools).toHaveLength(18);
+    expect((await call("cross_section_get", { road_id })).structuredContent).toEqual(section);
+    expect([...called].sort()).toEqual((status?.capabilities as string[]).sort());
+    expect(listing.tools).toHaveLength(20);
   } finally { await close(); }
 }, 15_000);
+
+const selectionBuild = { ALIGNMENT_MOCK_EXE_SHA256: "7ead11e2085c690d2c08554a4160d4857c1eb9d7cc866b7bc2a436a44b042f6d" };
+test("selects only the active template on the new contract", async () => {
+  const { client, close } = await setup(true, ["--allow-write"], selectionBuild);
+  try {
+    await client.listTools();
+    const select = async (args: Record<string, unknown>) =>
+      (await client.callTool({ name: "cross_section_select", arguments: args })).structuredContent;
+    expect((await client.callTool({ name: "game_status" })).structuredContent?.capabilities).toContain("cross_section_select");
+    expect(await select({ template_key: "absent" })).toMatchObject({ code: "E_NOT_FOUND" });
+    expect(await select({ template_key: "MOCK_3L", road_id: "0" })).toMatchObject({ code: "E_BAD_PARAMS" });
+    expect(await select({ template_key: "MOCK_3L", dry_run: true })).toEqual({ dry_run: true, ready: true });
+    expect(await select({ template_key: "MOCK_3L" })).toEqual({
+      previous_key: "", selected_key: "MOCK_3L", backup: "Mock_Backup_1", game_messages: [],
+    });
+    expect(await select({ template_key: "" })).toMatchObject({ previous_key: "MOCK_3L", selected_key: "" });
+    expect((await client.callTool({ name: "road_list" })).structuredContent).toEqual({ roads: [] });
+  } finally { await close(); }
+});
+
+test("cross-section reads use distinct engine and world scopes with writes disabled", async () => {
+  const { client, close } = await setup(true, ["--outside-level"]);
+  try {
+    const status = await client.callTool({ name: "game_status" });
+    expect(status.structuredContent?.capabilities).toEqual(expect.arrayContaining(["cross_section_templates", "cross_section_get"]));
+    expect((await client.callTool({ name: "cross_section_templates" })).isError).not.toBe(true);
+    const get = (args: Record<string, unknown>) => client.callTool({ name: "cross_section_get", arguments: args });
+    expect((await get({ road_id: "0" })).structuredContent?.code).toBe("E_GAME_STATE");
+    expect((await get({ road_id: 0 })).structuredContent?.code).toBe("E_BAD_PARAMS");
+  } finally { await close(); }
+});
 
 test("same MCP session reconnects after the mock bridge disappears and restarts", async () => {
   const { client, startMock, stopMock, close } = await setup(true);

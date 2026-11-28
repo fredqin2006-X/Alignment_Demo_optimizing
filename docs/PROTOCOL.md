@@ -4,7 +4,7 @@
 
 每帧为 JSON-RPC 2.0 形状。请求使用整数 `id`、`method`、对象 `params` 和 `jsonrpc: "2.0"`。响应保留相同 `id`，附 `result` 或项目定义的字符串错误码对象 `error`。首帧是 `bridge.hello`，请求 `protocol_version: 1`，返回协议版本、桥接版本、游戏构建、可用 MCP 工具名数组 `capabilities`。握手能力反映构建与配置。进入关卡后可由 `game_status.capabilities` 获取当前可用操作。
 
-所有方法的 params 和 result 见 [protocol-schemas.json](protocol-schemas.json)。定义与程序共用，运行 `node src/mcp-server/dist/protocol-schema.js` 可重新导出。MCP 工具输入由同一 schema 校验。`tools/list` 列出 MCP 能处理的 18 个工具。某项操作在当前游戏构建上是否可用，以桥接的能力列表和调用回执为准。
+所有方法的 params 和 result 见 [protocol-schemas.json](protocol-schemas.json)。定义与程序共用，运行 `node src/mcp-server/dist/protocol-schema.js` 可重新导出。MCP 工具输入由同一 schema 校验。`tools/list` 列出 MCP 能处理的 20 个工具。某项操作在当前游戏构建上是否可用，以桥接的能力列表和调用回执为准。
 
 ## 单位与参数
 
@@ -16,15 +16,18 @@
 - `traffic_verify` 在 `coverage: "native_lane_sections"` 下核对原生 OpenDRIVE 中相邻车道段行车道的前驱和后继。可传入主线、一级公路和匝道的道路 ID。 `local_link_gaps` 表示核对范围内的冲突与缺项，`unavailable_road_ids` 标识无可用快照的请求。
 - 支持运行时交通读取的构建上，`runtime.scope: "loaded_world"` 覆盖整个当前关卡。 `stuck_vehicles` 来自原生 `Traffic.DumpStuck` 的卡死三秒以上计数，`runtime.pending_vehicles` 是原生等待生成计数。 `runtime.network` 列出已烘焙的道路前驱、后继和交叉口车道连接，包括引擎生成的连接道路编号。 `missing_driving_lane_references` 统计已列出连接中找不到行车道编号的记录。 `broken_lanes` 和 `lane_link_gaps` 保留为 `null`，分别表示全网断链和车道端点几何缺口尚无完整测量。
 - `traffic_verify.lane_routes` 每次可查询最多 32 组 `from` 和 `to`。每个端点使用原生 OpenDRIVE 道路编号 `road_id` 和整数 `od_lane_id`。结果 `runtime.lane_routes` 按请求顺序返回游戏交通图的 A* 路径。`reachable: null` 表示一个或两个端点未在当前交通图中解析，`false` 表示两端存在但寻路未到达。`graph_path` 与端点的图编号允许使用有符号整数。对向道路编号以运行时路网回执为准。
-- `cross_section_templates` 列出桥接可读取的原生模板。`terrain_sample` 按输入顺序返回采样点及地面高程。
+- `cross_section_templates {}` 返回 `{templates: [...]}`。每行对应引擎子系统 `ResourceManage:GetCrossSections()` 返回的一个 `FRSDLElementData`，按原顺序保留重复记录、空键和隐藏行。21 个标量和文本字段沿用游戏字段名，枚举使用整数，文本保留游戏原文。保留原接口的 `key`、`native_class`、`design_speed_kmh`、`total_width_m`、`section_expr`，分别对应 `TypeCode`、`RoadClass`、`DesignSpeed`、`TotalWidth`、`SectionExpr`。模板表达式原样返回。以前读取模板推算字段 `lanes` 的调用方，查询已建道路时改用 `cross_section_get`。
+- `cross_section_get {"road_id":"0"}` 使用与 `road_list` 相同的道路编号（`m_RightRoadID`）。返回 `road_id`、道路对象的 `template_key` 和 `lanes`。按本地建造关卡的世界实例查找道路。车道数组按对象内的原顺序包含每个 `FRoadSectionLaneParam`，以 `id/type/width/height` 返回原生 `LaneId/LaneType/LaneWidth/LaneHeight`，包括编号零、负编号和零宽记录。每项附完整的 `GuardrailParam`、`LaneMarkParam` 和 `GreenBeltParam`，字段值使用原生单位，枚举为整数。关卡未就绪或编号有歧义返回 `E_GAME_STATE`，当前世界缺少该道路返回 `E_NOT_FOUND`。
+- `terrain_sample` 按输入顺序返回采样点及地面高程。
 - `view_screenshot` 自定义宽高成对传入。真实视口上限为 4096×4096，当前截图入口隐藏 UI。MCP 只从已配置截图目录读 PNG，成功时同时返回路径和 MCP image。
 
 ## 写入与接入前提
 
-以下五个工具都支持 `dry_run: true`。桥接检查版本契约、`allow_write`、关卡、编辑器状态及请求引用的目标。检查通过时只返回 `{"dry_run":true,"ready":true}`，不提交道路、建立撤销记录或占用存档槽。实际提交时，游戏仍可拒绝该请求。MCP 服务只校验参数格式，游戏决定操作能否生效。
+以下六个工具都支持 `dry_run: true`。桥接检查版本契约、`allow_write`、关卡、编辑器状态及请求引用的目标。检查通过时只返回 `{"dry_run":true,"ready":true}`，不提交道路、建立撤销记录或占用存档槽。实际提交时，游戏仍可拒绝该请求。MCP 服务只校验参数格式，游戏决定操作能否生效。
 
 | 工具 | 提交请求及回执 |
 |---|---|
+| `cross_section_select` | 传 `template_key` 选择后续新建道路的活动模板。确认空槽备份后，桥接在同一世界的空闲编辑器调用 `OnCrossSectionKeyChanged`。下一帧开始读取 `m_CreateParams.SelectedCrossSectionKey`，读到目标值才返回 `selected_key`、`previous_key`、`backup` 和 `game_messages`。调用期间编辑器变忙会中止提交。 |
 | `road_create` | 传控制点、等级、设计速度、横断面及可选高程模式。用 `extend_road_id` 指定接续目标。成功返回 `road_id`。 |
 | `road_diverge` | 传主线编号、鼻端里程、车道数、匝道设计速度和控制点，可指定侧向与形式。返回主线及匝道编号，桥接读到连接里程时附 `native_station_m`。 |
 | `road_delete` | 按 `road_id` 删除，成功返回 `ok: true`。 |

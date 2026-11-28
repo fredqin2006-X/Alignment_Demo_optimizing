@@ -4,7 +4,7 @@
     "features": ["traffic_verify", "road_create", "road_diverge", "road_delete", "edit_undo", "game_save"]
   },
   "7ead11e2085c690d2c08554a4160d4857c1eb9d7cc866b7bc2a436a44b042f6d": {
-    "levels": [],
-    "features": []
+    "levels": ["MapLevel05"],
+    "features": ["cross_section_select"]
   }
 }
