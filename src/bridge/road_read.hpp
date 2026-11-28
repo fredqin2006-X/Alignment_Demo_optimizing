@@ -7,6 +7,7 @@ struct RoadSnapshot : roadkit::OpenDriveRoad {
     double design_speed_kmh{};
     std::string id, template_key, link_coverage = "lane_section_successors";
     nlohmann::json ramp_connections = nlohmann::json::array();
+    std::string ramp_core_error;
     nlohmann::json summary() const;
     nlohmann::json detail() const;
     roadkit::Vec3 location(double station) const;

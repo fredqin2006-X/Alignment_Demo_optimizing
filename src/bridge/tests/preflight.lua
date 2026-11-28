@@ -90,6 +90,7 @@ end
 check("road.create", {cross_section = "key", design_speed_kmh = 97})
 check("road.create", {cross_section = "key", extend_road_id = "7"})
 check("road.diverge", {road_id = "7", n_before = 8, n_main_after = 2})
+check("road.merge", {road_id = "7"})
 check("road.delete", {road_id = "7"})
 check("game.save", {})
 check("edit.undo", {}, "E_NOT_FOUND")
@@ -99,7 +100,7 @@ check("road.diverge", {road_id = "8"}, "E_NOT_FOUND")
 check("road.delete", {road_id = "8"}, "E_NOT_FOUND")
 
 builder.m_CreateParams.bFirst_Click = true
-for _, method in ipairs({"road.create", "road.diverge", "road.delete", "edit.undo", "game.save"}) do
+for _, method in ipairs({"road.create", "road.diverge", "road.merge", "road.delete", "edit.undo", "game.save"}) do
     local d = check(method, {}, "E_GAME_STATE")
     assert(d.phase == "preflight" and d.edit_road_id == -1 and d.operation_mode == 2)
     assert(d.first_click and d.active_first_click and d.dragging == false and d.modal_visible == false)

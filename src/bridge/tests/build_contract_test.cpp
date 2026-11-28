@@ -48,7 +48,7 @@ int main(int argc, char** argv) {
     candidate.levels = {"MapLevel05"};
     check(candidate.supports_level(map) && !candidate.supports_level("") &&
         !candidate.supports_level("/Game/Other/MapLevel05") && !candidate.supports_level(map + "0"), "level identity");
-    const char* methods[] = {"game.save", "road.create", "road.diverge", "road.delete", "edit.undo", "cross_section.select", "cross_section.apply"};
+    const char* methods[] = {"game.save", "road.create", "road.diverge", "road.merge", "road.delete", "edit.undo", "cross_section.select", "cross_section.apply"};
     for (const auto* method : methods) {
         const std::string enabled = write_feature(method);
         candidate.features = {enabled};

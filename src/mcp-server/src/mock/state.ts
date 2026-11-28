@@ -9,6 +9,7 @@ type Section = { s_start_m: number; s_end_m: number; xs: CrossSection };
 type Link = { from_lane: string; to_lane: string };
 type Road = {
   parent?: string;
+  connection?: {native_station_m: number; direction: "entry" | "exit" | "unknown"; m_RoadOut?: boolean; outIsSubHead?: boolean};
   template_key: string;
   road_id: string; road_class: string; design_speed_kmh: number; length_m: number;
   control_points: Point[]; sections: Section[]; links: Link[];
@@ -49,6 +50,7 @@ type Options = {
   editorBusy: boolean;
   rejectMethod?: string;
   notAppliedMethod?: string;
+  rampObservation?: "entry" | "exit" | "missing" | "unknown";
 };
 
 export class MockGame {
@@ -158,8 +160,8 @@ export class MockGame {
           if (road.parent || [...this.roads.values()].some(r => r.parent === road.road_id))
             throw new RpcError("E_GAME_STATE", "确认已取消，无法证明变更仅影响目标道路", { backup });
           const xs = this.section(template_key);
-          this.roads.set(road.road_id, { ...road, template_key, sections: road.sections.map(s => ({ ...s, xs })) });
-          this.history = [];
+            this.saveUndo("cross_section_apply");
+            this.roads.set(road.road_id, { ...road, template_key, sections: road.sections.map(s => ({ ...s, xs })) });
         }
         return { road_id: road.road_id, template_key, previous_key, backup, game_messages: [],
           road: this.dispatch("road.get", p), cross_section: this.dispatch("cross_section.get", p) };
@@ -172,12 +174,24 @@ export class MockGame {
           p.road_class as string, p.design_speed_kmh as number, this.section(p.cross_section), parent?.road_id);
         return { road_id, backup, game_messages: [] };
       }
-      case "road.diverge": {
+      case "road.diverge":
+      case "road.merge": {
         const main = this.get(p.road_id);
-        this.saveUndo("road_diverge");
-        const ramp_road_id = this.addRoad(p.ramp_control_points as Point[], main.road_class, p.ramp_design_speed_kmh as number, template);
-        this.get(ramp_road_id).parent = main.road_id;
-        return { backup, main_road_id: main.road_id, ramp_road_id, native_station_m: p.s_nose_m, game_messages: [] };
+        const requested = method === "road.merge" ? "entry" : "exit";
+        const actual = this.options.rampObservation ?? requested;
+        this.saveUndo(method.replace(".", "_"));
+        const ramp_road_id = this.addRoad(p.ramp_control_points as Point[], "Ramp", p.ramp_design_speed_kmh as number, template);
+        const common = { backup, requested_main_road_id: main.road_id, requested_direction: requested, ramp_road_id,
+          connection_coverage: "live_native_objects", game_messages: [] };
+        if (actual === "missing") return { ...common, effect: "partial", connection_status: "missing",
+          affected_road_ids: [ramp_road_id], observed_connections: [] };
+        const connection = { native_station_m: p.s_nose_m as number, direction: actual,
+          ...(actual !== "unknown" && { m_RoadOut: actual === "exit", outIsSubHead: actual === "exit" }) };
+        Object.assign(this.get(ramp_road_id), { parent: main.road_id, connection });
+        return { ...common, main_road_id: main.road_id, native_station_m: connection.native_station_m,
+          effect: actual === requested ? "applied" : "partial", affected_road_ids: [ramp_road_id, main.road_id],
+          connection_status: actual === requested ? "verified" : actual === "unknown" ? "direction_unverified" : "opposite_direction",
+          observed_connections: [{ ...connection, main_road_id: main.road_id, ramp_road_id, side: p.side ?? "Right" }] };
       }
       case "road.delete":
         this.saveUndo("road_delete");
@@ -219,7 +233,7 @@ export class MockGame {
       this.operations.set(operation_id, { method, receipt, includeSlots: method === "game.save" || p.backup === "slot" });
       if (this.operations.size > 64) this.operations.delete(this.operations.keys().next().value!);
       try {
-        receipt.result = { ...this.write(method, p), operation_id, effect: "applied" };
+        receipt.result = { effect: "applied", ...this.write(method, p), operation_id };
         return receipt.result;
       } catch (err) {
         if (!(err instanceof RpcError)) throw err;
@@ -264,7 +278,9 @@ export class MockGame {
       }
       case "road.get": {
         const r = this.get(p.road_id);
-        return { ...this.summary(r), ...(r.template_key && { template_key: r.template_key }), sections: r.sections, control_points: r.control_points, links: r.links, width_polys: [] };
+        const ramp_connections = [...this.roads.values()].filter(child => child.parent === r.road_id && child.connection)
+          .map(child => ({ ramp_road_id: child.road_id, ...child.connection }));
+        return { ...this.summary(r), ...(r.template_key && { template_key: r.template_key }), sections: r.sections, control_points: r.control_points, links: r.links, width_polys: [], ramp_connections };
       }
       case "cross_section.templates": return { templates: mockTemplates };
       case "cross_section.get": {

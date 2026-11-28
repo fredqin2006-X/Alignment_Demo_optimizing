@@ -1263,16 +1263,96 @@
                   "maxLength": 128
                 },
                 "native_station_m": {
-                  "type": "number",
-                  "minimum": 0
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "entry",
+                    "exit",
+                    "unknown"
+                  ]
+                },
+                "m_RoadOut": {
+                  "type": "boolean"
+                },
+                "outIsSubHead": {
+                  "type": "boolean"
+                },
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "BaseRampObject",
+                    "Map_Ramps"
+                  ]
+                },
+                "station_source": {
+                  "type": "string",
+                  "enum": [
+                    "outMainRoadS",
+                    "unavailable"
+                  ]
+                },
+                "native_main_id": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "native_ramp_id": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "core_direction": {
+                  "type": "string",
+                  "enum": [
+                    "entry",
+                    "exit",
+                    "unknown"
+                  ]
+                },
+                "core_evidence": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "owner_road_id": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "field": {
+                        "type": "string",
+                        "enum": [
+                          "Ramps",
+                          "RampIn",
+                          "RampOut"
+                        ]
+                      },
+                      "bAsOut": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "owner_road_id",
+                      "field",
+                      "bAsOut"
+                    ],
+                    "additionalProperties": false
+                  }
                 }
               },
               "required": [
-                "ramp_road_id",
-                "native_station_m"
+                "ramp_road_id"
               ],
               "additionalProperties": false
             }
+          },
+          "ramp_core_error": {
+            "type": "string"
           }
         },
         "required": [
@@ -2162,16 +2242,96 @@
                           "maxLength": 128
                         },
                         "native_station_m": {
-                          "type": "number",
-                          "minimum": 0
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "direction": {
+                          "type": "string",
+                          "enum": [
+                            "entry",
+                            "exit",
+                            "unknown"
+                          ]
+                        },
+                        "m_RoadOut": {
+                          "type": "boolean"
+                        },
+                        "outIsSubHead": {
+                          "type": "boolean"
+                        },
+                        "source": {
+                          "type": "string",
+                          "enum": [
+                            "BaseRampObject",
+                            "Map_Ramps"
+                          ]
+                        },
+                        "station_source": {
+                          "type": "string",
+                          "enum": [
+                            "outMainRoadS",
+                            "unavailable"
+                          ]
+                        },
+                        "native_main_id": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "native_ramp_id": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "core_direction": {
+                          "type": "string",
+                          "enum": [
+                            "entry",
+                            "exit",
+                            "unknown"
+                          ]
+                        },
+                        "core_evidence": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "owner_road_id": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "field": {
+                                "type": "string",
+                                "enum": [
+                                  "Ramps",
+                                  "RampIn",
+                                  "RampOut"
+                                ]
+                              },
+                              "bAsOut": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "owner_road_id",
+                              "field",
+                              "bAsOut"
+                            ],
+                            "additionalProperties": false
+                          }
                         }
                       },
                       "required": [
-                        "ramp_road_id",
-                        "native_station_m"
+                        "ramp_road_id"
                       ],
                       "additionalProperties": false
                     }
+                  },
+                  "ramp_core_error": {
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -3290,11 +3450,7 @@
               },
               "effect": {
                 "type": "string",
-                "enum": [
-                  "applied",
-                  "partial",
-                  "unknown"
-                ]
+                "const": "applied"
               },
               "game_messages": {
                 "type": "array",
@@ -3362,12 +3518,152 @@
                   }
                 ]
               },
-              "main_road_id": {
+              "requested_main_road_id": {
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 128
               },
+              "requested_direction": {
+                "type": "string",
+                "enum": [
+                  "entry",
+                  "exit"
+                ]
+              },
               "ramp_road_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "affected_road_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "connection_coverage": {
+                "type": "string",
+                "const": "live_native_objects"
+              },
+              "observed_connections": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "ramp_road_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "native_station_m": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "direction": {
+                      "type": "string",
+                      "enum": [
+                        "entry",
+                        "exit",
+                        "unknown"
+                      ]
+                    },
+                    "m_RoadOut": {
+                      "type": "boolean"
+                    },
+                    "outIsSubHead": {
+                      "type": "boolean"
+                    },
+                    "source": {
+                      "type": "string",
+                      "enum": [
+                        "BaseRampObject",
+                        "Map_Ramps"
+                      ]
+                    },
+                    "station_source": {
+                      "type": "string",
+                      "enum": [
+                        "outMainRoadS",
+                        "unavailable"
+                      ]
+                    },
+                    "native_main_id": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "native_ramp_id": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "core_direction": {
+                      "type": "string",
+                      "enum": [
+                        "entry",
+                        "exit",
+                        "unknown"
+                      ]
+                    },
+                    "core_evidence": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "owner_road_id": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "field": {
+                            "type": "string",
+                            "enum": [
+                              "Ramps",
+                              "RampIn",
+                              "RampOut"
+                            ]
+                          },
+                          "bAsOut": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "owner_road_id",
+                          "field",
+                          "bAsOut"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "main_road_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "side": {
+                      "type": "string",
+                      "enum": [
+                        "Left",
+                        "Right"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ramp_road_id",
+                    "main_road_id"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "connection_status": {
+                "type": "string",
+                "const": "verified"
+              },
+              "main_road_id": {
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 128
@@ -3380,8 +3676,906 @@
               "operation_id",
               "effect",
               "backup",
+              "requested_main_road_id",
+              "requested_direction",
+              "ramp_road_id",
+              "affected_road_ids",
+              "connection_coverage",
+              "connection_status",
               "main_road_id",
-              "ramp_road_id"
+              "native_station_m"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "operation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "effect": {
+                "type": "string",
+                "const": "partial"
+              },
+              "game_messages": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "source": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "source",
+                    "message"
+                  ],
+                  "additionalProperties": {}
+                }
+              },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "truncated": {
+                    "type": "boolean",
+                    "const": true
+                  },
+                  "dialog_actions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "dialog_action": {
+                          "type": "string",
+                          "enum": [
+                            "confirmed",
+                            "cancelled",
+                            "acknowledged"
+                          ]
+                        },
+                        "text_readback": {
+                          "type": "string",
+                          "const": "unavailable"
+                        }
+                      },
+                      "required": [
+                        "dialog_action",
+                        "text_readback"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "backup": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "requested_main_road_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "requested_direction": {
+                "type": "string",
+                "enum": [
+                  "entry",
+                  "exit"
+                ]
+              },
+              "ramp_road_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "affected_road_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "connection_coverage": {
+                "type": "string",
+                "const": "live_native_objects"
+              },
+              "observed_connections": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "ramp_road_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "native_station_m": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "direction": {
+                      "type": "string",
+                      "enum": [
+                        "entry",
+                        "exit",
+                        "unknown"
+                      ]
+                    },
+                    "m_RoadOut": {
+                      "type": "boolean"
+                    },
+                    "outIsSubHead": {
+                      "type": "boolean"
+                    },
+                    "source": {
+                      "type": "string",
+                      "enum": [
+                        "BaseRampObject",
+                        "Map_Ramps"
+                      ]
+                    },
+                    "station_source": {
+                      "type": "string",
+                      "enum": [
+                        "outMainRoadS",
+                        "unavailable"
+                      ]
+                    },
+                    "native_main_id": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "native_ramp_id": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "core_direction": {
+                      "type": "string",
+                      "enum": [
+                        "entry",
+                        "exit",
+                        "unknown"
+                      ]
+                    },
+                    "core_evidence": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "owner_road_id": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "field": {
+                            "type": "string",
+                            "enum": [
+                              "Ramps",
+                              "RampIn",
+                              "RampOut"
+                            ]
+                          },
+                          "bAsOut": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "owner_road_id",
+                          "field",
+                          "bAsOut"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "main_road_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "side": {
+                      "type": "string",
+                      "enum": [
+                        "Left",
+                        "Right"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ramp_road_id",
+                    "main_road_id"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "main_road_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "native_station_m": {
+                "type": "number"
+              },
+              "connection_status": {
+                "type": "string",
+                "enum": [
+                  "unverified",
+                  "missing",
+                  "ambiguous",
+                  "different_parent",
+                  "side_unverified",
+                  "direction_unverified",
+                  "opposite_direction",
+                  "station_unverified",
+                  "verified"
+                ]
+              },
+              "readback_error": {
+                "type": "object",
+                "properties": {
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "message"
+                ],
+                "additionalProperties": {}
+              }
+            },
+            "required": [
+              "operation_id",
+              "effect",
+              "backup",
+              "requested_main_road_id",
+              "requested_direction",
+              "ramp_road_id",
+              "affected_road_ids",
+              "connection_coverage",
+              "connection_status"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "road.merge": {
+      "tool": "road_merge",
+      "write": true,
+      "params": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "road_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "s_nose_m": {
+            "type": "number"
+          },
+          "n_before": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "n_main_after": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "n_ramp": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "Left",
+              "Right"
+            ]
+          },
+          "ramp_design_speed_kmh": {
+            "type": "number"
+          },
+          "ramp_control_points": {
+            "minItems": 2,
+            "maxItems": 4096,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                },
+                "z": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "x",
+                "y",
+                "z"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "backup": {
+            "type": "string",
+            "enum": [
+              "none",
+              "slot"
+            ]
+          },
+          "dry_run": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "road_id",
+          "s_nose_m",
+          "n_before",
+          "n_main_after",
+          "n_ramp",
+          "ramp_design_speed_kmh",
+          "ramp_control_points"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "dry_run": {
+                "type": "boolean",
+                "const": true
+              },
+              "ready": {
+                "type": "boolean",
+                "const": true
+              }
+            },
+            "required": [
+              "dry_run",
+              "ready"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "operation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "effect": {
+                "type": "string",
+                "const": "applied"
+              },
+              "game_messages": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "source": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "source",
+                    "message"
+                  ],
+                  "additionalProperties": {}
+                }
+              },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "truncated": {
+                    "type": "boolean",
+                    "const": true
+                  },
+                  "dialog_actions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "dialog_action": {
+                          "type": "string",
+                          "enum": [
+                            "confirmed",
+                            "cancelled",
+                            "acknowledged"
+                          ]
+                        },
+                        "text_readback": {
+                          "type": "string",
+                          "const": "unavailable"
+                        }
+                      },
+                      "required": [
+                        "dialog_action",
+                        "text_readback"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "backup": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "requested_main_road_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "requested_direction": {
+                "type": "string",
+                "enum": [
+                  "entry",
+                  "exit"
+                ]
+              },
+              "ramp_road_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "affected_road_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "connection_coverage": {
+                "type": "string",
+                "const": "live_native_objects"
+              },
+              "observed_connections": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "ramp_road_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "native_station_m": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "direction": {
+                      "type": "string",
+                      "enum": [
+                        "entry",
+                        "exit",
+                        "unknown"
+                      ]
+                    },
+                    "m_RoadOut": {
+                      "type": "boolean"
+                    },
+                    "outIsSubHead": {
+                      "type": "boolean"
+                    },
+                    "source": {
+                      "type": "string",
+                      "enum": [
+                        "BaseRampObject",
+                        "Map_Ramps"
+                      ]
+                    },
+                    "station_source": {
+                      "type": "string",
+                      "enum": [
+                        "outMainRoadS",
+                        "unavailable"
+                      ]
+                    },
+                    "native_main_id": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "native_ramp_id": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "core_direction": {
+                      "type": "string",
+                      "enum": [
+                        "entry",
+                        "exit",
+                        "unknown"
+                      ]
+                    },
+                    "core_evidence": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "owner_road_id": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "field": {
+                            "type": "string",
+                            "enum": [
+                              "Ramps",
+                              "RampIn",
+                              "RampOut"
+                            ]
+                          },
+                          "bAsOut": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "owner_road_id",
+                          "field",
+                          "bAsOut"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "main_road_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "side": {
+                      "type": "string",
+                      "enum": [
+                        "Left",
+                        "Right"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ramp_road_id",
+                    "main_road_id"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "connection_status": {
+                "type": "string",
+                "const": "verified"
+              },
+              "main_road_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "native_station_m": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "operation_id",
+              "effect",
+              "backup",
+              "requested_main_road_id",
+              "requested_direction",
+              "ramp_road_id",
+              "affected_road_ids",
+              "connection_coverage",
+              "connection_status",
+              "main_road_id",
+              "native_station_m"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "operation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "effect": {
+                "type": "string",
+                "const": "partial"
+              },
+              "game_messages": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "source": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "source",
+                    "message"
+                  ],
+                  "additionalProperties": {}
+                }
+              },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "truncated": {
+                    "type": "boolean",
+                    "const": true
+                  },
+                  "dialog_actions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "dialog_action": {
+                          "type": "string",
+                          "enum": [
+                            "confirmed",
+                            "cancelled",
+                            "acknowledged"
+                          ]
+                        },
+                        "text_readback": {
+                          "type": "string",
+                          "const": "unavailable"
+                        }
+                      },
+                      "required": [
+                        "dialog_action",
+                        "text_readback"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "backup": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "requested_main_road_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "requested_direction": {
+                "type": "string",
+                "enum": [
+                  "entry",
+                  "exit"
+                ]
+              },
+              "ramp_road_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "affected_road_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "connection_coverage": {
+                "type": "string",
+                "const": "live_native_objects"
+              },
+              "observed_connections": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "ramp_road_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "native_station_m": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "direction": {
+                      "type": "string",
+                      "enum": [
+                        "entry",
+                        "exit",
+                        "unknown"
+                      ]
+                    },
+                    "m_RoadOut": {
+                      "type": "boolean"
+                    },
+                    "outIsSubHead": {
+                      "type": "boolean"
+                    },
+                    "source": {
+                      "type": "string",
+                      "enum": [
+                        "BaseRampObject",
+                        "Map_Ramps"
+                      ]
+                    },
+                    "station_source": {
+                      "type": "string",
+                      "enum": [
+                        "outMainRoadS",
+                        "unavailable"
+                      ]
+                    },
+                    "native_main_id": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "native_ramp_id": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "core_direction": {
+                      "type": "string",
+                      "enum": [
+                        "entry",
+                        "exit",
+                        "unknown"
+                      ]
+                    },
+                    "core_evidence": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "owner_road_id": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "field": {
+                            "type": "string",
+                            "enum": [
+                              "Ramps",
+                              "RampIn",
+                              "RampOut"
+                            ]
+                          },
+                          "bAsOut": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "owner_road_id",
+                          "field",
+                          "bAsOut"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "main_road_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "side": {
+                      "type": "string",
+                      "enum": [
+                        "Left",
+                        "Right"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ramp_road_id",
+                    "main_road_id"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "main_road_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "native_station_m": {
+                "type": "number"
+              },
+              "connection_status": {
+                "type": "string",
+                "enum": [
+                  "unverified",
+                  "missing",
+                  "ambiguous",
+                  "different_parent",
+                  "side_unverified",
+                  "direction_unverified",
+                  "opposite_direction",
+                  "station_unverified",
+                  "verified"
+                ]
+              },
+              "readback_error": {
+                "type": "object",
+                "properties": {
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "message"
+                ],
+                "additionalProperties": {}
+              }
+            },
+            "required": [
+              "operation_id",
+              "effect",
+              "backup",
+              "requested_main_road_id",
+              "requested_direction",
+              "ramp_road_id",
+              "affected_road_ids",
+              "connection_coverage",
+              "connection_status"
             ],
             "additionalProperties": false
           }
@@ -3667,6 +4861,44 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 128
+              },
+              "main_road_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "ramp_road_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "restoration": {
+                "type": "object",
+                "properties": {
+                  "ramp_removed": {
+                    "type": "boolean"
+                  },
+                  "lanes": {
+                    "type": "boolean"
+                  },
+                  "sections": {
+                    "type": "boolean"
+                  },
+                  "geometry": {
+                    "type": "boolean"
+                  },
+                  "connections": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "ramp_removed",
+                  "lanes",
+                  "sections",
+                  "geometry",
+                  "connections"
+                ],
+                "additionalProperties": false
               }
             },
             "required": [

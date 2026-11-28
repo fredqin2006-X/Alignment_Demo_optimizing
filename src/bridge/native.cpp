@@ -295,7 +295,7 @@ json native_edit(const std::string& method, const json& params) {
     const double length = std::hypot(b.x - a.x, b.y - a.y);
     if (length <= 0 || lane_center <= 0) return {{"error", error("E_GAME_STATE", "无法定位原生匝道起点")}};
     if (params.at("n_main_after") != observed_lanes)
-        return {{"error", error("E_GAME_STATE", "桥接未适配出口处主线车道数变更")}};
+        return {{"error", error("E_GAME_STATE", "桥接未适配匝道连接处主线车道数变更")}};
     if (left) lane_center = -lane_center;
     start.x -= lane_center * (b.y - a.y) / length;
     start.y += lane_center * (b.x - a.x) / length;
@@ -470,7 +470,7 @@ json route(const json& request, bool& hello, const std::string& prefix, int64_t&
             if (receipt.contains("result")) {
                 auto& result = receipt.at("result");
                 result["operation_id"] = operation_id;
-                result["effect"] = "applied";
+                if (!result.contains("effect")) result["effect"] = "applied";
                 if (method != "game.save" && !result.contains("backup")) result["backup"] = nullptr;
             } else {
                 auto& failure = receipt.at("error");
