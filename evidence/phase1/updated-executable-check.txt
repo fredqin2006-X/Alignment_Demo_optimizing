@@ -1,0 +1,1 @@
+Shipping executable SHA-256 differs from the verified build. Use the pinned acceptance copy.

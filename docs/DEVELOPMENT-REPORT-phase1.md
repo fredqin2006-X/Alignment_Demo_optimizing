@@ -2,6 +2,8 @@
 
 **2026 年 11 月 28 日 · AlignmentBridge 0.1.0 · 游戏构建 5.8.4-58902052**
 
+> **审查后更正**　旧版隔离副本验证了部分原生编辑操作。同次失败请求的[标准输出](../evidence/phase1/split-rollback-level.json)为空，无法证明该次写入已回滚。分流样例实际为 `3→3+1`。本报告保留当时记录，规范覆盖、存档恢复和新版兼容性以[第一阶段审查结论](reviews/phase1-review-1128.md)为准。
+
 本轮以阶段验收收尾。隔离实机已验证自动建路、直线纵坡与接续、全长横断面替换、现有连接段渐变、既有单向直路按里程分段减道、右侧单车道出口、独立道路删除与部分操作撤销。**仍未解决的问题是分段写入中途失败后，接口可能在路网实际恢复前结束，无法在同一次请求内确认回滚。**
 
 ## 玩家如何操作新道路编辑系统
@@ -46,8 +48,8 @@ $data = (Resolve-Path 'build/p0-split-acceptance').Path
 
 | 问题 | 本轮结论 |
 |---|---|
-| 分段中途失败后的回滚回执 | 第二条临时路的控制点超出建造视口时，第一条已提交。最新专项回执为 `E_GAME_STATE`，含 `submitted: true`、`created_roads: 1`、`rolled_back: false`，并报告“存在额外道路 2”。随后单独只读查询只剩道路 `0`、`1`，道路 `1` 已恢复为 811.678 m 的全长单向三车道，端点高程为 14 m 和 18 m。**本次场景后续已恢复，接口期限内的同步回滚确认仍未通过。** [最新失败回执](../build/split-rollback-level.stderr.txt) |
-| 主动撤销稳定性 | 最新 Lua 在独立干净档完成一次撤销，撤销后的道路列表及道路 `1` 详情均与写前逐项一致。较早的复跑曾发生道路编号重复。 [最新撤销回执](../build/split-undo-level.json) · [早期异常](../build/split-undo-regression.stderr.txt) |
+| 分段中途失败后的回滚回执 | 第二条临时路的控制点超出建造视口时，第一条已提交。最新专项回执为 `E_GAME_STATE`，含 `submitted: true`、`created_roads: 1`、`rolled_back: false`，并报告“存在额外道路 2”。随后单独只读查询只剩道路 `0`、`1`，道路 `1` 已恢复为 811.678 m 的全长单向三车道，端点高程为 14 m 和 18 m。**本次场景后续已恢复，接口期限内的同步回滚确认仍未通过。** [最新失败回执](../evidence/phase1/split-rollback-level.stderr.txt) |
+| 主动撤销稳定性 | 最新 Lua 在独立干净档完成一次撤销，撤销后的道路列表及道路 `1` 详情均与写前逐项一致。较早的复跑曾发生道路编号重复。 [最新撤销回执](../evidence/phase1/split-undo-level.json) · [早期异常](../evidence/phase1/split-undo-regression.stderr.txt) |
 | 编辑范围 | 自定义车道宽度尚不能可靠反映到原生路面。曲线路段区间编辑、多段纵断面、部分操作原位撤销和独立游戏内面板尚未完成或验收。 |
 | 国标覆盖 | 适用项已做规则检查，正式样例的 S 形渐变使用已核对的 281.25 m 下限。原设计同鼻端 `3→2+1` 触发 `LB-DIV-2`，出口实测采用 `3→3+1`，独立的 `3→2` 属于另一个减道场景。停车视距、互通参照里程与原生渐变标线仍有待核对，整套功能未完成全面国标验收。 [规范来源与核对范围](../standards/SOURCES.md) |
 
@@ -55,53 +57,53 @@ $data = (Resolve-Path 'build/p0-split-acceptance').Path
 
 重启游戏并载入 `百里坦途_05_06` 后的原生视口。上方为自动建造后完成横断面替换的道路 1。下方为道路 0 及自动生成的匝道 2。
 
-![重载后的原生道路、横断面和出口](../.clawbench/generated/img_alignment_reloaded.png)
+![重载后的原生道路、横断面和出口](../evidence/phase1/images/img_alignment_reloaded.png)
 
 出口近景。下方主线右侧的车辆已出现在匝道入口内。背景中的独立道路每方向有两条行车道。
 
-![原生右侧出口和车辆近景](../.clawbench/generated/img_alignment_ramp_detail.png)
+![原生右侧出口和车辆近景](../evidence/phase1/images/img_alignment_ramp_detail.png)
 
 第 120 秒采样中，两辆蓝色车辆分别出现在匝道入口和下游。
 
-![第 120 秒的匝道交通视口](../.clawbench/generated/img_alignment_traffic_120s.png)
+![第 120 秒的匝道交通视口](../evidence/phase1/images/img_alignment_traffic_120s.png)
 
 独立道路全长横断面替换前后，均为原生视口原图。截图上方的道路 1 是比对对象。
 
 | 替换前，双向六车道 | 替换后，双向四车道 |
 |---|---|
-| ![自动建造后的道路 1](../.clawbench/generated/img_alignment_auto_create.png) | ![换模板后的道路 1](../.clawbench/generated/img_alignment_auto_cross_section.png) |
+| ![自动建造后的道路 1](../evidence/phase1/images/img_alignment_auto_create.png) | ![换模板后的道路 1](../evidence/phase1/images/img_alignment_auto_cross_section.png) |
 
 独立道路删除专项档重载后，上方道路 1 已移除，下方主线和右侧匝道保留。主验收档仍保有上方的四车道道路。
 
-![删除独立道路后的重载视口](../.clawbench/generated/img_alignment_delete_reloaded.png)
+![删除独立道路后的重载视口](../evidence/phase1/images/img_alignment_delete_reloaded.png)
 
 匝道撤销专项档自动重载后，只余原来的 524.110 m 双向六车道主线。
 
-![匝道撤销后的原生主线](../.clawbench/generated/img_alignment_ramp_undo_reloaded.png)
+![匝道撤销后的原生主线](../evidence/phase1/images/img_alignment_ramp_undo_reloaded.png)
 
 指定纵坡专项档重载后，图中后方的道路 1 按 13.000 m 至 17.800 m 建成，坡度读回为 1.497%。
 
-![指定纵坡高速的重载原生视口](../.clawbench/generated/img_alignment_linear_profile_reloaded.png)
+![指定纵坡高速的重载原生视口](../evidence/phase1/images/img_alignment_linear_profile_reloaded.png)
 
 直线接续专项档重载后，原道路 0 保持六条行车道和原模板，长度由 524.110 m 增至 872.847 m。
 
-![接续后高速的重载原生视口](../.clawbench/generated/img_alignment_extend_road_reloaded.png)
+![接续后高速的重载原生视口](../evidence/phase1/images/img_alignment_extend_road_reloaded.png)
 
 横断面验收档重载后，中间的 292.004 m 原生连接段从左侧六车道渐变到右侧四车道。视口中两个方向均有车辆，原生寻路回执列出各保留车道以及外侧并入路径。
 
-![重载后的六车道至四车道原生渐变](../.clawbench/generated/img_alignment_taper_reloaded.png)
+![重载后的六车道至四车道原生渐变](../evidence/phase1/images/img_alignment_taper_reloaded.png)
 
 单向高速原生减道重载后，右侧外缘从 15.000 m 渐变到 11.750 m，另一侧保持 2.250 m。图左到右为单向三车道、292.004 m 渐变段、单向两车道。外侧车道原生路径可并入相邻车道。
 
-![重载后的原生单向三车道至两车道](../.clawbench/generated/img_alignment_oneway_drop_reloaded.png)
+![重载后的原生单向三车道至两车道](../evidence/phase1/images/img_alignment_oneway_drop_reloaded.png)
 
-游戏绘制的两侧边缘和存档重载后的外侧车道宽度如下。 [边缘采样](../build/p0-oneway-taper/oneway-native-edges.txt) · [原生重载回执](../build/oneway-drop-reloaded.txt)
+游戏绘制的两侧边缘和存档重载后的外侧车道宽度如下。 [边缘采样](../evidence/phase1/p0-oneway-taper/oneway-native-edges.txt) · [原生重载回执](../evidence/phase1/oneway-drop-reloaded.txt)
 
-![单向减道的原生路面与车道宽度](../.clawbench/generated/img_alignment_oneway_drop_profile.png)
+![单向减道的原生路面与车道宽度](../evidence/phase1/images/img_alignment_oneway_drop_profile.png)
 
-下图来自正式写入结果档 `百里坦途_05_05` 的游戏视口。上方道路原为连续的 811.678 m 单向直路，从 282 m 开始经 281.250 m 的 S 形渐变进入两车道。下方的独立六车道作为对照。 [正式写入与重载回执](../build/split-write-acceptance.txt)
+下图来自正式写入结果档 `百里坦途_05_05` 的游戏视口。上方道路原为连续的 811.678 m 单向直路，从 282 m 开始经 281.250 m 的 S 形渐变进入两车道。下方的独立六车道作为对照。 [正式写入与重载回执](../evidence/phase1/split-write-acceptance.txt)
 
-![正式结果档中的单向直路在 282 米开始减道](../.clawbench/generated/img_alignment_split_accepted.png)
+![正式结果档中的单向直路在 282 米开始减道](../evidence/phase1/images/img_alignment_split_accepted.png)
 
 ## 核对值
 
@@ -147,19 +149,19 @@ Shipping 构建中的 `LoadXodrFile` 未提供有效写入。原生匝道会使�
 
 单独测试了五段自定义 OpenDRIVE：右外侧车道在 200–300 m 段的设定宽度由 3.75 m 增至 4.75 m。原生档案可保存并重载这些车道段，但重载后右幅边缘仍保持原宽 17.25 m，24 个绘制采样点与基线逐项相同。任意自定义车道宽度的区间编辑暂保留为预览。 [试验记录](../probe/REPORT.md#按里程横断面写入试验)
 
-首个 197.294 m 原型验证了原生端点连接和路面渐变。原生寻路随后确认保留车道可通过，外侧车道可并入相邻车道。该原型低于 281.25 m 的 S 形下限。正式写入在原生 292.004 m 连接段完成，预览与下游断面读回一致，双向保留车道及外侧并入路径均已重载验证。 [短原型诊断](../build/p0-taper-path-probe/signed-route-checks.json) · [正式写入](../build/taper-write-acceptance.txt) · [正式重载](../build/taper-reloaded.txt)
+首个 197.294 m 原型验证了原生端点连接和路面渐变。原生寻路随后确认保留车道可通过，外侧车道可并入相邻车道。该原型低于 281.25 m 的 S 形下限。正式写入在原生 292.004 m 连接段完成，预览与下游断面读回一致，双向保留车道及外侧并入路径均已重载验证。 [短原型诊断](../evidence/phase1/p0-taper-path-probe/signed-route-checks.json) · [正式写入](../evidence/phase1/taper-write-acceptance.txt) · [正式重载](../evidence/phase1/taper-reloaded.txt)
 
-渐变样例的 esmini 烘焙回执有 8 条道路、1 个交叉口、3 条上游车道连接，所列车道引用缺项为 0。下游道路 1 没有 esmini 烘焙前驱，游戏实际交通图仍能找到五组贯通或并入路径。正式重载时原生卡死三秒以上计数为 0。显式 OpenDRIVE 直接交叉口和道路前驱后继两种方案重载后均未生成可用烘焙路网。 [重载交通回执](../build/taper-reloaded.txt) · [短原型两分钟采样](../build/p0-traffic-probe/native-stuck-120s.txt) · [原生追踪记录](../probe/REPORT.md)
+渐变样例的 esmini 烘焙回执有 8 条道路、1 个交叉口、3 条上游车道连接，所列车道引用缺项为 0。下游道路 1 没有 esmini 烘焙前驱，游戏实际交通图仍能找到五组贯通或并入路径。正式重载时原生卡死三秒以上计数为 0。显式 OpenDRIVE 直接交叉口和道路前驱后继两种方案重载后均未生成可用烘焙路网。 [重载交通回执](../evidence/phase1/taper-reloaded.txt) · [短原型两分钟采样](../evidence/phase1/p0-traffic-probe/native-stuck-120s.txt) · [原生追踪记录](../probe/REPORT.md)
 
 ### 按里程分段减道实测
 
-正式工具调用在原道路 282.000 m 与 563.250 m 处完成分段，将结果写入 `百里坦途_05_05` 并自动重载。原路起终点高程为 14.000 m 和 18.000 m，纵坡约 0.493%。交通检查时三组车道路径均可达，游戏当时的原生卡死三秒以上计数为 0。280.25 m 的 S 形渐变在写入前被 `LD-TAPER` 拒绝。 [正式回执](../build/split-write-acceptance.txt)
+正式工具调用在原道路 282.000 m 与 563.250 m 处完成分段，将结果写入 `百里坦途_05_05` 并自动重载。原路起终点高程为 14.000 m 和 18.000 m，纵坡约 0.493%。交通检查时三组车道路径均可达，游戏当时的原生卡死三秒以上计数为 0。280.25 m 的 S 形渐变在写入前被 `LD-TAPER` 拒绝。 [正式回执](../evidence/phase1/split-write-acceptance.txt)
 
-主动撤销专项复跑使用独立干净档，撤销回执的 `backup` 为 `百里坦途_05_04`，`restored_from` 为 `百里坦途_05_01`。写前和撤销后的 `road_list` 与道路 `1` 的 `road_get` 通过逐项比较。部分写入失败专项的异步恢复和回执缺陷见前文。 [撤销专项回执](../build/split-undo-level.json)
+主动撤销专项复跑使用独立干净档，撤销回执的 `backup` 为 `百里坦途_05_04`，`restored_from` 为 `百里坦途_05_01`。写前和撤销后的 `road_list` 与道路 `1` 的 `road_get` 通过逐项比较。部分写入失败专项的异步恢复和回执缺陷见前文。 [撤销专项回执](../evidence/phase1/split-undo-level.json)
 
 ### Steam 更新与版本检查
 
-Steam 内容日志显示，AppID `4782680` 已于 00:56:10 完成更新。F 盘新版 EXE 与 E 盘验收版显示相同的 `5.8.4-58902052`，SHA-256 分别以 `7EAD11E2` 和 `88F4B977` 开头。安装及原生写入均新增文件哈希检查，已从 F 盘复制新版 EXE 到试验目录，确认安装脚本拒绝并未添加桥接文件。 [Steam 更新后完整性记录](../build/transaction-steam-verify.txt) · [新版 EXE 安装拒绝回执](../build/updated-executable-check.txt)
+Steam 内容日志显示，AppID `4782680` 已于 00:56:10 完成更新。F 盘新版 EXE 与 E 盘验收版显示相同的 `5.8.4-58902052`，SHA-256 分别以 `7EAD11E2` 和 `88F4B977` 开头。安装及原生写入均新增文件哈希检查，已从 F 盘复制新版 EXE 到试验目录，确认安装脚本拒绝并未添加桥接文件。 [Steam 更新后完整性记录](../evidence/phase1/transaction-steam-verify.txt) · [新版 EXE 安装拒绝回执](../evidence/phase1/updated-executable-check.txt)
 
 ## 本机复验
 
@@ -176,8 +178,8 @@ Steam 内容日志显示，AppID `4782680` 已于 00:56:10 完成更新。F 盘�
 | 单向减道撤销 | `build/p0-oneway-undo` | `百里坦途_05_03` |
 | 直路在 282 m 开始减道的正式结果 | `build/p0-split-acceptance` | `百里坦途_05_05` |
 
-北京时间 2026 年 11 月 28 日 09:10:58 的记录显示，Steam 原版及隔离副本游戏进程数均为 0，隔离副本中安装的两份 Lua 与源码 SHA-256 一致。此报告采用已有回执和截图，构建、自动化测试及实机验收均沿用此前记录。 [安装与文件核对](../build/final-installation-audit.txt) · [退出核对](../build/game-closed.txt)
+北京时间 2026 年 11 月 28 日 09:10:58 的记录显示，Steam 原版及隔离副本游戏进程数均为 0，隔离副本中安装的两份 Lua 与源码 SHA-256 一致。此报告采用已有回执和截图，构建、自动化测试及实机验收均沿用此前记录。 [安装与文件核对](../evidence/phase1/final-installation-audit.txt) · [退出核对](../evidence/phase1/game-closed.txt)
 
-[WP6 场景与截图](../tests/scenarios/WP6-results.md) · [WP7 场景](../tests/scenarios/WP7/results.md) · [主验收档重载与车道段检查](../build/final-readback.txt) · [指定纵坡写入回执](../build/linear-profile-acceptance.txt) · [纵坡重载回执](../build/linear-profile-reloaded.txt) · [直路接续写入回执](../build/extension-acceptance.txt) · [接续重载回执](../build/extension-reloaded.txt) · [匝道撤销回执](../build/ramp-undo-acceptance.txt) · [独立道路删除和撤销回执](../build/transaction-acceptance.txt) · [120 秒视口采样](../build/traffic-observation) · [规范边界回执](../build/real-rule-checks.txt)
+[WP6 场景与截图](../tests/scenarios/WP6-results.md) · [WP7 场景](../tests/scenarios/WP7/results.md) · [主验收档重载与车道段检查](../evidence/phase1/final-readback.txt) · [指定纵坡写入回执](../evidence/phase1/linear-profile-acceptance.txt) · [纵坡重载回执](../evidence/phase1/linear-profile-reloaded.txt) · [直路接续写入回执](../evidence/phase1/extension-acceptance.txt) · [接续重载回执](../evidence/phase1/extension-reloaded.txt) · [匝道撤销回执](../evidence/phase1/ramp-undo-acceptance.txt) · [独立道路删除和撤销回执](../evidence/phase1/transaction-acceptance.txt) · [120 秒视口采样](../evidence/phase1/traffic-observation) · [规范边界回执](../evidence/phase1/real-rule-checks.txt)
 
-[单向减道写入](../build/oneway-drop-write.txt) · [单向减道重载与原生寻路](../build/oneway-drop-reloaded.txt) · [S 形长度边界与单向减道撤销](../build/oneway-drop-undo.txt) · [双向渐变回归](../build/taper-bidirectional-regression.txt)
+[单向减道写入](../evidence/phase1/oneway-drop-write.txt) · [单向减道重载与原生寻路](../evidence/phase1/oneway-drop-reloaded.txt) · [S 形长度边界与单向减道撤销](../evidence/phase1/oneway-drop-undo.txt) · [双向渐变回归](../evidence/phase1/taper-bidirectional-regression.txt)

@@ -1,0 +1,279 @@
+{
+  "baseline": {
+    "roads": [
+      {
+        "road_id": "0",
+        "road_class": "Expressway",
+        "design_speed_kmh": 120,
+        "length_m": 524.1096469588489,
+        "min_lane_count": 3,
+        "max_lane_count": 3
+      },
+      {
+        "road_id": "1",
+        "road_class": "Expressway",
+        "design_speed_kmh": 120,
+        "length_m": 284.47128730768605,
+        "min_lane_count": 3,
+        "max_lane_count": 3
+      },
+      {
+        "road_id": "2",
+        "road_class": "Expressway",
+        "design_speed_kmh": 120,
+        "length_m": 292.00401286521173,
+        "min_lane_count": 3,
+        "max_lane_count": 3
+      }
+    ]
+  },
+  "boundaries": [
+    {
+      "taper_length_m": 280.25,
+      "tooShort": true
+    },
+    {
+      "taper_length_m": 281.25,
+      "tooShort": false
+    },
+    {
+      "taper_length_m": 282.25,
+      "tooShort": false
+    }
+  ],
+  "preview": {
+    "violations": [],
+    "sections": [
+      {
+        "s_start_m": 0,
+        "s_end_m": 284.47128730769,
+        "xs": {
+          "left": [
+            {
+              "id": "1",
+              "type": "Curb",
+              "width_m": 0.75
+            },
+            {
+              "id": "2",
+              "type": "HardShoulder",
+              "width_m": 0.75
+            },
+            {
+              "id": "3",
+              "type": "SoftShoulder",
+              "width_m": 0.75
+            }
+          ],
+          "right": [
+            {
+              "id": "-1",
+              "type": "Driving",
+              "width_m": 3.75
+            },
+            {
+              "id": "-2",
+              "type": "Driving",
+              "width_m": 3.75
+            },
+            {
+              "id": "-3",
+              "type": "Curb",
+              "width_m": 0.5
+            },
+            {
+              "id": "-4",
+              "type": "HardShoulder",
+              "width_m": 3
+            },
+            {
+              "id": "-5",
+              "type": "SoftShoulder",
+              "width_m": 0.75
+            }
+          ]
+        }
+      }
+    ],
+    "width_polys": [
+      {
+        "lane_id": "-3",
+        "s0_m": 0,
+        "a": 3.75,
+        "b": 0,
+        "c": -0.00013193951486993,
+        "d": 3.0122762943177e-7
+      }
+    ],
+    "warnings": [
+      "渐变长度取现有原生连接段。互通参照里程、停车视距和标线另需核对。"
+    ],
+    "road_id": "1",
+    "connector_road_id": "2",
+    "native_taper_length_m": 292.00401286521,
+    "standard_reference": "demo_game"
+  },
+  "committed": {
+    "violations": [],
+    "sections": [
+      {
+        "s_start_m": 0,
+        "s_end_m": 284.47128730769,
+        "xs": {
+          "left": [
+            {
+              "id": "1",
+              "type": "Curb",
+              "width_m": 0.75
+            },
+            {
+              "id": "2",
+              "type": "HardShoulder",
+              "width_m": 0.75
+            },
+            {
+              "id": "3",
+              "type": "SoftShoulder",
+              "width_m": 0.75
+            }
+          ],
+          "right": [
+            {
+              "id": "-1",
+              "type": "Driving",
+              "width_m": 3.75
+            },
+            {
+              "id": "-2",
+              "type": "Driving",
+              "width_m": 3.75
+            },
+            {
+              "id": "-3",
+              "type": "Curb",
+              "width_m": 0.5
+            },
+            {
+              "id": "-4",
+              "type": "HardShoulder",
+              "width_m": 3
+            },
+            {
+              "id": "-5",
+              "type": "SoftShoulder",
+              "width_m": 0.75
+            }
+          ]
+        }
+      }
+    ],
+    "width_polys": [
+      {
+        "lane_id": "-3",
+        "s0_m": 0,
+        "a": 3.75,
+        "b": 0,
+        "c": -0.00013193951486993,
+        "d": 3.0122762943177e-7
+      }
+    ],
+    "warnings": [
+      "渐变长度取现有原生连接段。互通参照里程、停车视距和标线另需核对。"
+    ],
+    "road_id": "1",
+    "connector_road_id": "2",
+    "native_taper_length_m": 292.00401286521,
+    "backup": "百里坦途_05_01",
+    "standard_reference": "demo_game"
+  },
+  "undo": {
+    "operation": "road.lane_drop",
+    "backup": "百里坦途_05_02"
+  },
+  "restored": {
+    "road_id": "1",
+    "road_class": "Expressway",
+    "design_speed_kmh": 120,
+    "length_m": 284.47128730768605,
+    "min_lane_count": 3,
+    "max_lane_count": 3,
+    "control_points": [
+      {
+        "x": 19.499617080214094,
+        "y": 544.8376465107204,
+        "z": 14.782059686573048
+      },
+      {
+        "x": 18.80600927987226,
+        "y": 829.3080882278018,
+        "z": 15.164926122233592
+      }
+    ],
+    "sections": [
+      {
+        "s_start_m": 0,
+        "s_end_m": 284.47128730768605,
+        "xs": {
+          "left": [
+            {
+              "id": "1",
+              "type": "Curb",
+              "width_m": 0.75
+            },
+            {
+              "id": "2",
+              "type": "HardShoulder",
+              "width_m": 0.75
+            },
+            {
+              "id": "3",
+              "type": "SoftShoulder",
+              "width_m": 0.75
+            }
+          ],
+          "right": [
+            {
+              "id": "-1",
+              "type": "Driving",
+              "width_m": 3.75
+            },
+            {
+              "id": "-2",
+              "type": "Driving",
+              "width_m": 3.75
+            },
+            {
+              "id": "-3",
+              "type": "Driving",
+              "width_m": 3.75
+            },
+            {
+              "id": "-4",
+              "type": "Curb",
+              "width_m": 0.5
+            },
+            {
+              "id": "-5",
+              "type": "HardShoulder",
+              "width_m": 2.5
+            },
+            {
+              "id": "-6",
+              "type": "SoftShoulder",
+              "width_m": 0.75
+            }
+          ]
+        }
+      }
+    ],
+    "width_polys": [],
+    "links": [],
+    "link_coverage": "editor_geometry",
+    "template_key": "EXPWY_3L_SR_34.5m_120",
+    "ramp_connections": []
+  },
+  "restoredSave": {
+    "name": "百里坦途_05_03",
+    "slot": 3
+  }
+}

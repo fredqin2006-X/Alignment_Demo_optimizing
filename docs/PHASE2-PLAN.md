@@ -1,7 +1,7 @@
 # ALIGNMENT Demo 优化项目：第二阶段执行计划
 
 > 版本 v1.2 · 2026-11-28 · 作者 Claude（claude-opus-5-5）。v1.2 写入用户对 D11–D19 的全部决定（见 §5），已无待拍板事项
-> 依据：[第一阶段验收报告](DEVELOPMENT-REPORT%20验收报告1.md) · [第一阶段审查结论](reviews/phase1-review-1128.md) · [第二阶段讨论决策记录](decisions/discuss-phase2-1128.md) · [原设计](DESIGN.md) · [原交付包](DELIVERABLES.md) · [运行时探针](../probe/REPORT.md)
+> 依据：[第一阶段验收报告](DEVELOPMENT-REPORT-phase1.md) · [第一阶段审查结论](reviews/phase1-review-1128.md) · [第二阶段讨论决策记录](decisions/discuss-phase2-1128.md) · [原设计](DESIGN.md) · [原交付包](DELIVERABLES.md) · [运行时探针](../probe/REPORT.md)
 > 本文只是计划。每个工作包（WP）都按任务说明的格式写，可以直接交给执行方；派出时附上"通用约束"。
 
 ## 0. 摘要

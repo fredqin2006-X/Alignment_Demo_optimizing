@@ -1,0 +1,10 @@
+grade_rejection {"code":"E_STANDARD_VIOLATION","message":"建路控制点违反已核实的规范","data":{"links":[],"ramp_sections":[],"sections":[],"violations":[{"actual":null,"clause":"","limit":null,"message":"需要解析原生横断面模板","rule_id":"PLAN-TEMPLATE","verified":false},{"actual":null,"clause":"","limit":null,"message":"待核对原生平纵线形、视距及提交条件","rule_id":"PLAN-NATIVE-GEOMETRY","verified":false},{"actual":5,"clause":"JTG-D20-2017 8.2.1 表8.2.1","limit":3,"message":"主线纵坡绝对值：要求 ≤ 3 %，实际 5 %","rule_id":"GRADE-MAX","verified":true}],"warnings":[],"width_polys":[]}}
+created {"violations":[],"road_id":"1","backup":"百里坦途_05_02","standard_reference":"demo_game"}
+cross_section {"violations":[],"road_id":"1","backup":"百里坦途_05_03","standard_reference":"demo_game"}
+ramp {"violations":[],"warnings":["使用游戏原生单车道出口，主线车道数保持原模板。"],"main_road_id":"0","ramp_road_id":"2","backup":"百里坦途_05_04","standard_reference":"demo_game","native_station_m":276.14535475629}
+{
+  "templates": 79,
+  "created": {
+    "violations": [],
+    "road_id": "1",
+    "backup": "百里坦途_05_02",

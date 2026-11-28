@@ -1,0 +1,143 @@
+<?xml version="1.0"?>
+<OpenDRIVE>
+	<road name="RoadMate" length="1.9729362645548841e+02" id="2" junction="-1" rule="RHT">
+		<link>
+			<predecessor elementType="junction" elementId="0" />
+			<successor elementType="junction" elementId="0" />
+		</link>
+		<type type="unknown" s="0.0000000000000000e+00">
+			<speed unit="km/h" max="432" />
+		</type>
+		<planView>
+			<geometry s="0.0000000000000000e+00" x="1.9950819753522257e+01" y="-2.5213186911290353e+02" hdg="4.7094667688578529e+00" length="1.9729362645548841e+02">
+				<spiral curvStart="0.00015118175524729725" curvEnd="-0.00016349269213083976" />
+			</geometry>
+		</planView>
+		<elevationProfile>
+			<elevation s="0.0000000000000000e+00" a="1.5277299129579987e+01" b="4.1834510463972943e-03" c="0.0000000000000000e+00" d="0.0000000000000000e+00" />
+			<elevation s="0.0000000000000000e+00" a="1.5277299129579987e+01" b="4.1834510463972943e-03" c="-2.3104727373678027e-04" d="0.0000000000000000e+00" />
+			<elevation s="2.0000000000000000e+01" a="1.5268549241013222e+01" b="-5.0584399030739165e-03" c="0.0000000000000000e+00" d="0.0000000000000000e+00" />
+			<elevation s="1.7729362645548841e+02" a="1.4472888884451574e+01" b="-5.0584399030739165e-03" c="1.8540597453363430e-04" d="0.0000000000000000e+00" />
+		</elevationProfile>
+		<lateralProfile />
+		<lanes>
+			<laneSection s="0.0000000000000000e+00" name="">
+				<left>
+					<lane id="8" type="shoulder" level="false">
+						<link />
+						<width sOffset="0.0000000000000000e+00" a="7.5000000000000000e-01" b="0.0000000000000000e+00" c="0.0000000000000000e+00" d="0.0000000000000000e+00" />
+					</lane>
+					<lane id="7" type="stop" level="false">
+						<link />
+						<width sOffset="0.0000000000000000e+00" a="2.5000000000000000e+00" b="0.0000000000000000e+00" c="0.0000000000000000e+00" d="0.0000000000000000e+00" />
+					</lane>
+					<lane id="6" type="border" level="false">
+						<link />
+						<width sOffset="0.0000000000000000e+00" a="5.0000000000000000e-01" b="0.0000000000000000e+00" c="0.0000000000000000e+00" d="0.0000000000000000e+00" />
+					</lane>
+					<lane id="5" type="driving" level="false">
+						<link />
+						<width sOffset="0.0000000000000000e+00" a="3.7500000000000000e+00" b="0.0000000000000000e+00" c="-2.8901901137389846e-04" d="9.7661209020050553e-07" />
+						<roadMark sOffset="0.0000000000000000e+00" type="solid" weight="standard" color="white" width="2.0000000000000001e-01">
+							<type name="solid">
+								<line length="1.0000000000000000e+06" space="0.0000000000000000e+00" tOffset="0.0000000000000000e+00" sOffset="0.0000000000000000e+00" width="2.0000000000000001e-01" />
+							</type>
+						</roadMark>
+					</lane>
+					<lane id="4" type="driving" level="false">
+						<link />
+						<width sOffset="0.0000000000000000e+00" a="3.7500000000000000e+00" b="0.0000000000000000e+00" c="0.0000000000000000e+00" d="0.0000000000000000e+00" />
+						<roadMark sOffset="0.0000000000000000e+00" type="broken" weight="standard" color="white" width="1.4999999999999999e-01">
+							<type name="broken">
+								<line length="6.0000000000000000e+00" space="9.0000000000000000e+00" tOffset="0.0000000000000000e+00" sOffset="0.0000000000000000e+00" width="1.4999999999999999e-01" />
+							</type>
+						</roadMark>
+					</lane>
+					<lane id="3" type="driving" level="false">
+						<link />
+						<width sOffset="0.0000000000000000e+00" a="3.7500000000000000e+00" b="0.0000000000000000e+00" c="0.0000000000000000e+00" d="0.0000000000000000e+00" />
+						<roadMark sOffset="0.0000000000000000e+00" type="broken" weight="standard" color="white" width="1.4999999999999999e-01">
+							<type name="broken">
+								<line length="6.0000000000000000e+00" space="9.0000000000000000e+00" tOffset="0.0000000000000000e+00" sOffset="0.0000000000000000e+00" width="1.4999999999999999e-01" />
+							</type>
+						</roadMark>
+					</lane>
+					<lane id="2" type="border" level="false">
+						<link />
+						<width sOffset="0.0000000000000000e+00" a="7.5000000000000000e-01" b="0.0000000000000000e+00" c="0.0000000000000000e+00" d="0.0000000000000000e+00" />
+						<roadMark sOffset="0.0000000000000000e+00" type="solid" weight="standard" color="yellow" width="2.0000000000000001e-01">
+							<type name="solid">
+								<line length="1.0000000000000000e+06" space="0.0000000000000000e+00" tOffset="0.0000000000000000e+00" sOffset="0.0000000000000000e+00" width="2.0000000000000001e-01" />
+							</type>
+						</roadMark>
+					</lane>
+					<lane id="1" type="median" level="false">
+						<link />
+						<width sOffset="0.0000000000000000e+00" a="1.5000000000000000e+00" b="0.0000000000000000e+00" c="-3.8535868183186457e-05" d="1.3021494536006742e-07" />
+					</lane>
+				</left>
+				<center>
+					<lane id="0" type="none" level="false">
+						<link />
+					</lane>
+				</center>
+				<right>
+					<lane id="-1" type="median" level="false">
+						<link />
+						<width sOffset="0.0000000000000000e+00" a="1.5000000000000000e+00" b="0.0000000000000000e+00" c="-3.8535868183186457e-05" d="1.3021494536006742e-07" />
+					</lane>
+					<lane id="-2" type="border" level="false">
+						<link />
+						<width sOffset="0.0000000000000000e+00" a="7.5000000000000000e-01" b="0.0000000000000000e+00" c="0.0000000000000000e+00" d="0.0000000000000000e+00" />
+						<roadMark sOffset="0.0000000000000000e+00" type="solid" weight="standard" color="yellow" width="2.0000000000000001e-01">
+							<type name="solid">
+								<line length="1.0000000000000000e+06" space="0.0000000000000000e+00" tOffset="0.0000000000000000e+00" sOffset="0.0000000000000000e+00" width="2.0000000000000001e-01" />
+							</type>
+						</roadMark>
+					</lane>
+					<lane id="-3" type="driving" level="false">
+						<link />
+						<width sOffset="0.0000000000000000e+00" a="3.7500000000000000e+00" b="0.0000000000000000e+00" c="0.0000000000000000e+00" d="0.0000000000000000e+00" />
+						<roadMark sOffset="0.0000000000000000e+00" type="broken" weight="standard" color="white" width="1.4999999999999999e-01">
+							<type name="broken">
+								<line length="6.0000000000000000e+00" space="9.0000000000000000e+00" tOffset="0.0000000000000000e+00" sOffset="0.0000000000000000e+00" width="1.4999999999999999e-01" />
+							</type>
+						</roadMark>
+					</lane>
+					<lane id="-4" type="driving" level="false">
+						<link />
+						<width sOffset="0.0000000000000000e+00" a="3.7500000000000000e+00" b="0.0000000000000000e+00" c="0.0000000000000000e+00" d="0.0000000000000000e+00" />
+						<roadMark sOffset="0.0000000000000000e+00" type="broken" weight="standard" color="white" width="1.4999999999999999e-01">
+							<type name="broken">
+								<line length="6.0000000000000000e+00" space="9.0000000000000000e+00" tOffset="0.0000000000000000e+00" sOffset="0.0000000000000000e+00" width="1.4999999999999999e-01" />
+							</type>
+						</roadMark>
+					</lane>
+					<lane id="-5" type="driving" level="false">
+						<link />
+						<width sOffset="0.0000000000000000e+00" a="3.7500000000000000e+00" b="0.0000000000000000e+00" c="-2.8901901137389846e-04" d="9.7661209020050553e-07" />
+						<roadMark sOffset="0.0000000000000000e+00" type="solid" weight="standard" color="white" width="2.0000000000000001e-01">
+							<type name="solid">
+								<line length="1.0000000000000000e+06" space="0.0000000000000000e+00" tOffset="0.0000000000000000e+00" sOffset="0.0000000000000000e+00" width="2.0000000000000001e-01" />
+							</type>
+						</roadMark>
+					</lane>
+					<lane id="-6" type="border" level="false">
+						<link />
+						<width sOffset="0.0000000000000000e+00" a="5.0000000000000000e-01" b="0.0000000000000000e+00" c="0.0000000000000000e+00" d="0.0000000000000000e+00" />
+					</lane>
+					<lane id="-7" type="stop" level="false">
+						<link />
+						<width sOffset="0.0000000000000000e+00" a="2.5000000000000000e+00" b="0.0000000000000000e+00" c="0.0000000000000000e+00" d="0.0000000000000000e+00" />
+					</lane>
+					<lane id="-8" type="shoulder" level="false">
+						<link />
+						<width sOffset="0.0000000000000000e+00" a="7.5000000000000000e-01" b="0.0000000000000000e+00" c="0.0000000000000000e+00" d="0.0000000000000000e+00" />
+					</lane>
+				</right>
+				<userData />
+			</laneSection>
+		</lanes>
+		<signals />
+	</road>
+</OpenDRIVE>

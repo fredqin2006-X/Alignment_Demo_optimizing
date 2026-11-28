@@ -1,0 +1,33 @@
+{
+  "baseline": {
+    "roads": [
+      {
+        "road_id": "0",
+        "road_class": "Expressway",
+        "design_speed_kmh": 120,
+        "length_m": 524.1096469588489,
+        "min_lane_count": 6,
+        "max_lane_count": 6
+      }
+    ]
+  },
+  "ramp_connections": [],
+  "audit": {
+    "broken_lanes": null,
+    "lane_link_gaps": null,
+    "stuck_vehicles": null,
+    "coverage": "native_lane_sections",
+    "checked_successors": 0,
+    "local_link_gaps": 0,
+    "roads": [
+      {
+        "road_id": "0",
+        "checked_successors": 0,
+        "local_link_gaps": 0
+      }
+    ],
+    "unavailable_road_ids": [
+      "1"
+    ]
+  }
+}

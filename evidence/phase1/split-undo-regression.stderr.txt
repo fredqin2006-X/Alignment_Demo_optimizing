@@ -1,0 +1,18 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: edit_undo: {"code":"E_NATIVE_REJECTED","message":"自动分段档未通过原生重载核对","data":{"backup":"百里坦途_05_04","difference":"读档时原生道路编号尚未唯一","submitted":true}}
+    at call (file:///E:/Codex-bulid/Alignment_Demo_optimizing/src/mcp-server/dist/write-scenario.js:35:5)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async result (file:///E:/Codex-bulid/Alignment_Demo_optimizing/src/mcp-server/dist/write-scenario.js:38:44)
+    at async file:///E:/Codex-bulid/Alignment_Demo_optimizing/src/mcp-server/dist/write-scenario.js:106:32 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.18.0

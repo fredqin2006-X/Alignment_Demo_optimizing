@@ -1,0 +1,1 @@
+{"ramp":{"violations":[],"warnings":["使用游戏原生单车道出口，主线车道数保持原模板。"],"main_road_id":"0","ramp_road_id":"1","backup":"百里坦途_05_05","standard_reference":"demo_game","native_station_m":276.14535475629},"preview":{"operation":"road.diverge","dry_run":true},"undone":{"operation":"road.diverge","backup":"百里坦途_05_06","restored_from":"百里坦途_05_07"},"remaining_lanes":6}

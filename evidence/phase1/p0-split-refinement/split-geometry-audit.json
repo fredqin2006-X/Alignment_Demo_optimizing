@@ -1,0 +1,91 @@
+{
+  "seams_m": [
+    8.644125458514252e-14,
+    1.1368683772161603e-13
+  ],
+  "start_delta_m": 0.0,
+  "end_delta_m": 1.797546735911271e-13,
+  "lengths_m": [
+    282,
+    281.25,
+    248.42843669965703
+  ],
+  "widths_m": [
+    3.75,
+    1.8750000000000004,
+    8.881784197001252e-16
+  ],
+  "slope_pct": 0.4928059954708527,
+  "lanes_end": 2,
+  "paths": [
+    {
+      "from": {
+        "road_id": "1",
+        "od_lane_id": -1
+      },
+      "to": {
+        "road_id": "2",
+        "od_lane_id": -1
+      },
+      "from_graph_lane": 32767,
+      "to_graph_lane": 49151,
+      "reachable": true,
+      "graph_path": [
+        32767,
+        65535,
+        49151
+      ]
+    },
+    {
+      "from": {
+        "road_id": "1",
+        "od_lane_id": -2
+      },
+      "to": {
+        "road_id": "2",
+        "od_lane_id": -2
+      },
+      "from_graph_lane": 32766,
+      "to_graph_lane": 49150,
+      "reachable": true,
+      "graph_path": [
+        32766,
+        65534,
+        49150
+      ]
+    },
+    {
+      "from": {
+        "road_id": "1",
+        "od_lane_id": -3
+      },
+      "to": {
+        "road_id": "2",
+        "od_lane_id": -2
+      },
+      "from_graph_lane": 32765,
+      "to_graph_lane": 49150,
+      "reachable": true,
+      "graph_path": [
+        32765,
+        65533,
+        49150
+      ]
+    },
+    {
+      "from": {
+        "road_id": "1",
+        "od_lane_id": -1
+      },
+      "to": {
+        "road_id": "2",
+        "od_lane_id": -2
+      },
+      "from_graph_lane": 32767,
+      "to_graph_lane": 49150,
+      "reachable": false,
+      "graph_path": []
+    }
+  ],
+  "stuck": 0
+}

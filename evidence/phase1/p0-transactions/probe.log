@@ -1,0 +1,16 @@
+true mode=0; op=0; id=0; cursor=0; snapshots=1; actor 0 EXPWY_6L_34.5m; actor 1 EXPWY_4L_26m; actor 2 RAMP_1L_9.25m
+true road mode requested 8 op=0
+true op=0 id=0 roads=0 snap=1 -> op=0 id=0 roads=0 snap=1 -> op=0 id=0 roads=0 snap=1
+true mode=8 second=TypeExpressway third=None
+true op=2 id=-1 roads=3 snap=1 second=Create third=None
+true 0:geo=1,allow=true,modified=true; 1:geo=1,allow=true,modified=true; 2:geo=2,allow=true,modified=true selected=1 geo=0 current op=1
+true after request cursor=0 history=1 hasRoad=true undo=false
+false AlignmentTransactionProbe:4: assertion failed!
+true instance=DSGameInstanceSubsystem /Engine/Transient.GameEngine_2147482588:BP_GameInstance_C_2147482525.DSGameInstanceSubsystem_2147482420; fieldValid=true; UI_MessageBox_C /Engine/Transient.GameEngine_2147482588:BP_GameInstance_C_2147482525.UI_MessageBox_C_2147482419 visibility=4 inViewport=false; UI_MessageBox_C /Engine/Transient.GameEngine_2147482588:BP_GameInstance_C_2147482525.UI_MessageBox_C_2147482419 visibility=4 inViewport=false; UI_MessageBox_C /Engine/Transient.GameEngine_2147482588:BP_GameInstance_C_2147482525.UI_MessageBox_C_2147471614 visibility=4 inViewport=true
+true removed preview=true flags= actors=0,-1,2 cursor 0/1 -> 0/1 undo=false dialog still shown=true
+true UI_MessageBox_C /Engine/Transient.GameEngine_2147482588:BP_GameInstance_C_2147482525.UI_MessageBox_C_2147471614 properties; Function /Game/Blueprints/UI/Popups/UI_MessageBox.UI_MessageBox_C:SequenceEvent__ENTRYPOINTUI_MessageBox; Function /Game/Blueprints/UI/Popups/UI_MessageBox.UI_MessageBox_C:OnMouseButtonDown; Function /Game/Blueprints/UI/Popups/UI_MessageBox.UI_MessageBox_C:OnKeyDown; Function /Game/Blueprints/UI/Popups/UI_MessageBox.UI_MessageBox_C:ShowMessageBox; Function /Game/Blueprints/UI/Popups/UI_MessageBox.UI_MessageBox_C:OnAnimationCloseFinished; Function /Game/Blueprints/UI/Popups/UI_MessageBox.UI_MessageBox_C:OnBackMouseButtonDown; Function /Game/Blueprints/UI/Popups/UI_MessageBox.UI_MessageBox_C:Overlay_Back_Event; Function /Game/Blueprints/UI/Popups/UI_MessageBox.UI_MessageBox_C:Construct; Function /Game/Blueprints/UI/Popups/UI_MessageBox.UI_MessageBox_C:BndEvt__UI_MessageBox_Button_Close_K2Node_ComponentBoundEvent_0_OnClicked__DelegateSignature; Function /Game/Blueprints/UI/Popups/UI_MessageBox.UI_MessageBox_C:BndEvt__UI_MessageBox_Button_Cancel_K2Node_ComponentBoundEvent_1_OnClicked__DelegateSignature; Function /Game/Blueprints/UI/Popups/UI_MessageBox.UI_MessageBox_C:BndEvt__UI_MessageBox_Button_OK_K2Node_ComponentBoundEvent_2_OnClicked__DelegateSignature; Function /Game/Blueprints/UI/Popups/UI_MessageBox.UI_MessageBox_C:ExecuteUbergraph_UI_MessageBox; builder id=-1 op=1
+true roads=2 selected=-1 mode=EditGeo
+true mode=6 second=None cursor 795.47546386719,862.59393310547
+true mode=6; selected=-; existingCore=true; road 0; road 2; road 1
+true mode=8 second=Create op=2 roads=3
+true types 1/24346,3/22398,2/33548 dialogs=0 roadCnt after=0/1,1/1,2/2 snapshots=2 cursor=1

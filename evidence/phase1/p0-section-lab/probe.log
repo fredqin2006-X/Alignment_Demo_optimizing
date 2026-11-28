@@ -1,0 +1,35 @@
+false AlignmentSectionProbe:3: attempt to concatenate a nil value (global 'lab')
+true actor=DualRoadGeom /Game/Maps/Levels/MapLevel05.MapLevel05:PersistentLevel.DualRoadGeom_2147476606 id=0 subsystem=OpenDRIVE_AccessCtrl /Engine/Transient.GameEngine_2147482588:OpenDRIVE_AccessCtrl_2147482551 owner=false points=24
+true callback true nil actor=DualRoadGeom /Game/Maps/Levels/MapLevel05.MapLevel05:PersistentLevel.DualRoadGeom_2147476606 id=0 subsystem=OpenDRIVE_AccessCtrl /Engine/Transient.GameEngine_2147482588:OpenDRIVE_AccessCtrl_2147482551 owner=true points=24
+true requested reload slot 2
+true actor=DualRoadGeom /Game/Maps/Levels/MapLevel05.MapLevel05:PersistentLevel.DualRoadGeom_2147472172 id=0 subsystem=OpenDRIVE_AccessCtrl /Engine/Transient.GameEngine_2147482588:OpenDRIVE_AccessCtrl_2147482551 owner=true points=24
+true road=0 native=true edit=-1 | curve useH=false step=524.10964695885 count=1 finder=100 | point 0.000000000 1308.471207858 0.000000000 0.000000000 | point 52410.964695885 1527.729912958 0.000000000 0.000000000 | curve 0.000000000 1308.471207858 0.004183451 0.000000000 0.000000000
+true requested reload slot 1
+true profile 1308.4712078583 2094.6356782966 0.015 actor=DualRoadGeom /Game/Maps/Levels/MapLevel05.MapLevel05:PersistentLevel.DualRoadGeom_2147467860 id=0 subsystem=OpenDRIVE_AccessCtrl /Engine/Transient.GameEngine_2147482588:OpenDRIVE_AccessCtrl_2147482551 owner=false points=24
+true actor=DualRoadGeom /Game/Maps/Levels/MapLevel05.MapLevel05:PersistentLevel.DualRoadGeom_2147467860 id=0 subsystem=OpenDRIVE_AccessCtrl /Engine/Transient.GameEngine_2147482588:OpenDRIVE_AccessCtrl_2147482551 owner=false points=24
+true requested reload slot 3
+true actor=DualRoadGeom /Game/Maps/Levels/MapLevel05.MapLevel05:PersistentLevel.DualRoadGeom_2147467860 id=0 subsystem=OpenDRIVE_AccessCtrl /Engine/Transient.GameEngine_2147482588:OpenDRIVE_AccessCtrl_2147482551 owner=false points=24
+true requested reload slot 1
+true isValid=true offsets=17.250000 17.250000 17.250000 17.250000 curveR=0.000000 1725.000000 0.000000000 0.000000000 -0.000000000 | isValid=true offsets=17.250000 17.250000 17.250000 -375.000000 curveR=0.000000 0.000000 -0.007154991 0.000000000 0.000000000 | isValid=true offsets=17.250000 17.250000 17.250000 -375.000000 curveR=0.000000 0.000000 -0.007154991 0.000000000 0.000000000 | actor=DualRoadGeom /Game/Maps/Levels/MapLevel05.MapLevel05:PersistentLevel.DualRoadGeom_2147472196 id=0 subsystem=OpenDRIVE_AccessCtrl /Engine/Transient.GameEngine_2147482588:OpenDRIVE_AccessCtrl_2147482551 owner=false points=24
+true width 17.2500->13.5000 at 524.1096 m | actor=DualRoadGeom /Game/Maps/Levels/MapLevel05.MapLevel05:PersistentLevel.DualRoadGeom_2147472196 id=0 subsystem=OpenDRIVE_AccessCtrl /Engine/Transient.GameEngine_2147482588:OpenDRIVE_AccessCtrl_2147482551 owner=false points=24
+true mode=1 edit=-1 1:true:false 2:true:true 3:true:false 5:true:false 7:true:false 8:true:false 9:true:false 10:true:false bar=true
+true anchor=true:AActor: 000001DC56BC1938 edit=0 1:false 2:false 3:true 5:true 7:true 8:true 9:true 10:true
+true mode=5 edit=0 index=0 cursor=1791.511 879.977
+false AlignmentSectionProbe:3: assertion failed!
+true mode=6 edit=0 temp=-1:1 canPush=false id=0 geoms=1
+true mode=6 edit=0 temp=-1:1 canPush=false id=0 geoms=1
+true mode=6 edit=0 temp=-1:2 canPush=false id=0 geoms=3
+true mode=1 edit=0 temp=-1:2 canPush=true flags=1 0.0:1.0 id=0 geoms=3 g=1 0.0000 87165.6336 2148.2377 -27197.5540 1893.5216 59967.7075 g=3 87165.6336 87467.1084 1893.5216 59967.7075 2051.2076 60104.5047 g=2 87467.1084 87485.1733 2051.2076 60104.5047 2054.2187 60086.7788
+true requested reload slot 1
+true pawn BP_PW_GameLevel_C /Game/Maps/Levels/MapLevel05.MapLevel05:PersistentLevel.BP_PW_GameLevel_C_2147477608 id=140670498283520 | DualRoadGeom /Game/Maps/Levels/MapLevel05.MapLevel05:PersistentLevel.DualRoadGeom_2147472196 id=0 ptr=140672645376672 | DualRoadGeom /Game/Maps/Levels/MapLevel05.MapLevel05:PersistentLevel.DualRoadGeom_2147467472 id=0 ptr=140672644251648
+true 0 DualRoadGeom /Game/Maps/Levels/MapLevel05.MapLevel05:PersistentLevel.DualRoadGeom_2147467472 140672644251648
+false AlignmentSectionProbe:7: assertion failed!
+true mode=5 edit=0 index=0 cursor=1791.511 879.977
+true before mode=5 edit=0 temp=1 canPush=false r0:g1:0.00000->52410.96470 | after-direct mode=5 edit=0 temp=1 canPush=false r0:g1:0.00000->87284.39171 | after-right mode=1 edit=0 temp=1 canPush=true r0:g1:0.00000->87284.39171
+true native same-class continuation, road=0 length=872.843917 m
+true canUndo=false snapshotCount=1 cursor=0 edit=-1
+true scheduled same-map reload to verify live actor ownership
+true requested reload slot 1
+true mode=5 edit=0 index=0 cursor=1791.511 879.977
+true staged=872.843917 canceled=872.843917 canUndo=true mode=1
+true native preview undo restored 524.109647 m, canUndo=false

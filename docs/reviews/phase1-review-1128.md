@@ -1,7 +1,7 @@
 # 第一阶段验收结论与交付质量审查
 
 > 2026-11-28 · foreman review plan `20261128-093619-lxyy`（claims · normal 级）
-> 审查对象：[第一阶段验收报告](../DEVELOPMENT-REPORT%20验收报告1.md) 的结论 C1–C11 及相关代码、证据
+> 审查对象：[第一阶段验收报告](../DEVELOPMENT-REPORT-phase1.md) 的结论 C1–C11 及相关代码、证据
 > 审查方：Claude Code（claude-opus-5-5，run `20261128-093840-oiep`）、gpt-6.2-astra high（Codex CLI，run `20261128-093858-yb3d`，系统沙箱只读）、gemini-4-neon high（Opencode CLI，run `20261128-093901-jzh4`，工具只读）。各方都没有写入文件。
 > 只读审查：没有启动游戏，没有重跑测试。
 

@@ -1,0 +1,16 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: {"code":"E_GAME_STATE","message":"控制点需要位于当前建造视口的可用区域","data":{"backup":"百里坦途_05_01","created_roads":1,"restore_difference":"存在额外道路 2","rolled_back":false,"submitted":true}}
+    at file:///E:/Codex-bulid/Alignment_Demo_optimizing/src/mcp-server/dist/write-scenario.js:79:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.18.0

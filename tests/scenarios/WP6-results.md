@@ -11,12 +11,12 @@
 | 违规预览与提交 | 5% 纵坡预览返回 `GRADE-MAX`。同样的实际请求返回 `E_STANDARD_VIOLATION`，调用前后道路列表相同。 |
 | 删除与撤销 | 撤销最近一次新建弯道恢复原道路集合。删除独立道路 1 后原生存档继续保留主线 0 和匝道 2。另测撤销一次全长横断面换模板，恢复原模板和车道数。 |
 
-![约 1 公里的原生自动直路](../../.clawbench/generated/img_alignment_1km.png)
+![约 1 公里的原生自动直路](../../evidence/phase1/images/img_alignment_1km.png)
 
-![三点输入生成的原生弯道](../../.clawbench/generated/img_alignment_curve.png)
+![三点输入生成的原生弯道](../../evidence/phase1/images/img_alignment_curve.png)
 
-![指定纵坡道路的重载视口](../../.clawbench/generated/img_alignment_linear_profile_reloaded.png)
+![指定纵坡道路的重载视口](../../evidence/phase1/images/img_alignment_linear_profile_reloaded.png)
 
-![同等级高速接续完的原生视口](../../.clawbench/generated/img_alignment_extend_road_reloaded.png)
+![同等级高速接续完的原生视口](../../evidence/phase1/images/img_alignment_extend_road_reloaded.png)
 
-[千米直线读回](../../build/write-1km.txt) · [弯道读回](../../build/write-curve.txt) · [官方 MCP SDK 原生场景回执](../../build/write-scenario.txt) · [纵坡写入](../../build/linear-profile-acceptance.txt) · [纵坡重载](../../build/linear-profile-reloaded.txt) · [接续写入](../../build/extension-acceptance.txt) · [接续重载](../../build/extension-reloaded.txt)
+[千米直线读回](../../evidence/phase1/write-1km.txt) · [弯道读回](../../evidence/phase1/write-curve.txt) · [官方 MCP SDK 原生场景回执](../../evidence/phase1/write-scenario.txt) · [纵坡写入](../../evidence/phase1/linear-profile-acceptance.txt) · [纵坡重载](../../evidence/phase1/linear-profile-reloaded.txt) · [接续写入](../../evidence/phase1/extension-acceptance.txt) · [接续重载](../../evidence/phase1/extension-reloaded.txt)

@@ -1,0 +1,13 @@
+junction 0 gateways 9 intents 3
+G R0_B_Out_L-3 flow=1 road=0 dual=0 lane=-3 station=48610.16955 x=1593.690 y=21411.203
+G R0_B_Out_L-4 flow=1 road=0 dual=0 lane=-4 station=48610.16955 x=1218.692 y=21410.107
+G R0_B_Out_L-5 flow=1 road=0 dual=0 lane=-5 station=48610.16955 x=843.694 y=21409.011
+G R2_E_Out_L5 flow=1 road=2 dual=2 lane=5 station=3825.08051 x=3132.655 y=29036.334
+G R2_E_Out_L4 flow=1 road=2 dual=2 lane=4 station=3825.08051 x=2776.066 y=29036.938
+G R2_E_Out_L3 flow=1 road=2 dual=2 lane=3 station=3825.08051 x=2401.066 y=29037.573
+G R2_E_In_L-3 flow=0 road=2 dual=2 lane=-3 station=3825.08051 x=1585.887 y=29038.954
+G R2_E_In_L-4 flow=0 road=2 dual=2 lane=-4 station=3825.08051 x=1210.887 y=29039.589
+G R2_E_In_L-5 flow=0 road=2 dual=2 lane=-5 station=3825.08051 x=854.298 y=29040.193
+L R0_B_Out_L-3->R2_E_In_L-4 R0_B_Out_L-3 -> R2_E_In_L-4 movement=0 enabled=true manual=false
+L R0_B_Out_L-4->R2_E_In_L-4 R0_B_Out_L-4 -> R2_E_In_L-4 movement=0 enabled=true manual=false
+L R0_B_Out_L-5->R2_E_In_L-4 R0_B_Out_L-5 -> R2_E_In_L-4 movement=0 enabled=true manual=false

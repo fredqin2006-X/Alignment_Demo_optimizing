@@ -1,0 +1,4 @@
+rejected {"code":"E_NATIVE_REJECTED","message":"原生预览未形成到达请求终点的直线接续","data":{"backup":"百里坦途_05_03","rolled_back":true,"submitted":false}}
+extended {"violations":[],"road_id":"0","backup":"百里坦途_05_04","standard_reference":"demo_game"}
+saved {"name":"百里坦途_05_05","slot":5}
+{"road_id":"0","length_m":872.8474413740915,"control_points":[{"x":21.482376825446828,"y":-271.9755400774882,"z":13.084712078583035},{"x":18.931735601220595,"y":600.8681745373582,"z":12.258306610663421}],"max_lane_count":6,"link_coverage":"lane_section_successors"}

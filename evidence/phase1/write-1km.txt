@@ -1,0 +1,1 @@
+{"receipt":{"backup":"百里坦途_05_06","road_id":"3","standard_reference":"demo_game","violations":[]},"length_m":999.05767222095,"control_points":[{"x":-185.06417242149,"y":-499.86915742636,"z":14.468257480162},{"x":-185.14745826631,"y":499.18851132305,"z":14.444138362629}],"template":"EXPWY_6L_34.5m"}

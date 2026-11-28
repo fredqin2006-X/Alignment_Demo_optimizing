@@ -1,0 +1,635 @@
+{
+  "baseline": {
+    "roads": [
+      {
+        "road_id": "0",
+        "road_class": "Expressway",
+        "design_speed_kmh": 120,
+        "length_m": 524.1096469588489,
+        "min_lane_count": 3,
+        "max_lane_count": 3
+      },
+      {
+        "road_id": "1",
+        "road_class": "Expressway",
+        "design_speed_kmh": 120,
+        "length_m": 284.47128730768605,
+        "min_lane_count": 3,
+        "max_lane_count": 3
+      },
+      {
+        "road_id": "2",
+        "road_class": "Expressway",
+        "design_speed_kmh": 120,
+        "length_m": 292.00401286521173,
+        "min_lane_count": 3,
+        "max_lane_count": 3
+      }
+    ]
+  },
+  "preview": {
+    "violations": [],
+    "sections": [
+      {
+        "s_start_m": 0,
+        "s_end_m": 284.47128730769,
+        "xs": {
+          "left": [
+            {
+              "id": "1",
+              "type": "Curb",
+              "width_m": 0.75
+            },
+            {
+              "id": "2",
+              "type": "HardShoulder",
+              "width_m": 0.75
+            },
+            {
+              "id": "3",
+              "type": "SoftShoulder",
+              "width_m": 0.75
+            }
+          ],
+          "right": [
+            {
+              "id": "-1",
+              "type": "Driving",
+              "width_m": 3.75
+            },
+            {
+              "id": "-2",
+              "type": "Driving",
+              "width_m": 3.75
+            },
+            {
+              "id": "-3",
+              "type": "Curb",
+              "width_m": 0.5
+            },
+            {
+              "id": "-4",
+              "type": "HardShoulder",
+              "width_m": 3
+            },
+            {
+              "id": "-5",
+              "type": "SoftShoulder",
+              "width_m": 0.75
+            }
+          ]
+        }
+      }
+    ],
+    "width_polys": [
+      {
+        "lane_id": "-3",
+        "s0_m": 0,
+        "a": 3.75,
+        "b": 0,
+        "c": -0.00013193951486993,
+        "d": 3.0122762943177e-7
+      }
+    ],
+    "warnings": [
+      "渐变长度取现有原生连接段。互通参照里程、停车视距和标线另需核对。"
+    ],
+    "road_id": "1",
+    "connector_road_id": "2",
+    "native_taper_length_m": 292.00401286521,
+    "standard_reference": "demo_game"
+  },
+  "committed": {
+    "violations": [],
+    "sections": [
+      {
+        "s_start_m": 0,
+        "s_end_m": 284.47128730769,
+        "xs": {
+          "left": [
+            {
+              "id": "1",
+              "type": "Curb",
+              "width_m": 0.75
+            },
+            {
+              "id": "2",
+              "type": "HardShoulder",
+              "width_m": 0.75
+            },
+            {
+              "id": "3",
+              "type": "SoftShoulder",
+              "width_m": 0.75
+            }
+          ],
+          "right": [
+            {
+              "id": "-1",
+              "type": "Driving",
+              "width_m": 3.75
+            },
+            {
+              "id": "-2",
+              "type": "Driving",
+              "width_m": 3.75
+            },
+            {
+              "id": "-3",
+              "type": "Curb",
+              "width_m": 0.5
+            },
+            {
+              "id": "-4",
+              "type": "HardShoulder",
+              "width_m": 3
+            },
+            {
+              "id": "-5",
+              "type": "SoftShoulder",
+              "width_m": 0.75
+            }
+          ]
+        }
+      }
+    ],
+    "width_polys": [
+      {
+        "lane_id": "-3",
+        "s0_m": 0,
+        "a": 3.75,
+        "b": 0,
+        "c": -0.00013193951486993,
+        "d": 3.0122762943177e-7
+      }
+    ],
+    "warnings": [
+      "渐变长度取现有原生连接段。互通参照里程、停车视距和标线另需核对。"
+    ],
+    "road_id": "1",
+    "connector_road_id": "2",
+    "native_taper_length_m": 292.00401286521,
+    "backup": "百里坦途_05_01",
+    "standard_reference": "demo_game"
+  },
+  "saved": {
+    "name": "百里坦途_05_02",
+    "slot": 2
+  },
+  "downstreamRoad": {
+    "road_id": "1",
+    "road_class": "Expressway",
+    "design_speed_kmh": 120,
+    "length_m": 284.47128730768605,
+    "min_lane_count": 2,
+    "max_lane_count": 2,
+    "control_points": [
+      {
+        "x": 19.499617080214094,
+        "y": 544.8376465107204,
+        "z": 14.782059686573048
+      },
+      {
+        "x": 18.80600927987226,
+        "y": 829.3080882278018,
+        "z": 15.164926122233592
+      }
+    ],
+    "sections": [
+      {
+        "s_start_m": 0,
+        "s_end_m": 284.47128730768605,
+        "xs": {
+          "left": [
+            {
+              "id": "1",
+              "type": "Curb",
+              "width_m": 0.75
+            },
+            {
+              "id": "2",
+              "type": "HardShoulder",
+              "width_m": 0.75
+            },
+            {
+              "id": "3",
+              "type": "SoftShoulder",
+              "width_m": 0.75
+            }
+          ],
+          "right": [
+            {
+              "id": "-1",
+              "type": "Driving",
+              "width_m": 3.75
+            },
+            {
+              "id": "-2",
+              "type": "Driving",
+              "width_m": 3.75
+            },
+            {
+              "id": "-3",
+              "type": "Curb",
+              "width_m": 0.5
+            },
+            {
+              "id": "-4",
+              "type": "HardShoulder",
+              "width_m": 3
+            },
+            {
+              "id": "-5",
+              "type": "SoftShoulder",
+              "width_m": 0.75
+            }
+          ]
+        }
+      }
+    ],
+    "width_polys": [],
+    "links": [],
+    "link_coverage": "editor_geometry",
+    "template_key": "EXPWY_2L_SR",
+    "ramp_connections": []
+  },
+  "connector": {
+    "road_id": "2",
+    "road_class": "Expressway",
+    "design_speed_kmh": 120,
+    "length_m": 292.00401286521173,
+    "min_lane_count": 3,
+    "max_lane_count": 3,
+    "control_points": [
+      {
+        "x": 19.950819753522257,
+        "y": 252.13186911290353,
+        "z": 15.277299129579987
+      },
+      {
+        "x": 20.200248884416297,
+        "y": 544.1357754472117,
+        "z": 14.72369137356829
+      }
+    ],
+    "sections": [
+      {
+        "s_start_m": 0,
+        "s_end_m": 292.00401286521173,
+        "xs": {
+          "left": [
+            {
+              "id": "1",
+              "type": "Curb",
+              "width_m": 0.75
+            },
+            {
+              "id": "2",
+              "type": "HardShoulder",
+              "width_m": 0.75
+            },
+            {
+              "id": "3",
+              "type": "SoftShoulder",
+              "width_m": 0.75
+            }
+          ],
+          "right": [
+            {
+              "id": "-1",
+              "type": "Driving",
+              "width_m": 3.75
+            },
+            {
+              "id": "-2",
+              "type": "Driving",
+              "width_m": 3.75
+            },
+            {
+              "id": "-3",
+              "type": "Driving",
+              "width_m": 3.75
+            },
+            {
+              "id": "-4",
+              "type": "Curb",
+              "width_m": 0.5
+            },
+            {
+              "id": "-5",
+              "type": "HardShoulder",
+              "width_m": 2.5
+            },
+            {
+              "id": "-6",
+              "type": "SoftShoulder",
+              "width_m": 0.75
+            }
+          ]
+        }
+      }
+    ],
+    "width_polys": [
+      {
+        "lane_id": "-1",
+        "s0_m": 0,
+        "a": 3.75,
+        "b": 0,
+        "c": 0,
+        "d": 0
+      },
+      {
+        "lane_id": "-2",
+        "s0_m": 0,
+        "a": 3.75,
+        "b": 0,
+        "c": 0,
+        "d": 0
+      },
+      {
+        "lane_id": "-3",
+        "s0_m": 0,
+        "a": 3.75,
+        "b": 0,
+        "c": -0.00013193951486992905,
+        "d": 3.0122762943177307e-7
+      },
+      {
+        "lane_id": "-4",
+        "s0_m": 0,
+        "a": 0.5,
+        "b": 0,
+        "c": 0,
+        "d": 0
+      },
+      {
+        "lane_id": "-5",
+        "s0_m": 0,
+        "a": 2.5,
+        "b": 0,
+        "c": 0.00001759193531599054,
+        "d": -4.016368392423641e-8
+      },
+      {
+        "lane_id": "-6",
+        "s0_m": 0,
+        "a": 0.75,
+        "b": 0,
+        "c": 0,
+        "d": 0
+      },
+      {
+        "lane_id": "3",
+        "s0_m": 0,
+        "a": 0.75,
+        "b": 0,
+        "c": 0,
+        "d": 0
+      },
+      {
+        "lane_id": "2",
+        "s0_m": 0,
+        "a": 0.75,
+        "b": 0,
+        "c": 0,
+        "d": 0
+      },
+      {
+        "lane_id": "1",
+        "s0_m": 0,
+        "a": 0.75,
+        "b": 0,
+        "c": 0,
+        "d": 0
+      }
+    ],
+    "links": [],
+    "link_coverage": "lane_section_successors",
+    "template_key": "EXPWY_3L_SR_34.5m_120",
+    "ramp_connections": []
+  },
+  "audit": {
+    "broken_lanes": null,
+    "lane_link_gaps": null,
+    "stuck_vehicles": 0,
+    "coverage": "native_lane_sections",
+    "checked_successors": 0,
+    "local_link_gaps": 0,
+    "roads": [
+      {
+        "road_id": "2",
+        "checked_successors": 0,
+        "local_link_gaps": 0
+      }
+    ],
+    "unavailable_road_ids": [
+      "0",
+      "1"
+    ],
+    "runtime": {
+      "scope": "loaded_world",
+      "pending_vehicles": 34,
+      "stuck_threshold_s": 3,
+      "lane_routes": [
+        {
+          "from": {
+            "road_id": "0",
+            "od_lane_id": -1
+          },
+          "to": {
+            "road_id": "1",
+            "od_lane_id": -1
+          },
+          "from_graph_lane": 16383,
+          "to_graph_lane": 32767,
+          "reachable": true,
+          "graph_path": [
+            16383,
+            49151,
+            32767
+          ]
+        },
+        {
+          "from": {
+            "road_id": "0",
+            "od_lane_id": -2
+          },
+          "to": {
+            "road_id": "1",
+            "od_lane_id": -2
+          },
+          "from_graph_lane": 16382,
+          "to_graph_lane": 32766,
+          "reachable": true,
+          "graph_path": [
+            16382,
+            49150,
+            32766
+          ]
+        },
+        {
+          "from": {
+            "road_id": "0",
+            "od_lane_id": -3
+          },
+          "to": {
+            "road_id": "1",
+            "od_lane_id": -2
+          },
+          "from_graph_lane": 16381,
+          "to_graph_lane": 32766,
+          "reachable": true,
+          "graph_path": [
+            16381,
+            49149,
+            32766
+          ]
+        },
+        {
+          "from": {
+            "road_id": "0",
+            "od_lane_id": -1
+          },
+          "to": {
+            "road_id": "1",
+            "od_lane_id": -2
+          },
+          "from_graph_lane": 16383,
+          "to_graph_lane": 32766,
+          "reachable": false,
+          "graph_path": []
+        },
+        {
+          "from": {
+            "road_id": "99999",
+            "od_lane_id": 3
+          },
+          "to": {
+            "road_id": "99999",
+            "od_lane_id": 3
+          },
+          "from_graph_lane": null,
+          "to_graph_lane": null,
+          "reachable": null,
+          "graph_path": []
+        }
+      ],
+      "network": {
+        "roads": [
+          {
+            "road_id": "0",
+            "length_m": 524.10964695885,
+            "driving_lane_ids": [
+              -3,
+              -2,
+              -1
+            ],
+            "successor": {
+              "element_type": "junction",
+              "element_id": "0",
+              "contact": "unspecified"
+            }
+          },
+          {
+            "road_id": "1",
+            "length_m": 284.47128730769,
+            "driving_lane_ids": [
+              -2,
+              -1
+            ]
+          },
+          {
+            "road_id": "2",
+            "length_m": 292.00401286521,
+            "driving_lane_ids": [
+              -3,
+              -2,
+              -1
+            ],
+            "successor": {
+              "element_type": "junction",
+              "element_id": "0",
+              "contact": "unspecified"
+            }
+          },
+          {
+            "road_id": "200000",
+            "length_m": 76.015464147271,
+            "driving_lane_ids": [
+              -1
+            ],
+            "predecessor": {
+              "element_type": "road",
+              "element_id": "0",
+              "contact": "end"
+            },
+            "successor": {
+              "element_type": "road",
+              "element_id": "2",
+              "contact": "start"
+            }
+          },
+          {
+            "road_id": "200001",
+            "length_m": 76.133453092691,
+            "driving_lane_ids": [
+              -1
+            ],
+            "predecessor": {
+              "element_type": "road",
+              "element_id": "0",
+              "contact": "end"
+            },
+            "successor": {
+              "element_type": "road",
+              "element_id": "2",
+              "contact": "start"
+            }
+          },
+          {
+            "road_id": "200002",
+            "length_m": 76.472483633165,
+            "driving_lane_ids": [
+              -1
+            ],
+            "predecessor": {
+              "element_type": "road",
+              "element_id": "0",
+              "contact": "end"
+            },
+            "successor": {
+              "element_type": "road",
+              "element_id": "2",
+              "contact": "start"
+            }
+          }
+        ],
+        "junction_count": 1,
+        "junction_links": [
+          {
+            "junction_id": "0",
+            "from_road_id": "0",
+            "to_road_id": "200000",
+            "from_lane_id": -1,
+            "to_lane_id": -1
+          },
+          {
+            "junction_id": "0",
+            "from_road_id": "0",
+            "to_road_id": "200001",
+            "from_lane_id": -2,
+            "to_lane_id": -1
+          },
+          {
+            "junction_id": "0",
+            "from_road_id": "0",
+            "to_road_id": "200002",
+            "from_lane_id": -3,
+            "to_lane_id": -1
+          }
+        ],
+        "missing_driving_lane_references": 0
+      }
+    }
+  }
+}

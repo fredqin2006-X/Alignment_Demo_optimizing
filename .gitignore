@@ -2,7 +2,9 @@ node_modules/
 build/
 dist/
 *.log
+!evidence/phase1/**/*.log
 standards/sources/
-probe/dumps/
+probe/dumps/*
+!probe/dumps/DT_RoadDesignStandard.csv
 probe/traces/
 
