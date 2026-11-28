@@ -1,0 +1,5 @@
+EXE SHA-256 7EAD11E2085C690D2C08554A4160D4857C1EB9D7CC866B7BC2A436A44B042F6D
+Time 2026-11-28T14:38:43.1932968+08:00
+PowerShell 7.7.0
+Helper parsed; Win32 declarations compiled; temporary test pipe owner matched its PID.
+Game launches and game connections by this verification: 0.
