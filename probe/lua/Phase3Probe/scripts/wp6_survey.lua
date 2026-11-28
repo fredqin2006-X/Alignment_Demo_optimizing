@@ -51,7 +51,7 @@ local function inspect(pawn, map)
 end
 
 return function(emit, map, encode)
-    assert(map:match("^MapLevel%d%d$"))
+    assert(map == "MapLevel05" or map == "MapLevel_Kurokami")
     local previous
     LoopInGameThreadWithDelay(800, function()
         for _,pawn in ipairs(FindAllOf("DSPawnGameLevel") or {}) do

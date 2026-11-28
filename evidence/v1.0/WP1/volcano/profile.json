@@ -1,0 +1,23 @@
+{
+  "user": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\test-user-b21d7d54-5368-46df-8746-c06703aa7a92",
+  "pid": 30652,
+  "screenshots": [
+    {
+      "path": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\test-user-b21d7d54-5368-46df-8746-c06703aa7a92\\game-639314746892712365.jpg",
+      "sha256": "b9752e59233092dfe32b7df7b1da4e0adc9d191c61150d243a1c2209f2a5e30a"
+    },
+    {
+      "path": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\test-user-b21d7d54-5368-46df-8746-c06703aa7a92\\map-selection-639314746699568344.jpg",
+      "sha256": "1dfb014c741ecaa1afe1c4070046ecdd64b133a3763eadc208d56cf76a78acef"
+    },
+    {
+      "path": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\test-user-b21d7d54-5368-46df-8746-c06703aa7a92\\maps-639314746681573208.jpg",
+      "sha256": "c9602f0736cd4c37dc8e6975a90d29a45762e1a0a1441a71346582783c618694"
+    },
+    {
+      "path": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\test-user-b21d7d54-5368-46df-8746-c06703aa7a92\\menu-639314746653230819.jpg",
+      "sha256": "2bb816608fd3d35c28332bb4b6f04434b5fea06f693b4f20bf1312aa98f8d487"
+    }
+  ],
+  "saves": []
+}

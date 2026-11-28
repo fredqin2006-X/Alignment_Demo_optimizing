@@ -1,7 +1,7 @@
 #Requires -Version 7.0
 # Archived Phase 3 window and relay commands. Use tools/live/session.ps1 for a new game session.
 param(
-    [Parameter(Mandatory)][ValidateSet('idle','relay','select-map-menu','new-map','load-slot','template','pick-road','release-road','capture-tip','capture','validate','trial-enter','trial-run','trial-leave','close')][string]$Action,
+    [Parameter(Mandatory)][ValidateSet('idle','relay','new-map','survey-volcano','load-slot','template','pick-road','release-road','capture-tip','capture','validate','trial-enter','trial-run','trial-leave','close')][string]$Action,
     [int]$GamePid, [string]$UserDir, [string]$RelayName, [ValidateRange(1,7)][int]$Slot, [string]$BurstName,
     [switch]$UntilReceipt
 )
@@ -93,7 +93,7 @@ function Click-Game([double]$X,[double]$Y,[switch]$Right) {
         Start-Sleep -Milliseconds 120
     }
 }
-function Save-Window([string]$label,[string]$folder=$session,[switch]$CheckFreeBuild,[switch]$CheckTrialConfirm,[switch]$CheckTrialResult) {
+function Save-Window([string]$label,[string]$folder=$session,[switch]$CheckFreeBuild,[switch]$CheckVolcano,[switch]$CheckTrialConfirm,[switch]$CheckTrialResult) {
     [uint32]$owner = 0
     if ($game.HasExited -or ![WP7Window]::GetWindowThreadProcessId($h,[ref]$owner) -or $owner -ne $GamePid) {throw 'Capture window changed owner'}
     Add-Type -AssemblyName System.Drawing
@@ -123,6 +123,13 @@ function Save-Window([string]$label,[string]$folder=$session,[switch]$CheckFreeB
             $buttonColor = $bitmap.GetPixel([int]($r.r * .902),[int]($r.b * .812))
             return ($mapColor.R -gt 210 -and $mapColor.G -gt 155 -and $mapColor.B -lt 65 -and
                 $buttonColor.B -gt 205 -and $buttonColor.G -gt 145 -and $buttonColor.B -gt ($buttonColor.R + 65))
+        }
+        if ($CheckVolcano) {
+            $row = $bitmap.GetPixel([int]($r.r * .28),[int]($r.b * .704))
+            $button = $bitmap.GetPixel([int]($r.r * .902),[int]($r.b * .812))
+            return ($row.R -gt 210 -and $row.G -gt 155 -and $row.B -lt 65 -and
+                (($button.R -gt 225 -and $button.G -gt 180 -and $button.B -lt 90) -or
+                ($button.B -gt 205 -and $button.G -gt 145 -and $button.B -gt ($button.R + 65))))
         }
     } finally {$bitmap.Dispose()}
 }
@@ -176,17 +183,19 @@ switch ($Action) {
         Click-Game .575 .876
         Start-Sleep -Seconds 2
     }
-    {$_ -in 'select-map-menu','new-map'} {
+    {$_ -in 'new-map','survey-volcano'} {
         # Native menu status precedes the end of the title button slide-in animation.
         Start-Sleep -Seconds 4
         Save-Window 'menu'
         Click-Game .806 .466
         Start-Sleep -Seconds 2
         Save-Window 'maps'
-        if ($Action -eq 'select-map-menu') { break }
-        Click-Game .242 .639
+        $volcano = $Action -eq 'survey-volcano'
+        if ($volcano) { Click-Game .242 .704 } else { Click-Game .242 .639 }
         Start-Sleep -Seconds 1
-        if (!(Save-Window 'map-selection' -CheckFreeBuild)) {throw 'Selected map and its launch button are not visible'}
+        if (!(Save-Window 'map-selection' -CheckFreeBuild:(!$volcano) -CheckVolcano:$volcano)) {
+            throw 'Selected map and its launch button are not visible'
+        }
         Click-Game .875 .804
         Start-Sleep -Seconds 3
     }
