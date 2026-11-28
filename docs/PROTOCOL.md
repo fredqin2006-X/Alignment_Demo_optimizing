@@ -91,3 +91,13 @@ MCP 读取与镜头超时 5 s，普通写入超时 30 s。`edit_undo` 的 MCP �
 ```
 
 模拟服务支持 `--pipe` 或 `ALIGNMENT_PIPE`。离线测试为每组测试创建独立管道及截图目录。单独启动模拟服务时，可用 `--allow-write` 开启模拟提交，用 `--unverified-build`、`--outside-level`、`--editor-busy` 模拟接入条件。将模拟进程的 `ALIGNMENT_MOCK_REJECT_METHOD` 或 `ALIGNMENT_MOCK_NOT_APPLIED_METHOD` 设为管道方法名（如 `road.create`），可分别复现带原文的拒绝或无提示未生效。
+
+## 第三阶段反馈与审查
+
+MapLevel05 当前构建的道路写回执保留原有字段，新增 `affected_road_ids`、`feedback`、`review_state` 和 `evaluation`。道路版本为桥接本次游戏会话内的修订标识。每条反馈保留独立 ID、操作归属、来源、时序、游戏原文及原始类型。能从游戏证明时才填写道路、里程、数值和原生等级，其余字段为 null。日志函数名本身不提供等级。原生确认框及确认动作保存在回执中。有操作归属的未知等级界面提示进入待处理。
+
+已生效且有待处理反馈时，工具成功返回，文本首行为「游戏反馈（已生效，待处理）：」，后接道路范围、逐条原文和 JSON。应先读回并修正，再调用 `design_review`。未生效且具备原生拒绝证据时，唯一文本块逐字返回游戏原文。`operation_get` 重查原回执与当前读回。已证实匝道移除但主线恢复不全时，错误数据保留 `effect: partial` 和实际读回。
+
+`design_review({road_ids?})` 每次按当前活动编辑器及请求范围重新读取 `FCloRoad.Logs_DesignStandard`，省略范围时读取本会话经写入确认的道路和连接道路。每条覆盖行记录道路版本、读取状态及原始日志。当前版本的新非空日志产生稳定反馈 ID，重复审查保持该 ID。空数组、读取失败、数值、截断和过期记录均不构成通过，空日志保留仍适用的界面提示。存在待处理项时，错误码为 `E_DESIGN_REVIEW_PENDING`，完整审查位于 `data`，`verdict` 为 `issues`。调用方使用 `feedback_ack({feedback_id,reason})` 在当前版本登记非空理由，随后可从 `accepted_by_caller` 读取。已确认删除或撤销的对象退出其版本的审查。重新连接相同桥接进程与活动编辑器可读回同一账本。
+
+车辆评估扩展入口为原生 `FeedbackLedger::review` 的 `BoundVehiclePass` 参数。调用方须先证实当前对象、道路版本、原生运行身份及正向 DesignAcceptance，再提供该证据。当前 NearbyOd/0 缺少逐路绑定。缺少完整正向覆盖时返回 `not_evaluated`。迟到且无法归属的观察位于 `coverage.unattributed`。公开字段定义见[协议 schema](protocol-schemas.json)。
