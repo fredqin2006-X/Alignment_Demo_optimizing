@@ -6,8 +6,8 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
-import { exercise, mayWrite, options, rejection, Run, scopedArgs } from "../src/write-scenario.js";
-import { archives, savedSlot, stageReload, type GameSession } from "../src/wp7-session.js";
+import { checkRoad, loadSavedRoad, exercise, mayWrite, options, rejection, Run, scopedArgs } from "../src/write-scenario.js";
+import { archives, manualSlot, verifyStagedSlot, savedSlot, stageReload, type GameSession } from "../src/wp7-session.js";
 
 const roots: string[] = [];
 async function temp() {
@@ -50,14 +50,16 @@ test.each([
     run.caps = new Set(readTools);
     return { ...status, mode };
   });
+  const terrain = vi.spyOn(run,"terrainReady").mockResolvedValue();
   const call = vi.spyOn(run, "call").mockImplementation(async name => {
     expect(readTools).toContain(name);
     return name === "road_list" ? { roads: [{ road_id: "5" }] } : {};
   });
   await exercise(run, dir, requested, {});
+  expect(terrain).toHaveBeenCalledTimes(1);
   expect(window.mock.calls).toEqual([["new-map"], ["capture"]]);
   expect(call.mock.calls.map(c => c[0])).toEqual(["camera_get","road_list","cross_section_templates",
-    "terrain_sample","traffic_verify","view_screenshot","road_get"]);
+    "traffic_verify","view_screenshot","road_get"]);
   expect(run.skipped.size).toBeGreaterThan(0);
 });
 
@@ -119,7 +121,8 @@ test("G1 selects an alternate editor template and restores the 120 km/h referenc
   const names = [get,select,catalog,"game_status","road_get"];
   run.caps = run.declared = new Set(names);
   const reference = "EXPWY_6L_34.5m";
-  const details = { road_id: "7", template_key: reference, sections: [] };
+  const details = { road_id: "7", template_key: reference, sections: [], length_m: 10,
+    control_points: [{ x: 0, y: 0, z: 0 },{ x: 0, y: 10, z: 0 }] };
   let active = reference;
   const selections: unknown[] = [];
   const server = new Server({ name: "offline-G1", version: "1" }, { capabilities: { tools: {} } });
@@ -133,7 +136,7 @@ test("G1 selects an alternate editor template and restores the 120 km/h referenc
     else if (name === select) {
       selections.push(args);
       if (args?.dry_run) body = { dry_run: true, ready: true };
-      else { active = String(args?.template_key); body = { template_key: active }; }
+      else { active = String(args?.template_key); body = { selected_key: active }; }
     } else {
       expect([get,"road_get"]).toContain(name);
       expect(args).toEqual({ road_id: "7" });
@@ -152,4 +155,64 @@ test("G1 selects an alternate editor template and restores the 120 km/h referenc
       { template_key: reference, dry_run: true },{ template_key: reference }]);
     expect(run.skipped.size).toBe(0);
   } finally { await client.close(); await server.close(); }
+});
+
+test("reload selects the verified manual row once and waits for the saved road, including on timeout", async () => {
+  const dir = await temp(), user = join(dir,"reload-user");
+  const path = join(user,"Saved/DSRecord/Archive/Level_5/Manual_6.dsarchive");
+  await mkdir(dirname(path),{ recursive: true });
+  await writeFile(path,"test save");
+  const [save] = await archives(user);
+  const loadSlot = vi.fn(), window = vi.fn();
+  const run = new Run(dir);
+  run.game = { user, loadSlot, window } as unknown as GameSession;
+  vi.spyOn(run,"status").mockResolvedValue(writable);
+  vi.spyOn(run,"terrainReady").mockResolvedValue();
+  vi.spyOn(run,"list").mockResolvedValue([]);
+  const raw = vi.spyOn(run,"raw").mockResolvedValue({ content: [], structuredContent: { roads: [] } });
+  raw.mockResolvedValueOnce({ content: [], structuredContent: { roads: [{ road_id: "7" }] } });
+  await loadSavedRoad(run,save,"7");
+  expect(loadSlot.mock.calls).toEqual([[save]]);
+  expect(await verifyStagedSlot(user,save)).toBe(6);
+  await expect(loadSavedRoad(run,save,"7",1)).rejects.toThrow("Timed out waiting for saved road 7");
+  expect(loadSlot).toHaveBeenCalledTimes(2);
+  await writeFile(path,"changed");
+  await expect(loadSavedRoad(run,save,"7")).rejects.toThrow("changed staged manual save");
+  expect(window.mock.calls).toEqual([["new-map"],["new-map"]]);
+  for (const n of [0,8]) expect(() => manualSlot({ ...save,path: save.path.replace("_6","_" + n) })).toThrow();
+});
+
+test("native road reload tolerates serialization and resampling while detecting geometry regressions", async () => {
+  const readRoad = async (file: string) => JSON.parse(await readFile(new URL("../../../evidence/mcp/WP1/" + file,import.meta.url),"utf8")).body;
+  const before = await readRoad("road-before.jsonl"), after = await readRoad("road-reload.jsonl");
+  checkRoad(after,before);
+  const changed = structuredClone(after);
+  changed.control_points[0].x += 0.06;
+  expect(() => checkRoad(changed,before)).toThrow("endpoints");
+  expect(() => checkRoad({ ...after, length_m: after.length_m + 0.06 },before)).toThrow("length");
+  expect(() => checkRoad({ ...after, template_key: "wrong" },before)).toThrow("template_key");
+});
+
+test("MCP viewport PNG requests pin the dimensions independently of the game window", async () => {
+  const run = new Run(await temp());
+  const callTool = vi.fn().mockResolvedValue({ content: [], structuredContent: {} });
+  run.game = { client: { callTool } } as unknown as GameSession;
+  await run.raw("view_screenshot");
+  expect(callTool.mock.calls[0][0].arguments).toEqual({ width: 960, height: 540 });
+});
+
+test("terrain waits for the one observed loading error and immediately propagates other errors", async () => {
+  const run = new Run(await temp());
+  const raw = vi.spyOn(run,"raw");
+  const busy = { content: [], isError: true, structuredContent: { code: "E_GAME_STATE", message: "地形未就绪" } };
+  raw.mockResolvedValueOnce(busy).mockResolvedValueOnce({ content: [], structuredContent: { points: [{x:0,y:0,z:14}] } });
+  await run.terrainReady();
+  expect(raw.mock.calls).toEqual(Array(2).fill(["terrain_sample",{points:[{x:0,y:0}]}]));
+  for (const [code,message] of [["E_TIMEOUT","地形未就绪"],["E_GAME_STATE","编辑器忙"]]) {
+    raw.mockReset().mockResolvedValue({ ...busy, structuredContent: {code,message} });
+    await expect(run.terrainReady()).rejects.toThrow(code);
+    expect(raw).toHaveBeenCalledTimes(1);
+  }
+  raw.mockReset().mockResolvedValue(busy);
+  await expect(run.terrainReady(1)).rejects.toThrow("Timed out waiting for terrain_sample(0,0)");
 });

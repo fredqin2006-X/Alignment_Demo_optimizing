@@ -4,27 +4,37 @@
 
  RUN  v4.1.12 E:/Codex-bulid/Alignment_Demo_optimizing/build/wp7/src/mcp-server
 
- ✓ tests/write-scenario.test.ts > CLI requires an explicit mode and cannot attach, import a user directory or select a pipe 2ms
+ ✓ tests/write-scenario.test.ts > CLI requires an explicit mode and cannot attach, import a user directory or select a pipe 3ms
  ✓ tests/write-scenario.test.ts > writes require all positive signals for the target level 0ms
- ✓ tests/mcp.test.ts > published schemas match every advertised MCP tool 318ms
- ✓ tests/mcp.test.ts > MCP SDK client invokes all 18 tools over the mock pipe 603ms
- ✓ tests/write-scenario.test.ts > read-only fallback makes only read calls after the new-map menu 1008ms
- ✓ tests/mcp.test.ts > same MCP session reconnects after the mock bridge disappears and restarts 643ms
- ✓ tests/mcp.test.ts > gates committed writes and dry runs with flags [] 381ms
- ✓ tests/write-scenario.test.ts > read-only fallback makes only read calls after the new-map menu 1006ms
- ✓ tests/mcp.test.ts > gates committed writes and dry runs with flags ["--allow-write","--unverified-build"] 384ms
- ✓ tests/mcp.test.ts > gates committed writes and dry runs with flags ["--allow-write","--editor-busy"] 382ms
- ✓ tests/mcp.test.ts > gates committed writes and dry runs with flags ["--allow-write","--outside-level"] 391ms
- ✓ tests/write-scenario.test.ts > read-only fallback makes only read calls after the new-map menu 1004ms
- ✓ tests/mcp.test.ts > rejects malformed input and checks dry-run targets 400ms
- ✓ tests/mcp.test.ts > preserves the exact game rejection in both MCP representations and all source fields 396ms
- ✓ tests/write-scenario.test.ts > read-only fallback makes only read calls after the new-map menu 1005ms
- ✓ tests/write-scenario.test.ts > an imported archive on the menu aborts before any click or road request 17ms
- ✓ tests/write-scenario.test.ts > reload is staged exclusively from the hashed slot produced by this run 47ms
- ✓ tests/write-scenario.test.ts > a refusal needs the unmodified text, matching captured source and real game error 2ms
- ✓ tests/write-scenario.test.ts > G1 selects an alternate editor template and restores the 120 km/h reference without editing the road 27ms
+ ✓ tests/mcp.test.ts > write output validation preserves a truncated native success receipt 5ms
+ ✓ tests/mcp.test.ts > published schemas match every advertised MCP tool 590ms
+ ✓ tests/write-scenario.test.ts > read-only fallback makes only read calls after the new-map menu 1012ms
+ ✓ tests/mcp.test.ts > MCP SDK client invokes every legacy-contract capability over the mock pipe 1077ms
+ ✓ tests/write-scenario.test.ts > read-only fallback makes only read calls after the new-map menu 1009ms
+ ✓ tests/mcp.test.ts > selects only the active template on the new contract 724ms
+ ✓ tests/mcp.test.ts > cross-section reads use distinct engine and world scopes with writes disabled 618ms
+ ✓ tests/write-scenario.test.ts > read-only fallback makes only read calls after the new-map menu 1007ms
+ ✓ tests/mcp.test.ts > same MCP session reconnects after the mock bridge disappears and restarts 826ms
+ ✓ tests/write-scenario.test.ts > read-only fallback makes only read calls after the new-map menu 1007ms
+ ✓ tests/write-scenario.test.ts > an imported archive on the menu aborts before any click or road request 26ms
+ ✓ tests/write-scenario.test.ts > reload is staged exclusively from the hashed slot produced by this run 73ms
+ ✓ tests/write-scenario.test.ts > a refusal needs the unmodified text, matching captured source and real game error 3ms
+ ✓ tests/write-scenario.test.ts > G1 selects an alternate editor template and restores the 120 km/h reference without editing the road 36ms
+ ✓ tests/mcp.test.ts > gates committed writes and dry runs with flags [] 569ms
+ ✓ tests/write-scenario.test.ts > reload selects the verified manual row once and waits for the saved road, including on timeout 692ms
+ ✓ tests/write-scenario.test.ts > native road reload tolerates serialization and resampling while detecting geometry regressions 2ms
+ ✓ tests/write-scenario.test.ts > MCP viewport PNG requests pin the dimensions independently of the game window 4ms
+ ✓ tests/mcp.test.ts > gates committed writes and dry runs with flags ["--allow-write","--unverified-build"] 584ms
+ ✓ tests/mcp.test.ts > gates committed writes and dry runs with flags ["--allow-write","--editor-busy"] 664ms
+ ✓ tests/write-scenario.test.ts > terrain waits for the one observed loading error and immediately propagates other errors 1305ms
+ ✓ tests/mcp.test.ts > gates committed writes and dry runs with flags ["--allow-write","--outside-level"] 613ms
+ ✓ tests/mcp.test.ts > reports and enforces the selected build contract with writing off (7ead11e2085c690d2c08554a4160d4857c1eb9d7cc866b7bc2a436a44b042f6d) 678ms
+ ✓ tests/mcp.test.ts > reports and enforces the selected build contract with writing off (88f4b97770fdda3aa11859eb2d37fa1b301c2902a153ed147dae527c3b797402) 628ms
+ ✓ tests/mcp.test.ts > reports and enforces the selected build contract with writing off (aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa) 677ms
+ ✓ tests/mcp.test.ts > rejects malformed input and checks dry-run targets 601ms
+ ✓ tests/mcp.test.ts > preserves the exact game rejection in both MCP representations and all source fields 569ms
 
  Test Files  2 passed (2)
-      Tests  19 passed (19)
-   Start at  14:44:10
-   Duration  4.56s (transform 59ms, setup 0ms, import 462ms, tests 8.02s, environment 0ms)
+      Tests  29 passed (29)
+   Start at  14:55:42
+   Duration  10.15s (transform 114ms, setup 0ms, import 764ms, tests 15.61s, environment 0ms)
