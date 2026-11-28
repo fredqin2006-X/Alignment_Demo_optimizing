@@ -4,6 +4,7 @@ local function obj(address, t)
     t = t or {}
     t.IsValid = function() return true end
     t.GetAddress = function() return address end
+    t.GetFullName = t.GetFullName or function() return map .. ".fixture" .. address end
     return t
 end
 local function str(s) return {ToString = function() return s end} end
@@ -14,7 +15,7 @@ local function entries(t)
     return t
 end
 
-local function fixture(is_exit)
+local function fixture(is_exit, main_only)
     local edit = dofile(lib .. "/road_edit.lua")
     local world = obj(100)
     local function get_world() return world end
@@ -34,7 +35,8 @@ local function fixture(is_exit)
         roads[id] = {RoadId = id, CrossSectionKey = key, Geometries = entries({geom}),
             Elevations = {ControlPoints = entries({}), Curves = entries({})}}
         local points = entries({{S = 0, T = 0, Point = pos}, {S = 320, T = 0, Point = pos}})
-        actors[id] = obj(40 + id, {GetWorld = get_world, m_RightRoadID = id, m_LeftRoadID = -1, m_CrossSectionKey = key,
+        actors[id] = obj(40 + id, {GetWorld = get_world, IsA = function() return true end,
+            m_RightRoadID = id, m_LeftRoadID = -1, m_CrossSectionKey = key,
             m_strOpenDRIVE_Right = str(""), m_strOpenDRIVE_Left = str(""),
             m_RoadGeomDrawPoints_Right = {RoadGeomDrawPoints_L = points, RoadGeomDrawPoints_R = points}})
     end
@@ -81,12 +83,22 @@ local function fixture(is_exit)
         return true
     end
     local resources = obj(9, {GetCrossSections = function() return {{TypeCode = str("target")}} end})
-    function FindFirstOf(name) return ({DSGameInstanceSubsystem = archive, ResourceManage = resources})[name] end
+    local engine, road_class = obj(190), obj(191)
+    local registry = obj(192, {GetOuter = function() return engine end, m_GameRoad = entries({table.unpack(actors)})})
+    local registry_reads = 0
+    function FindFirstOf(name)
+        if name == "OpenDRIVE_AccessCtrl" then registry_reads = registry_reads + 1 end
+        return ({DSGameInstanceSubsystem = archive, ResourceManage = resources, GameEngine = engine,
+            OpenDRIVE_AccessCtrl = registry})[name]
+    end
     function FindAllOf(name)
         return ({RoadBuildingActor = {builder}, DSGameLevelSubsystem = {level}, DualRoadGeom = actors,
             BaseRampObject = physical and {ramp} or {}})[name]
     end
-    function StaticFindObject() return {RoadBuilding = function(_, out) out.Result = 0; return builder end} end
+    function StaticFindObject(name)
+        if name == "/Script/DSGame.DualRoadGeom" then return road_class end
+        return {RoadBuilding = function(_, out) out.Result = 0; return builder end}
+    end
     local now = 0
     local api = {level_supported = function(s) return s == map end, current_pawn = function() return pawn end,
         clock = function() return now end}
@@ -103,6 +115,91 @@ local function fixture(is_exit)
         return err
     end
     local function available() return edit.operation_readback(pawn, "only").available_save_slots end
+
+    if main_only then
+        -- WP2 Steam sequence: save only the main road, create an exit,
+        -- then rebuild the editor in the same world without retiring its actors.
+        local main, exit, extra = table.unpack(actors)
+        local main_road, exit_road = roads[1], roads[2]
+        actors, roads, indexed, physical = {main}, entries({main_road}), false, false
+        registry.m_GameRoad = entries({main})
+        builder = editor(10)
+        local save = begin("game.save", {capture_checkpoint = true})
+        assert(not advance(save))
+        local saved = advance(save)
+        assert(saved.checkpoint.available)
+        local cp = saved._checkpoint
+        local function reload(id)
+            return begin("game.reload_checkpoint", {checkpoint = cp, save_operation_id = "save", reload_id = id})
+        end
+
+        exit.m_strOpenDRIVE_Right = str(xodr)
+        actors, roads, indexed, physical = {main, exit}, entries({main_road, exit_road}), true, true
+        registry.m_GameRoad = entries({main, exit})
+        builder = editor(10)
+        local loading = reload("main-only")
+        assert(not advance(loading))
+        assert(not advance(loading, 500) and registry_reads == 0)
+
+        local replacement = obj(55, setmetatable({}, {__index = main}))
+        replacement.GetFullName = function() return map .. ".replacement" end
+        actors, roads, indexed = {exit, replacement}, entries({main_road}), false
+        registry.m_GameRoad = entries({replacement})
+        builder = editor(11)
+        local receipt = advance(loading, 500)
+        assert(receipt and receipt.reloaded and receipt.topology == "verified" and table.concat(receipt.road_ids) == "1")
+        local scoped_reads = registry_reads
+        assert(scoped_reads > 0 and #edit.road_actors(nil, nil) == 0 and registry_reads == scoped_reads)
+        local readback = edit.operation_readback(pawn, false, "main-only")
+        assert(readback.reload_status == "verified" and #readback.roads == 1)
+        table.insert(actors, 1, main) -- a retired duplicate of the restored main can also linger
+        local visible = edit.road_actors(map, world) -- road.capture / road_list
+        assert(#visible == 1 and visible[1] == replacement)
+        assert(not next(edit.connections(map, true, world, builder))) -- the retired physical exit is still present
+        assert(begin("game.save", {dry_run = true}).ready)
+        local write = begin("cross_section.select", {template_key = "target"})
+        builder.OnCrossSectionKeyChanged = function(_, value)
+            selection_calls = selection_calls + 1
+            builder.m_CreateParams.SelectedCrossSectionKey = str(value)
+        end
+        assert(not advance(write))
+        assert(advance(write).selected_key == "target" and selection_calls == 1)
+
+        local function expect_scope_error(reason, id)
+            local read = edit.operation_readback(pawn, false, "main-only")
+            local diagnostic = read.topology_differences[1]
+            assert(read.reloaded and read.topology == "unverified" and read.readback_error.message:find(reason, 1, true))
+            assert(diagnostic.field == "actor_scope" and diagnostic.road_id == id and diagnostic.detail:find(reason, 1, true))
+            assert(not pcall(edit.road_actors, map, world))
+            assert(not pcall(begin, "game.save", {dry_run = true}))
+        end
+        registry.m_GameRoad = entries({replacement, exit})
+        expect_scope_error("registered_actor_missing_core", "2")
+        registry.m_GameRoad = entries({replacement})
+        actors[4] = extra
+        expect_scope_error("visible_actor_unregistered", "3")
+        actors[4] = nil
+        local old_name = exit.GetFullName
+        exit.GetFullName = function() return map .. ".reused_address" end
+        expect_scope_error("visible_actor_unregistered", "2")
+        exit.GetFullName = old_name
+        registry.m_GameRoad = entries({replacement, extra})
+        expect_scope_error("registered_actor_not_visible", "3")
+        registry.m_GameRoad = entries({replacement})
+        registry.GetOuter = function() return obj(999) end
+        expect_scope_error("registry_owner_unavailable")
+        registry.GetOuter = function() return engine end
+
+        -- A new native road may reuse the retired exit ID while its old actor
+        -- remains visible. The current registration wins across road reads.
+        local new_exit = obj(56, setmetatable({}, {__index = exit}))
+        new_exit.GetFullName = function() return map .. ".new_exit" end
+        actors[4], roads[2] = new_exit, exit_road
+        registry.m_GameRoad = entries({replacement, new_exit})
+        assert(#edit.road_actors(map, world) == 2 and edit.road_actors(map, world)[2] == new_exit)
+        assert(#edit.operation_readback(pawn, false).roads == 2)
+        return
+    end
 
     -- Missing roads fail before SaveGameArchive. Lanes may be missing until save bakes them.
     assert(available() == 7)
@@ -227,3 +324,4 @@ end
 
 fixture(true)
 fixture(false)
+fixture(true, true)
