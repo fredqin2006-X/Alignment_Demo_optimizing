@@ -38,14 +38,23 @@ local archive = object({GetGameArchive = function() if not unreadable then retur
         if mode == "saved" then slot.bValid = true end
         return slot.bValid
     end})
-local objects = {DSMessageWidget = {w}, DSGameLevelSubsystem = {object({GetOuter = function() return world end,
+local objects = {DSMessageWidget = {w}, DSGameLevelSubsystem = {object({GetSelectedActor = function() return nil end, GetOuter = function() return world end,
     GetGameLevel = function() return 5 end, IsCanSave = yes})},
     DSPawnGameLevel = {object({IsLocallyControlled = yes})}, RoadBuildingActor = {object({
         GetOperateType = function() return 0 end, IsDragging = function() return false end,
         m_Core = {Map_Road = {ForEach = function() end}},
         m_CreateParams = {bFirst_Click = false}, GetEditRoadId = function() return -1 end})}}
+function StaticFindObject(path)
+    assert(path == "/Script/DSGame.Default__RoadBuildingActor")
+    return {RoadBuilding = function(_, out) out.Result = 0; return objects.RoadBuildingActor[1] end}
+end
 function FindAllOf(class) return objects[class] or {} end
-function FindFirstOf(class) if class == "DSGameInstanceSubsystem" then return archive end end
+function FindFirstOf(class)
+    if class == "GameEngine" then
+        local viewport = {IsValid = function() return true end, World = world}
+        return {IsValid = function() return true end, GameViewport = viewport}
+    end
+    if class == "DSGameInstanceSubsystem" then return archive end end
 
 local bindings = {start = function() end, clock_ms = function() return 1 end, level_supported = yes,
     job_active = function(id) return id == generation end,

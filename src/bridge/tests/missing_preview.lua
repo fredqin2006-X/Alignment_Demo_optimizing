@@ -33,7 +33,7 @@ local function trial(mode)
         roads[#roads+1] = {RoadId = id, CrossSectionKey = key, Geometries = array({}),
             Elevations = {ControlPoints = array({}), Curves = array({})}}
     end
-    local level = obj(4, {m_OperationTypeFirst = 8, GetOuter = function() return world end,
+    local level = obj(4, {m_OperationTypeFirst = 8, GetSelectedActor = function() return nil end, GetOuter = function() return world end,
         IsCanSave = yes, GetGameLevel = function() return 5 end})
     local pawn = obj(5, {IsLocallyControlled = yes, BroadcastMouseRightPressed = noop,
         BroadcastMouseRightReleased = function() releases = releases + 1 end,
@@ -74,6 +74,10 @@ local function trial(mode)
     function FindFirstOf(name)
         return ({ResourceManage = template, DSGameInstanceSubsystem = ui})[name]
     end
+    function StaticFindObject(path)
+        assert(path == "/Script/DSGame.Default__RoadBuildingActor")
+        return {RoadBuilding = function(_, out) out.Result = 0; return builder end}
+    end
     function FindAllOf(name)
         return ({DSGameLevelSubsystem = {level}, RoadBuildingActor = {builder},
             DualRoadGeom = actors, BaseRampObject = ramps})[name] or {}
@@ -83,7 +87,7 @@ local function trial(mode)
     local messages = capture(noop, api.clock, yes, 4096)
     messages.begin(1)
     local method = mode == "create" and "road.create" or "road.diverge"
-    local state = edit.begin({method = method, params = {road_id = "0", side = "Right",
+    local state = edit.begin({method = method, params = {backup = "slot", road_id = "0", side = "Right",
         native_class = 5, ramp_lanes = 1, template_key = mode == "create" and "RAMP" or "", design_speed_kmh = 70,
         points = {{x = -30, y = 0, z = 15}, {x = -100, y = -3, z = 15}}}}, pawn, api)
     local ok, err

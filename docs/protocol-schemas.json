@@ -24,6 +24,11 @@
             "type": "number",
             "const": 1
           },
+          "operation_prefix": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
           "bridge_version": {
             "type": "string",
             "minLength": 1,
@@ -45,9 +50,248 @@
         },
         "required": [
           "protocol_version",
+          "operation_prefix",
           "bridge_version",
           "game_build",
           "capabilities"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "operation.get": {
+      "tool": "operation_get",
+      "write": false,
+      "params": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "operation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "operation_id"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "operation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "method": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "receipt": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "result": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {}
+                  }
+                },
+                "required": [
+                  "result"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "error": {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "message": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "message"
+                    ],
+                    "additionalProperties": {}
+                  }
+                },
+                "required": [
+                  "error"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "current_readback": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "result": {
+                    "type": "object",
+                    "properties": {
+                      "level": {
+                        "type": "string"
+                      },
+                      "world": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "selected_key": {
+                        "type": "string"
+                      },
+                      "edit_road_id": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "roads": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "road_id": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            },
+                            "template_key": {
+                              "type": "string"
+                            },
+                            "length_m": {
+                              "type": "number"
+                            },
+                            "start_m": {
+                              "type": "object",
+                              "properties": {
+                                "x": {
+                                  "type": "number"
+                                },
+                                "y": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "x",
+                                "y"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "end_m": {
+                              "type": "object",
+                              "properties": {
+                                "x": {
+                                  "type": "number"
+                                },
+                                "y": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "x",
+                                "y"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "road_id",
+                            "template_key",
+                            "length_m",
+                            "start_m",
+                            "end_m"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "slots": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "slot": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "slot",
+                            "name"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "level",
+                      "world",
+                      "selected_key",
+                      "edit_road_id",
+                      "roads"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "result"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "error": {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "message": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "message"
+                    ],
+                    "additionalProperties": {}
+                  }
+                },
+                "required": [
+                  "error"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "required": [
+          "operation_id",
+          "method",
+          "receipt",
+          "current_readback"
         ],
         "additionalProperties": false
       }
@@ -1404,6 +1648,13 @@
           "template_key": {
             "type": "string"
           },
+          "backup": {
+            "type": "string",
+            "enum": [
+              "none",
+              "slot"
+            ]
+          },
           "dry_run": {
             "type": "boolean"
           }
@@ -1437,6 +1688,19 @@
           {
             "type": "object",
             "properties": {
+              "operation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "effect": {
+                "type": "string",
+                "enum": [
+                  "applied",
+                  "partial",
+                  "unknown"
+                ]
+              },
               "game_messages": {
                 "type": "array",
                 "items": {
@@ -1498,12 +1762,21 @@
                 "type": "string"
               },
               "backup": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 128
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               }
             },
             "required": [
+              "operation_id",
+              "effect",
               "game_messages",
               "selected_key",
               "previous_key",
@@ -1530,6 +1803,13 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+          },
+          "backup": {
+            "type": "string",
+            "enum": [
+              "none",
+              "slot"
+            ]
           },
           "dry_run": {
             "type": "boolean"
@@ -1565,6 +1845,19 @@
           {
             "type": "object",
             "properties": {
+              "operation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "effect": {
+                "type": "string",
+                "enum": [
+                  "applied",
+                  "partial",
+                  "unknown"
+                ]
+              },
               "game_messages": {
                 "type": "array",
                 "items": {
@@ -1633,9 +1926,16 @@
                 "type": "string"
               },
               "backup": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 128
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               },
               "road": {
                 "type": "object",
@@ -2069,6 +2369,8 @@
               }
             },
             "required": [
+              "operation_id",
+              "effect",
               "game_messages",
               "road_id",
               "template_key",
@@ -2724,6 +3026,13 @@
             "minLength": 1,
             "maxLength": 128
           },
+          "backup": {
+            "type": "string",
+            "enum": [
+              "none",
+              "slot"
+            ]
+          },
           "dry_run": {
             "type": "boolean"
           }
@@ -2760,6 +3069,19 @@
           {
             "type": "object",
             "properties": {
+              "operation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "effect": {
+                "type": "string",
+                "enum": [
+                  "applied",
+                  "partial",
+                  "unknown"
+                ]
+              },
               "game_messages": {
                 "type": "array",
                 "items": {
@@ -2815,9 +3137,16 @@
                 "additionalProperties": false
               },
               "backup": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 128
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               },
               "road_id": {
                 "type": "string",
@@ -2826,6 +3155,9 @@
               }
             },
             "required": [
+              "operation_id",
+              "effect",
+              "backup",
               "road_id"
             ],
             "additionalProperties": false
@@ -2905,6 +3237,13 @@
               "additionalProperties": false
             }
           },
+          "backup": {
+            "type": "string",
+            "enum": [
+              "none",
+              "slot"
+            ]
+          },
           "dry_run": {
             "type": "boolean"
           }
@@ -2944,6 +3283,19 @@
           {
             "type": "object",
             "properties": {
+              "operation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "effect": {
+                "type": "string",
+                "enum": [
+                  "applied",
+                  "partial",
+                  "unknown"
+                ]
+              },
               "game_messages": {
                 "type": "array",
                 "items": {
@@ -2999,9 +3351,16 @@
                 "additionalProperties": false
               },
               "backup": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 128
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               },
               "main_road_id": {
                 "type": "string",
@@ -3018,6 +3377,9 @@
               }
             },
             "required": [
+              "operation_id",
+              "effect",
+              "backup",
               "main_road_id",
               "ramp_road_id"
             ],
@@ -3037,6 +3399,13 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+          },
+          "backup": {
+            "type": "string",
+            "enum": [
+              "none",
+              "slot"
+            ]
           },
           "dry_run": {
             "type": "boolean"
@@ -3071,6 +3440,19 @@
           {
             "type": "object",
             "properties": {
+              "operation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "effect": {
+                "type": "string",
+                "enum": [
+                  "applied",
+                  "partial",
+                  "unknown"
+                ]
+              },
               "game_messages": {
                 "type": "array",
                 "items": {
@@ -3126,9 +3508,16 @@
                 "additionalProperties": false
               },
               "backup": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 128
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               },
               "ok": {
                 "type": "boolean",
@@ -3136,6 +3525,9 @@
               }
             },
             "required": [
+              "operation_id",
+              "effect",
+              "backup",
               "ok"
             ],
             "additionalProperties": false
@@ -3150,6 +3542,13 @@
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
         "properties": {
+          "backup": {
+            "type": "string",
+            "enum": [
+              "none",
+              "slot"
+            ]
+          },
           "dry_run": {
             "type": "boolean"
           }
@@ -3180,6 +3579,19 @@
           {
             "type": "object",
             "properties": {
+              "operation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "effect": {
+                "type": "string",
+                "enum": [
+                  "applied",
+                  "partial",
+                  "unknown"
+                ]
+              },
               "game_messages": {
                 "type": "array",
                 "items": {
@@ -3235,9 +3647,16 @@
                 "additionalProperties": false
               },
               "backup": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 128
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               },
               "operation": {
                 "type": "string",
@@ -3251,6 +3670,9 @@
               }
             },
             "required": [
+              "operation_id",
+              "effect",
+              "backup",
               "operation"
             ],
             "additionalProperties": false
@@ -3300,6 +3722,19 @@
           {
             "type": "object",
             "properties": {
+              "operation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "effect": {
+                "type": "string",
+                "enum": [
+                  "applied",
+                  "partial",
+                  "unknown"
+                ]
+              },
               "game_messages": {
                 "type": "array",
                 "items": {
@@ -3366,6 +3801,8 @@
               }
             },
             "required": [
+              "operation_id",
+              "effect",
               "name"
             ],
             "additionalProperties": false

@@ -1,0 +1,54 @@
+> alignment-mcp@0.1.0 test
+> vitest run --reporter=verbose
+
+
+ RUN  v4.1.12 E:/Codex-bulid/Alignment_Demo_optimizing/build/phase3-wp2/src/mcp-server
+
+ ✓ tests/apply.test.ts > candidate applies one whole road, preserves others and refuses connected scope 22ms
+ ✓ tests/apply.test.ts > seven explicit checkpoints, mixed default writes with full slots, and 64 cached receipts 15ms
+ ✓ tests/mcp.test.ts > write output validation preserves a truncated native success receipt 6ms
+ ✓ tests/write-scenario.test.ts > CLI requires an explicit mode and cannot attach, import a user directory or select a pipe 4ms
+ ✓ tests/write-scenario.test.ts > writes require all positive signals for the target level 1ms
+ ✓ tests/mcp.test.ts > published schemas match every advertised MCP tool 603ms
+ ✓ tests/write-scenario.test.ts > read-only fallback makes only read calls after the new-map menu 1015ms
+ ✓ tests/wp7-relay.test.ts > WP7 relay recovers from a timed-out client and upstream EOF, and rejects a replacement PID 1823ms
+ ✓ tests/mcp.test.ts > MCP SDK client invokes every legacy-contract capability over the mock pipe 1170ms
+ ✓ tests/write-scenario.test.ts > read-only fallback makes only read calls after the new-map menu 1007ms
+ ✓ tests/mcp.test.ts > selects only the active template on the new contract 773ms
+ ✓ tests/mcp.test.ts > cross-section reads use distinct engine and world scopes with writes disabled 603ms
+ ✓ tests/write-scenario.test.ts > read-only fallback makes only read calls after the new-map menu 1007ms
+ ✓ tests/write-scenario.test.ts > read-only fallback makes only read calls after the new-map menu 1006ms
+ ✓ tests/write-scenario.test.ts > an imported archive on the menu aborts before any click or road request 28ms
+ ✓ tests/write-scenario.test.ts > reload is staged exclusively from the hashed slot produced by this run 79ms
+ ✓ tests/write-scenario.test.ts > a refusal needs the unmodified text, matching captured source and real game error 4ms
+ ✓ tests/write-scenario.test.ts > G1 selects an alternate editor template and restores the 120 km/h reference without editing the road 42ms
+ ✓ tests/mcp.test.ts > same MCP session reconnects after the mock bridge disappears and restarts 1374ms
+ ✓ tests/write-scenario.test.ts > reload selects the verified manual row once and waits for the saved road, including on timeout 694ms
+ ✓ tests/write-scenario.test.ts > native road reload tolerates serialization and resampling while detecting geometry regressions 2ms
+ ✓ tests/write-scenario.test.ts > MCP viewport PNG requests pin the dimensions independently of the game window 2ms
+ ✓ tests/mcp.test.ts > gates committed writes and dry runs with flags [] 1671ms
+ ✓ tests/write-scenario.test.ts > terrain waits for the one observed loading error and immediately propagates other errors 1305ms
+ ✓ tests/mcp.test.ts > gates committed writes and dry runs with flags ["--allow-write","--unverified-build"] 946ms
+ ✓ tests/write-scenario.test.ts > only the exact transient native save precondition repeats dry_run; writes are submitted once 1310ms
+ ✓ tests/write-scenario.test.ts > ordinary busy preflight releases once and rechecks the same target (ready=true) 5ms
+ ✓ tests/write-scenario.test.ts > ordinary busy preflight releases once and rechecks the same target (ready=false) 6ms
+ ✓ tests/mcp.test.ts > gates committed writes and dry runs with flags ["--allow-write","--editor-busy"] 882ms
+ ✓ tests/mcp.test.ts > gates committed writes and dry runs with flags ["--allow-write","--outside-level"] 838ms
+ ✓ tests/write-scenario.test.ts > all writes use fresh maps, then both hashed checkpoints reload read-only 2121ms
+ ✓ tests/write-scenario.test.ts > isolated apply requires native receipt, changed actor lanes and independent target readback 3ms
+ ✓ tests/write-scenario.test.ts > ramp probe: native 6ms
+ ✓ tests/write-scenario.test.ts > ramp probe: wrong text 5ms
+ ✓ tests/write-scenario.test.ts > ramp probe: wrong id 1ms
+ ✓ tests/write-scenario.test.ts > ramp probe: bridge error 4ms
+ ✓ tests/write-scenario.test.ts > ramp probe: accepted 4ms
+ ✓ tests/mcp.test.ts > reports and enforces the selected build contract with writing off (7ead11e2085c690d2c08554a4160d4857c1eb9d7cc866b7bc2a436a44b042f6d) 887ms
+ ✓ tests/mcp.test.ts > reports and enforces the selected build contract with writing off (88f4b97770fdda3aa11859eb2d37fa1b301c2902a153ed147dae527c3b797402) 639ms
+ ✓ tests/mcp.test.ts > reports and enforces the selected build contract with writing off (aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa) 604ms
+ ✓ tests/mcp.test.ts > rejects malformed input and checks dry-run targets 641ms
+ ✓ tests/mcp.test.ts > preserves the exact game rejection in both MCP representations and all source fields 555ms
+ ✓ tests/mcp.test.ts > lost write reply times out, then MCP queries the committed road without replaying 30887ms
+
+ Test Files  4 passed (4)
+      Tests  43 passed (43)
+   Start at  17:53:31
+   Duration  43.93s (transform 332ms, setup 0ms, import 1.72s, tests 54.61s, environment 1ms)

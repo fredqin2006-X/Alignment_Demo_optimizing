@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { RpcError, gameBuild } from "../rpc.js";
 import { toolEntries } from "../tools.js";
 
@@ -69,7 +70,8 @@ export class MockGame {
   private nextId = 1;
   private nextSave = 1;
   private selectedKey = "";
-  private nextBackup = 1;
+  private slots: string[] = [];
+  private operations = new Map<string, { method: string; includeSlots: boolean; receipt: Request }>();
 
   constructor(readonly allowWrite: boolean, readonly screenshot: string, private readonly options: Options) {}
 
@@ -126,7 +128,11 @@ export class MockGame {
       throw new RpcError("E_NOT_FOUND", "未找到请求的原生横断面模板");
     }
     if (method === "edit.undo" && !this.history.length) throw new RpcError("E_NOT_FOUND", "没有可撤销的操作");
+    const needsSlot = method === "game.save" || p.backup === "slot";
+    if (needsSlot && this.slots.length >= 7) throw new RpcError("E_GAME_STATE", "原生写入所需的空存档槽不足");
     if (p.dry_run === true) return { dry_run: true, ready: true };
+    const backup = p.backup === "slot" ? "Mock_Backup_" + (this.slots.length + 1) : null;
+    if (backup) this.slots.push(backup);
     if (method === this.options.rejectMethod) {
       const message = "  道路“出口”无法连接。\n请重新选择位置！  ";
       const messages = [
@@ -143,12 +149,11 @@ export class MockGame {
       case "cross_section.select": {
         const previous_key = this.selectedKey;
         this.selectedKey = p.template_key as string;
-        return { selected_key: this.selectedKey, previous_key, backup: "Mock_Backup_" + this.nextBackup++, game_messages: [] };
+        return { selected_key: this.selectedKey, previous_key, backup, game_messages: [] };
       }
       case "cross_section.apply": {
         const road = this.get(p.road_id);
         const previous_key = road.template_key, template_key = p.template_key as string;
-        const backup = "Mock_Backup_" + this.nextBackup++;
         if (previous_key !== template_key) {
           if (road.parent || [...this.roads.values()].some(r => r.parent === road.road_id))
             throw new RpcError("E_GAME_STATE", "确认已取消，无法证明变更仅影响目标道路", { backup });
@@ -165,31 +170,64 @@ export class MockGame {
         this.saveUndo("road_create");
         const road_id = this.addRoad(parent ? [...parent.control_points, ...points.slice(1)] : points,
           p.road_class as string, p.design_speed_kmh as number, this.section(p.cross_section), parent?.road_id);
-        return { road_id, game_messages: [] };
+        return { road_id, backup, game_messages: [] };
       }
       case "road.diverge": {
         const main = this.get(p.road_id);
         this.saveUndo("road_diverge");
         const ramp_road_id = this.addRoad(p.ramp_control_points as Point[], main.road_class, p.ramp_design_speed_kmh as number, template);
         this.get(ramp_road_id).parent = main.road_id;
-        return { main_road_id: main.road_id, ramp_road_id, native_station_m: p.s_nose_m, game_messages: [] };
+        return { backup, main_road_id: main.road_id, ramp_road_id, native_station_m: p.s_nose_m, game_messages: [] };
       }
       case "road.delete":
         this.saveUndo("road_delete");
         this.roads.delete(p.road_id as string);
-        return { ok: true, game_messages: [] };
+        return { ok: true, backup, game_messages: [] };
       case "edit.undo": {
         const previous = this.history.pop()!;
         this.roads = previous.roads;
-        return { operation: previous.operation, game_messages: [] };
+        return { operation: previous.operation, backup, game_messages: [] };
       }
-      case "game.save": return { name: p.name ?? "Mock_Save_" + this.nextSave++, game_messages: [] };
+      case "game.save": {
+        const name = p.name as string ?? "Mock_Save_" + this.nextSave++;
+        this.slots.push(name);
+        return { name, slot: this.slots.length, game_messages: [] };
+      }
       default: throw new RpcError("E_BAD_PARAMS", "未知写入方法");
     }
   }
 
-  dispatch(method: string, p: Request): unknown {
-    if (writes.has(method)) return this.write(method, p);
+  dispatch(method: string, p: Request, operationId?: string): unknown {
+    if (method === "operation.get") {
+      const op = this.operations.get(p.operation_id as string);
+      if (!op) throw new RpcError("E_NOT_FOUND", "本次游戏会话中没有此操作回执");
+      if (!this.options.inLevel) return { operation_id: p.operation_id, method: op.method, receipt: op.receipt,
+        current_readback: { error: { code: "E_GAME_STATE", message: "当前没有自由建造关卡" } } };
+      const roads = [...this.roads.values()].map(({ road_id, template_key, length_m, control_points }) => {
+        const first = control_points[0], last = control_points.at(-1)!;
+        return { road_id, template_key, length_m, start_m: { x: first.x, y: first.y }, end_m: { x: last.x, y: last.y } };
+      });
+      const result = { level: "/Game/Maps/Levels/MapLevel05", world: "mock", selected_key: this.selectedKey,
+        edit_road_id: -1, roads, ...(op.includeSlots && { slots: this.slots.map((name, i) => ({ slot: i + 1, name })) }) };
+      return { operation_id: p.operation_id, method: op.method, receipt: op.receipt, current_readback: { result } };
+    }
+    if (writes.has(method)) {
+      if (p.dry_run) return this.write(method, p);
+      const operation_id = operationId ?? "op-" + randomUUID();
+      if (this.operations.has(operation_id)) throw new RpcError("E_BAD_PARAMS", "写入序号已使用");
+      const receipt: Request = {};
+      this.operations.set(operation_id, { method, receipt, includeSlots: method === "game.save" || p.backup === "slot" });
+      if (this.operations.size > 64) this.operations.delete(this.operations.keys().next().value!);
+      try {
+        receipt.result = { ...this.write(method, p), operation_id, effect: "applied" };
+        return receipt.result;
+      } catch (err) {
+        if (!(err instanceof RpcError)) throw err;
+        const data = { ...err.data as Request, operation_id, ...(err.code === "E_GAME_STATE" && { effect: "unknown" }) };
+        receipt.error = { code: err.code, message: err.message, data };
+        throw new RpcError(err.code, err.message, data);
+      }
+    }
     const cam = this.camera;
     switch (method) {
       case "game.status": {

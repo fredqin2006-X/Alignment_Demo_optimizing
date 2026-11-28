@@ -58,7 +58,11 @@ server.setRequestHandler(CallToolRequestSchema, async ({ params }) => {
     const timeout = spec.method === "edit.undo" ? 55_000 : spec.write ? 30_000 : 5000;
     const response = await bridge.request(spec.method, input.data, timeout);
     const output = spec.output.safeParse(response);
-    if (!output.success) return failure(new RpcError("E_INTERNAL", "桥接返回值不符合协议", output.error.issues));
+    if (!output.success) {
+      const operation_id = (response as { operation_id?: string })?.operation_id;
+      return failure(new RpcError("E_INTERNAL", "桥接返回值不符合协议",
+        operation_id ? { operation_id, effect: "unknown", issues: output.error.issues } : output.error.issues));
+    }
     const body = output.data as Record<string, unknown>;
     if (spec.write && (params.arguments?.dry_run === true) !== (body.dry_run === true)) {
       return failure(new RpcError("E_INTERNAL", "桥接回执与请求的 dry_run 状态不符"));

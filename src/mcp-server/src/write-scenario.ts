@@ -224,10 +224,10 @@ export class Run {
   }
   async list() { return roadIds(await this.call("road_list", { limit: 1000 })); }
   detail(id: string) { return this.call("road_get", { road_id: id }); }
-  async create(x: 0 | 180) {
+  async create(x: 0 | 180, backup: "none" | "slot" = "none") {
     const endY = x === 0 ? 180 : 160;
     const before = await this.list();
-    const created = await this.commit("road_create", { road_class: "Expressway", design_speed_kmh: 120, cross_section: template,
+    const created = await this.commit("road_create", { backup, road_class: "Expressway", design_speed_kmh: 120, cross_section: template,
       control_points: [{ x, y: -endY, z: 15 }, { x, y: endY, z: 15 }] });
     const id = z.string().parse(created.road_id);
     assert(!before.includes(id), "Create returned a pre-existing road");
@@ -305,7 +305,7 @@ export class Run {
     const original = await this.detail(id);
     assert.deepEqual(original.ramp_connections ?? [],[]);
     const args = await this.selectApplyTarget(id,fourLane,false);
-    const receipt = await this.call("cross_section_apply",args);
+    const receipt = await this.call("cross_section_apply",{ ...args, backup: "slot" });
     assert.equal(receipt.road_id,id);
     assert.equal(receipt.previous_key,template);
     assert.equal(receipt.template_key,fourLane);
@@ -444,11 +444,11 @@ async function freshEdits(run: Run, staged?: Save) {
   const before = await run.list();
   assert.deepEqual(before, [], "Edits require a newly opened empty map");
   await run.roadEditor();
-  await run.create(180);
-  await run.commit("edit_undo");
+  await run.create(180, "slot");
+  await run.commit("edit_undo", { backup: "slot" });
   assert.deepEqual(await run.list(),before);
-  const temp = await run.create(180);
-  await run.commit("road_delete", { road_id: temp });
+  const temp = await run.create(180, "slot");
+  await run.commit("road_delete", { road_id: temp, backup: "slot" });
   assert.deepEqual(await run.list(),before);
   const backups = (await archives(run.game.user)).filter(s => s.path !== staged?.path && /\/Manual_[1-7]\.dsarchive$/.test(s.path));
   assert.equal(backups.length,4,"Expected four native edit backups");

@@ -1,6 +1,6 @@
 import { Socket, createConnection } from "node:net";
 import { TextDecoder } from "node:util";
-import { helloOutput } from "./tools.js";
+import { helloOutput, toolEntries } from "./tools.js";
 
 export const pipeName = "\\\\.\\pipe\\alignment-bridge-v1";
 export const maxBytes = 4 * 1024 * 1024;
@@ -48,7 +48,9 @@ export function line(value: unknown) {
   return frame + "\n";
 }
 
-type Pending = { resolve: (value: unknown) => void; reject: (error: Error) => void; timer: NodeJS.Timeout };
+const writes = new Set(toolEntries.filter(([, spec]) => spec.write).map(([, spec]) => spec.method));
+
+type Pending = { operationId?: string; resolve: (value: unknown) => void; reject: (error: Error) => void; timer: NodeJS.Timeout };
 
 export class BridgeClient {
   private socket?: Socket;
@@ -58,6 +60,7 @@ export class BridgeClient {
   private disposed = false;
   private delay = 200;
   private nextId = 1;
+  private operationPrefix = "";
   private readonly pending = new Map<number, Pending>();
 
   constructor(readonly path = pipeName) {}
@@ -80,7 +83,8 @@ export class BridgeClient {
         this.connection = undefined;
         for (const request of this.pending.values()) {
           clearTimeout(request.timer);
-          request.reject(disconnected());
+          request.reject(request.operationId ? new RpcError("E_NOT_CONNECTED", "连接中断，请查询操作回执",
+            { operation_id: request.operationId, effect: "unknown" }) : disconnected());
         }
         this.pending.clear();
         reject(disconnected());
@@ -99,7 +103,7 @@ export class BridgeClient {
       });
       socket.once("connect", async () => {
         try {
-          helloOutput.parse(await this.send(socket, "bridge.hello", { protocol_version: 1 }, 5000));
+          this.operationPrefix = helloOutput.parse(await this.send(socket, "bridge.hello", { protocol_version: 1 }, 5000)).operation_prefix;
           if (socket.destroyed) return;
           clearTimeout(deadline);
           this.delay = 200;
@@ -123,24 +127,30 @@ export class BridgeClient {
     if (!request) return;
     clearTimeout(request.timer);
     this.pending.delete(reply.id);
+    const recovery = request.operationId ? { operation_id: request.operationId, effect: "unknown" } : undefined;
     if ("error" in reply) {
       const error = reply.error as { code?: ErrorCode; message?: unknown; data?: unknown } | null;
       if (error?.code && errorCodes.includes(error.code) && typeof error.message === "string") {
-        request.reject(new RpcError(error.code, error.message, error.data));
-      } else request.reject(new RpcError("E_INTERNAL", "桥接返回了无效的错误对象"));
+        const data = recovery && !(error.data as { operation_id?: string })?.operation_id
+          ? { ...error.data as object, ...recovery } : error.data;
+        request.reject(new RpcError(error.code, error.message, data));
+      } else request.reject(new RpcError("E_INTERNAL", "桥接返回了无效的错误对象", recovery));
+    } else if (request.operationId && (reply.result as { operation_id?: string })?.operation_id !== request.operationId) {
+      request.reject(new RpcError("E_INTERNAL", "桥接写入回执的操作 ID 不匹配", recovery));
     } else request.resolve(reply.result);
   }
 
   private send(socket: Socket, method: string, params: unknown, timeout: number) {
     const id = this.nextId++;
+    const operationId = writes.has(method) && !(params as { dry_run?: boolean }).dry_run ? this.operationPrefix + id : undefined;
     const frame = line({ jsonrpc: "2.0", id, method, params });
     return new Promise<unknown>((resolve, reject) => {
       const timer = setTimeout(() => {
         this.pending.delete(id);
-        reject(new RpcError("E_TIMEOUT", "桥接请求超时，提交状态未知"));
+        reject(new RpcError("E_TIMEOUT", "桥接请求超时", operationId ? { operation_id: operationId, effect: "unknown" } : undefined));
         socket.destroy();
       }, timeout);
-      this.pending.set(id, { resolve, reject, timer });
+      this.pending.set(id, { resolve, reject, timer, operationId });
       socket.write(frame);
     });
   }
