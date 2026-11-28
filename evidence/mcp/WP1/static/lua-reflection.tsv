@@ -1,0 +1,148 @@
+qualified lookup	Lua lexical references (lines by name)	old DSGame.hpp	new DSGame.hpp	new object dump line(s)	new reflection and parameters	static result
+/Script/DSGame.ArrayRoadGeomDrawPoint:RoadGeomDrawPoints_L	road_edit:607	TArray<FRoadGeomDrawPoint> RoadGeomDrawPoints_L; // 0x0000 (size: 0x10)	TArray<FRoadGeomDrawPoint> RoadGeomDrawPoints_L; // 0x0000 (size: 0x10)	126044	ArrayProperty<StructProperty<RoadGeomDrawPoint>@0x0>@0x0	same header declaration
+/Script/DSGame.ArrayRoadGeomDrawPoint:RoadGeomDrawPoints_R	road_edit:480	TArray<FRoadGeomDrawPoint> RoadGeomDrawPoints_R; // 0x0020 (size: 0x10)	TArray<FRoadGeomDrawPoint> RoadGeomDrawPoints_R; // 0x0020 (size: 0x10)	126048	ArrayProperty<StructProperty<RoadGeomDrawPoint>@0x0>@0x20	same header declaration
+/Script/DSGame.CloRoad:RoadId	main:90 road_edit:121,122,125,136,562,564	int32 RoadId; // 0x0010 (size: 0x4)	int32 RoadId; // 0x0010 (size: 0x4)	101611	IntProperty@0x10	same header declaration
+/Script/DSGame.CloRoad:Geometries	main:110 road_edit:142,144,183,214,383,407	TArray<FCloRoadGeometry> Geometries; // 0x0018 (size: 0x10)	TArray<FCloRoadGeometry> Geometries; // 0x0018 (size: 0x10)	101612	ArrayProperty<StructProperty<CloRoadGeometry>@0x0>@0x18	same header declaration
+/Script/DSGame.CloRoad:Elevations	main:92 road_edit:188,436,517	FRoadElevationList Elevations; // 0x0028 (size: 0xB0)	FRoadElevationList Elevations; // 0x0028 (size: 0xB0)	101614	StructProperty<RoadElevationList>@0x28	same header declaration
+/Script/DSGame.CloRoad:CrossSectionKey	road_edit:181,562	FString CrossSectionKey; // 0x00D8 (size: 0x10)	FString CrossSectionKey; // 0x00D8 (size: 0x10)	101615	StrProperty@0xD8	same header declaration
+/Script/DSGame.CloRoad:PrimaryData	road_edit:214	FCloRoadPrimaryData PrimaryData; // 0x0160 (size: 0x10)	FCloRoadPrimaryData PrimaryData; // 0x01F0 (size: 0x10)	101618	StructProperty<CloRoadPrimaryData>@0x1F0	header layout/declaration changed
+/Script/DSGame.CloRoadGeometry:BP	main:112 road_edit:186,451,452	FPathPoint BP; // 0x0000 (size: 0x28)	FPathPoint BP; // 0x0000 (size: 0x28)	101752	StructProperty<PathPoint>@0x0	same header declaration
+/Script/DSGame.CloRoadGeometry:BS	main:112,113 road_edit:186	double BS; // 0x0030 (size: 0x8)	double BS; // 0x0030 (size: 0x8)	101754	DoubleProperty@0x30	same header declaration
+/Script/DSGame.CloRoadGeometry:DK	road_edit:186	double DK; // 0x0038 (size: 0x8)	double DK; // 0x0038 (size: 0x8)	101755	DoubleProperty@0x38	same header declaration
+/Script/DSGame.CloRoadGeometry:DK2	road_edit:186	double DK2; // 0x0040 (size: 0x8)	double DK2; // 0x0040 (size: 0x8)	101756	DoubleProperty@0x40	same header declaration
+/Script/DSGame.CloRoadGeometry:EP	main:113 road_edit:186,451,452,502,543	FPathPoint EP; // 0x0078 (size: 0x28)	FPathPoint EP; // 0x0078 (size: 0x28)	101759	StructProperty<PathPoint>@0x78	same header declaration
+/Script/DSGame.CloRoadGeometry:ES	main:113 road_edit:24,186,505,543,546,547	double ES; // 0x00A0 (size: 0x8)	double ES; // 0x00A0 (size: 0x8)	101760	DoubleProperty@0xA0	same header declaration
+/Script/DSGame.CloRoadGeometry:Type	road_edit:145,186	ECloRoadGeometryType Type; // 0x00A8 (size: 0x1)	ECloRoadGeometryType Type; // 0x00A8 (size: 0x1)	101761	EnumProperty<ECloRoadGeometryType>@0xA8	same header declaration
+/Script/DSGame.CloRoadPrimaryData:bAllowRemoveRoad	road_edit:214	bool bAllowRemoveRoad; // 0x0002 (size: 0x1)	bool bAllowRemoveRoad; // 0x0002 (size: 0x1)	101659	BoolProperty@0x2	same header declaration
+/Script/DSGame.CloRoad_JunctionManager:Map_RoadPassing	road_edit:162	TMap<int32, FCloRoad_Junction_Passing> Map_RoadPassing; // 0x0058 (size: 0x50)	TMap<int32, FCloRoad_Junction_Passing> Map_RoadPassing; // 0x0058 (size: 0x50)	101466	MapProperty@0x58	same header declaration
+/Script/DSGame.CloRoad_Junction_Passing:PassingJunctionIds	road_edit:164	TArray<int32> PassingJunctionIds; // 0x0000 (size: 0x10)	TArray<int32> PassingJunctionIds; // 0x0000 (size: 0x10)	101571	ArrayProperty<IntProperty@0x0>@0x0	same header declaration
+/Script/DSGame.CloRoad_SeparateList:MainRoadId_Head	road_edit:171	int32 MainRoadId_Head; // 0x0000 (size: 0x4)	int32 MainRoadId_Head; // 0x0000 (size: 0x4)	101419	IntProperty@0x0	same header declaration
+/Script/DSGame.CloRoad_SeparateList:MainRoadId_Tail	road_edit:171	int32 MainRoadId_Tail; // 0x0008 (size: 0x4)	int32 MainRoadId_Tail; // 0x0008 (size: 0x4)	101421	IntProperty@0x8	same header declaration
+/Script/DSGame.CloRoad_SeparateManager:Map_Separates	road_edit:168	TMap<int32, FCloRoad_SeparateList> Map_Separates; // 0x0000 (size: 0x50)	TMap<int32, FCloRoad_SeparateList> Map_Separates; // 0x0000 (size: 0x50)	101407	MapProperty@0x0	same header declaration
+/Script/DSGame.IE_JunctionConnet:MainRoadId	road_edit:121,122	FRoadDualID MainRoadId; // 0x0000 (size: 0x8)	FRoadDualID MainRoadId; // 0x0000 (size: 0x8)	126125	StructProperty<RoadDualID>@0x0	same header declaration
+/Script/DSGame.IE_JunctionConnet:SubRoadID	road_edit:121,125	FRoadDualID SubRoadID; // 0x0008 (size: 0x8)	FRoadDualID SubRoadID; // 0x0008 (size: 0x8)	126126	StructProperty<RoadDualID>@0x8	same header declaration
+/Script/DSGame.IE_JunctionConnet:outMainRoadS	road_edit:125	double outMainRoadS; // 0x0080 (size: 0x8)	double outMainRoadS; // 0x0080 (size: 0x8)	126143	DoubleProperty@0x80	same header declaration
+/Script/DSGame.RoadDualID:RoadId	main:90 road_edit:121,122,125,136,562,564	int32 RoadId; // 0x0004 (size: 0x4)	int32 RoadId; // 0x0004 (size: 0x4)	125993	IntProperty@0x4	same header declaration
+/Script/DSGame.RBCore:Map_Road	main:88 road_edit:134,560	TMap<int32, FCloRoad> Map_Road; // 0x0000 (size: 0x50)	TMap<int32, FCloRoad> Map_Road; // 0x0000 (size: 0x50)	101365	MapProperty@0x0	same header declaration
+/Script/DSGame.RBCore:JunctionManager	road_edit:162	FCloRoad_JunctionManager JunctionManager; // 0x00F8 (size: 0x108)	FCloRoad_JunctionManager JunctionManager; // 0x00F8 (size: 0x108)	101369	StructProperty<CloRoad_JunctionManager>@0xF8	same header declaration
+/Script/DSGame.RBCore:SeparateManager	road_edit:168	FCloRoad_SeparateManager SeparateManager; // 0x0260 (size: 0x60)	FCloRoad_SeparateManager SeparateManager; // 0x0260 (size: 0x60)	101371	StructProperty<CloRoad_SeparateManager>@0x260	same header declaration
+/Script/DSGame.RBCore:EditRoadId	road_edit:387,507	int32 EditRoadId; // 0x03CC (size: 0x4)	int32 EditRoadId; // 0x03CC (size: 0x4)	101378	IntProperty@0x3CC	same header declaration
+/Script/DSGame.RBCore:EditGeoIndex	road_edit:388,507	int32 EditGeoIndex; // 0x03D0 (size: 0x4)	int32 EditGeoIndex; // 0x03D0 (size: 0x4)	101379	IntProperty@0x3D0	same header declaration
+/Script/DSGame.RSDLElementData:RoadClass	road_edit:53	ERoadCustomType RoadClass; // 0x0028 (size: 0x1)	ERoadCustomType RoadClass; // 0x0028 (size: 0x1)	126669	EnumProperty<ERoadCustomType>@0x28	same header declaration
+/Script/DSGame.RSDLElementData:TypeCode	road_edit:41	FString TypeCode; // 0x0030 (size: 0x10)	FString TypeCode; // 0x0030 (size: 0x10)	126671	StrProperty@0x30	same header declaration
+/Script/DSGame.RSDLElementData:DesignSpeed	main:219 road_edit:53	int32 DesignSpeed; // 0x0040 (size: 0x4)	int32 DesignSpeed; // 0x0040 (size: 0x4)	126672	IntProperty@0x40	same header declaration
+/Script/DSGame.RSDLElementData:TotalWidth	road_edit:52	double TotalWidth; // 0x0068 (size: 0x8)	double TotalWidth; // 0x0068 (size: 0x8)	126675	DoubleProperty@0x68	same header declaration
+/Script/DSGame.RSDLElementData:SectionExpr	road_edit:40	FString SectionExpr; // 0x0080 (size: 0x10)	FString SectionExpr; // 0x0080 (size: 0x10)	126677	StrProperty@0x80	same header declaration
+/Script/DSGame.RoadBuilding_CreateParams:bFirst_Click	road_edit:311,711	bool bFirst_Click; // 0x0000 (size: 0x1)	bool bFirst_Click; // 0x0000 (size: 0x1)	101772	BoolProperty@0x0	same header declaration
+/Script/DSGame.RoadBuilding_CreateParams:bCreateRamp	road_edit:711	bool bCreateRamp; // 0x0004 (size: 0x1)	bool bCreateRamp; // 0x0004 (size: 0x1)	101776	BoolProperty@0x4	same header declaration
+/Script/DSGame.RoadDesignStandardRow:MinRadiusGeneral	main:61	double MinRadiusGeneral; // 0x0040 (size: 0x8)	double MinRadiusGeneral; // 0x0040 (size: 0x8)	126695	DoubleProperty@0x40	same header declaration
+/Script/DSGame.RoadDesignStandardRow:MaxGrade	main:60	double MaxGrade; // 0x0050 (size: 0x8)	double MaxGrade; // 0x0050 (size: 0x8)	126697	DoubleProperty@0x50	same header declaration
+/Script/DSGame.RoadDesignStandardRow:LaneWidth	main:60,73,75	double LaneWidth; // 0x0058 (size: 0x8)	double LaneWidth; // 0x0058 (size: 0x8)	126698	DoubleProperty@0x58	same header declaration
+/Script/DSGame.RoadDesignStandardRow:MaxSuperelevation	main:61	double MaxSuperelevation; // 0x0060 (size: 0x8)	double MaxSuperelevation; // 0x0060 (size: 0x8)	126699	DoubleProperty@0x60	same header declaration
+/Script/DSGame.RoadDesignStandardRow:MinStoppingSightDistance	main:62	double MinStoppingSightDistance; // 0x0070 (size: 0x8)	double MinStoppingSightDistance; // 0x0070 (size: 0x8)	126701	DoubleProperty@0x70	same header declaration
+/Script/DSGame.RoadElevationCurve:S	main:1,94 road_edit:20,190,446,447,457,519	double S; // 0x0000 (size: 0x8)	double S; // 0x0000 (size: 0x8)	101676	DoubleProperty@0x0	same header declaration
+/Script/DSGame.RoadElevationCurve:A	road_edit:21,83,462	double A; // 0x0008 (size: 0x8)	double A; // 0x0008 (size: 0x8)	101677	DoubleProperty@0x8	same header declaration
+/Script/DSGame.RoadElevationCurve:B	road_edit:462,519	double B; // 0x0010 (size: 0x8)	double B; // 0x0010 (size: 0x8)	101678	DoubleProperty@0x10	same header declaration
+/Script/DSGame.RoadElevationCurve:C	road_edit:44,462,519	double C; // 0x0018 (size: 0x8)	double C; // 0x0018 (size: 0x8)	101679	DoubleProperty@0x18	same header declaration
+/Script/DSGame.RoadElevationCurve:D	road_edit:462,519	double D; // 0x0020 (size: 0x8)	double D; // 0x0020 (size: 0x8)	101680	DoubleProperty@0x20	same header declaration
+/Script/DSGame.RoadElevationList:bUseHermite	road_edit:437	bool bUseHermite; // 0x0000 (size: 0x1)	bool bUseHermite; // 0x0000 (size: 0x1)	101733	BoolProperty@0x0	same header declaration
+/Script/DSGame.RoadElevationList:ControlPoints	main:92 road_edit:188,438,442	TArray<FRoadElevationPoint> ControlPoints; // 0x0008 (size: 0x10)	TArray<FRoadElevationPoint> ControlPoints; // 0x0008 (size: 0x10)	101734	ArrayProperty<StructProperty<RoadElevationPoint>@0x0>@0x8	same header declaration
+/Script/DSGame.RoadElevationList:Curves	road_edit:438,445,517	TArray<FRoadElevationCurve> Curves; // 0x0018 (size: 0x10)	TArray<FRoadElevationCurve> Curves; // 0x0018 (size: 0x10)	101736	ArrayProperty<StructProperty<RoadElevationCurve>@0x0>@0x18	same header declaration
+/Script/DSGame.RoadElevationPoint:S	main:1,94 road_edit:20,190,446,447,457,519	double S; // 0x0000 (size: 0x8)	double S; // 0x0000 (size: 0x8)	101353	DoubleProperty@0x0	same header declaration
+/Script/DSGame.RoadElevationPoint:Z	main:37,94,137,251,252 road_edit:190,253,461,481	double Z; // 0x0008 (size: 0x8)	double Z; // 0x0008 (size: 0x8)	101354	DoubleProperty@0x8	same header declaration
+/Script/DSGame.RoadGeomDrawPoint:S	main:1,94 road_edit:20,190,446,447,457,519	double S; // 0x0000 (size: 0x8)	double S; // 0x0000 (size: 0x8)	126039	DoubleProperty@0x0	same header declaration
+/Script/DSGame.RoadGeomDrawPoint:Point	road_edit:481	FVector Point; // 0x0008 (size: 0x18)	FVector Point; // 0x0008 (size: 0x18)	126040	StructProperty<Vector>@0x8	same header declaration
+/Script/DSGame.RoadSectionLaneParam:LaneId	main:73,74,75	int32 LaneId; // 0x0000 (size: 0x4)	int32 LaneId; // 0x0000 (size: 0x4)	126252	IntProperty@0x0	same header declaration
+/Script/DSGame.RoadSectionLaneParam:LaneType	main:72	ELaneType LaneType; // 0x0004 (size: 0x1)	ELaneType LaneType; // 0x0004 (size: 0x1)	126253	EnumProperty<ELaneType>@0x4	same header declaration
+/Script/DSGame.RoadSectionLaneParam:LaneWidth	main:60,73,75	double LaneWidth; // 0x0008 (size: 0x8)	double LaneWidth; // 0x0008 (size: 0x8)	126254	DoubleProperty@0x8	same header declaration
+/Script/DSGame.BaseRampObject:m_ConnetData	road_edit:120	FIE_JunctionConnet m_ConnetData; // 0x04D0 (size: 0x98)	FIE_JunctionConnet m_ConnetData; // 0x04D0 (size: 0x98)	53802	StructProperty<IE_JunctionConnet>@0x4D0	same header declaration
+/Script/DSGame.DSPawnBase:BroadcastMouseRightReleased	road_edit:549,558	void BroadcastMouseRightReleased(ENextOrStop& Result);	void BroadcastMouseRightReleased(ENextOrStop& Result);	51104,51105	Function Result=EnumProperty<ENextOrStop>@0x0	same header declaration
+/Script/DSGame.DSPawnBase:BroadcastMouseRightPressed	road_edit:548,557	void BroadcastMouseRightPressed(ENextOrStop& Result);	void BroadcastMouseRightPressed(ENextOrStop& Result);	51106,51107	Function Result=EnumProperty<ENextOrStop>@0x0	same header declaration
+/Script/DSGame.DSPawnBase:BroadcastMouseLeftReleased	road_edit:708	void BroadcastMouseLeftReleased(ENextOrStop& Result);	void BroadcastMouseLeftReleased(ENextOrStop& Result);	51108,51109	Function Result=EnumProperty<ENextOrStop>@0x0	same header declaration
+/Script/DSGame.DSPawnBase:BroadcastMouseLeftPressed	road_edit:706	void BroadcastMouseLeftPressed(ENextOrStop& Result);	void BroadcastMouseLeftPressed(ENextOrStop& Result);	51110,51111	Function Result=EnumProperty<ENextOrStop>@0x0	same header declaration
+/Script/DSGame.DSPawnGameLevel:m_GoalRotator	main:157	FRotator m_GoalRotator; // 0x03C0 (size: 0x18)	FRotator m_GoalRotator; // 0x03C0 (size: 0x18)	51716	StructProperty<Rotator>@0x3C0	same header declaration
+/Script/DSGame.DSPawnGameLevel:SetGoalRotatorAndArmLength3D	main:152	void SetGoalRotatorAndArmLength3D(const FRotator& InRotator, double InArmLength3D);	void SetGoalRotatorAndArmLength3D(const FRotator& InRotator, double InArmLength3D);	51728,51729,51730	Function InRotator=StructProperty<Rotator>@0x0 InArmLength3D=DoubleProperty@0x18	same header declaration
+/Script/DSGame.DSPawnGameLevel:SetCameraArmLength	main:154	void SetCameraArmLength(const float NewCameraArmLength);	void SetCameraArmLength(const float NewCameraArmLength);	51731,51732	Function NewCameraArmLength=FloatProperty@0x0	same header declaration
+/Script/DSGame.DSPawnGameLevel:GetSpringArmComponent	main:122	void GetSpringArmComponent();	void GetSpringArmComponent();	51740,51741	Function ReturnValue=ObjectProperty<SpringArmComponent>@0x0	same header declaration
+/Script/DSGame.DSPawnGameLevel:GetCameraComponent	main:123,155	void GetCameraComponent();	void GetCameraComponent();	51748,51749	Function ReturnValue=ObjectProperty<CameraComponent>@0x0	same header declaration
+/Script/DSGame.DSPawnGameLevel:GetCameraArmLength	main:128	void GetCameraArmLength();	void GetCameraArmLength();	51750,51751	Function ReturnValue=FloatProperty@0x0	same header declaration
+/Script/DSGame.DSTerrainActor:m_Terrain3DBox	main:245	FBox m_Terrain3DBox; // 0x04F8 (size: 0x38)	FBox m_Terrain3DBox; // 0x04F8 (size: 0x38)	51953	StructProperty<Box>@0x4F8	same header declaration
+/Script/DSGame.DSTerrainActor:XYTerrainHeight	main:251	void XYTerrainHeight(const FVector& InPosition, const bool bRaw);	void XYTerrainHeight(const FVector& InPosition, const bool bRaw);	51970,51971,51972,51973	Function InPosition=StructProperty<Vector>@0x0 bRaw=BoolProperty@0x18 ReturnValue=StructProperty<Vector>@0x20	same header declaration
+/Script/DSGame.DSTerrainActor:IsTerrainLoading	main:242	void IsTerrainLoading();	void IsTerrainLoading();	52066,52067	Function ReturnValue=BoolProperty@0x0	same header declaration
+/Script/DSGame.DualRoadGeom:m_RSDLElementData	main:219	FRSDLElementData m_RSDLElementData; // 0x03C8 (size: 0xF8)	FRSDLElementData m_RSDLElementData; // 0x03C8 (size: 0x100)	52334	StructProperty<RSDLElementData>@0x3C8	header layout/declaration changed
+/Script/DSGame.DualRoadGeom:m_CrossSectionLaneParam	main:69	TArray<FRoadSectionLaneParam> m_CrossSectionLaneParam; // 0x04C0 (size: 0x10)	TArray<FRoadSectionLaneParam> m_CrossSectionLaneParam; // 0x04C8 (size: 0x10)	52335	ArrayProperty<StructProperty<RoadSectionLaneParam>@0x0>@0x4C8	header layout/declaration changed
+/Script/DSGame.DualRoadGeom:m_CrossSectionKey	main:221 road_edit:279,370,499,630	FString m_CrossSectionKey; // 0x04D8 (size: 0x10)	FString m_CrossSectionKey; // 0x04E0 (size: 0x10)	52338	StrProperty@0x4E0	header layout/declaration changed
+/Script/DSGame.DualRoadGeom:m_RightRoadID	main:90,209 road_edit:75,76,94,97,107	int32 m_RightRoadID; // 0x04F4 (size: 0x4)	int32 m_RightRoadID; // 0x04FC (size: 0x4)	52342	IntProperty@0x4FC	header layout/declaration changed
+/Script/DSGame.DualRoadGeom:m_eRoadCustomType	main:210,211	ERoadCustomType m_eRoadCustomType; // 0x04F8 (size: 0x1)	ERoadCustomType m_eRoadCustomType; // 0x0500 (size: 0x1)	52343	EnumProperty<ERoadCustomType>@0x500	header layout/declaration changed
+/Script/DSGame.DualRoadGeom:m_strOpenDRIVE_Left	main:216	FString m_strOpenDRIVE_Left; // 0x0500 (size: 0x10)	FString m_strOpenDRIVE_Left; // 0x0508 (size: 0x10)	52344	StrProperty@0x508	header layout/declaration changed
+/Script/DSGame.DualRoadGeom:m_strOpenDRIVE_Right	main:215 road_edit:196,467	FString m_strOpenDRIVE_Right; // 0x0510 (size: 0x10)	FString m_strOpenDRIVE_Right; // 0x0518 (size: 0x10)	52345	StrProperty@0x518	header layout/declaration changed
+/Script/DSGame.DualRoadGeom:m_RoadGeomDrawPoints_Right	road_edit:480,607	FArrayRoadGeomDrawPoint m_RoadGeomDrawPoints_Right; // 0x06D0 (size: 0x30)	FArrayRoadGeomDrawPoint m_RoadGeomDrawPoints_Right; // 0x06D8 (size: 0x30)	52356	StructProperty<ArrayRoadGeomDrawPoint>@0x6D8	header layout/declaration changed
+/Script/DSGame.DualRoadGeom:m_PredecessorRoadIds	road_edit:150	int32 m_PredecessorRoadIds; // 0x0898 (size: 0x4)	int32 m_PredecessorRoadIds; // 0x0960 (size: 0x4)	52370	IntProperty@0x960	header layout/declaration changed
+/Script/DSGame.DualRoadGeom:m_SuccessorRoadIds	road_edit:150	int32 m_SuccessorRoadIds; // 0x089C (size: 0x4)	int32 m_SuccessorRoadIds; // 0x0964 (size: 0x4)	52371	IntProperty@0x964	header layout/declaration changed
+/Script/DSGame.RoadBuildingActor:m_CreateParams	road_edit:311,710	FRoadBuilding_CreateParams m_CreateParams; // 0x0E78 (size: 0x108)	FRoadBuilding_CreateParams m_CreateParams; // 0x0E08 (size: 0xE8)	53232	StructProperty<RoadBuilding_CreateParams>@0xE08	header layout/declaration changed
+/Script/DSGame.RoadBuildingActor:m_Core	main:88 road_edit:134,162,168,387,388,507	FRBCore m_Core; // 0x0F90 (size: 0x3D8)	FRBCore m_Core; // 0x0F00 (size: 0x3D8)	53233	StructProperty<RBCore>@0xF00	header layout/declaration changed
+/Script/DSGame.RoadBuildingActor:m_SnapshotCursor	road_edit:539,736	int32 m_SnapshotCursor; // 0x1378 (size: 0x4)	int32 m_SnapshotCursor; // 0x12E8 (size: 0x4)	53236	IntProperty@0x12E8	header layout/declaration changed
+/Script/DSGame.RoadBuildingActor:Undo	road_edit:736	void Undo();	void Undo();	53245	Function	same header declaration
+/Script/DSGame.RoadBuildingActor:SubmitDualRoads	road_edit:277,422	void SubmitDualRoads(const TArray<FVector2D>& Roads_Flag);	void SubmitDualRoads(const TArray<FVector2D>& Roads_Flag);	53259,53260	Function Roads_Flag=ArrayProperty<StructProperty<Vector2D>@0x0>@0x0	same header declaration
+/Script/DSGame.RoadBuildingActor:SetOperateType	road_edit:384,506,510	void SetOperateType(ERoadBuildingOperateType InType);	void SetOperateType(ERoadBuildingOperateType InType);	53266,53267	Function InType=EnumProperty<ERoadBuildingOperateType>@0x0	same header declaration
+/Script/DSGame.RoadBuildingActor:RemoveElement	road_edit:390	void RemoveElement();	void RemoveElement();	53285	Function	same header declaration
+/Script/DSGame.RoadBuildingActor:OnCrossSectionKeyChanged	road_edit:694	void OnCrossSectionKeyChanged(FString InKey);	void OnCrossSectionKeyChanged(FString InKey);	53298,53299	Function InKey=StrProperty@0x0	same header declaration
+/Script/DSGame.RoadBuildingActor:IsCanUndo	road_edit:736	void IsCanUndo();	void IsCanUndo();	53328,53329	Function ReturnValue=BoolProperty@0x0	same header declaration
+/Script/DSGame.RoadBuildingActor:IsCanPushRoads	road_edit:264	void IsCanPushRoads();	void IsCanPushRoads();	53332,53333	Function ReturnValue=BoolProperty@0x0	same header declaration
+/Script/DSGame.RoadBuildingActor:HasRoad	road_edit:357,393,402,414	void HasRoad(int32 InRoadId);	void HasRoad(int32 InRoadId);	53334,53335,53336	Function InRoadId=IntProperty@0x0 ReturnValue=BoolProperty@0x4	same header declaration
+/Script/DSGame.RoadBuildingActor:GetRoadsNeedSync	road_edit:266,416	void GetRoadsNeedSync(int32 InRoadId, TArray<FVector2D>& OutRoads);	void GetRoadsNeedSync(int32 InRoadId, TArray<FVector2D>& OutRoads);	53339,53340,53341	Function InRoadId=IntProperty@0x0 OutRoads=ArrayProperty<StructProperty<Vector2D>@0x0>@0x8	same header declaration
+/Script/DSGame.RoadBuildingActor:GetOperateType	road_edit:308,385,695	void GetOperateType();	void GetOperateType();	53343,53344	Function ReturnValue=EnumProperty<ERoadBuildingOperateType>@0x0	same header declaration
+/Script/DSGame.RoadBuildingActor:GetEditRoadId	road_edit:311,393,538	void GetEditRoadId();	void GetEditRoadId();	53354,53355	Function ReturnValue=IntProperty@0x0	same header declaration
+/Script/DSGame.RoadBuildingActor:ConsecutiveGeo	road_edit:540	void ConsecutiveGeo(bool bClicked, bool bHead, bool bLine);	void ConsecutiveGeo(bool bClicked, bool bHead, bool bLine);	53396,53397,53398,53399	Function bClicked=BoolProperty@0x0 bHead=BoolProperty@0x1 bLine=BoolProperty@0x2	same header declaration
+/Script/DSGame.RoadBuildingActor:CanOperate	road_edit:509	void CanOperate(ERoadBuildingOperateType InTye);	void CanOperate(ERoadBuildingOperateType InTye);	53401,53402,53403	Function InTye=EnumProperty<ERoadBuildingOperateType>@0x0 ReturnValue=BoolProperty@0x1	same header declaration
+/Script/DSGame.RoadBuildingActor:CancelOperate	road_edit:734	void CancelOperate();	void CancelOperate();	53404	Function	same header declaration
+/Script/DSGame.DSGameArchive:bValid	road_edit:228,240	bool bValid; // 0x0028 (size: 0x1)	bool bValid; // 0x0028 (size: 0x1)	50716	BoolProperty@0x28	same header declaration
+/Script/DSGame.DSGameArchive:ArchiveName	road_edit:241	FString ArchiveName; // 0x0030 (size: 0x10)	FString ArchiveName; // 0x0030 (size: 0x10)	50717	StrProperty@0x30	same header declaration
+/Script/DSGame.DSGameArchive:FilePath	road_edit:240	FString FilePath; // 0x0058 (size: 0x10)	FString FilePath; // 0x0058 (size: 0x10)	50724	StrProperty@0x58	same header declaration
+/Script/DSGame.DSGameInstanceSubsystem:SaveGameArchive	road_edit:232	void SaveGameArchive(const bool bAutoSave, const bool bSandboxMode, const int32 SlotIndex, FSaveGameArchiveCallback Callback);	void SaveGameArchive(const bool bAutoSave, const bool bSandboxMode, const int32 SlotIndex, FSaveGameArchiveCallback Callback);	50843,50844,50845,50846,50847,50848	Function bAutoSave=BoolProperty@0x0 bSandboxMode=BoolProperty@0x1 SlotIndex=IntProperty@0x4 Callback=DelegateProperty@0x8 ReturnValue=BoolProperty@0x18	same header declaration
+/Script/DSGame.DSGameInstanceSubsystem:LoadGameArchive	road_edit:650	void LoadGameArchive(class UDSGameArchive* LoadArchive);	void LoadGameArchive(class UDSGameArchive* LoadArchive);	50857,50858,50859	Function LoadArchive=ObjectProperty<DSGameArchive>@0x0 ReturnValue=BoolProperty@0x8	same header declaration
+/Script/DSGame.DSGameInstanceSubsystem:GetGameArchive	road_edit:227,239,647	void GetGameArchive(const bool InAutoSave, const int32 InGameLevel, const int32 InSlotIndex);	void GetGameArchive(const bool InAutoSave, const int32 InGameLevel, const int32 InSlotIndex);	50902,50903,50904,50905,50906	Function InAutoSave=BoolProperty@0x0 InGameLevel=IntProperty@0x4 InSlotIndex=IntProperty@0x8 ReturnValue=ObjectProperty<DSGameArchive>@0x10	same header declaration
+/Script/DSGame.DSGameLevelSubsystem:m_OperationTypeFirst	road_edit:308	EGameLevelOperation m_OperationTypeFirst; // 0x00F8 (size: 0x1)	EGameLevelOperation m_OperationTypeFirst; // 0x00F0 (size: 0x1)	50963	EnumProperty<EGameLevelOperation>@0xF0	header layout/declaration changed
+/Script/DSGame.DSGameLevelSubsystem:IsCanSave	road_edit:223,655,667	void IsCanSave();	void IsCanSave();	51028,51029	Function ReturnValue=BoolProperty@0x0	same header declaration
+/Script/DSGame.DSGameLevelSubsystem:GetGameLevel	road_edit:224	void GetGameLevel();	void GetGameLevel();	51055,51056	Function ReturnValue=IntProperty@0x0	same header declaration
+/Script/DSGame.DSMessageWidget:OnUserConfirmed	road_edit:394,398	void OnUserConfirmed(bool bConfirmed);	void OnUserConfirmed(bool bConfirmed);	51223,51224	Function bConfirmed=BoolProperty@0x0	same header declaration
+/Script/DSGame.OpenDRIVE_AccessCtrl:m_GameRoad	road_edit:87	TMap<int32, ADSActor*> m_GameRoad; // 0x0030 (size: 0x50)	TMap<int32, ADSActor*> m_GameRoad; // 0x0030 (size: 0x50)	52894	MapProperty@0x30	same header declaration
+/Script/DSGame.ResourceManage:GetCrossSections	road_edit:38	void GetCrossSections();	void GetCrossSections();	53126,53127	Function ReturnValue=ArrayProperty<StructProperty<RSDLElementData>@0x0>@0x0	same header declaration
+/Script/StarMath.PathPoint:Pos	main:108 road_edit:186,451,452,502,543			101652	StructProperty<Vector2D>@0x0	present in snapshot
+/Script/StarMath.PathPoint:Elevation	main:108			101655	DoubleProperty@0x20	present in snapshot
+/Script/Engine.Pawn:Controller	road_edit:247			10472	ObjectProperty<Controller>@0x2D8	present in snapshot
+/Script/Engine.Pawn:IsLocallyControlled	main:31 road_edit:685			10506,10507	Function ReturnValue=BoolProperty@0x0	present in snapshot
+/Script/Engine.Actor:K2_GetActorLocation	main:121			318,319	Function ReturnValue=StructProperty<Vector>@0x0	present in snapshot
+/Script/Engine.Actor:K2_SetActorLocation	main:148			299,300,301,302,303,304	Function NewLocation=StructProperty<Vector>@0x0 bSweep=BoolProperty@0x18 SweepHitResult=StructProperty<HitResult>@0x20 bTeleport=BoolProperty@0x120 ReturnValue=BoolProperty@0x121	present in snapshot
+/Script/Engine.PlayerController:SetMouseLocation	road_edit:259			10942,10943,10944	Function X=IntProperty@0x0 Y=IntProperty@0x4	present in snapshot
+/Script/Engine.PlayerController:GetViewportSize	road_edit:250			11077,11078,11079	Function SizeX=IntProperty@0x0 SizeY=IntProperty@0x4	present in snapshot
+/Script/Engine.PlayerController:ProjectWorldLocationToScreen	road_edit:254			11040,11041,11042,11043,11044	Function WorldLocation=StructProperty<Vector>@0x0 ScreenLocation=StructProperty<Vector2D>@0x18 bPlayerViewportRelative=BoolProperty@0x28 ReturnValue=BoolProperty@0x29	present in snapshot
+/Script/Engine.SpringArmComponent:GetTargetRotation	main:125			14785,14786	Function ReturnValue=StructProperty<Rotator>@0x0	present in snapshot
+/Script/Engine.CameraComponent:FieldOfView	main:128			10257	FloatProperty@0x250	present in snapshot
+/Script/Engine.CameraComponent:SetFieldOfView	main:155			10307,10308	Function InFieldOfView=FloatProperty@0x0	present in snapshot
+/Script/Engine.KismetSystemLibrary:ExecuteConsoleCommand	main:182			21015,21016,21017,21018	Function WorldContextObject=ObjectProperty<Object>@0x0 Command=StrProperty@0x8 SpecificPlayer=ObjectProperty<PlayerController>@0x18	present in snapshot
+/Script/CoreUObject.Rotator:Pitch	main:127,152,158			87680	DoubleProperty@0x0	present in snapshot
+/Script/CoreUObject.Rotator:Yaw	main:127,152,158			87681	DoubleProperty@0x8	present in snapshot
+/Script/CoreUObject.Vector:X	main:37,108,137,248,251 road_edit:186,248,253,255,259,270			87305	DoubleProperty@0x0	present in snapshot
+/Script/CoreUObject.Vector:Y	main:37,108,137,248,251 road_edit:186,248,253,256,259,273			87306	DoubleProperty@0x8	present in snapshot
+/Script/CoreUObject.Vector:Z	main:37,94,137,251,252 road_edit:190,253,461,481			87307	DoubleProperty@0x10	present in snapshot
+/Script/CoreUObject.Vector2D:X	main:37,108,137,248,251 road_edit:186,248,253,255,259,270			87313	DoubleProperty@0x0	present in snapshot
+/Script/CoreUObject.Vector2D:Y	main:37,108,137,248,251 road_edit:186,248,253,256,259,273			87314	DoubleProperty@0x8	present in snapshot
+/Script/CoreUObject.Box:Min	main:248			87301	StructProperty<Vector>@0x0	present in snapshot
+/Script/CoreUObject.Box:Max	main:248			87302	StructProperty<Vector>@0x18	present in snapshot
+/Script/UMG.Widget:IsInViewport	road_edit:203			27574,27575	Function ReturnValue=BoolProperty@0x0	present in snapshot
+/Game/Blueprints/UI/Popups/UI_MessageBox.UI_MessageBox_C:OnAnimationCloseFinished	road_edit:395,399			152574	Function	present in snapshot
+/Script/DSGame.DSPawnGameLevel	main:29			51713	Class	present in snapshot
+/Script/DSGame.DSTerrainActor	main:239			51929	Class	present in snapshot
+/Script/DSGame.RoadBuildingActor	main:85 road_edit:304			53204	Class	present in snapshot
+/Script/DSGame.ResourceManage	road_edit:35			53091	Class	present in snapshot
+/Script/DSGame.DualRoadGeom	road_edit:74			52332	Class	present in snapshot
+/Script/DSGame.OpenDRIVE_AccessCtrl	road_edit:85			52893	Class	present in snapshot
+/Script/DSGame.BaseRampObject	road_edit:118			53796	Class	present in snapshot
+/Script/DSGame.DSMessageWidget	road_edit:202			51216	Class	present in snapshot
+/Script/DSGame.DSGameInstanceSubsystem	road_edit:222			50810	Class	present in snapshot
+/Script/DSGame.DSGameLevelSubsystem	road_edit:298			50959	Class	present in snapshot
+/Script/Engine.PlayerController	main:166			10849	Class	present in snapshot
+/Script/Engine.Default__KismetSystemLibrary	main:177			147400	KismetSystemLibrary	present in snapshot
+/Game/Blueprints/DataTables/DT_RoadDesignStandard.DT_RoadDesignStandard	main:51					unresolved in snapshot
+/Script/DSGame.DualRoadGeom:m_RoadConnectionInfo	plan 2.4 example only	FRoadConnectionInfo m_RoadConnectionInfo; // 0x08A0 (size: 0x14)	FRoadConnectionInfo m_RoadConnectionInfo; // 0x0968 (size: 0x14)	52372	StructProperty<RoadConnectionInfo>@0x968	header layout/declaration changed
