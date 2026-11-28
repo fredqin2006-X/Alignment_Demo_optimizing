@@ -49,8 +49,7 @@ bool writable() {
 json capabilities() {
     auto result = json(features);
     if (writable()) {
-        for (const auto* feature : {"road_create", "road_diverge", "road_lane_drop", "road_set_cross_section", "road_delete",
-                "edit_undo", "game_save"})
+        for (const auto* feature : {"road_create", "road_diverge", "road_delete", "edit_undo", "game_save"})
             result.push_back(feature);
     }
     return result;
@@ -197,7 +196,7 @@ json game_request(const std::string& method, const json& params, bool edit = fal
         job.request = json{{"generation", generation}, {"method", method}, {"params", params}, {"build", build}}.dump();
     }
     std::unique_lock<std::mutex> lock(job_mutex);
-    const auto timeout = !edit ? 4500ms : (method == "edit.undo" || method == "road.lane_drop") ? 50000ms : 24000ms;
+    const auto timeout = !edit ? 4500ms : method == "edit.undo" ? 50000ms : 24000ms;
     if (!completed.wait_for(lock, timeout, [&]{ return !job.response.empty(); })) {
         job.request.clear();
         return {{"error", error("E_TIMEOUT", "游戏线程未在时限内响应")}};
@@ -209,19 +208,6 @@ json game_request(const std::string& method, const json& params, bool edit = fal
 
 json point_payload(roadkit::Vec3 p) { return {{"x", p.x}, {"y", p.y}, {"z", p.z}}; }
 json preview(const std::string& method, const json& params, const RoadSnapshot* road);
-
-json native_taper_request(const std::string& method, const RoadSnapshot& road, json options,
-                          json native_params, bool dry_run) {
-    const auto* rule = standards->find("LD-TAPER", road.context);
-    if (!rule || !rule->verified || !rule->limits.contains("max_rate_denominator"))
-        return {{"error", error("E_BAD_PARAMS", "找不到该道路等级和速度的已核实渐变率")}};
-    if (options.value("shape", "SCurve") != "SCurve")
-        return {{"error", error("E_BAD_PARAMS", "原生连接段采用 S 形渐变")}};
-    options["max_rate_denominator"] = rule->limits.at("max_rate_denominator");
-    native_params["taper"] = std::move(options);
-    native_params["dry_run"] = dry_run;
-    return game_request(method, native_params, !dry_run);
-}
 
 json native_edit(const std::string& method, const json& params) {
     using namespace roadkit;
@@ -260,8 +246,6 @@ json native_edit(const std::string& method, const json& params) {
         if (extend) native_params["extend_road_id"] = params.at("extend_road_id");
         return game_request(method, native_params, true);
     }
-    if (method == "road.lane_drop" && !params.contains("connector_road_id") && !params.value("split_existing", false))
-        return {{"error", error("E_GAME_STATE", "原生缩减需要现有连接段，任意里程可进行规划")}};
     const auto capture = game_request("road.capture", {{"road_id", params.at("road_id")}});
     if (capture.contains("error")) return capture;
     const auto& roads = capture.at("result").at("roads");
@@ -271,44 +255,6 @@ json native_edit(const std::string& method, const json& params) {
     if (method == "road.delete") {
         const bool dry_run = params.value("dry_run", false);
         return game_request(method, {{"parent", id}, {"dry_run", dry_run}}, !dry_run);
-    }
-    if (method == "road.lane_drop") {
-        if (road.template_key != "EXPWY_3L_SR_34.5m_120" || road.context.design_speed_kmh != 120 ||
-            road.context.road_class != RoadClass::Expressway || params.value("dropped_lane_id", "-3") != "-3")
-            return {{"error", error("E_BAD_PARAMS", "原生缩减支持 120 km/h 单向三车道的最外侧车道 -3")}};
-        const auto station = params.at("s_start_m").get<double>();
-        const bool split = params.value("split_existing", false);
-        if (split && params.contains("connector_road_id"))
-            return {{"error", error("E_BAD_PARAMS", "自动分段和既有连接段为独立入口")}};
-        if (!split && std::abs(station - road.context.length_m) > 0.01)
-            return {{"error", error("E_BAD_PARAMS", "缩减起点须为上游道路末端，即指定连接段的起点")}};
-        json transition = {{"shape", params.value("shape", "SCurve")}, {"upstream", id}, {"upstream_station_m", station}};
-        json native_params = {{"template_key", split ? "EXPWY_3L_SR_34.5m_120" : "EXPWY_2L_SR"},
-                              {"native_class", 0}, {"design_speed_kmh", 120}};
-        if (split) {
-            const auto* rule = standards->find("GRADE-MAX", road.context);
-            if (!rule || !rule->verified || !rule->limits.contains("max_grade_pct"))
-                return {{"error", error("E_BAD_PARAMS", "原生分段需要已核实的纵坡上限")}};
-            transition["split_existing"] = true;
-            native_params["max_grade_pct"] = rule->limits.at("max_grade_pct");
-        } else transition["connector_road_id"] = params.at("connector_road_id");
-        if (params.contains("taper_length_m")) transition["taper_length_m"] = params.at("taper_length_m");
-        return native_taper_request(method, road, std::move(transition), std::move(native_params), params.value("dry_run", false));
-    }
-    if (method == "road.set_cross_section") {
-        if (params.at("s_start_m") != 0 ||
-            (params.contains("s_end_m") && std::abs(params.at("s_end_m").get<double>() - road.context.length_m) > 0.01) ||
-            !params.at("cross_section").is_string()) {
-            return {{"error", error("E_BAD_PARAMS", "原生提交要求指定目标道路的全长和游戏模板编号")}};
-        }
-        json native_params = {{"parent", id}, {"template_key", params.at("cross_section")},
-            {"native_class", road.context.road_class == RoadClass::Expressway ? 0 : 1},
-            {"design_speed_kmh", road.context.design_speed_kmh}};
-        const auto transition = params.value("transition", json::object());
-        const bool dry_run = params.value("dry_run", false);
-        if (transition.contains("connector_road_id"))
-            return native_taper_request(method, road, transition, std::move(native_params), dry_run);
-        return game_request(method, native_params, !dry_run);
     }
     const double s = params.at("s_nose_m");
     if (!std::isfinite(s) || s < 1 || s > road.context.length_m - 1 ||
@@ -346,13 +292,6 @@ json native_edit(const std::string& method, const json& params) {
         return {{"error", error("E_BAD_PARAMS", "匝道终点须在出发点的下游右侧")}};
     return game_request(method, {{"parent", id}, {"points", points}, {"native_class", 5},
         {"design_speed_kmh", params.at("ramp_design_speed_kmh")}, {"template_key", ""}}, true);
-}
-
-std::optional<double> number_if_present(const json& params, const char* key) {
-    if (!params.contains(key)) return {};
-    const auto number = params.at(key).get<double>();
-    if (!std::isfinite(number)) throw std::invalid_argument("数值超出范围");
-    return number;
 }
 
 RoadSnapshot snapshot(const json& record) {
@@ -406,18 +345,8 @@ json preview(const std::string& method, const json& params, const RoadSnapshot* 
         return {{"result", plan_payload(plan)}};
     }
     if (!road) return {{"error", error("E_NOT_FOUND", "当前关卡未找到道路")}};
-    const auto shape = [](const json& data) {
-        const auto name = data.value("shape", "Linear");
-        if (name == "Linear") return TaperShape::Linear;
-        if (name == "SCurve") return TaperShape::SCurve;
-        throw std::invalid_argument("未知渐变形状");
-    };
     RoadPlan plan;
-    if (method == "road.lane_drop") {
-        const LaneDropSpec spec{params.at("s_start_m"), params.value("dropped_lane_id", ""), shape(params),
-            number_if_present(params, "taper_length_m")};
-        plan = plan_lane_drop(road->context, spec, *standards);
-    } else if (method == "road.diverge") {
+    if (method == "road.diverge") {
         DivergeSpec spec;
         spec.s_nose_m = params.at("s_nose_m");
         spec.n_before = params.at("n_before");
@@ -428,15 +357,6 @@ json preview(const std::string& method, const json& params, const RoadSnapshot* 
         spec.ramp_design_speed_kmh = params.at("ramp_design_speed_kmh");
         spec.ramp_control_points = read_points(params.at("ramp_control_points"));
         plan = plan_diverge(road->context, spec, *standards);
-    } else if (method == "road.set_cross_section") {
-        const auto& profile = params.at("cross_section");
-        if (profile.is_string() && profile != road->template_key)
-            return {{"error", error("E_GAME_STATE", "目标模板尚未通过原生解析")}};
-        const auto& transition = params.at("transition");
-        const CrossSectionSpec spec{params.at("s_start_m"), number_if_present(params, "s_end_m"),
-            profile.is_object() ? read_cross_section(profile) : road->context.sections.front().xs,
-            shape(transition), number_if_present(transition, "taper_length_m")};
-        plan = plan_cross_section(road->context, spec, *standards);
     }
     return {{"result", plan_payload(plan)}};
 }
@@ -545,14 +465,11 @@ json route(const json& request, bool& hello) {
         }
     } else if (method == "road.get" || method == "road.list" || (method == "camera.focus" && params.contains("road_id")) ||
         method == "road.validate" || (params.value("dry_run", false) && (method == "road.create" ||
-            (method == "road.lane_drop" && !params.contains("connector_road_id") && !params.value("split_existing", false)) ||
-            method == "road.diverge" || (method == "road.set_cross_section" &&
-                !params.value("transition", json::object()).contains("connector_road_id"))))) {
+            method == "road.diverge"))) {
         const auto operation = method == "road.validate" ? params.value("operation", "") : method;
         const auto source = operation == "road_create" ? "road.create" :
-            operation == "road_lane_drop" ? "road.lane_drop" :
             operation == "road_diverge" ? "road.diverge" : operation;
-        if (method == "road.validate" && source != "road.create" && source != "road.lane_drop" && source != "road.diverge")
+        if (method == "road.validate" && source != "road.create" && source != "road.diverge")
             reply["error"] = error("E_BAD_PARAMS", "未知规划操作");
         else {
             try {
@@ -578,13 +495,12 @@ json route(const json& request, bool& hello) {
         } else reply["error"] = from_game.at("error");
     } else {
         const bool write = method == "road.create" || method == "road.delete" || method == "road.diverge" ||
-            method == "road.lane_drop" || method == "road.set_cross_section" || method == "edit.undo" || method == "game.save";
+            method == "edit.undo" || method == "game.save";
         if (write && !executable_verified)
             reply["error"] = error("E_VERSION_MISMATCH", "游戏版本或可执行文件 SHA-256 与已验证构建不同");
         else if (write && !params.value("dry_run", false) && !allow_write)
             reply["error"] = error("E_WRITE_DISABLED", "道路写入未开启");
-        else if (method == "road.create" || method == "road.diverge" || method == "road.lane_drop" || method == "road.set_cross_section" ||
-            method == "road.delete" || method == "edit.undo" || method == "game.save") {
+        else if (write) {
             try { reply.update(native_edit(method, params)); }
             catch (const std::invalid_argument& e) { reply["error"] = error("E_BAD_PARAMS", e.what()); }
             catch (const std::runtime_error& e) { reply["error"] = error("E_NATIVE_REJECTED", e.what()); }

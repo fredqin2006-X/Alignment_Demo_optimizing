@@ -94,12 +94,8 @@ export class MockGame {
       }
       const removed = right.splice(-(params.n_ramp as number));
       links = removed.map((l, i) => ({ from_lane: l.id, to_lane: "R" + (i + 1) }));
-    } else if (method === "road.lane_drop") {
-      const index = params.dropped_lane_id === undefined ? right.findLastIndex(l => l.type === "Driving" || l.type === "Auxiliary") : right.findIndex(l => l.id === params.dropped_lane_id);
-      if (index < 0 || !["Driving", "Auxiliary"].includes(right[index].type)) throw new RpcError("E_NOT_FOUND", "可缩减车道不存在");
-      right.splice(index, 1);
     }
-    const xs = method === "road.set_cross_section" ? this.section(params.cross_section) : { ...current.xs, right };
+    const xs = { ...current.xs, right };
     const sections = [
       ...road.sections.filter(s => s.s_start_m < station).map(s => ({ ...s, s_end_m: Math.min(s.s_end_m, station) })),
       { s_start_m: station, s_end_m: end, xs },
@@ -158,9 +154,9 @@ export class MockGame {
       case "traffic.verify": (p.road_ids as string[] | undefined)?.forEach(id => this.get(id)); return { broken_lanes: 0, lane_link_gaps: 0, stuck_vehicles: 0 };
       case "road.validate":
         if (p.operation === "road_create") return this.create(p, true);
-        return this.edit(p.operation === "road_diverge" ? "road.diverge" : "road.lane_drop", p, true);
+        return this.edit("road.diverge", p, true);
       case "road.create": return this.create(p, dry);
-      case "road.diverge": case "road.lane_drop": case "road.set_cross_section": return this.edit(method, p, dry);
+      case "road.diverge": return this.edit(method, p, dry);
       case "road.delete":
         this.get(p.road_id);
         if (!dry) { this.saveUndo("road_delete"); this.roads.delete(p.road_id as string); }

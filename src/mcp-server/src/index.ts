@@ -50,8 +50,7 @@ server.setRequestHandler(CallToolRequestSchema, async ({ params }) => {
   const input = spec.input.safeParse(params.arguments ?? {});
   if (!input.success) return failure(new RpcError("E_BAD_PARAMS", "工具参数无效", input.error.issues));
   try {
-    const longEdit = spec.method === "edit.undo" || spec.method === "road.lane_drop";
-    const timeout = longEdit ? 55_000 : spec.write || spec.method === "road.validate" ? 30_000 : 5000;
+    const timeout = spec.method === "edit.undo" ? 55_000 : spec.write || spec.method === "road.validate" ? 30_000 : 5000;
     const response = await bridge.request(spec.method, input.data, timeout);
     const output = spec.output.safeParse(response);
     if (!output.success) return failure(new RpcError("E_INTERNAL", "桥接返回值不符合协议", output.error.issues));

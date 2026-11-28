@@ -1,6 +1,8 @@
 # AlignmentBridge 使用手册
 
-当前交付面向已校验的 **ALIGNMENT Demo 5.8.4-58902052** 隔离构建。桥接提供读取、镜头、截图、地形取样、规划预览、原生自动建路、独立道路全长换模板、右侧单车道出口、独立道路删除、近期操作撤销、原生保存重载与车道段检查。安装默认只读。
+当前交付面向已校验的 **ALIGNMENT Demo 5.8.4-58902052** 隔离构建。桥接提供读取、镜头、截图、地形取样、规划预览、原生自动建路、右侧单车道出口、独立道路删除、近期操作撤销、原生保存重载与车道段检查。安装默认只读。
+
+> 2026-11-28 更新：第一阶段的全长换模板、原生连接段渐变和按里程减道已移除，改由游戏原生横断面系统承担。项目 `build/` 目录已清空，下文引用的隔离游戏副本（`build/p0-game`、`build/p0-user`）、便携工具链（`build/toolchain`）、UE4SS 源码与发布包（`build/ue4ss-source`、`build/downloads`）以及各验收存档均不再存在，按下文操作前须重新准备。桥接仍钉在旧版 EXE 的 SHA-256 上，Steam 更新后的游戏只开放只读能力。
 
 ## 打开验收存档
 
@@ -75,47 +77,6 @@ node src/mcp-server/dist/write-scenario.js .clawbench/generated --reloaded
 指定直线纵坡时，调用 `road_create` 并传入 `elevation_mode: "LinearProfile"`，以两个控制点的 `z` 设置起终点高程。纵坡验收从独立的单主线基线开始。先将镜头支点设为 `(70, 0, 14)` m、镜头臂长设为 650 m，再选择道路模板并运行 `--linear-profile`。流程使用一个备份槽和一个结果槽。验收档保存在 `build/p0-grade-acceptance` 的 `百里坦途_05_03`，重载后运行 `--linear-profile-reloaded` 核对。
 
 接续既有独立直路时，`road_create` 另带 `extend_road_id`，并使用既有道路的末端点、接续终点和原模板。接续复跑从独立的单主线基线开始。镜头支点 `(70, 280, 14)` m、镜头臂长 900 m，选好模板后运行 `--extend-road`。场景包含偏离直线的预览撤回和有效接续，需要三个空槽。写入后通过 `--extend-road-reloaded` 复核。已提交接续可从回执的 `backup` 存档恢复。
-
-双向六车道向四车道渐变，先用游戏的原生端点连接把两条同模板道路首尾连好。120 km/h 验收模板的连接段需至少 281.25 m。打开道路工具，如果启用了原生选中态，右键结束当前编辑。以下参数选择下游道路 1 和现有连接段 2。
-
-```json
-{
-  "road_id": "1",
-  "s_start_m": 0,
-  "cross_section": "EXPWY_4L_26m",
-  "transition": { "connector_road_id": "2", "shape": "SCurve" }
-}
-```
-
-对 `road_set_cross_section` 先以 `dry_run: true` 预览，再提交并调用 `game_save`。验收基线为 `build/p0-native-taper` 的 `百里坦途_05_03`，复制到独立用户目录后可运行 `--taper-write` 或 `--taper-undo`。正式结果在 `build/p0-taper-acceptance` 的 `百里坦途_05_02`，重载后运行 `--traffic-taper` 核对宽度和原生交通路径。
-
-单向高速从三车道缩减到两车道时，使用 120 km/h 的 `EXPWY_3L_SR_34.5m_120` 模板准备同模板原生连接。将上游编号、上游末端里程和连接段编号交给 `road_lane_drop`。例如上游道路 0 长 524.109647 m，连接段是道路 2，外侧车道编号为 `-3`。
-
-```json
-{
-  "road_id": "0",
-  "s_start_m": 524.109647,
-  "connector_road_id": "2",
-  "dropped_lane_id": "-3",
-  "shape": "SCurve"
-}
-```
-
-单向缩减基线在 `build/p0-oneway-taper` 的 `百里坦途_05_04`。复制到独立用户目录后可运行 `--lane-drop-write` 或 `--lane-drop-undo`。正式验收结果保存在 `build/p0-oneway-acceptance` 的 `百里坦途_05_02`，重载后用 `--lane-drop-reloaded` 核对。
-
-现有独立的单向 120 km/h 直路可直接按里程分段。以下请求在道路 1 的 282 m 处缩减外侧车道，采用 281.25 m 的 S 形渐变。游戏会创建所需的原生道路对象，保留原路编号和纵坡，并自动保存、重载。测试档需要两个空手动槽位，还需要视口内能生成两条平行的临时路段。
-
-```json
-{
-  "road_id": "1",
-  "s_start_m": 282,
-  "taper_length_m": 281.25,
-  "shape": "SCurve",
-  "split_existing": true
-}
-```
-
-按里程分段的验收结果在 `build/p0-split-acceptance` 的 `百里坦途_05_05`。复跑基线为 `build/p0-split-refinement` 的 `百里坦途_05_02`，从独立副本运行 `--split-write`。
 
 模拟桥接用于验证 MCP 协议和客户端集成。由 `npm run mock` 启动，`--allow-write` 仅作用于模拟内存状态。模拟结果采用固定截图与模拟道路，适用规范仍由真实规划器评估。
 

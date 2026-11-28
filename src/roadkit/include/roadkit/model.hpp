@@ -12,7 +12,6 @@ enum class LaneType { Driving, Auxiliary, Ramp, HardShoulder, SoftShoulder, Medi
 enum class Side { Left, Right };
 enum class TaperShape { Linear, SCurve };
 enum class ExitForm { Direct, Parallel };
-enum class DropSite { InsideSingleLaneEntrance, OutsideInterchange };
 
 struct Vec3 { double x{}, y{}, z{}; };
 struct LaneSpec { std::string id; LaneType type{}; double width_m{}; };
@@ -30,12 +29,6 @@ struct LaneLink {
     double station_m{};
     bool to_ramp{};
 };
-struct LaneDropSpec {
-    double s_start_m{};
-    std::string dropped_lane_id;
-    TaperShape shape = TaperShape::Linear;
-    std::optional<double> taper_length_m;
-};
 struct DivergeSpec {
     double s_nose_m{};
     int n_before{}, n_main_after{}, n_ramp{};
@@ -46,13 +39,6 @@ struct DivergeSpec {
     std::string ramp_category;
     std::optional<double> nose_main_offset_m, nose_ramp_widening_m, nose_radius_m;
     std::optional<double> nose_transition_m;
-};
-struct CrossSectionSpec {
-    double s_start_m{};
-    std::optional<double> s_end_m;
-    CrossSection cross_section;
-    TaperShape shape = TaperShape::Linear;
-    std::optional<double> taper_length_m;
 };
 struct Violation {
     std::string rule_id, clause, message;
@@ -73,11 +59,9 @@ struct RoadContext {
     double length_m{};
     std::vector<LaneSection> sections;
     std::vector<Vec3> reference_line;
-    std::optional<DropSite> drop_site;
-    std::optional<double> drop_reference_station_m, stopping_sight_m, exit_sight_m;
+    std::optional<double> exit_sight_m;
     std::optional<double> grade_pct, radius_m, superelevation_pct;
     bool complex_exit{};
-    bool drop_markings_verified{};
     bool full_carriageway{};
     std::map<std::string, double, std::less<>> game_limits;
 };

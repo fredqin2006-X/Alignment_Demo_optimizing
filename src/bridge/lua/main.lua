@@ -187,19 +187,12 @@ local function dispatch(job)
     local method, p = job.method, job.params
     local pawn = current_pawn()
     if method == "cross_section.templates" then return road_edit.read_templates() end
-    if method == "road.create" or method == "road.diverge" or method == "road.lane_drop" or method == "road.set_cross_section" or
-        method == "road.delete" or method == "edit.undo" or method == "game.save" then
+    if method == "road.create" or method == "road.diverge" or method == "road.delete" or
+        method == "edit.undo" or method == "game.save" then
         if not pawn then fail("E_GAME_STATE", "当前没有自由建造关卡") end
-        local started_at = clock_ms()
-        local deadline = started_at + (method == "edit.undo" and 46000 or method == "road.lane_drop" and 32000 or 20000)
+        local deadline = clock_ms() + (method == "edit.undo" and 46000 or 20000)
         local state = road_edit.begin(job, pawn, edit_api)
-        state.reload_deadline = deadline - 500
-        pending_edit = {
-            generation = job.generation,
-            deadline = deadline,
-            split_recovery_deadline = started_at + 48000,
-            state = state
-        }
+        pending_edit = {generation = job.generation, deadline = deadline, state = state}
         return nil
     end
     if method == "game.status" then
@@ -296,16 +289,6 @@ LoopInGameThreadWithDelay(40, function()
         else
             ok, result = pcall(road_edit.advance, edit.state, edit_api)
             if ok and result == nil then return false end
-        end
-        if not ok then
-            local called, restoring = pcall(road_edit.recover_split, edit.state, result, edit_api)
-            if called and restoring then
-                -- Same-map loading can take longer after a partially submitted edit.
-                -- Leave time to return the measured result before the native pipe times out.
-                edit.state.ready = edit.split_recovery_deadline
-                edit.deadline = edit.split_recovery_deadline + 500
-                return false
-            end
         end
         pending_edit = nil
         road_edit.complete(edit.state, ok, result)

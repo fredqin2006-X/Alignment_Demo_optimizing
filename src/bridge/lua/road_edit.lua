@@ -68,17 +68,11 @@ local function template(key, class, speed)
     fail("E_BAD_PARAMS", "模板的道路等级或设计速度与请求不匹配")
 end
 
-local function same_level(actor, level)
-    local outer = actor:GetOuter()
-    return live(outer) and outer:GetAddress() == level
-end
-
-function M.road_actors(map, level)
+function M.road_actors(map)
     local candidates, seen, duplicates = {}, {}, {}
     if not map then return candidates end
     for _, actor in ipairs(FindAllOf("DualRoadGeom") or {}) do
-        if live(actor) and actor.m_RightRoadID >= 0 and actor:GetFullName():find(map .. ".", 1, true) and
-            (not level or same_level(actor, level)) then
+        if live(actor) and actor.m_RightRoadID >= 0 and actor:GetFullName():find(map .. ".", 1, true) then
             local id = actor.m_RightRoadID
             if seen[id] then duplicates[id] = true end
             seen[id] = true
@@ -107,12 +101,11 @@ function M.road_actors(map, level)
     return result
 end
 
-local function actor_index(map, reload_level)
+local function actor_index(map)
     local roads = {}
-    for _, actor in ipairs(M.road_actors(map, reload_level)) do
+    for _, actor in ipairs(M.road_actors(map)) do
         local id = actor.m_RightRoadID
         if roads[id] then
-            if reload_level then return nil, "读档时原生道路编号尚未唯一" end
             fail("E_NATIVE_REJECTED", "原生道路编号重复")
         end
         roads[id] = actor
@@ -150,21 +143,6 @@ local function single_straight(road)
     local geometry
     road.Geometries:ForEach(function(_, entry) geometry = entry:get() end)
     if geometry and geometry.Type == 1 then return geometry end
-end
-
-local function straight_elevation(road)
-    if not road then return end
-    local elevations = road.Elevations
-    if elevations.bUseHermite or #elevations.ControlPoints ~= 2 or #elevations.Curves ~= 1 or
-        elevations.HeadForbiddenZone.bUsed or elevations.TailForbiddenZone.bUsed then return end
-    local first, last, curve
-    elevations.ControlPoints:ForEach(function(i, entry)
-        if i == 1 then first = entry:get() else last = entry:get() end
-    end)
-    elevations.Curves:ForEach(function(_, entry) curve = entry:get() end)
-    if first and last and curve and first.S == 0 and curve.S == 0 and last.S > 0 and curve.C == 0 and curve.D == 0 then
-        return first, last, curve
-    end
 end
 
 local function independent(builder, map, actor, id, permitted_main)
@@ -212,239 +190,6 @@ local function road_stamp(builder, actor, id, geometry_only)
         data[#data+1] = string.format("%.6f,%.6f", e.S, e.Z)
     end)
     return table.concat(data, "|")
-end
-
-local wide_expressway, narrow_expressway = "EXPWY_6L_34.5m", "EXPWY_4L_26m"
-local wide_oneway, narrow_oneway = "EXPWY_3L_SR_34.5m_120", "EXPWY_2L_SR"
-
-local function taper_template_geometry(profile)
-    local xs, edges = {left = {}, right = {}}, {0, 0}
-    local left_expr, right_expr = profile.section_expr:match("^%(([^|]*)|([^)]*)%)")
-    local left, right = profile.lanes, profile.lanes
-    local left_count, right_count = #left / 2, #right / 2
-    if left_expr then
-        left, right = parse_lanes(left_expr), parse_lanes(right_expr)
-        left_count, right_count = #left, #right
-    end
-    for i = 1, left_count do
-        local lane = left[left_count - i + 1]
-        xs.left[i] = {id = tostring(i), type = lane.type, width_m = lane.width_m}
-        edges[1] = edges[1] + lane.width_m
-    end
-    for i = 1, right_count do
-        local lane = right[left_expr and i or right_count - i + 1]
-        xs.right[i] = {id = tostring(-i), type = lane.type, width_m = lane.width_m}
-        edges[2] = edges[2] + lane.width_m
-    end
-    if math.abs(edges[1] + edges[2] - profile.total_width_m) > 0.001 then
-        fail("E_NATIVE_REJECTED", "原生渐变模板的边缘宽度无效")
-    end
-    return {xs = xs, edges = edges}
-end
-
-local function taper_stamp(builder, actors, chain)
-    local stamps = {}
-    for _, id in ipairs(chain) do
-        local stamp = road_stamp(builder, actors[id], id)
-        if not stamp then return end
-        stamps[#stamps+1] = stamp
-    end
-    return table.concat(stamps, "\n")
-end
-
-local function prepare_taper(builder, map, actors, downstream, profile, options, api, restoring)
-    local connector = tonumber(options.connector_road_id)
-    if not connector or connector < 0 or connector > 2147483647 or math.floor(connector) ~= connector then
-        fail("E_BAD_PARAMS", "渐变连接段编号无效")
-    end
-    local join = actors[connector]
-    if not live(join) then fail("E_NOT_FOUND", "渐变连接段不存在") end
-    local connection = join.m_RoadConnectionInfo
-    local upstream = connection.PredecessorDualId
-    if options.upstream ~= nil and options.upstream ~= upstream then
-        fail("E_BAD_PARAMS", "指定道路并非该原生连接段的上游")
-    end
-    downstream = downstream or connection.SuccessorDualId
-    local first, last = actors[upstream], actors[downstream]
-    if upstream == connector or upstream == downstream or connector == downstream or
-        not live(first) or not live(last) or connection.ConnectRoadId ~= connector or
-        connection.SuccessorDualId ~= downstream or connection.PredecessorIsHead or not connection.SuccessorIsHead or
-        first.m_PredecessorRoadIds >= 0 or first.m_SuccessorRoadIds ~= connector or
-        join.m_PredecessorRoadIds ~= upstream or join.m_SuccessorRoadIds ~= downstream or
-        last.m_PredecessorRoadIds ~= connector or last.m_SuccessorRoadIds >= 0 then
-        fail("E_NATIVE_REJECTED", "需要首尾相接、两端开放的独立原生连接段")
-    end
-    local chain = {upstream, connector, downstream}
-    local related = {[upstream] = true, [connector] = true, [downstream] = true}
-    local wide_key, narrow_key = wide_expressway, narrow_expressway
-    if options.upstream ~= nil then wide_key, narrow_key = wide_oneway, narrow_oneway end
-    local old_key, new_key = wide_key, narrow_key
-    if restoring then old_key, new_key = new_key, old_key end
-    if profile.key ~= new_key or profile.native_class ~= 0 or profile.design_speed_kmh ~= 120 then
-        fail("E_BAD_PARAMS", "目标模板不适用于指定的 120 km/h 原生渐变")
-    end
-    local lengths = {}
-    for _, id in ipairs(chain) do
-        local actor, road = actors[id], core_road(builder, id)
-        local key = id == downstream and old_key or wide_key
-        if not road or #road.Geometries ~= 1 or road.CrossSectionKey:ToString() ~= key or
-            actor.m_CrossSectionKey:ToString() ~= key or actor.m_eRoadCustomType ~= 0 or
-            actor.m_RSDLElementData.DesignSpeed ~= 120 then
-            fail("E_NATIVE_REJECTED", "渐变三段的原生模板或线形不符合支持范围")
-        end
-        road.Geometries:ForEach(function(_, item) lengths[id] = api.metres(item:get().ES) end)
-        if not lengths[id] or lengths[id] <= 0 then fail("E_NATIVE_REJECTED", "渐变三段里程无效") end
-    end
-    if options.upstream_station_m and math.abs(lengths[upstream] - options.upstream_station_m) > 0.01 then
-        fail("E_BAD_PARAMS", "当前原生接缝里程与请求不一致")
-    end
-    if not core_road(builder, downstream).PrimaryData.bAllowModifyCross then
-        fail("E_NATIVE_REJECTED", "目标道路禁止编辑横断面")
-    end
-    for main, ramps in pairs(M.connections(map)) do
-        for _, ramp in ipairs(ramps) do
-            if related[tonumber(main)] or related[tonumber(ramp.ramp_road_id)] then
-                fail("E_NATIVE_REJECTED", "渐变三段不能连接既有匝道")
-            end
-        end
-    end
-    local other_connection = false
-    builder.m_Core.SeparateManager.Map_Separates:ForEach(function(k, value)
-        local id = type(k) == "userdata" and k:get() or k
-        local split = value:get()
-        if related[id] or related[split.MainRoadId_Head] or related[split.MainRoadId_Tail] then other_connection = true end
-    end)
-    builder.m_Core.JunctionManager.Map_Junctions:ForEach(function(_, item)
-        local internal, external = false, false
-        item:get().Sections:ForEach(function(_, entry)
-            local section = entry:get()
-            for _, id in ipairs({section.RoadId, section.Overlapping_RoadId}) do
-                if related[id] then internal = true elseif id >= 0 then external = true end
-            end
-        end)
-        if internal and external then other_connection = true end
-    end)
-    if other_connection then fail("E_NATIVE_REJECTED", "渐变将影响既有分幅或外部交叉口") end
-    local wide, narrow = template(wide_key, 0, 120), template(narrow_key, 0, 120)
-    return {chain = chain, stamp = taper_stamp(builder, actors, chain), length = lengths[connector],
-        downstream_length = lengths[downstream], options = options, wide = wide, narrow = narrow,
-        wide_geometry = taper_template_geometry(wide), narrow_geometry = taper_template_geometry(narrow)}
-end
-
-local function taper_preview(taper)
-    local length = taper.length
-    local requested = taper.options.taper_length_m
-    local output = {violations = {}, width_polys = {}, standard_reference = "demo_game",
-        road_id = tostring(taper.chain[3]), connector_road_id = tostring(taper.chain[2]), native_taper_length_m = length,
-        warnings = {"渐变长度取现有原生连接段。互通参照里程、停车视距和标线另需核对。"}}
-    local minimum = 0
-    for _, side in ipairs({taper.wide_geometry.xs.left, taper.wide_geometry.xs.right}) do
-        local outer
-        for _, lane in ipairs(side) do if lane.type == "Driving" then outer = lane end end
-        if outer then
-            local width = outer.width_m
-            minimum = math.max(minimum, 1.5 * width * taper.options.max_rate_denominator)
-            output.width_polys[#output.width_polys+1] = {lane_id = outer.id, s0_m = 0,
-                a = width, b = 0, c = -3 * width / (length * length), d = 2 * width / (length * length * length)}
-        end
-    end
-    for _, value in ipairs({requested or length, length}) do
-        if value + 1e-6 < minimum then
-            output.violations[1] = {rule_id = "LD-TAPER", clause = "10.6.4 第2、3款", message = "S 形渐变长度不足",
-                limit = minimum, actual = value, verified = true}
-            break
-        end
-    end
-    output.sections = {{s_start_m = 0, s_end_m = taper.downstream_length, xs = taper.narrow_geometry.xs}}
-    return output
-end
-
-local function scene_outline(map, roads)
-    local result = {}
-    for id, actor in pairs(roads or actor_index(map)) do
-        local first, last
-        actor.m_RoadGeomDrawPoints_Right.RoadGeomDrawPoints_R:ForEach(function(_, entry)
-            local value = entry:get()
-            last = {value.S, value.Point.X, value.Point.Y, value.Point.Z}
-            first = first or last
-        end)
-        if not last then return end
-        result[id] = {key = actor.m_CrossSectionKey:ToString(), first = first, last = last,
-            predecessor = actor.m_PredecessorRoadIds, successor = actor.m_SuccessorRoadIds}
-    end
-    return result
-end
-
-local function same_outline(before, after)
-    if not before or not after then return false, "道路边界未就绪" end
-    for id, row in pairs(before) do
-        local current = after[id]
-        if not current or current.key ~= row.key or current.predecessor ~= row.predecessor or
-            current.successor ~= row.successor then return false, "道路 " .. id .. " 的模板或连接不同" end
-        for _, field in ipairs({"first", "last"}) do
-            for i, value in ipairs(row[field]) do
-                local tolerance = i == 1 and 0.001 or 1
-                if math.abs(value - current[field][i]) > tolerance then
-                    return false, string.format("道路 %d 的端点数据不同 (%.6f / %.6f)", id, value, current[field][i])
-                end
-            end
-        end
-    end
-    for id in pairs(after) do if not before[id] then return false, "存在额外道路 " .. id end end
-    return true
-end
-
-local function prepare_split(builder, map, actors, wide, options, api, max_grade)
-    local id, station = options.upstream, options.upstream_station_m
-    independent(builder, map, actors[id], id)
-    local source = core_road(builder, id)
-    local geometry = single_straight(source)
-    if not geometry or not source.PrimaryData.bAllowModify or not source.PrimaryData.bAllowModifyCross or
-        source.CrossSectionKey:ToString() ~= wide.key or geometry.BS ~= 0 then
-        fail("E_NATIVE_REJECTED", "自动分段需要允许编辑的单向独立直路")
-    end
-    local _, last, curve = straight_elevation(source)
-    if not curve or math.abs(last.S - geometry.ES) > 0.1 or math.abs(curve.B * 100) > max_grade + 1e-8 then
-        fail("E_NATIVE_REJECTED", "自动分段需要符合纵坡上限的单一直线纵断面")
-    end
-    local length = api.metres(geometry.ES)
-    local a = {x = geometry.BP.Pos.X, y = geometry.BP.Pos.Y, z = curve.A}
-    local dx = (geometry.EP.Pos.X - a.x) / geometry.ES
-    local dy = (geometry.EP.Pos.Y - a.y) / geometry.ES
-    local grade = curve.B
-    local wide_geometry = taper_template_geometry(wide)
-    local narrow_geometry = taper_template_geometry(template(narrow_oneway, 0, 120))
-    local minimum = 1.5 * wide_geometry.xs.right[3].width_m * options.max_rate_denominator
-    local span = options.taper_length_m or minimum
-    if station <= 0 or span <= 0 or station + span >= length then
-        fail("E_BAD_PARAMS", "渐变起点和终点必须位于既有直路内部")
-    end
-    local outline = scene_outline(map)
-    if not outline or not outline[id] then fail("E_GAME_STATE", "等待原生道路边界生成") end
-    local plan = taper_preview({chain = {id, id, id}, length = span, downstream_length = length - station - span,
-        options = options, wide_geometry = wide_geometry, narrow_geometry = narrow_geometry})
-    plan.connector_road_id = nil
-    plan.native_station_m = station
-    plan.sections = {
-        {s_start_m = 0, s_end_m = station, xs = wide_geometry.xs},
-        {s_start_m = station, s_end_m = station + span, xs = wide_geometry.xs},
-        {s_start_m = station + span, s_end_m = length, xs = narrow_geometry.xs},
-    }
-    for _, width in ipairs(plan.width_polys) do width.s0_m = station end
-    plan.warnings = {"分段将生成独立的连接段和下游道路。互通参照里程、停车视距和标线另需核对。"}
-    local staging = {}
-    local function point(s, shift)
-        return {x = api.metres(a.x + dx * s + dy * shift), y = api.metres(a.y + dy * s - dx * shift),
-            z = api.metres(a.z + grade * s)}
-    end
-    local half = math.min(16500, geometry.ES / 2)
-    local center = geometry.ES / 2
-    for i, offset in ipairs({19500, 34500}) do
-        staging[i] = {point(center - half, offset), point(center + half, offset)}
-    end
-    return {id = id, start = api.cm(station), span = api.cm(span), length = geometry.ES,
-        a = a, dx = dx, dy = dy, grade = grade, staging = staging, created = {}, outline = outline, plan = plan,
-        stamp = road_stamp(builder, actors[id], id), wide = wide_geometry, narrow = narrow_geometry}
 end
 
 local function lane_section_count(actor)
@@ -514,7 +259,7 @@ local function mouse(pawn, point, api)
     controller:SetMouseLocation(math.floor(viewport.X + 0.5), math.floor(viewport.Y + 0.5))
 end
 
-local function submit(state, id, parent, expected_template, template_change)
+local function submit(state, id, parent, expected_template)
     local builder, before, map = state.builder, state.before, state.map
     if not builder:IsCanPushRoads() then fail("E_NATIVE_REJECTED", "原生编辑器拒绝提交预览") end
     local out = {}
@@ -527,7 +272,6 @@ local function submit(state, id, parent, expected_template, template_change)
         end
         flags[#flags + 1] = {X = value.X, Y = value.Y}
     end
-    if #flags == 0 and template_change then flags[1] = {X = id, Y = 1} end
     if #flags == 0 then fail("E_NATIVE_REJECTED", "原生预览没有提交标志") end
     state.did_submit = true
     builder:SubmitDualRoads(flags)
@@ -561,16 +305,7 @@ function M.begin(job, pawn, api)
     if not builder then fail("E_GAME_STATE", "原生道路编辑器未就绪") end
     local before = actor_index(map)
     local undo = method == "edit.undo" and last_edit or nil
-    if undo and undo.split_undo then
-        if undo.pawn ~= pawn:GetFullName() or not same_outline(undo.split_undo.current, scene_outline(map)) then
-            fail("E_GAME_STATE", "分段提交后的道路或当前关卡已经变化")
-        end
-        if job.params.dry_run then return {phase = "preview", method = method, operation = undo.operation} end
-        return {phase = "save_ready", ready = api.clock() + 3000, method = method, level = level, map = map,
-            pawn = pawn, builder = builder, undo = undo}
-    end
-    local native_taper = p.taper or (undo and undo.taper)
-    if level.m_OperationTypeFirst ~= 8 or (builder:GetOperateType() == 0 and not native_taper) then
+    if level.m_OperationTypeFirst ~= 8 or builder:GetOperateType() == 0 then
         fail("E_GAME_STATE", "请先在游戏道路面板选择一个模板，初始化原生编辑器")
     end
     if builder.m_CreateParams.bFirst_Click or builder:GetEditRoadId() >= 0 then
@@ -592,7 +327,6 @@ function M.begin(job, pawn, api)
         p.parent = tonumber(p.extend_road_id)
         independent(builder, map, before[p.parent], p.parent)
     end
-    local cross_section = method == "road.set_cross_section" or (undo and undo.operation == "road.set_cross_section")
     local deleting = method == "road.delete" or (undo and
         (undo.operation == "road.create" or undo.operation == "road.diverge"))
     local parent_before, parent_sections
@@ -600,226 +334,21 @@ function M.begin(job, pawn, api)
         parent_before = road_stamp(builder, before[p.parent], p.parent, true)
         parent_sections = lane_section_count(before[p.parent])
     end
-    local profile, taper, taper_result, split
+    local profile
     if deleting then
         if undo and undo.main and road_stamp(builder, before[undo.main], undo.main, true) ~= undo.parent_after then
             fail("E_GAME_STATE", "匝道主线已经发生变化")
         end
         delete_target(builder, map, before[p.parent], p.parent, undo and undo.main)
-    elseif undo then
-        if not undo.taper then independent(builder, map, before[p.parent], p.parent) end
-        profile = undo.profile
     else
         profile = template(p.template_key, p.native_class, p.design_speed_kmh)
-    end
-    local taper_options = p.taper or (undo and undo.taper)
-    if taper_options and taper_options.split_existing then
-        split = prepare_split(builder, map, before, profile, taper_options, api, p.max_grade_pct)
-        if job.params.dry_run then return {phase = "preview", result = split.plan} end
-        if #split.plan.violations > 0 then fail("E_STANDARD_VIOLATION", "渐变段违反 LD-TAPER", split.plan) end
-        p.points = split.staging[1]
-    elseif taper_options then
-        taper = prepare_taper(builder, map, before, p.parent, profile, taper_options, api, undo ~= nil)
-        p.parent = taper.chain[3]
-        if undo and taper.stamp ~= undo.taper_stamp then fail("E_GAME_STATE", "渐变三段在上次提交后已变化") end
-        if not undo then
-            taper_result = taper_preview(taper)
-            if #taper_result.violations > 0 then
-                if job.params.dry_run then return {phase = "preview", result = taper_result} end
-                fail("E_STANDARD_VIOLATION", "渐变段违反 LD-TAPER", taper_result)
-            end
-            if taper_options.taper_length_m and math.abs(taper.length - taper_options.taper_length_m) > 0.01 then
-                fail("E_BAD_PARAMS", "渐变长度须与现有原生连接段长度相符")
-            end
-            if job.params.dry_run then return {phase = "preview", result = taper_result} end
-        end
     end
     if job.params.dry_run then return {phase = "preview", method = method, operation = undo and undo.operation} end
     return {phase = "save_ready", ready = api.clock() + 3000,
         method = method, params = p, pawn = pawn, map = map, level = level, builder = builder,
-        before = before, branch = branch, extension = extension, cross_section = cross_section, profile = profile,
+        before = before, branch = branch, extension = extension, profile = profile,
         deleting = deleting, undo = undo, parent_before = parent_before, parent_sections = parent_sections,
-        taper = taper, taper_result = taper_result, split = split,
         index = 1}
-end
-
-local function split_reload(state, receipt, outline, response)
-    local item = receipt.archive:GetGameArchive(false, receipt.level_id, receipt.slot)
-    if not live(item) or not item.bValid then fail("E_GAME_STATE", "自动分段存档不存在") end
-    state.reload_outline, state.reload_response = outline, response
-    state.phase = "split_reload"
-    state.ready = state.reload_deadline
-    state.reload_source_id = state.split and state.split.id or state.undo.id
-    if not state.split_failure then
-        local level = state.pawn:GetOuter()
-        local roads = live(level) and actor_index(state.map, level:GetAddress())
-        local source = roads and roads[state.reload_source_id]
-        state.reload_source_address = live(source) and source:GetAddress()
-    end
-    receipt.archive:LoadGameArchive(item)
-end
-
-local tapered_edges
-
-local function commit_split(state)
-    local b, map, split = state.builder, state.map, state.split
-    local actors = actor_index(map)
-    if road_stamp(b, actors[split.id], split.id) ~= split.stamp then fail("E_GAME_STATE", "原路在编辑期间已变化") end
-    for _, road_id in ipairs({split.id, split.created[1], split.created[2]}) do
-        independent(b, map, actors[road_id], road_id)
-        local road = core_road(b, road_id)
-        if not single_straight(road) or not straight_elevation(road) or road.CrossSectionKey:ToString() ~= wide_oneway then
-            fail("E_NATIVE_REJECTED", "创建的原生道路不是独立直线")
-        end
-    end
-    if b:GetEditRoadId() >= 0 or not b:IsCanPushRoads() then fail("E_GAME_STATE", "原生编辑器不能提交分段") end
-    local id, downstream, connector = split.id, split.created[1], split.created[2]
-    local links = b.m_Core.ConnectRoadManager.Map_ConnectRoads
-    local roads = b.m_Core.Map_Road
-    if links:Contains(id) or links:Contains(downstream) or links:Contains(connector) then
-        fail("E_NATIVE_REJECTED", "分段已有原生连接记录")
-    end
-    local function road_at(road_id)
-        local entry = roads:Find(road_id)
-        return type(entry) == "userdata" and entry:get() or entry
-    end
-    local function set_piece(road_id, start, finish, key)
-        local road = road_at(road_id)
-        local g = single_straight(road)
-        local first, last, curve = straight_elevation(road)
-        local z0 = split.a.z + split.grade * start
-        local extent = finish - start
-        local function place(point, s)
-            point.Pos.X = split.a.x + split.dx * s
-            point.Pos.Y = split.a.y + split.dy * s
-            point.Elevation = z0
-        end
-        road.RoadId, road.CrossSectionKey = road_id, key
-        g.BS, g.ES, g.Length = 0, extent, extent
-        place(g.BP, start)
-        place(g.MP, (start + finish) / 2)
-        place(g.EP, finish)
-        first.S, first.Z, last.S, last.Z = 0, z0, extent, split.a.z + split.grade * finish
-        curve.S, curve.A, curve.B = 0, z0, split.grade
-    end
-    b:SetOperateType(1)
-    if b:GetOperateType() ~= 1 then fail("E_GAME_STATE", "未进入原生道路线形编辑模式") end
-    -- The native submit path updates existing actors. Both new IDs were created by the normal road editor.
-    roads:Add(downstream, road_at(id))
-    roads:Add(connector, road_at(id))
-    set_piece(id, 0, split.start, wide_oneway)
-    set_piece(connector, split.start, split.start + split.span, wide_oneway)
-    set_piece(downstream, split.start + split.span, split.length, narrow_oneway)
-    local connected = {PredecessorDualId = id, PredecessorIsHead = false, SuccessorDualId = downstream,
-        SuccessorIsHead = true, ConnectRoadId = connector}
-    local empty = {PredecessorDualId = -1, PredecessorIsHead = false, SuccessorDualId = -1,
-        SuccessorIsHead = true, ConnectRoadId = -1}
-    links:Add(id, {HeadConnect = empty, TailConnect = connected})
-    links:Add(downstream, {HeadConnect = connected, TailConnect = empty})
-    links:Add(connector, {HeadConnect = connected, TailConnect = connected})
-    b:SubmitDualRoads({{X = id, Y = 1}, {X = downstream, Y = 1}, {X = connector, Y = 1}})
-    local after = actor_index(map)
-    local connection = live(after[connector]) and after[connector].m_RoadConnectionInfo
-    if not live(after[downstream]) or after[downstream].m_CrossSectionKey:ToString() ~= narrow_oneway or
-        not connection or connection.PredecessorDualId ~= id or connection.SuccessorDualId ~= downstream or
-        not tapered_edges(after[connector], split.plan.native_taper_length_m, split.wide.edges, split.narrow.edges) then
-        fail("E_NATIVE_REJECTED", "原生分段的路面或连接未通过读回")
-    end
-    split.result_outline = scene_outline(map)
-    if not split.result_outline then fail("E_NATIVE_REJECTED", "无法读回原生分段边界") end
-    split.plan.connector_road_id, split.plan.downstream_road_id = tostring(connector), tostring(downstream)
-    split.plan.backup = state.backup.name
-end
-
-tapered_edges = function(actor, length, start_widths, end_widths)
-    local draw = actor.m_RoadGeomDrawPoints_Right
-    for side, edge in ipairs({draw.RoadGeomDrawPoints_L, draw.RoadGeomDrawPoints_R}) do
-        local first_s, first_t, last_s, last_t, previous
-        local correct = true
-        edge:ForEach(function(_, entry)
-            local point = entry:get()
-            local width = math.abs(point.T)
-            first_s, first_t = first_s or point.S, first_t or width
-            if previous and width > previous + 0.01 then correct = false end
-            last_s, last_t, previous = point.S, width, width
-        end)
-        if not correct or not first_s or math.abs(first_s) > 0.01 or math.abs(last_s - length) > 0.01 or
-            math.abs(first_t - start_widths[side]) > 0.01 or math.abs(last_t - end_widths[side]) > 0.01 then return false end
-    end
-    return true
-end
-
-local function submit_taper(state, api)
-    local b, id, map = state.builder, state.params.parent, state.map
-    local current = actor_index(map)
-    local taper = prepare_taper(b, map, current, id, state.profile, state.taper.options, api, state.undo ~= nil)
-    if taper.stamp ~= state.taper.stamp then fail("E_GAME_STATE", "渐变三段在原生备份期间发生变化") end
-    local flags = {}
-    for _, road_id in ipairs(taper.chain) do flags[#flags+1] = {X = road_id, Y = 1} end
-    local connector = taper.chain[2]
-    local function apply(profile)
-        core_road(b, id).CrossSectionKey = profile.key
-        b:SubmitDualRoads(flags)
-        local after = actor_index(map)
-        local target = profile.key == taper.wide.key and taper.wide_geometry or taper.narrow_geometry
-        if not live(after[id]) or after[id].m_CrossSectionKey:ToString() ~= profile.key or not live(after[connector]) or
-            not tapered_edges(after[connector], taper.length, taper.wide_geometry.edges, target.edges) then
-            fail("E_NATIVE_REJECTED", "原生渲染未读回预期渐变边界")
-        end
-        for road_id in pairs(current) do
-            if not live(after[road_id]) then fail("E_NATIVE_REJECTED", "提交后道路集合意外改变") end
-        end
-        for road_id in pairs(after) do
-            if not current[road_id] then fail("E_NATIVE_REJECTED", "提交后新增了范围外道路") end
-        end
-        return after
-    end
-    b:SetOperateType(1)
-    if b:GetOperateType() ~= 1 or not b:IsCanPushRoads() then fail("E_GAME_STATE", "原生编辑器不能提交渐变") end
-    state.did_submit = true
-    local ok, after = pcall(apply, state.profile)
-    if not ok then
-        state.rolled_back = pcall(apply, state.undo and taper.narrow or taper.wide)
-        error(after, 0)
-    end
-    if state.undo then return {operation = state.undo.operation, backup = state.backup.name} end
-    state.record = {id = id, stamp = road_stamp(b, after[id], id), profile = taper.wide,
-        taper = taper.options, taper_stamp = taper_stamp(b, after, taper.chain)}
-    state.taper_result.backup = state.backup.name
-    return state.taper_result
-end
-
-local function cross_section_edit(state)
-        local p, builder, before, map, profile = state.params, state.builder, state.before, state.map, state.profile
-        local existing = before[p.parent]
-        independent(builder, map, existing, p.parent)
-        local target = core_road(builder, p.parent)
-        if not target or not target.PrimaryData.bAllowModifyCross then
-            fail("E_NATIVE_REJECTED", "原生道路禁止编辑横断面")
-        end
-        local original = target.CrossSectionKey:ToString()
-        local original_profile = template(original, profile.native_class, profile.design_speed_kmh)
-        builder:SetOperateType(1)
-        if builder:GetOperateType() ~= 1 then fail("E_GAME_STATE", "未进入原生道路线形编辑模式") end
-        target.CrossSectionKey = profile.key
-        local ok, actor = pcall(submit, state, p.parent, nil, profile.key, true)
-        if not ok then
-            pcall(function() target.CrossSectionKey = original end)
-            error(actor, 0)
-        end
-        local expected, actual = 0, 0
-        for _, lane in ipairs(profile.lanes) do if lane.type == "Driving" then expected = expected + 1 end end
-        actor.m_CrossSectionLaneParam:ForEach(function(_, lane)
-            if lane:get().LaneType == 1 then actual = actual + 1 end
-        end)
-        if expected == 0 or actual ~= expected then
-            fail("E_NATIVE_REJECTED", "游戏道路对象的行车道数与模板不一致")
-        end
-        if state.undo then
-            return {operation = state.undo.operation, backup = state.backup.name}
-        end
-        state.record = {id = p.parent, stamp = road_stamp(builder, actor, p.parent), profile = original_profile}
-        return {road_id = tostring(p.parent), standard_reference = "demo_game", violations = {}, backup = state.backup.name}
 end
 
 local function verify_removal(state, api)
@@ -1038,18 +567,6 @@ local function commit_preview(state, api)
         if created == nil then fail("E_NATIVE_REJECTED", "原生工具未生成道路预览") end
         local grade = p.max_grade_pct and apply_linear_profile(state, created, api)
         local actor = submit(state, created, p.parent, profile.key)
-        if state.split then
-            local split = state.split
-            split.created[#split.created+1] = created
-            if #split.created == 1 then
-                state.before, state.index = actor_index(map), 1
-                p.points = split.staging[2]
-                state.phase, state.ready = "split_stage_ready", api.clock() + 500
-            else
-                state.phase, state.ready = "split_commit_ready", api.clock() + 500
-            end
-            return
-        end
         local info = {violations = {}, standard_reference = "demo_game", backup = state.backup.name}
         if state.branch then
             for _, connection in ipairs(M.connections(map)[tostring(p.parent)] or {}) do
@@ -1082,65 +599,6 @@ local function commit_preview(state, api)
 end
 
 function M.advance(state, api)
-    if state.phase == "split_reload" then
-        local pawn = api.current_pawn()
-        local matches, mismatch = false, "关卡未就绪"
-        local level = live(pawn) and pawn:GetOuter()
-        if live(level) and pawn:GetFullName():find(state.map .. ".", 1, true) then
-            -- The old and reloaded levels may share the same object names.
-            local roads, pending = actor_index(state.map, level:GetAddress())
-            if roads then
-                local source = roads[state.reload_source_id]
-                if state.split_failure or
-                    (live(source) and source:GetAddress() ~= state.reload_source_address) then
-                    matches, mismatch = same_outline(state.reload_outline, scene_outline(state.map, roads))
-                else
-                    mismatch = "原生道路尚未重载"
-                end
-            else
-                mismatch = pending
-            end
-        end
-        if matches then
-            state.pawn = pawn
-            if state.split_failure then
-                state.rolled_back = true
-                error(state.split_failure, 0)
-            end
-            if state.split then
-                state.record = {id = state.split.id, split_undo = {
-                    receipt = state.receipt, original = state.split.outline, current = state.reload_outline,
-                }}
-            end
-            return state.reload_response
-        end
-        if api.clock() >= state.ready then
-            if state.split_failure then
-                state.rolled_back = false
-                state.split_failure.data.restore_difference = mismatch
-                error(state.split_failure, 0)
-            end
-            fail("E_NATIVE_REJECTED", "自动分段档未通过原生重载核对", {difference = mismatch})
-        end
-        return
-    end
-    if state.phase == "split_resaved" then
-        local receipt = saved(state.split_save)
-        if not receipt then
-            if api.clock() >= state.ready then fail("E_NATIVE_REJECTED", "未收到分段结果存档回执") end
-            return
-        end
-        state.split.plan.saved_as = receipt.name
-        split_reload(state, state.split_save, state.split.result_outline, state.split.plan)
-        return
-    end
-    if state.phase == "split_resave" then
-        if not live(state.level) then fail("E_GAME_STATE", "关卡编辑子系统未就绪") end
-        if not state.level:IsCanSave() and api.clock() < state.ready then return end
-        state.split_save = begin_save(state.level)
-        state.phase, state.ready = "split_resaved", api.clock() + 5000
-        return
-    end
     if state.phase == "extend_readback" then
         local id = state.params.parent
         local actor = actor_index(state.map)[id]
@@ -1201,14 +659,13 @@ function M.advance(state, api)
         return
     end
     if state.phase == "preview" then
-        if state.result then return state.result end
         if state.method == "edit.undo" then return {operation = state.operation, dry_run = true} end
         return {ok = true, dry_run = true}
     end
     if state.phase == "save_ready" then
         if not live(state.level) then fail("E_GAME_STATE", "关卡编辑子系统未就绪") end
         if not state.level:IsCanSave() and api.clock() < state.ready then return end
-        state.receipt = begin_save(state.level, (state.split or (state.undo and state.undo.main)) and 2 or 1)
+        state.receipt = begin_save(state.level, (state.undo and state.undo.main) and 2 or 1)
         state.phase = "backup"
         state.ready = api.clock() + 5000
         return
@@ -1221,16 +678,6 @@ function M.advance(state, api)
         end
         state.receipt.name = state.backup.name
         if state.method == "game.save" then return state.backup end
-        if state.undo and state.undo.split_undo then
-            local undo = state.undo.split_undo
-            if not api.foreground() or not same_outline(undo.current, scene_outline(state.map)) then
-                fail("E_GAME_STATE", "分段道路在备份期间已经变化")
-            end
-            state.did_submit = true
-            split_reload(state, undo.receipt, undo.original, {operation = state.undo.operation,
-                backup = state.backup.name, restored_from = state.undo.split_undo.receipt.name})
-            return
-        end
         state.phase = "editor"
         return
     end
@@ -1238,26 +685,12 @@ function M.advance(state, api)
     if not live(pawn) or not live(builder) or not pawn:IsLocallyControlled() or not api.foreground() then
         fail("E_GAME_STATE", "编辑过程中失去游戏焦点或关卡")
     end
-    if state.phase == "split_stage_ready" or state.phase == "split_commit_ready" then
-        if api.clock() < state.ready then return end
-        if state.phase == "split_stage_ready" then state.phase = "editor"
-        else
-            commit_split(state)
-            state.phase, state.ready = "split_resave", api.clock() + 3000
-        end
-        return
-    end
     if state.phase == "editor" then
         if state.undo and road_stamp(builder, actor_index(state.map)[state.undo.id], state.undo.id) ~= state.undo.stamp then
             fail("E_GAME_STATE", "道路在保存期间发生变化")
         end
         if state.deleting then return remove_road(state, api) end
-        if state.taper then return submit_taper(state, api) end
-        if state.cross_section then return cross_section_edit(state) end
         if state.extension then return position_extension(state, api) end
-        if state.split and #state.split.created == 0 and not same_outline(state.split.outline, scene_outline(state.map)) then
-            fail("E_GAME_STATE", "道路在分段备份期间已经变化")
-        end
         builder:OnCrossSectionKeyChanged(state.profile.key)
         if builder:GetOperateType() ~= 2 then fail("E_GAME_STATE", "原生建路模式未激活") end
         state.phase = "position"
@@ -1284,29 +717,17 @@ function M.advance(state, api)
     state.phase = "position"
 end
 
-function M.recover_split(state, details, api)
-    if not state.split or not state.did_submit or state.split_failure or not state.backup or not api.foreground() then return end
-    local pawn = api.current_pawn()
-    if not live(pawn) or not pawn:GetFullName():find(state.map .. ".", 1, true) then return end
-    if live(state.builder) and state.builder.m_CreateParams.bFirst_Click then state.builder:CancelOperate() end
-    state.split_failure = type(details) == "table" and details or {code = "E_INTERNAL", message = tostring(details)}
-    state.split_failure.data = state.split_failure.data or {}
-    state.split_failure.data.created_roads = #state.split.created
-    split_reload(state, state.receipt, state.split.outline, nil)
-    return true
-end
-
 function M.complete(state, ok, details)
     if state.did_submit then
         last_edit = nil
-        if ok and state.record and (state.record.stamp or state.record.split_undo) then
+        if ok and state.record and state.record.stamp then
             last_edit = state.record
             last_edit.pawn = state.pawn:GetFullName()
             last_edit.operation = state.method
         end
     end
     if not ok then
-        local restored = state.rolled_back
+        local restored
         if state.has_started and not state.did_submit and live(state.builder) then
             local b = state.builder
             local rollback_ok, result = pcall(function()

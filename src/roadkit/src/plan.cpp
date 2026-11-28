@@ -97,27 +97,9 @@ void append_existing(RoadPlan& plan, const RoadContext& road, double lower, doub
         if (from < to) plan.sections.push_back({from, to, section.xs});
     }
 }
-double round_to_5(double value) { return std::ceil(value / 5) * 5; }
-double slope_factor(TaperShape shape) { return shape == TaperShape::SCurve ? 1.5 : 1.0; }
-
 int count_travel(const std::vector<LaneSpec>& lanes) {
     return static_cast<int>(std::count_if(lanes.begin(), lanes.end(),
         [](const auto& lane){ return is_travel_lane(lane.type); }));
-}
-void check_drop_site(RoadPlan& plan, const RoadContext& road, double station, const Standards& standards) {
-    const auto* position = standards.find("LD-POS", road);
-    if (!road.drop_site || !road.drop_reference_station_m ||
-        !std::isfinite(*road.drop_reference_station_m) || *road.drop_reference_station_m < 0) {
-        issue(plan, position, "LD-POS", "需要互通位置分类及参照里程");
-    } else {
-        const bool inside = *road.drop_site == DropSite::InsideSingleLaneEntrance;
-        const auto limit = lookup(plan, position, "LD-POS", inside ? "inside_after_nose_m" : "outside_after_accel_end_m");
-        compare(plan, position, "LD-POS", "车道缩减渐变起点距离", station - *road.drop_reference_station_m, limit, true, "m");
-    }
-    limit_check(plan, road, standards, "LD-SIGHT", "min_sight_m", "车道缩减停车视距", road.stopping_sight_m);
-    const auto* mark = standards.find("LD-MARK", road);
-    if (!road.drop_markings_verified || !mark || !mark->verified)
-        issue(plan, mark, "LD-MARK", "车道缩减标线验收依据未齐备");
 }
 RoadPlan finish(const RoadContext& road, RoadPlan plan, const Standards& standards) {
     plan.violations = validate(road, plan, standards);
@@ -162,46 +144,6 @@ WidthPoly width_transition(std::string lane_id, double start, double length, dou
     if (!std::isfinite(poly.b) || !std::isfinite(poly.c) || !std::isfinite(poly.d))
         throw std::invalid_argument("Taper coefficients overflow");
     return poly;
-}
-
-RoadPlan plan_lane_drop(const RoadContext& road, const LaneDropSpec& spec, const Standards& standards) {
-    RoadPlan plan;
-    const auto* segment = valid_context(road) ? section_at(road, spec.s_start_m) : nullptr;
-    if (!segment) {
-        issue(plan, nullptr, "PLAN-INTERVAL", "缩减起点或原有车道段无效");
-        return plan;
-    }
-    auto next = segment->xs;
-    auto& lanes = next.right;
-    const auto dropped = std::find_if(lanes.rbegin(), lanes.rend(), [](const auto& l){ return is_travel_lane(l.type); });
-    if (dropped == lanes.rend() || dropped->type != LaneType::Driving ||
-        (!spec.dropped_lane_id.empty() && spec.dropped_lane_id != dropped->id) || count_travel(lanes) < 2) {
-        issue(plan, standards.find("LD-SIDE", road), "LD-SIDE", "首期只支持缩减最外侧右侧基本车道，且右侧须保留行车道");
-        return plan;
-    }
-    const auto* rule = standards.find("LD-TAPER", road);
-    const auto denominator = lookup(plan, rule, "LD-TAPER", "max_rate_denominator");
-    if (!denominator || *denominator <= 0) return plan;
-    const double width = dropped->width_m;
-    const std::string lane_id = dropped->id;
-    const double minimum = width * *denominator * slope_factor(spec.shape);
-    const double length = spec.taper_length_m.value_or(round_to_5(minimum));
-    compare(plan, rule, "LD-TAPER", "车道缩减渐变段长度", length, minimum, true, "m");
-    check_drop_site(plan, road, spec.s_start_m, standards);
-    const double end = spec.s_start_m + length;
-    if (!std::isfinite(end) || end <= spec.s_start_m || end >= segment->s_end_m ||
-        segment->s_end_m < road.length_m - tolerance) {
-        issue(plan, nullptr, "PLAN-INTERVAL", "缩减须在最后一个既有车道段内完成并保留下游路段");
-        return plan;
-    }
-    lanes.erase(std::next(dropped).base());
-    append_existing(plan, road, 0, spec.s_start_m);
-    plan.sections.push_back({spec.s_start_m, end, segment->xs});
-    plan.sections.push_back({end, segment->s_end_m, next});
-    plan.width_polys.push_back(width_transition(lane_id, spec.s_start_m, length, width, 0, spec.shape));
-    for (const auto& lane : next.right) plan.links.push_back({lane.id, lane.id, end, false});
-    for (const auto& lane : next.left) plan.links.push_back({lane.id, lane.id, end, false});
-    return finish(road, std::move(plan), standards);
 }
 
 RoadPlan plan_diverge(const RoadContext& road, const DivergeSpec& spec, const Standards& standards, PlanOptions options) {
@@ -306,69 +248,6 @@ RoadPlan plan_diverge(const RoadContext& road, const DivergeSpec& spec, const St
         plan.ramp_sections.push_back({0, ramp_length, {{}, {{"R1", LaneType::Ramp, width}}}});
         plan.links.push_back({outgoing, "R1", spec.s_nose_m, true});
     } else issue(plan, nullptr, "PLAN-INTERVAL", "匝道控制点无效");
-    return finish(road, std::move(plan), standards);
-}
-
-RoadPlan plan_cross_section(const RoadContext& road, const CrossSectionSpec& spec, const Standards& standards) {
-    RoadPlan plan;
-    const auto* segment = valid_context(road) ? section_at(road, spec.s_start_m) : nullptr;
-    if (!segment || !valid_profile(spec.cross_section)) {
-        issue(plan, nullptr, "PLAN-INTERVAL", "横断面或起始里程无效");
-        return plan;
-    }
-    const auto& old = segment->xs;
-    const auto& next = spec.cross_section;
-    if (old.left.size() != next.left.size() || old.right.size() != next.right.size()) {
-        if (!spec.s_end_m && old.left.size() == next.left.size() && old.right.size() == next.right.size() + 1) {
-            auto remaining = old.right;
-            const auto lane = std::find_if(remaining.rbegin(), remaining.rend(),
-                [](const auto& l){ return is_travel_lane(l.type); });
-            if (lane != remaining.rend()) {
-                const auto id = lane->id;
-                remaining.erase(std::next(lane).base());
-                const auto equal = [](const auto& a, const auto& b) {
-                    return a.id == b.id && a.type == b.type && a.width_m == b.width_m;
-                };
-                if (std::equal(remaining.begin(), remaining.end(), next.right.begin(), equal) &&
-                    std::equal(old.left.begin(), old.left.end(), next.left.begin(), equal))
-                    return plan_lane_drop(road, {spec.s_start_m, id, spec.shape, spec.taper_length_m}, standards);
-            }
-        }
-        issue(plan, standards.find("LA-TAPER", road), "LA-TAPER", "横断面增减车道的适用渐变尚未确认");
-        return plan;
-    }
-    const double length = spec.taper_length_m.value_or(0);
-    const double end = spec.s_end_m.value_or(segment->s_end_m);
-    const double start = spec.s_start_m;
-    const double stable_start = start + length;
-    const double stable_end = spec.s_end_m ? end - length : end;
-    if (!std::isfinite(end) || !std::isfinite(length) || length <= 0 || stable_start >= stable_end || end > segment->s_end_m) {
-        issue(plan, nullptr, "PLAN-INTERVAL", "渐变段和等宽段必须位于同一既有车道段");
-        return plan;
-    }
-    for (const auto* pair : {&old.left, &old.right}) {
-        const auto& after = pair == &old.left ? next.left : next.right;
-        for (std::size_t i = 0; i < pair->size(); ++i) {
-            const auto& a = (*pair)[i];
-            const auto& b = after[i];
-            if (a.id != b.id || a.type != b.type) {
-                issue(plan, nullptr, "PLAN-PROFILE", "变宽过渡要求车道 ID、顺序和用途相同");
-                return plan;
-            }
-            if (a.width_m != b.width_m) {
-                plan.width_polys.push_back(width_transition(a.id, start, length, a.width_m, b.width_m, spec.shape));
-                if (spec.s_end_m)
-                    plan.width_polys.push_back(width_transition(a.id, stable_end, length, b.width_m, a.width_m, spec.shape));
-            }
-        }
-    }
-    if (!plan.width_polys.empty())
-        issue(plan, nullptr, "PLAN-PROFILE", "变宽走廊的过渡长度及原生路幅限制待核验");
-    append_existing(plan, road, 0, start);
-    plan.sections.push_back({start, stable_start, old});
-    plan.sections.push_back({stable_start, stable_end, next});
-    if (spec.s_end_m) plan.sections.push_back({stable_end, end, next});
-    append_existing(plan, road, end, road.length_m);
     return finish(road, std::move(plan), standards);
 }
 

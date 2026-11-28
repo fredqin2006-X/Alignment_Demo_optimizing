@@ -45,8 +45,6 @@ const create = {
   control_points: [{ x: 0, y: 0, z: 0 }, { x: 1000, y: 0, z: 0 }],
   road_class: "Expressway", design_speed_kmh: 120, cross_section: "MOCK_3L",
 };
-const lane = (i: number) => ({ id: "L" + i, width_m: 3.75, type: "Driving" });
-const xs = { left: [], right: [lane(1), lane(2), lane(3)] };
 
 test("published schema validates and covers its source references", async () => {
   const [schema, table] = await Promise.all(["schema", "cn-road-standards"].map(async file =>
@@ -60,7 +58,7 @@ test("published schema validates and covers its source references", async () => 
     .map((rule: { id: string }) => rule.id)).toEqual(["LD-SIDE", "LA-TAPER"]);
 });
 
-test("MCP SDK client invokes all 22 tools over the mock pipe", async () => {
+test("MCP SDK client invokes all 20 tools over the mock pipe", async () => {
   const { client, close } = await setup(true, true);
   try {
     const listing = await client.listTools();
@@ -96,14 +94,12 @@ test("MCP SDK client invokes all 22 tools over the mock pipe", async () => {
       road_id, s_nose_m: 600, n_before: 3, n_main_after: 2, n_ramp: 1, ramp_design_speed_kmh: 60,
       ramp_control_points: [{ x: 600, y: 10, z: 0 }, { x: 810, y: 80, z: 0 }],
     });
-    await call("road_lane_drop", { road_id, s_start_m: 700, taper_length_m: 190, dry_run: true });
-    await call("road_set_cross_section", { road_id, s_start_m: 800, cross_section: xs, transition: {} });
     await call("traffic_verify", { road_ids: [road_id] });
     await call("game_save");
     await call("road_delete", { road_id });
     expect((await call("edit_undo")).structuredContent?.operation).toBe("road_delete");
     expect([...called].sort()).toEqual(listing.tools.map(t => t.name).sort());
-    expect(listing.tools).toHaveLength(22);
+    expect(listing.tools).toHaveLength(20);
   } finally { await close(); }
 }, 15_000);
 

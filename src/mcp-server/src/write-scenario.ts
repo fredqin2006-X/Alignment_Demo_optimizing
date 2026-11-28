@@ -18,13 +18,6 @@ const linearProfile = process.argv[3] === "--linear-profile";
 const linearProfileReload = process.argv[3] === "--linear-profile-reloaded";
 const extension = process.argv[3] === "--extend-road";
 const extensionReload = process.argv[3] === "--extend-road-reloaded";
-const taperTraffic = ["--traffic-taper", "--lane-drop-reloaded"].includes(process.argv[3]);
-const taperWrite = ["--taper-write", "--lane-drop-write"].includes(process.argv[3]);
-const taperUndo = ["--taper-undo", "--lane-drop-undo"].includes(process.argv[3]);
-const oneWay = process.argv[3]?.startsWith("--lane-drop-") ?? false;
-const splitWrite = process.argv[3] === "--split-write";
-const splitUndo = process.argv[3] === "--split-undo";
-const splitRollback = process.argv[3] === "--split-rollback";
 const env = Object.fromEntries(Object.entries(process.env).filter((entry): entry is [string, string] => entry[1] !== undefined));
 assert(env.ALIGNMENT_SCREENSHOT_ROOT, "Missing ALIGNMENT_SCREENSHOT_ROOT");
 const transport = new StdioClientTransport({
@@ -33,7 +26,7 @@ const transport = new StdioClientTransport({
 const client = new Client({ name: "alignment-write-scenario", version: "1" });
 const call = async (name: string, args: Record<string, unknown> = {}) => {
   const response = CallToolResultSchema.parse(await client.callTool({ name, arguments: args }, CallToolResultSchema,
-    { timeout: ["edit_undo", "road_lane_drop"].includes(name) ? 60_000 : 35_000 }));
+    { timeout: name === "edit_undo" ? 60_000 : 35_000 }));
   assert(!response.isError, name + ": " + JSON.stringify(response.structuredContent ?? response.content));
   return response;
 };
@@ -54,8 +47,7 @@ const image = async (name: string) => {
 };
 type Road = { road_id: string; length_m: number; max_lane_count: number; template_key: string;
   control_points: { x: number; y: number; z: number }[];
-  link_coverage?: string; width_polys: { lane_id: string; s0_m: number; a: number; b: number; c: number; d: number }[];
-  sections: unknown[]; ramp_connections: { ramp_road_id: string; native_station_m: number }[] };
+  link_coverage?: string; sections: unknown[]; ramp_connections: { ramp_road_id: string; native_station_m: number }[] };
 try {
   await client.connect(transport);
   const status = await result("game_status");
@@ -65,176 +57,7 @@ try {
   const { templates } = await result("cross_section_templates");
   assert(Array.isArray(templates) && templates.length >= 70);
   const baseline = await result("road_list");
-  if (splitWrite || splitUndo || splitRollback) {
-    assert.deepEqual((baseline.roads as Road[]).map(road => road.road_id), ["0", "1"]);
-    const original = await result("road_get", { road_id: "1" }) as Road;
-    assert.equal(original.template_key, "EXPWY_3L_SR_34.5m_120");
-    await result("camera_set", { location: { x: splitRollback ? 240 : 320, y: 25, z: 14 },
-      arm_length_m: splitRollback ? 345 : 1000, yaw: 0, pitch: -88 });
-    const request = { road_id: "1", split_existing: true, s_start_m: 282, shape: "SCurve", taper_length_m: 281.25 };
-    const preview = await result("road_lane_drop", { ...request, dry_run: true });
-    assert.deepEqual(preview.violations, []);
-    const tooShort = { ...request, taper_length_m: 280.25 };
-    const rejected = CallToolResultSchema.parse(await client.callTool({ name: "road_lane_drop",
-      arguments: tooShort }, CallToolResultSchema, { timeout: 60_000 }));
-    assert(rejected.isError && rejected.structuredContent?.code === "E_STANDARD_VIOLATION");
-    assert.deepEqual(await result("road_list"), baseline);
-    if (splitRollback) {
-      const failed = CallToolResultSchema.parse(await client.callTool({ name: "road_lane_drop", arguments: request },
-        CallToolResultSchema, { timeout: 60_000 }));
-      assert(failed.isError);
-      const state = failed.structuredContent?.data as
-        { submitted?: boolean; rolled_back?: boolean; created_roads?: number } | undefined;
-      assert(state?.submitted && state.rolled_back, JSON.stringify(failed.structuredContent));
-      assert.equal(state.created_roads, 1);
-      assert.deepEqual(await result("road_list"), baseline);
-      assert.deepEqual(await result("road_get", { road_id: "1" }), original);
-      console.log(JSON.stringify({ baseline, preview, rejected: rejected.structuredContent, failed: failed.structuredContent }, null, 2));
-    } else {
-      const edited = await result("road_lane_drop", request);
-      assert.deepEqual(edited.sections, preview.sections);
-      assert.equal(edited.road_id, "1");
-      assert.equal(typeof edited.saved_as, "string");
-      const downstream = edited.downstream_road_id as string;
-      const connector = edited.connector_road_id as string;
-      const parts = await Promise.all(["1", connector, downstream].map(async road_id =>
-        await result("road_get", { road_id }) as Road));
-      assert.deepEqual(parts.map(road => road.max_lane_count), [3, 3, 2]);
-      assert.deepEqual(parts.slice(0, 2).map(road => road.length_m), [282, 281.25]);
-      const distance = (a: Road["control_points"][0], b: Road["control_points"][0]) =>
-        Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
-      assert(distance(parts[0].control_points.at(-1)!, parts[1].control_points[0]) < 0.001);
-      assert(distance(parts[1].control_points.at(-1)!, parts[2].control_points[0]) < 0.001);
-      assert(distance(parts[0].control_points[0], original.control_points[0]) < 0.001);
-      assert(distance(parts[2].control_points.at(-1)!, original.control_points.at(-1)!) < 0.001);
-      const audit = await result("traffic_verify", { road_ids: ["1", connector, downstream],
-        lane_routes: [laneRoute("1", -1, downstream, -1), laneRoute("1", -2, downstream, -2), laneRoute("1", -3, downstream, -2)] });
-      const runtime = audit.runtime as { lane_routes: { reachable: boolean }[] };
-      assert.deepEqual(runtime.lane_routes.map(route => route.reachable), [true, true, true]);
-      assert.equal(audit.stuck_vehicles, 0);
-      if (splitUndo) {
-        const undone = await result("edit_undo");
-        assert.equal(undone.restored_from, edited.backup);
-        assert.deepEqual(await result("road_list"), baseline);
-        assert.deepEqual(await result("road_get", { road_id: "1" }), original);
-        console.log(JSON.stringify({ baseline, preview, edited, parts, audit, undone }, null, 2));
-      } else {
-        await result("camera_set", { location: { x: 120, y: 31, z: 15 }, arm_length_m: 430, yaw: 0, pitch: -88 });
-        await image("img_alignment_split_accepted.png");
-        console.log(JSON.stringify({ baseline, preview, edited, parts, audit }, null, 2));
-      }
-    }
-  } else if (taperTraffic || taperWrite || taperUndo) {
-    assert.deepEqual((baseline.roads as Road[]).map(road => road.road_id), ["0", "1", "2"]);
-    let preview: Record<string, unknown> | undefined;
-    let committed: Record<string, unknown> | undefined;
-    let saved: Record<string, unknown> | undefined;
-    const boundaries = [];
-    const connectorBaseline = (baseline.roads as Road[]).find(road => road.road_id === "2");
-    assert(connectorBaseline);
-    const length = connectorBaseline.length_m;
-    const template = oneWay ? "EXPWY_2L_SR" : "EXPWY_4L_26m";
-    const tool = oneWay ? "road_lane_drop" : "road_set_cross_section";
-    const transition = { shape: "SCurve", connector_road_id: "2" };
-    const request = oneWay
-      ? { road_id: "0", s_start_m: (baseline.roads as Road[])[0].length_m, dropped_lane_id: "-3", ...transition }
-      : { road_id: "1", s_start_m: 0, cross_section: template, transition };
-    if (taperWrite || taperUndo) {
-      assert(length >= 281.25);
-      if (oneWay) {
-        for (const taper_length_m of [280.25, 281.25, 282.25]) {
-          const plan = await result("road_validate", { operation: "road_lane_drop", road_id: "0", s_start_m: 100,
-            dropped_lane_id: "-3", shape: "SCurve", taper_length_m });
-          const tooShort = (plan.violations as { rule_id: string }[]).some(issue => issue.rule_id === "LD-TAPER");
-          assert.equal(tooShort, taper_length_m < 281.25);
-          boundaries.push({ taper_length_m, tooShort });
-        }
-      }
-      const badRequest = oneWay ? { ...request, taper_length_m: 280.25 }
-        : { ...request, transition: { ...transition, taper_length_m: 280.25 } };
-      const badPreview = await result(tool, { ...badRequest, dry_run: true });
-      assert.deepEqual((badPreview.violations as { rule_id: string; limit: number }[]).map(v => [v.rule_id, v.limit]),
-        [["LD-TAPER", 281.25]]);
-      const rejected = CallToolResultSchema.parse(await client.callTool({ name: tool,
-        arguments: badRequest }, CallToolResultSchema, { timeout: 12_000 }));
-      assert(rejected.isError && rejected.structuredContent?.code === "E_STANDARD_VIOLATION");
-      assert.deepEqual(await result("road_list"), baseline);
-      preview = await result(tool, { ...request, dry_run: true });
-      assert.equal(preview.connector_road_id, "2");
-      assert.deepEqual(preview.violations, []);
-      committed = await result(tool, request);
-      assert.deepEqual(committed.sections, preview.sections);
-      assert.equal(typeof committed.backup, "string");
-      if (taperUndo) {
-        const undo = await result("edit_undo");
-        assert.equal(undo.operation, oneWay ? "road.lane_drop" : "road.set_cross_section");
-        assert.deepEqual(await result("road_list"), baseline);
-        const restored = await result("road_get", { road_id: "1" }) as Road;
-        assert.equal(restored.template_key, oneWay ? "EXPWY_3L_SR_34.5m_120" : "EXPWY_6L_34.5m");
-        const restoredSave = await result("game_save");
-        console.log(JSON.stringify({ baseline, boundaries, preview, committed, undo, restored, restoredSave }, null, 2));
-      } else saved = await result("game_save");
-    }
-    if (!taperUndo) {
-      const downstreamRoad = await result("road_get", { road_id: "1" }) as Road;
-      assert.equal(downstreamRoad.template_key, template);
-      assert.equal(downstreamRoad.max_lane_count, oneWay ? 2 : 4);
-      const connector = await result("road_get", { road_id: "2" }) as Road;
-      if (preview) {
-        const [expected] = preview.sections as { s_end_m: number; xs: unknown }[];
-        const [measured] = downstreamRoad.sections as { s_end_m: number; xs: unknown }[];
-        assert(Math.abs(expected.s_end_m - measured.s_end_m) < 0.001);
-        assert.deepEqual(expected.xs, measured.xs);
-      }
-      const removed = oneWay ? ["-3"] : ["5", "-5"];
-      if (preview) {
-        assert.deepEqual((preview.width_polys as Road["width_polys"]).map(poly => poly.lane_id), removed);
-      }
-      for (const lane of removed) {
-        const poly = connector.width_polys.find(row => row.lane_id === lane && row.s0_m === 0);
-        assert(poly);
-        const at = (s: number) => poly.a + s * (poly.b + s * (poly.c + s * poly.d));
-        assert(Math.abs(at(0) - 3.75) < 1e-6);
-        assert(Math.abs(at(length / 2) - 1.875) < 1e-6);
-        assert(Math.abs(at(length)) < 1e-6);
-        const maximumRate = Math.abs(poly.b + length * poly.c + 0.75 * length * length * poly.d);
-        if (length >= 281.25) assert(maximumRate <= 1 / 50 + 1e-8);
-      }
-      const routes = oneWay ? [laneRoute("0", -1, "1", -1), laneRoute("0", -2, "1", -2), laneRoute("0", -3, "1", -2),
-        laneRoute("0", -1, "1", -2)] : [
-          laneRoute("0", -3, "1", -3), laneRoute("0", -4, "1", -4), laneRoute("0", -5, "1", -4),
-          laneRoute("100001", 3, "100000", 3), laneRoute("100001", 4, "100000", 4),
-          laneRoute("0", -3, "2", -4),
-        ];
-      const audit = await result("traffic_verify", {
-        road_ids: ["0", "1", "2"],
-        lane_routes: [...routes, laneRoute("99999", 3, "99999", 3)],
-      });
-      assert(Number.isInteger(audit.stuck_vehicles));
-      const runtime = audit.runtime as {
-        scope: string; pending_vehicles: number; stuck_threshold_s: number;
-        lane_routes: { reachable: boolean | null; graph_path: number[] }[];
-        network: { junction_count: number; missing_driving_lane_references: number;
-          junction_links: { from_road_id: string; from_lane_id: number }[] };
-      };
-      assert.equal(runtime.scope, "loaded_world");
-      assert(Number.isInteger(runtime.pending_vehicles));
-      assert.equal(runtime.stuck_threshold_s, 3);
-      const reachable = oneWay ? [true, true, true, false, null] : [true, true, true, true, true, false, null];
-      assert.deepEqual(runtime.lane_routes.map(route => route.reachable), reachable);
-      assert(runtime.lane_routes.slice(0, oneWay ? 3 : 5).every(route => route.graph_path.length === 3));
-      assert.equal(runtime.network.junction_count, 1);
-      assert.deepEqual(runtime.network.junction_links.filter(link => link.from_road_id === "0")
-        .map(link => link.from_lane_id).sort((a, b) => a - b), oneWay ? [-3, -2, -1] : [-5, -4, -3]);
-      assert.equal(runtime.network.missing_driving_lane_references, 0);
-      assert.equal(audit.stuck_vehicles, 0);
-      if (length >= 281.25) {
-        await result("camera_set", { location: { x: 55, y: 399, z: 14 }, arm_length_m: oneWay ? 345 : 450, yaw: 0, pitch: -88 });
-        await image(`img_alignment_${oneWay ? "oneway_drop" : "taper"}_${taperWrite ? "accepted" : "reloaded"}.png`);
-      }
-      console.log(JSON.stringify({ baseline, boundaries, preview, committed, saved, downstreamRoad, connector, audit }, null, 2));
-    }
-  } else if (extension || extensionReload) {
+  if (extension || extensionReload) {
     assert.deepEqual((baseline.roads as Road[]).map(road => road.road_id), ["0"]);
     const before = await result("road_get", { road_id: "0" }) as Road;
     if (extension) {
@@ -341,24 +164,10 @@ try {
     console.log(JSON.stringify({ baseline, ramp_connections: main.ramp_connections }, null, 2));
   } else if (transactions) {
     assert.deepEqual((baseline.roads as Road[]).map(road => [road.road_id, road.max_lane_count]), [["0", 6], ["1", 4]]);
-    const original = await result("road_get", { road_id: "1" }) as Road;
     const rejected = CallToolResultSchema.parse(await client.callTool({
       name: "road_delete", arguments: { road_id: "0", dry_run: true },
     }, CallToolResultSchema));
     assert(rejected.isError && rejected.structuredContent?.code === "E_NATIVE_REJECTED");
-    const edited = await result("road_set_cross_section", {
-      road_id: "1", s_start_m: 0, cross_section: "EXPWY_6L_34.5m", transition: {},
-    });
-    assert.equal((await result("road_get", { road_id: "1" })).max_lane_count, 6);
-    const preview = await result("edit_undo", { dry_run: true });
-    assert.equal(preview.operation, "road.set_cross_section");
-    assert.equal((await result("road_get", { road_id: "1" })).max_lane_count, 6);
-    const undoneTemplate = await result("edit_undo");
-    const restored = await result("road_get", { road_id: "1" }) as Road;
-    assert.equal(restored.max_lane_count, original.max_lane_count);
-    assert.equal(restored.template_key, original.template_key);
-    assert.equal(restored.length_m, original.length_m);
-    console.log("undo_template", JSON.stringify({ edited, undoneTemplate }));
     await result("camera_set", { location: { x: 340, y: -35, z: 14 }, arm_length_m: 900 });
     await new Promise(resolve => setTimeout(resolve, 650));
     const created = await result("road_create", {
@@ -381,17 +190,16 @@ try {
     const saved = await result("game_save");
     console.log("delete_road", JSON.stringify({ deleted, saved }));
   } else if (reloaded || rampTraffic) {
-    assert.deepEqual((baseline.roads as Road[]).map(road => [road.road_id, road.max_lane_count]), [["0", 6], ["1", 4]]);
+    assert.deepEqual((baseline.roads as Road[]).map(road => [road.road_id, road.max_lane_count]), [["0", 6], ["1", 6]]);
     const main = (await result("road_get", { road_id: "0" })) as Road;
-    const narrowed = (await result("road_get", { road_id: "1" })) as Road;
-    assert.equal(narrowed.template_key, "EXPWY_4L_26m");
+    const created = (await result("road_get", { road_id: "1" })) as Road;
+    assert.equal(created.template_key, "EXPWY_6L_34.5m");
     assert(main.ramp_connections.some(c => c.ramp_road_id === "2" && Math.abs(c.native_station_m - 276) < 5));
     const audit = await result("traffic_verify", {
       road_ids: ["0", "1", "2"],
       lane_routes: [-5, -4, -3].map(lane => laneRoute("0", lane, "2", -1)),
     });
     assert.equal(audit.local_link_gaps, 0);
-    assert.equal(audit.checked_successors, 11);
     assert.deepEqual(audit.unavailable_road_ids, []);
     assert(Number.isInteger(audit.stuck_vehicles));
     const runtime = audit.runtime as {
@@ -418,7 +226,7 @@ try {
       }
       assert(samples.at(-1)!.elapsed_s >= 120);
     }
-    console.log(JSON.stringify({ baseline, main, narrowed, audit, samples }, null, 2));
+    console.log(JSON.stringify({ baseline, main, created, audit, samples }, null, 2));
   } else {
     assert.deepEqual((baseline.roads as Road[]).map(road => road.road_id), ["0"]);
     const request = {
@@ -442,15 +250,6 @@ try {
     assert.equal(road.max_lane_count, 6);
     assert(Math.abs(road.length_m - 320) < 5);
     await image("img_alignment_auto_create.png");
-    const edited = await result("road_set_cross_section", {
-      road_id: created.road_id, s_start_m: 0, cross_section: "EXPWY_4L_26m", transition: {},
-    });
-    assert.equal(edited.road_id, created.road_id);
-    console.log("cross_section", JSON.stringify(edited));
-    const narrowed = (await result("road_get", { road_id: created.road_id })) as Road;
-    assert.equal(narrowed.max_lane_count, 4);
-    assert.equal(narrowed.template_key, "EXPWY_4L_26m");
-    await image("img_alignment_auto_cross_section.png");
     const ramp = await result("road_diverge", {
       road_id: "0", s_nose_m: 276, n_before: 3, n_main_after: 3, n_ramp: 1,
       ramp_design_speed_kmh: 70,
@@ -466,7 +265,7 @@ try {
     await image("img_alignment_auto_diverge.png");
     const saved = await result("game_save");
     assert.equal(typeof saved.slot, "number");
-    console.log(JSON.stringify({ templates: templates.length, created, road, edited, narrowed, ramp, saved }, null, 2));
+    console.log(JSON.stringify({ templates: templates.length, created, road, ramp, saved }, null, 2));
   }
 } finally {
   await client.close();

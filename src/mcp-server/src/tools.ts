@@ -8,7 +8,6 @@ const point2 = z.strictObject({ x: num, y: num });
 const point = point2.extend({ z: num });
 const points = z.array(point).min(2).max(4096);
 const roadClass = z.enum(["Expressway", "Class1"]);
-const shape = z.enum(["Linear", "SCurve"]);
 const speed = z.union([z.literal(120), z.literal(100), z.literal(80), z.literal(60)]);
 const lane = z.strictObject({
   id,
@@ -33,17 +32,11 @@ const diverge = road.extend({
   exit_form: z.enum(["Direct", "Parallel"]).optional(), ramp_design_speed_kmh: positive,
   ramp_control_points: points,
 });
-const drop = road.extend({
-  s_start_m: nonnegative, dropped_lane_id: id.optional(), shape: shape.optional(), taper_length_m: positive.optional(),
-});
 const camera = z.strictObject({ location: point, yaw: num, pitch: num, arm_length_m: positive, fov: num.gt(0).lt(180) });
 const arm = z.strictObject({ arm_length_m: positive.optional() });
 const noop = z.strictObject({});
 const bbox = z.strictObject({ min_x: num, min_y: num, max_x: num, max_y: num })
   .refine(b => b.min_x <= b.max_x && b.min_y <= b.max_y, "bbox 上下界顺序错误");
-const transition = z.strictObject({
-  shape: shape.optional(), taper_length_m: positive.optional(), connector_road_id: z.string().regex(/^\d{1,10}$/).optional(),
-});
 const violation = z.strictObject({
   rule_id: id, clause: z.string(), message: z.string(),
   limit: num.nullable(), actual: num.nullable(), verified: z.boolean(),
@@ -63,9 +56,7 @@ const plan = z.strictObject({
   width_polys: z.array(width).optional(), warnings: z.array(z.string()).optional(),
 });
 const resultPlan = plan.extend({ road_id: id.optional(), main_road_id: id.optional(), ramp_road_id: id.optional(),
-  connector_road_id: id.optional(), native_taper_length_m: positive.optional(), backup: id.optional(),
-  downstream_road_id: id.optional(), saved_as: id.optional(),
-  standard_reference: z.literal("demo_game").optional(), native_station_m: nonnegative.optional() });
+  backup: id.optional(), standard_reference: z.literal("demo_game").optional(), native_station_m: nonnegative.optional() });
 const status = z.strictObject({
   game_build: id, level: z.string(), mode: z.string(), capabilities: z.array(id),
   allow_write: z.boolean(), executable_verified: z.boolean().optional(), coordinate_system: z.literal("UE_LEFT_HANDED_Z_UP_METERS"),
@@ -147,18 +138,11 @@ export const tools = {
   road_validate: define("road.validate", "仅规划及校验道路参数", z.discriminatedUnion("operation", [
     create.extend({ operation: z.literal("road_create"), dry_run }),
     diverge.extend({ operation: z.literal("road_diverge"), dry_run }),
-    drop.extend({ operation: z.literal("road_lane_drop"), dry_run }),
   ]), plan),
   road_create: define("road.create", "创建道路", create.extend({ dry_run }), resultPlan, true),
   road_diverge: define("road.diverge", "创建直接分流", diverge.extend({ dry_run }), resultPlan, true),
-  road_lane_drop: define("road.lane_drop", "缩减车道", drop.extend({
-    connector_road_id: z.string().regex(/^\d{1,10}$/).optional(), split_existing: z.boolean().optional(), dry_run,
-  }), resultPlan, true),
-  road_set_cross_section: define("road.set_cross_section", "按里程编辑横断面", road.extend({
-    s_start_m: nonnegative, s_end_m: positive.optional(), cross_section: crossSection, transition, dry_run,
-  }).refine(p => p.s_end_m === undefined || p.s_end_m > p.s_start_m, "结束里程必须大于起始里程"), resultPlan, true),
   road_delete: define("road.delete", "删除独立道路", road.extend({ dry_run }), z.strictObject({ ok: z.boolean(), dry_run, backup: id.optional() }), true),
-  edit_undo: define("edit.undo", "撤销最近的原生自动建路、横断面编辑或右侧出口", z.strictObject({ dry_run }),
+  edit_undo: define("edit.undo", "撤销最近的原生自动建路或右侧出口", z.strictObject({ dry_run }),
     z.strictObject({ operation: id, dry_run, backup: id.optional(), restored_from: id.optional() }), true),
   game_save: define("game.save", "创建原生存档", z.strictObject({ name: id.optional(), dry_run }), z.strictObject({ name: id, dry_run, slot: z.int().positive().optional() }), true),
 };
