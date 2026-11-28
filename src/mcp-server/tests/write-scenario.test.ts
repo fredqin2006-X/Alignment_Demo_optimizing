@@ -172,7 +172,7 @@ test("reload selects the verified manual row once and waits for the saved road, 
   const raw = vi.spyOn(run,"raw").mockResolvedValue({ content: [], structuredContent: { roads: [] } });
   raw.mockResolvedValueOnce({ content: [], structuredContent: { roads: [{ road_id: "7" }] } });
   await loadSavedRoad(run,save,"7");
-  expect(loadSlot.mock.calls).toEqual([[save]]);
+  expect(loadSlot.mock.calls).toEqual([[save,[]]]);
   expect(await verifyStagedSlot(user,save)).toBe(6);
   await expect(loadSavedRoad(run,save,"7",1)).rejects.toThrow("Timed out waiting for saved road 7");
   expect(loadSlot).toHaveBeenCalledTimes(2);
@@ -266,7 +266,7 @@ test.each([true,false])("ordinary busy preflight releases once and rechecks the 
   expect(vi.mocked(run.call).mock.calls.filter(([name]) => name === "road_diverge")).toHaveLength(ready ? 1 : 0);
 });
 
-test("full scenario builds the network before reload, reloads the applied section for edits and finishes on the original network", async () => {
+test("all writes use fresh maps, then both hashed checkpoints reload read-only", async () => {
   const dir = await temp(), run = new Run(dir);
   const tools = ["road_create","road_diverge","road_delete","edit_undo","game_save","cross_section_apply"];
   run.caps = run.declared = new Set(tools);
@@ -282,18 +282,18 @@ test("full scenario builds the network before reload, reloads the applied sectio
     }} as unknown as GameSession;
     const ini = join(user,"Saved/Config/Windows/GameUserSettings.ini");
     await mkdir(dirname(ini),{recursive:true});
-    if (profile === "user") await writeFile(ini,"fixture");
+    if (["user","extras-user"].includes(profile)) await writeFile(ini,"fixture");
   });
   vi.spyOn(run,"status").mockResolvedValue(writable);
   vi.spyOn(run,"terrainReady").mockResolvedValue();
   vi.spyOn(run,"reads").mockResolvedValue();
   vi.spyOn(run,"roadEditor").mockResolvedValue();
-  vi.spyOn(run,"list").mockImplementation(async () => state === "empty" ? [] : tempRoad ? ["0","2"] : ["0"]);
+  vi.spyOn(run,"list").mockImplementation(async () => tempRoad ? ["2"] : state === "empty" ? [] : [state === "four" ? "4" : "0"]);
   vi.spyOn(run,"raw").mockImplementation(async () => ({content:[],structuredContent:{roads:(await run.list()).map(road_id => ({road_id}))}}));
   vi.spyOn(run,"detail").mockImplementation(async () => ({...baseMain,template_key:state === "four" ? "EXPWY_4L_26m_100" : baseMain.template_key,
     ramp_connections: state === "network" ? [{ ramp_road_id:"1",native_station_m:100 }] : []}));
   vi.spyOn(run,"call").mockImplementation(async () => ({ section:state }));
-  vi.spyOn(run,"save").mockImplementation(async () => {
+  const archive = async () => {
     const user = run.game.user;
     const occupied = (await archives(user)).map(manualSlot);
     const number = [1,2,3,4,5,6,7].find(slot => !occupied.includes(slot));
@@ -301,25 +301,28 @@ test("full scenario builds the network before reload, reloads the applied sectio
     const path = join(user,"Saved/DSRecord/Archive/Level_5","Manual_" + number + ".dsarchive");
     await mkdir(dirname(path),{recursive:true});
     await writeFile(path,state,{flag:"wx"});
-    step("save " + state);
     return (await archives(user)).find(s => basename(s.path) === basename(path))!;
-  });
+  };
+  vi.spyOn(run,"save").mockImplementation(async () => { step("save " + state); return archive(); });
   vi.spyOn(run,"create").mockImplementation(async x => {
-    if (x === 0) { state = "six"; return "0"; }
-    expect(state).toBe("four");
+    if (x === 0) { step("create main"); state = "six"; return profile === "user" ? "0" : "4"; }
+    expect(state).toBe("empty");
+    step("create temporary");
+    await archive();
     tempRoad = true;
     return "2";
   });
   vi.spyOn(run,"diverge").mockImplementation(async () => { step("diverge"); state = "network"; return "1"; });
-  vi.spyOn(run,"selectTemplates").mockResolvedValue({});
+  vi.spyOn(run,"selectTemplates").mockImplementation(async id => { expect(id).toBe("4"); step("select templates"); return {}; });
   vi.spyOn(run,"applyIsolated").mockImplementation(async () => { step("apply"); state = "four"; return {section:state}; });
-  vi.spyOn(run,"commit").mockImplementation(async name => { step(name); tempRoad = false; return {}; });
+  vi.spyOn(run,"commit").mockImplementation(async name => { step(name); await archive(); tempRoad = false; return {}; });
   vi.spyOn(run,"rejectRamp").mockImplementation(async () => { step("reject " + state); });
   await exercise(run,dir,true,{});
   expect(run.errors).toEqual([]);
-  expect(trace).toEqual(["user:save empty","user:save six","user:diverge","user:save network",
-    "extras-user:load six","extras-user:apply","extras-user:save four","edits-user:load four",
-    "edits-user:edit_undo","edits-user:road_delete","reload-user:load network","reload-user:reject network"]);
+  expect(trace).toEqual(["user:save empty","user:create main","user:save six","user:diverge","user:save network",
+    "user:reject network","extras-user:create main","extras-user:apply","extras-user:save four","extras-user:select templates",
+    "edits-user:create temporary","edits-user:edit_undo","edits-user:create temporary","edits-user:road_delete",
+    "edits-user:load four","reload-user:load network"]);
 });
 
 test("isolated apply requires native receipt, changed actor lanes and independent target readback", async () => {
