@@ -2,7 +2,7 @@
 
 ## 版本与范围
 
-目标制品版本为 `1.0.0`，协议版本为 1。游戏范围是 Steam build 26976905 的「百里坦途」自由建造，Shipping EXE 的 SHA-256 为 `7EAD11E2085C690D2C08554A4160D4857C1EB9D7CC866B7BC2A436A44B042F6D`。实机使用各自的隔离 `-UserDir`。车辆试验为只读状态，MCP 写入覆盖道路与横断面编辑及其保存、恢复。[开发计划](MCP-PLAN.md) · [使用手册](../USER-GUIDE.md)
+本地发布版本为 `1.0.0`，协议版本为 1。游戏范围是 Steam build 26976905 的「百里坦途」自由建造，Shipping EXE 的 SHA-256 为 `7EAD11E2085C690D2C08554A4160D4857C1EB9D7CC866B7BC2A436A44B042F6D`。实机使用各自的隔离 `-UserDir`。MCP 的游戏写入覆盖道路与横断面编辑及其保存、恢复，车辆试验状态只读，驾驶与试验启停由游戏界面操作。[开发计划](MCP-PLAN.md) · [使用手册](../USER-GUIDE.md)
 
 ## 声明的能力
 
@@ -38,6 +38,10 @@
 
 G2 冻结 RC4，源码提交为 `18245945cdfcb92e2a47f711c4cee89d20a0882d`，制品清单 SHA-256 为 `259cc2ea8501a83aa0bb60dd4857f85b5411dabc8aa86ba8434d6d62668663e1`。同次干净构建通过桥接 15/15、RoadKit 1/1、MCP 63/63，核对了 28 项公开工具。[制品清单](../../evidence/v1.0/G2/rc4/manifest.json) · [离线构建](../../evidence/v1.0/G2/rc4/offline-build.txt) · [能力声明核验](../../evidence/v1.0/G2/rc4/verification.json)
 
-RC3 完成长会话和全工具回归。独立模型在同一主线含入口和出口的存档重载后发现物理连接重复，故 RC3 未通过。RC4 纳入修复，发布决定取决于 RC4 的独立模型和长会话结果。[RC3 验收](../../evidence/v1.0/WP6/REPORT.md) · [实机复验](../../evidence/v1.0/WP2/REPORT.md#实机发现与改动)
+RC3 独立验收发现同一主线含入口和出口的存档在重载后返回重复的物理连接记录。RC4 修复后，两家独立模型分别记录到短匝道原生告警并修正，重载均为 `verified`，随后实际新增道路，独立游戏档结束时均有 4 条唯一道路。两次审查都返回 `not_evaluated` 且 `issues` 为空。[问题与修复](../../evidence/v1.0/WP2/REPORT.md#实机发现与改动) · [DeepSeek 核对结果](../../evidence/v1.0/WP6/rc4-deepseek2/acceptance.json) · [OpenAI 核对结果](../../evidence/v1.0/WP6/rc4-openai2/acceptance.json)
+
+RC4 单会话运行 3,600.060 秒，完成 80 笔道路写入、4 次核验通过的重载，实际调用 28 项公开工具。回执丢失演练按原操作 ID 在重连后查到原建路已生效。原生反馈保留短入口、短出口告警和横断面拒绝原文。安装文件逐项匹配清单，卸载后 EXE 哈希一致，游戏与管道均关闭，资产核验 0 变更、0 缺失、0 新增。未知构建的安装和隔离启动拒绝使用受控夹具验收。[长会话核对结果](../../evidence/v1.0/WP6/rc4/acceptance.json) · [实机回执](../../evidence/v1.0/WP6/rc4/receipts.jsonl) · [收尾基线](../../evidence/v1.0/WP6/rc4/clean-after.txt) · [未知构建夹具](../../evidence/v1.0/WP5/installer-fixtures.txt)
+
+G3 通过。本地标签 `v1.0.0` 指向上述冻结源码。完整验收记录和最终报告提交到本地 `main`。本机的冻结清单位于 `build/v1.0-rc4/build/release/1.0.0/manifest.json`。[开发计划记录](MCP-PLAN.md#7-状态)
 
 用户追加的四向涡轮立交安排在 v1.0 验收完成后，使用百里坦途隔离档和公开 MCP 验证。
