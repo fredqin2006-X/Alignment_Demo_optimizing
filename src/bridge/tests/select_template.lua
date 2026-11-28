@@ -2,6 +2,7 @@
 -- on these doubles: attempts to synthesize input or commit a road fail the test.
 local scripts = assert(arg[1])
 local json = dofile(scripts .. "/json.lua")
+local make = dofile(scripts .. "/../tests/widget_fixture.lua")
 local function text(value) return {ToString = function() return value end} end
 local function object(fields)
     fields.IsValid = function() return true end
@@ -18,6 +19,7 @@ local params = {SelectedCrossSectionKey = text("A"), UsedCrossSectionKey = text(
 local occupied = object({bValid = true})
 local slot = object({bValid = false, FilePath = text("backup"), ArchiveName = text("saved")})
 local archive = object({
+    m_TipsWidget = make.tips(),
     GetGameArchive = function(_, _, _, index) return index == 1 and slot or occupied end,
     SaveGameArchive = function(_, _, _, index)
         assert(index == 1 and not slot.bValid)
@@ -43,8 +45,13 @@ local builder = object({GetWorld = current_world, m_CreateParams = params,
         assert(slot.bValid and key == "B")
         calls = calls + 1
         if mode == "apply" then params.SelectedCrossSectionKey = text(key) end
-        if mode == "reject" then
-            hooks["/Script/DSGame.DSTools:Warning"](nil, text("  游戏原文！\n"), text("warning"))
+        if mode == "reject" or mode == "log only" then
+            local raw = "  游戏原文！\n"
+            local function arg(s) return {get = function() return text(s) end} end
+            hooks["/Script/DSGame.DSTools:Warning"](nil, arg(raw), arg("warning"))
+            if mode == "reject" then
+                archive.m_TipsWidget.CanvasPanel.items[1] = make.widget({Text_Info = make.label(raw), Time = 1})
+            end
         end
     end,
 })
@@ -109,4 +116,9 @@ assert(calls == 2 and silent.code == "E_NOT_APPLIED" and silent.data.before.sele
 slot.bValid = false
 local rejected = run("reject", false).error
 assert(calls == 3 and rejected.code == "E_GAME_REJECTED" and rejected.message == "  游戏原文！\n")
-assert(rejected.data.source == "tips_warning" and #rejected.data.messages == 1 and rejected.data.backup == "saved")
+assert(rejected.data.source == "show_tip" and rejected.data.type == "warning" and rejected.data.backup == "saved")
+assert(#rejected.data.messages == 2 and rejected.data.messages[1].source == "tips_warning")
+assert(rejected.data.messages[2].source == "show_tip" and rejected.data.messages[2].message == rejected.message)
+slot.bValid = false
+local log_only = run("log only", false).error
+assert(log_only.code == "E_NOT_APPLIED" and #log_only.data.messages == 0)

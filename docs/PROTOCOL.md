@@ -55,6 +55,10 @@ MCP 错误设置 `isError: true`，`structuredContent` 保留桥接的 `code`、
 
 `E_NOT_APPLIED` 的消息固定为“游戏未执行该操作，也没有给出提示”，`data` 附操作前后的读回差异。
 
+原生桥接只有在读回证实操作未生效，或原生保存明确返回 false 且存档槽无法读回时，才用同一请求内的提示判定拒绝。`DSTools:Warning` 的非空原文必须与新显示的提示正文逐字节相等。带确认和取消的问句不参与匹配。多条命中时采用最后一条匹配的界面正文，`data.source` 标识显示来源，`data.type` 保留匹配警告的原始类型，`data.messages` 按观察顺序保留界面消息及已匹配的警告。同文警告按先后顺序一对一配对。
+
+选中道路的 `cross_section.apply` 另可识别已定位的三条原生换断面拒绝分支。必须在该目标的原生调用期间观察到新提示，或先观察到该调用发出 `ShowTip` 再读到同文的新提示，并证实同一道路的模板键未变。返回文本直接读取自界面。[原生分支与字符串证据](../evidence/mcp/WP1/static/g1-cross-section/native.tsv)
+
 原生写入成功回执的 `game_messages` 按界面观察顺序列出本请求中新显示的提示，`time` 为单调时钟毫秒数。`show_tip` 保存提示面板显示的原文和 duration，`message_box` 保存可读的正文、标题和按钮状态。单按钮框、一般提示及日志警告均不足以认定游戏拒绝。同步删除弹窗的文本无法读取时，答复记在 data.dialog_actions 内。自动处理弹窗时，`dialog_action` 记录 `acknowledged`、`confirmed` 或 `cancelled`。超过帧长时，成功回执带 `result.data.truncated: true`，错误回执带 `error.data.truncated: true`。错误优先保留主提示原文，历史提示优先保留较新的条目，字符串按 UTF-8 字符边界截取。
 
 MCP 读取与镜头超时 5 s，普通写入超时 30 s。`edit_undo` 的 MCP 超时为 55 s，真实桥接可等待 50 s。真实 Lua 普通派发等待 4.5 s，其他原生写入可等待 24 s。关卡加载期间可能暂时无法响应。客户端请求超时后断开并重新握手。

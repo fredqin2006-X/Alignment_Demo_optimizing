@@ -421,12 +421,17 @@ end
 
 local function begin_save(level)
     local receipt = available_save(level)
-    if not receipt.archive:SaveGameArchive(false, true, receipt.slot, nil) then
+    local saved = receipt.archive:SaveGameArchive(false, true, receipt.slot, nil)
+    if not saved then
         local item = receipt.archive:GetGameArchive(false, receipt.level_id, receipt.slot)
         if live(item) and item.bValid == false then
             not_applied({slot = receipt.slot + 1, valid = false}, {slot = receipt.slot + 1, valid = item.bValid})
         end
-        fail("E_GAME_STATE", "原生保存调用返回 false，存档槽读回状态不一致")
+        if saved == false and not live(item) then
+            fail("E_GAME_STATE", "原生保存调用返回 false，存档槽无法读回",
+                {native_return = {method = "SaveGameArchive", value = saved}, slot = receipt.slot + 1})
+        end
+        fail("E_GAME_STATE", "原生保存结果与存档槽读回状态不一致")
     end
     return receipt
 end
