@@ -1,0 +1,140 @@
+[
+  {
+    "source": "evidence/mcp/WP5/live.jsonl",
+    "sha256": "C075F7EA2A78744D4C50DB3D02F25695CA12D3436E7E71A0ED0BD84B1047710F",
+    "receipts": [
+      {
+        "line": 1,
+        "tool": "cross_section_templates",
+        "args": {},
+        "isError": false,
+        "observed": {
+          "template_count": 86
+        }
+      },
+      {
+        "line": 2,
+        "tool": "cross_section_get",
+        "args": {
+          "road_id": "0"
+        },
+        "isError": false,
+        "observed": {
+          "template_key": "EXPWY_6L_34.5m",
+          "road_id": "0",
+          "lane_count": 17
+        }
+      },
+      {
+        "line": 3,
+        "tool": "cross_section_select",
+        "args": {
+          "template_key": "EXPWY_4L_26m_100",
+          "dry_run": true
+        },
+        "isError": true,
+        "observed": {
+          "code": "E_GAME_STATE",
+          "message": "请先完成当前编辑并关闭游戏对话框"
+        }
+      },
+      {
+        "line": 4,
+        "tool": "cross_section_select",
+        "args": {
+          "template_key": "EXPWY_4L_26m_100"
+        },
+        "isError": true,
+        "observed": {
+          "code": "E_GAME_STATE",
+          "message": "请先完成当前编辑并关闭游戏对话框",
+          "data": {
+            "messages": []
+          }
+        }
+      },
+      {
+        "line": 5,
+        "tool": "cross_section_get",
+        "args": {
+          "road_id": "0"
+        },
+        "isError": false,
+        "observed": {
+          "template_key": "EXPWY_6L_34.5m",
+          "road_id": "0",
+          "lane_count": 17
+        }
+      },
+      {
+        "line": 6,
+        "tool": "road_get",
+        "args": {
+          "road_id": "0"
+        },
+        "isError": false,
+        "observed": {
+          "template_key": "EXPWY_6L_34.5m",
+          "road_id": "0"
+        }
+      },
+      {
+        "line": 7,
+        "tool": "game_save",
+        "args": {},
+        "isError": false,
+        "observed": {
+          "game_messages": [],
+          "name": "百里坦途_05_03",
+          "slot": 3
+        }
+      }
+    ]
+  },
+  {
+    "source": "evidence/mcp/WP5/live-select.jsonl",
+    "sha256": "5585465B4EE557915A5353495935E0467377C77E5AEB5273AB69CD313B797667",
+    "receipts": [
+      {
+        "line": 1,
+        "tool": "cross_section_select",
+        "args": {
+          "template_key": "EXPWY_4L_26m_100",
+          "dry_run": true
+        },
+        "isError": false,
+        "observed": {
+          "dry_run": true,
+          "ready": true
+        }
+      },
+      {
+        "line": 2,
+        "tool": "cross_section_select",
+        "args": {
+          "template_key": "EXPWY_4L_26m_100"
+        },
+        "isError": false,
+        "observed": {
+          "game_messages": [],
+          "selected_key": "EXPWY_4L_26m_100",
+          "previous_key": "EXPWY_6L_34.5m",
+          "backup": "百里坦途_05_04"
+        }
+      },
+      {
+        "line": 3,
+        "tool": "cross_section_get",
+        "args": {
+          "road_id": "0"
+        },
+        "isError": false,
+        "observed": {
+          "template_key": "EXPWY_6L_34.5m",
+          "road_id": "0",
+          "lane_count": 17
+        }
+      }
+    ]
+  }
+]

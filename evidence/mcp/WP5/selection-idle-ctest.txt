@@ -1,0 +1,24 @@
+Internal ctest changing into directory: E:/Codex-bulid/Alignment_Demo_optimizing/build/wp5/build/check-idle
+Test project E:/Codex-bulid/Alignment_Demo_optimizing/build/wp5/build/check-idle
+    Start 1: bridge_build_contract
+1/9 Test #1: bridge_build_contract ............   Passed    0.02 sec
+    Start 2: bridge_scoped_undo
+2/9 Test #2: bridge_scoped_undo ...............   Passed    0.02 sec
+    Start 3: bridge_profile_readback
+3/9 Test #3: bridge_profile_readback ..........   Passed    0.01 sec
+    Start 4: bridge_preflight
+4/9 Test #4: bridge_preflight .................   Passed    0.01 sec
+    Start 5: bridge_cross_sections
+5/9 Test #5: bridge_cross_sections ............   Passed    0.01 sec
+    Start 6: bridge_select_template
+6/9 Test #6: bridge_select_template ...........   Passed    0.01 sec
+    Start 7: bridge_game_messages
+7/9 Test #7: bridge_game_messages .............   Passed    0.01 sec
+    Start 8: bridge_message_dispatch
+8/9 Test #8: bridge_message_dispatch ..........   Passed    0.01 sec
+    Start 9: bridge_response_frame
+9/9 Test #9: bridge_response_frame ............   Passed    0.68 sec
+
+100% tests passed, 0 tests failed out of 9
+
+Total Test time (real) =   0.80 sec

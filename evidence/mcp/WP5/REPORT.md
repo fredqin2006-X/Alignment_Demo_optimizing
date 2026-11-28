@@ -1,6 +1,8 @@
 # WP5 原生横断面接入
 
-三个工具已实现并完成离线验收。游戏内验收未达成，实测由主持方执行。此次开发从 WP1 的 EXE 哈希记录和主工作树的新版转储取证，本次新建存档数为零。[来源、哈希和读回](g1-inputs.txt) · [转储字段](reflected-fields.txt)
+主持方已在游戏中成功调用三个工具。主工作树 `evidence/mcp/WP5/live.jsonl` 第 1、2 行分别读回 86 个模板、道路 0 的 17 条车道记录。`live-select.jsonl` 第 1–3 行记录预检通过、从 `EXPWY_6L_34.5m` 切换到 `EXPWY_4L_26m_100`、写前存档 `百里坦途_05_04`，以及道路 0 仍使用原模板。本分支记录了两份原始文件的 SHA-256 和逐行回执摘要。[实测回执索引](live-verification.json) · [构建和转储来源](g1-inputs.txt) · [转储字段](reflected-fields.txt)
+
+建路提交后的连续选择曾被误判为编辑器忙，见 `live.jsonl` 第 3、4 行。修复提交 `548d51d` 接受空闲的 `EditGeo`（模式 1），只在 `Create`（模式 2）解释建路点击标志。预检、写入空槽前以及模板调用前均检查活动道路编号、拖动和弹窗，并逐道路调用 `GetRoadsNeedSync` 检查待同步项。完成备份后发现新编辑或待同步项时会中止，回执保留备份名。集成版 bridge 从头构建，CTest 9/9 通过。建路后直接选模板的实机复测由主持方在 WP7 完成。[选择回归测试](../../../src/bridge/tests/select_template.lua) · [修复后的 CTest 输出](selection-idle-ctest.txt)
 
 | 工具 | 数据和作用范围 |
 | --- | --- |
