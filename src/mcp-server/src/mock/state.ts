@@ -1,4 +1,5 @@
 import { MockTrial } from "./trial.js";
+import { mockReviewCoverage, mockRoadEvaluation } from "./assessment.js";
 import type { z } from "zod";
 import { randomUUID } from "node:crypto";
 import { RpcError, gameBuild } from "../rpc.js";
@@ -99,11 +100,7 @@ export class MockGame {
     const relevant = [...this.issues.values()].filter(i => !roads || !Object.keys(i.scope).length || roads.some(id=>id in i.scope));
     const issues = relevant.filter(i=>!i.reason).map(i=>({...i.item,current_road_versions:i.scope}));
     const accepted = relevant.filter(i=>i.reason).map(i=>({...i.item,current_road_versions:i.scope,reason:i.reason}));
-    const coverage = {context:"mock",roads:Object.entries(this.versions).filter(([id])=>!roads || roads.includes(id))
-      .map(([road_id,road_version])=>({road_id,road_version})),requested_road_ids:roads??[],evaluator:"FCloRoad.Logs_DesignStandard",
-      phase:"evaluation",positive_evidence:false,vehicle_passes:[],native_reads:(roads??Object.keys(this.versions)).map(road_id=>({
-        road_id,road_version:this.versions[road_id]??null,status:this.roads.has(road_id)?"read":"unavailable",
-        design_standard_logs:this.roads.has(road_id)?[]:null})),truncated:false,unattributed:[]};
+    const coverage = mockReviewCoverage(roads, this.versions, this.roads);
     const result={verdict:issues.length?"issues":"not_evaluated",issues,accepted_by_caller:accepted,coverage};
     if(issues.length)throw new RpcError("E_DESIGN_REVIEW_PENDING","仍有待处理的游戏反馈",result);
     return result;
@@ -509,13 +506,7 @@ export class MockGame {
           throw new RpcError("E_GAME_STATE", "当前构建或关卡未开放此评估接口");
         if (method === "vehicle_trial.get") return this.trial.dispatch(method, p.run_id);
         const road = this.get(p.road_id);
-        const dual = Number(road.road_id.replace("mock-", ""));
-        return { road_id: road.road_id, dual_id: dual, design_standard_logs: {
-          property: {ok: true, value: []}, getter: {ok: true, value: []}},
-          quality_items: {ok: true, value: [{ Name: "模拟长度", Description: "模拟道路长度", Unit: "m",
-            Value: road.length_m, Score: -1 }]}, quantity_report: {ok: false, error: "模拟器无工程量报告"},
-          coverage: {world: "mock-world", actor: road.road_id, phase: "evaluation", dual_ids: [dual],
-            quantity_attribution: "unknown", road_version_known: false, verdict: "not_evaluated"} };
+        return mockRoadEvaluation(road, this.versions[road.road_id] ?? null);
       }
       case "road.get": {
         const r = this.get(p.road_id);
