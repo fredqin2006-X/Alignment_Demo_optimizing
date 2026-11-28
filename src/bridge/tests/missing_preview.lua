@@ -22,6 +22,11 @@ local function obj(id, fields)
 end
 
 local function trial(mode)
+    local creating = mode == "create" or mode == "create_refused"
+    local refusal = ({
+        create_refused = "  道路“出口”无法连接。\n请重新选择位置！  ",
+        diverge_refused = " \t无法创建分流匝道！\r\n  道路“出口”连接失败。  ",
+    })[mode]
     local clock, clicks, releases, cancels = 0, 0, 0, 0
     local moved_at, pressed, foreground = nil, false, true
     local actors, roads, ramps = {}, array({}), {}
@@ -63,7 +68,7 @@ local function trial(mode)
         pressed, moved_at = false, nil
         clicks = clicks + 1
         builder.m_CreateParams.bFirst_Click = mode ~= "first_click"
-        builder.m_CreateParams.bCreateRamp = mode ~= "create"
+        builder.m_CreateParams.bCreateRamp = not creating
     end
     local template = obj(7, {GetCrossSections = function() return {{TypeCode = str("RAMP"),
         SectionExpr = str("(T3.5)"), RoadClass = 5, DesignSpeed = 70}} end})
@@ -84,11 +89,12 @@ local function trial(mode)
     end
     local api = {clock = function() return clock end, level_supported = yes, current_pawn = function() return pawn end,
         foreground = function() return foreground end, cm = function(m) return m * 100 end}
-    local messages = capture(noop, api.clock, yes, 4096)
-    messages.begin(1)
-    local method = mode == "create" and "road.create" or mode == "merge_silent" and "road.merge" or "road.diverge"
-    local state = edit.begin({method = method, params = {backup = "slot", road_id = "0", side = "Right",
-        native_class = 5, ramp_lanes = 1, template_key = mode == "create" and "RAMP" or "", design_speed_kmh = 70,
+    local hooks = {}
+    local messages = capture(function(path, pre, post) hooks[path] = post or pre end, api.clock, yes, 4096)
+    local method = creating and "road.create" or mode == "merge_silent" and "road.merge" or "road.diverge"
+    messages.begin(1, method, not creating and "0" or nil)
+    local state = edit.begin({method = method, params = {backup = refusal and "none" or "slot", road_id = "0", side = "Right",
+        native_class = 5, ramp_lanes = 1, template_key = creating and "RAMP" or "", design_speed_kmh = 70,
         points = {{x = -30, y = 0, z = 15}, {x = -100, y = -3, z = 15}}}}, pawn, api)
     local ok, err
     for _ = 1, 12 do
@@ -103,6 +109,10 @@ local function trial(mode)
         if state.phase == "preview_readback" then
             if mode == "tip" and #ui.m_TipsWidget.CanvasPanel.items == 0 then
                 ui.m_TipsWidget.CanvasPanel.items[1] = widgets.widget({Text_Info = widgets.label("原文")})
+            elseif refusal and #ui.m_TipsWidget.CanvasPanel.items == 0 then
+                local warning = hooks["/Script/DSGame.DSTools:Warning"]
+                warning(nil, refusal, "类型")
+                ui.m_TipsWidget.CanvasPanel.items[1] = widgets.widget({Text_Info = widgets.label(refusal)})
             elseif mode == "connection" then
                 ramps[1] = obj(9, {m_ConnetData = {MainRoadId = {RoadId = 0},
                     SubRoadID = {RoadId = 2}, outMainRoadS = 220}})
@@ -131,8 +141,8 @@ local function trial(mode)
         end
         return
     end
-    assert(saves == 1 and activations == 1)
-    assert(result.data.backup == "slot7" and result.data.submitted == false and cancels == 1)
+    assert(saves == (refusal and 0 or 1) and activations == 1)
+    assert(result.data.backup == (not refusal and "slot7" or nil) and result.data.submitted == false and cancels == 1)
     assert(not pressed)
     if mode == "lost_focus" then
         assert(clicks == 0 and releases == 0 and result.code == "E_GAME_STATE")
@@ -140,15 +150,20 @@ local function trial(mode)
     end
     assert(clicks == (mode == "first_click" and 1 or 2))
     assert(releases == (mode == "first_click" and 0 or 1))
-    if mode == "silent" or mode == "first_click" or mode == "tip" or mode == "create" then
+    if mode == "silent" or mode == "first_click" or mode == "tip" or creating or refusal then
         for _, proof in ipairs({result.data.before, result.data.after}) do
             assert(table.concat(proof.road_ids, ",") == "0,1,2")
-            if mode ~= "create" then
+            if not creating then
                 assert(proof.main_road_id == "0" and proof.ramp_connections == "" and proof.lane_sections == 0)
             end
         end
     end
-    if mode == "silent" or mode == "merge_silent" or mode == "first_click" or mode == "create" or mode == "stale_idle" then
+    if refusal then
+        assert(result.code == "E_GAME_REJECTED" and result.message == refusal and result.data.type == "类型")
+        assert(#result.data.messages == 2 and result.data.messages[1].message == refusal
+            and result.data.messages[2].message == refusal and result.data.source == "show_tip")
+        assert(#actors == 3 and #roads == 3 and #ramps == 0 and not slot.bValid)
+    elseif mode == "silent" or mode == "merge_silent" or mode == "first_click" or mode == "create" or mode == "stale_idle" then
         assert(result.code == "E_NOT_APPLIED" and #result.data.messages == 0)
     else
         assert(result.code == "E_GAME_STATE")
@@ -156,6 +171,6 @@ local function trial(mode)
     end
 end
 for _, mode in ipairs({"silent", "merge_silent", "tip", "connection", "geometry", "cleanup_changed", "first_click", "create", "lost_focus",
-    "stale_idle", "stale_pre_backup", "stale_post_backup", "stale_on_activation"}) do
+    "stale_idle", "stale_pre_backup", "stale_post_backup", "stale_on_activation", "create_refused", "diverge_refused"}) do
     trial(mode)
 end

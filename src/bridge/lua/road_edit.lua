@@ -1489,7 +1489,6 @@ local function apply_readback(state, api)
         and #section.lanes > 0 and (state.confirmed or state.before.template_key == key) then
         local record = api.capture_road(actor, M.class_name(actor.m_eRoadCustomType),
             M.connections(state.map, false, state.world, b)[tostring(id)], b)
-        if state.history and state.confirmed then state.record = {id = id, stamp = road_stamp(b, actor, id)} end
         return {road_id = tostring(id), template_key = key, previous_key = state.before.template_key,
             road = record, cross_section = section, backup = state.backup_name}
     end
@@ -1511,7 +1510,6 @@ local function advance_apply(state, api)
     state.phase, state.ready = "apply_readback", api.clock() + 5000
     if state.before.template_key == state.key then return apply_readback(state, api) end
     local b = state.builder
-    state.history = history_start(b, state.map, state.id)
     if state.original_id == -1 then
         state.prepared = true
         b.m_Core.EditGeoIndex = state.geo
@@ -1570,6 +1568,13 @@ function M.begin(job, pawn, api)
     if p.backup ~= nil and p.backup ~= "slot" and p.backup ~= "none" then
         fail("E_BAD_PARAMS", "未知备份方式")
     end
+    local undo = method == "edit.undo" and last_edit or nil
+    if undo and undo.blocked then
+        if not same_object(undo.builder, builder) or undo.pawn ~= pawn:GetFullName() then
+            fail("E_GAME_STATE", "当前道路状态没有可撤销的桥接操作")
+        end
+        fail("E_GAME_STATE", "最近的道路编辑无法完整撤销，请载入编辑前的检查点")
+    end
     if needs_slot and p.dry_run then available_save(level) end
     local phase = needs_slot and "save_ready" or "editor"
     if selecting then
@@ -1608,7 +1613,6 @@ function M.begin(job, pawn, api)
     local uses_pointer = method == "road.create" or branch
     if uses_pointer and not api.foreground() then fail("E_GAME_STATE", "游戏窗口需要保持前台") end
     local before = actor_index(map, world)
-    local undo = method == "edit.undo" and last_edit or nil
     if uses_pointer and (level.m_OperationTypeFirst ~= 8 or editor.operation_mode == 0) then
         editor.level_operation_type = level.m_OperationTypeFirst
         fail("E_GAME_STATE", "请先在游戏道路面板选择一个模板，初始化原生编辑器", editor)
@@ -2328,15 +2332,21 @@ function M.complete(state, ok, details)
     end
     if state.did_submit then
         last_edit = nil
-        if ok and state.record then
-            state.record.history = finish_step(state, state.record.id)
-            state.record.can_remove = state.record.stamp and
-                (state.branch or (state.method == "road.create" and not state.extension))
-            if not state.record.history and not state.record.can_remove then return end
-            last_edit = state.record
-            last_edit.builder = state.builder
-            last_edit.pawn = state.pawn:GetFullName()
-            last_edit.operation = state.method
+        local blocked = (state.branch and (ok or state.ramp_receipt ~= nil)) or
+            (ok and state.method == "cross_section.apply" and state.confirmed)
+        if blocked or (ok and state.record) then
+            local record = state.record or {}
+            if blocked then
+                record.blocked = true
+            else
+                record.history = finish_step(state, record.id)
+                record.can_remove = record.stamp and state.method == "road.create" and not state.extension
+                if not record.history and not record.can_remove then return end
+            end
+            record.builder = state.builder
+            record.pawn = state.pawn:GetFullName()
+            record.operation = state.method
+            last_edit = record
         end
     end
     if not ok then

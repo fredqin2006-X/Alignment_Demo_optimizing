@@ -165,18 +165,22 @@ local function trial(case)
     if case == "retarget" then assert(core.EditRoadId == 1)
     elseif case == "selected" then assert(core.EditRoadId == 0 and core.EditGeoIndex == 0)
     else assert(core.EditRoadId == -1 and core.EditGeoIndex == -1) end
-    if native_history then
-        assert(reply.result and target.CrossSectionKey:ToString() == "B")
-        local state = edit.begin({method = "edit.undo", params = {}}, pawn, api)
-        assert(state.native_undo and not state.deleting)
-        assert(edit.advance(state, api) == nil)
-        assert(edit.advance(state, api).operation == "cross_section.apply")
-        assert(core.Map_Road[1].RoadId == 0 and a.m_CrossSectionKey:ToString() == "A")
-    elseif case == "ok" or case == "selected" or case == "solo_self" or case == "solo_reciprocal" or case == "solo_left" or case == "solo_baked" then
+    if case == "ok" or case == "selected" or case == "solo_self" or case == "solo_reciprocal" or case == "solo_left"
+        or case == "solo_baked" or native_history then
         local r = assert(reply.result)
         assert(calls == 1 and confirmations == 1 and pushes == 1 and r.backup == "backup" and r.previous_key == "A")
         assert(r.road.road_id == "0" and r.road.template_key == "B" and r.cross_section.template_key == "B")
         assert(r.game_messages[1].dialog_action == "confirmed")
+        level.IsCanSave = function() error("undo checked backup before its edit boundary") end
+        api.remove_element = function() error("undo reached the engine deletion path") end
+        for _, dry_run in ipairs({true, false}) do
+            local started, failure = pcall(edit.begin,
+                {method = "edit.undo", params = {dry_run = dry_run, backup = "slot"}}, pawn, api)
+            assert(not started and failure.code == "E_GAME_STATE" and failure.message:find("检查点", 1, true))
+            assert(saves == 1 and pushes == 1 and core.Map_Road[1] == target)
+            assert(target.CrossSectionKey:ToString() == "B" and a.m_CrossSectionKey:ToString() == "B")
+            if native_history then assert(b.m_SnapshotCursor == 1) end
+        end
     else
         local e = assert(reply.error)
         assert(e.data.backup == "backup" and pushes == 0)

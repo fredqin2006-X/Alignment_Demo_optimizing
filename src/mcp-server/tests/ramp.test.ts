@@ -21,6 +21,12 @@ test.each(["entry", "exit", "missing", "unknown"] as const)("merge round-trip wi
   const detail = tools.road_get.output.parse(game.dispatch("road.get", { road_id })) as { ramp_connections: unknown[] };
   if (observation === "missing") expect(detail.ramp_connections).toEqual([]);
   else expect(detail.ramp_connections[0]).toMatchObject({ ramp_road_id: "mock-2", direction: observation });
-  game.dispatch("edit.undo", {});
-  expect(game.dispatch("road.get", { road_id })).toMatchObject({ ramp_connections: [] });
+  for (const dry_run of [true, false]) {
+    expect(() => game.dispatch("edit.undo", { dry_run, backup: "slot" })).toThrow(expect.objectContaining({
+      code: "E_GAME_STATE", message: expect.stringContaining("检查点"),
+    }));
+    expect(game.dispatch("road.get", { road_id })).toEqual(detail);
+    expect(game.dispatch("road.list", {})).toMatchObject({ roads: [{ road_id }, { road_id: "mock-2" }] });
+    expect(game.dispatch("game.status", {})).toMatchObject({ available_save_slots: 7 });
+  }
 });

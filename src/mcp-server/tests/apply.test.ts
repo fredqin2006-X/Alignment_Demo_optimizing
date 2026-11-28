@@ -4,7 +4,7 @@ import { tools } from "../src/tools.js";
 
 test("candidate applies one whole road, preserves others and refuses connected scope", () => {
   const game = new MockGame(true, "", { digest: "candidate", inLevel: true, editorBusy: false,
-    contract: { levels: ["MapLevel05"], features: ["road_create", "road_diverge", "cross_section_apply"] } });
+    contract: { levels: ["MapLevel05"], features: ["road_create", "road_diverge", "cross_section_apply", "edit_undo"] } });
   const create = () => (game.dispatch("road.create", { control_points: [{ x: 0, y: 0, z: 0 }, { x: 20, y: 0, z: 0 }],
     road_class: "Expressway", cross_section: "MOCK_3L", design_speed_kmh: 97 }) as { road_id: string }).road_id;
   const id = create(), other = create();
@@ -19,6 +19,14 @@ test("candidate applies one whole road, preserves others and refuses connected s
     backup: null, road: game.dispatch("road.get", { road_id: id }), cross_section: read(id) });
   expect(read(id)).toMatchObject({ template_key: "MOCK_2L", lanes: [{ id: -1 }, { id: -2 }] });
   expect(read(other)).toEqual(outside);
+  for (const dry_run of [true, false]) {
+    expect(() => game.dispatch("edit.undo", { dry_run, backup: "slot" })).toThrow(expect.objectContaining({
+      code: "E_GAME_STATE", message: expect.stringContaining("检查点"),
+    }));
+    expect(read(id)).toEqual(receipt.cross_section);
+    expect(read(other)).toEqual(outside);
+    expect(game.dispatch("game.status", {})).toMatchObject({ available_save_slots: 7 });
+  }
   game.dispatch("road.diverge", { road_id: id, s_nose_m: 5, ramp_design_speed_kmh: 35,
     ramp_control_points: [{ x: 5, y: 0, z: 0 }, { x: 20, y: 20, z: 0 }] });
   const connected = read(id);

@@ -29,11 +29,14 @@ local function actor(id)
     return obj(20 + id, {GetWorld = owner, m_RightRoadID = id, m_LeftRoadID = -1,
         m_CrossSectionKey = key, m_CrossSectionLaneParam = array({})})
 end
-local pawn = obj(1, {GetWorld = owner, GetFullName = function() return "MapLevel05.Pawn" end})
+local map = "/Game/Maps/Levels/MapLevel05"
+local pawn = obj(1, {GetWorld = owner, GetFullName = function() return map .. ".Pawn" end})
 local level = obj(2, {GetOuter = owner, GetSelectedActor = function() end})
 local builder = obj(3, {GetWorld = owner, m_Core = {RampManager = {Map_Ramps = array({})}}})
 function StaticFindObject() return {RoadBuilding = function(_, out) out.Result = 0; return builder end} end
 local objects = {DSGameLevelSubsystem = {level}, RoadBuildingActor = {builder}}
+level.IsCanSave = function() error("undo checked backup before its edit boundary") end
+builder.Undo = function() error("undo reached the engine undo stack") end
 function FindAllOf(name) return objects[name] or {} end
 
 local function trial(method, sample, mode, expected)
@@ -92,6 +95,16 @@ local function trial(method, sample, mode, expected)
         assert(link.m_RoadOut == native.m_RoadOut and link.outIsSubHead == data.outIsSubHead)
     end
     edit.complete(state, true, r)
+    api.level_supported = function(level_map) return level_map == map end
+    api.remove_element = function() error("undo reached the engine deletion path") end
+    local native_objects, road_objects, core_roads = objects.BaseRampObject, objects.DualRoadGeom, builder.m_Core.Map_Road
+    for _, dry_run in ipairs({true, false}) do
+        local started, failure = pcall(edit.begin,
+            {method = "edit.undo", params = {dry_run = dry_run, backup = "slot"}}, pawn, api)
+        assert(not started and failure.code == "E_GAME_STATE" and failure.message:find("检查点", 1, true))
+        assert(objects.BaseRampObject == native_objects and objects.DualRoadGeom == road_objects and #road_objects == 2)
+        assert(builder.m_Core.Map_Road == core_roads and #core_roads == 2)
+    end
 end
 trial("road.merge", "entry", nil, "verified")
 trial("road.diverge", "exit", nil, "verified")
