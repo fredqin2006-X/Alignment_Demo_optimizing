@@ -106,6 +106,7 @@ test("MCP SDK client invokes every legacy-contract capability over the mock pipe
     const rows = (await call("cross_section_templates")).structuredContent?.templates;
     expect(rows).toMatchObject([
       { TypeCode: "MOCK_3L", key: "MOCK_3L", SectionExpr: "(T3.75*3)", TemplateName: "模拟三车道" },
+      { TypeCode: "MOCK_2L", key: "MOCK_2L" },
       { TypeCode: "", key: "", SectionExpr: "", IsHideUI: true },
     ]);
     expect(rows).not.toEqual(expect.arrayContaining([expect.objectContaining({ lanes: expect.anything() })]));
@@ -121,6 +122,7 @@ test("MCP SDK client invokes every legacy-contract capability over the mock pipe
     expect(road_id).toBeTypeOf("string");
     const original = (await call("road_get", { road_id })).structuredContent;
     expect(original?.design_speed_kmh).toBe(97);
+    expect((await client.callTool({ name: "cross_section_apply", arguments: { road_id, template_key: "MOCK_2L" } })).structuredContent?.code).toBe("E_GAME_STATE");
     const section = (await call("cross_section_get", { road_id })).structuredContent;
     expect(section).toMatchObject({ road_id, template_key: "MOCK_3L", lanes: [-1, -2, -3].map(id => ({
       id, type: 1, width: 3.75, height: 0, GuardrailParam: { Index: -1 },
@@ -146,7 +148,7 @@ test("MCP SDK client invokes every legacy-contract capability over the mock pipe
     expect((await call("edit_undo")).structuredContent?.operation).toBe("road_delete");
     expect((await call("cross_section_get", { road_id })).structuredContent).toEqual(section);
     expect([...called].sort()).toEqual((status?.capabilities as string[]).sort());
-    expect(listing.tools).toHaveLength(20);
+    expect(listing.tools).toHaveLength(21);
   } finally { await close(); }
 }, 15_000);
 

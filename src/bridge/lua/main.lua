@@ -65,8 +65,8 @@ local function native_cross_section(actor)
     return xs
 end
 
-local function editor_snapshot(actor)
-    local builder = FindFirstOf("RoadBuildingActor")
+local function editor_snapshot(actor, builder)
+    builder = builder or FindFirstOf("RoadBuildingActor")
     if not valid(builder) then return nil end
     local summary
     builder.m_Core.Map_Road:ForEach(function(_, item)
@@ -100,6 +100,17 @@ local function editor_snapshot(actor)
     end)
     return summary
 end
+
+local function capture_road(actor, class, ramps, builder)
+    local right, left = actor.m_strOpenDRIVE_Right:ToString(), actor.m_strOpenDRIVE_Left:ToString()
+    return {
+        road_id = tostring(actor.m_RightRoadID), road_class = class, template_key = actor.m_CrossSectionKey:ToString(),
+        design_speed_kmh = actor.m_RSDLElementData.DesignSpeed, right_xodr = right, left_xodr = left,
+        editor_snapshot = right == "" and left == "" and editor_snapshot(actor, builder) or nil,
+        native_cross_section = native_cross_section(actor), ramp_connections = ramps or {},
+    }
+end
+edit_api.capture_road = capture_road
 
 local function read_camera(pawn)
     local location = pawn:K2_GetActorLocation()
@@ -180,7 +191,7 @@ local function dispatch(job)
     if method == "cross_section.templates" then return road_edit.read_templates() end
     if method == "cross_section.get" then return road_edit.read_section(pawn, p.road_id) end
     if method == "road.create" or method == "road.diverge" or method == "road.delete" or
-        method == "edit.undo" or method == "game.save" or method == "cross_section.select" then
+        method == "edit.undo" or method == "game.save" or method == "cross_section.select" or method == "cross_section.apply" then
         if not pawn then fail("E_GAME_STATE", "当前没有自由建造关卡") end
         local deadline = clock_ms() + (method == "edit.undo" and 46000 or 20000)
         if not p.dry_run then messages.begin(job.generation) end
@@ -205,19 +216,10 @@ local function dispatch(job)
             local wanted = not p.road_ids
             for _, requested in ipairs(p.road_ids or {}) do if requested == id then wanted = true end end
             if class and wanted and (not p.road_id or p.road_id == id) then
-                local right = actor.m_strOpenDRIVE_Right:ToString()
-                local left = actor.m_strOpenDRIVE_Left:ToString()
-                bytes = bytes + #right + #left
+                local record = capture_road(actor, class, connections[id])
+                bytes = bytes + #record.right_xodr + #record.left_xodr
                 if bytes > 1500000 then fail("E_GAME_STATE", "路网快照过大，请按道路编号读取") end
-                local speed = actor.m_RSDLElementData.DesignSpeed
-                roads[#roads + 1] = {
-                    road_id = id, road_class = class, template_key = actor.m_CrossSectionKey:ToString(),
-                    design_speed_kmh = speed,
-                    right_xodr = right, left_xodr = left,
-                    editor_snapshot = right == "" and left == "" and editor_snapshot(actor) or nil,
-                    native_cross_section = native_cross_section(actor),
-                    ramp_connections = connections[id] or {},
-                }
+                roads[#roads + 1] = record
             end
         end
         table.sort(roads, function(a, b) return tonumber(a.road_id) < tonumber(b.road_id) end)
