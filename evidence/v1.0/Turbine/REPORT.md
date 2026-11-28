@@ -34,6 +34,12 @@
 | `turbine-staggered-landings`，原生连接候选 | 调整东西向主线的入口先后顺序后，北到东左转入口的目标点比合流鼻端地面高约 12.4 m。改变里程后仍复现“缓和曲线构建失败”，预览未提交，路表和既有匝道连接记录均与操作前一致。[原生回执](turbine-staggered-landings/receipts.jsonl) |
 | `turbine-wide-landings`，原生连接候选 | 保留较低的入口目标点，以加长主线容纳错开的鼻端。北到东的出口和入口均建成，连接段仍返回 `partial`，原生反馈为“封闭式道路禁止设置平面交叉路口”和“交通仿真路网重建失败：未能采样可通行车道”。[原生回执](turbine-wide-landings/receipts.jsonl) |
 | `turbine-extra-decks`，原生连接候选 | 为北到东、南到西的左转另建抬高中段，四个左转和两个右转均通行。南到东仍复现原生车道采样失败。重载槽 4 得到 `verified`，六条转向仍可达，本轮未达成全互通。[重载核对](turbine-extra-decks/acceptance.json) · [原生回执](turbine-extra-decks/receipts.jsonl) · [卸载后资产核验](turbine-extra-decks/clean-after.txt) |
+| `turbine-southeast-isolated`，原生连接候选 | 仅建两条主线和南到东短右转。原生生成约 200 m 的连接段，连接回执为 `partial`。三段匝道均有 OpenDRIVE 车道声明，原生寻路仍无法解析入口车道。[实机回执](turbine-southeast-isolated/receipts.jsonl) |
+| `turbine-level-site`，原生连接候选 | 在百里坦途比较 13 个位置的地形采样后，把中心沿南北轴移到 `(140, 1600)`，降低上层主线标高。三个左转成功，南到西连接段生成后提示“封闭式道路禁止设置平面交叉路口”和“交通仿真路网重建失败：未能采样可通行车道”。[地形、接续与路网回执](turbine-level-site/receipts.jsonl) |
+| `turbine-separated-outer`，原生连接候选 | 保留四条长右转，把左转入口向外错开。西到北的出口、入口和第一连接段均建成，后段端点在平面上相距约 426 m，原生编辑器未生成匹配候选。取消后仍遗留源道路选区，存档和重载预检被拦截。[连接与存档回执](turbine-separated-outer/receipts.jsonl) |
+| `turbine-outer-approach-spans`，原生连接候选 | 为外侧入口增加过渡段，把西到北的接续分为三段。四条长右转加西到北左转在同档槽 3 重载后均通过原生车道核验。北到东左转的出口预览反复返回“缓和曲线构建失败”。[重载及五条路径](turbine-outer-approach-spans/acceptance.json) · [回执](turbine-outer-approach-spans/receipts.jsonl) |
+| `turbine-connect-cleanup`，候选修复初次复验 | 无匹配连接候选时，游戏取消连接仍保留关卡层的选中对象，单独恢复编辑器选区后，原生保存预检仍失败。[回执](turbine-connect-cleanup/receipts.jsonl) |
+| `turbine-connect-cleanup-verified`，候选修复复验 | `466cc6d` 调用原生清除选区，核对关卡和编辑器状态。用相距约 610 m 的两个匝道端点复现无匹配候选，回执为 `submitted: false`、`cleanup_verified: true`，道路清单一致。保存预检通过，重载拓扑为 `verified`，新 MCP 连接随后建成一条道路并写入预期的槽 2。重编后的候选桥接离线回归通过 16/16。[验证摘要](turbine-connect-cleanup-verified/cleanup-check.json) · [原生回执](turbine-connect-cleanup-verified/receipts.jsonl) |
 
 ## 交付存档与结论
 

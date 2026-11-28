@@ -1,0 +1,226 @@
+{
+  "source": "64ec93af3202e72b9805b076018343e16acb6ec5",
+  "roads": 27,
+  "crossing_heights_m_estimated": {
+    "east_west": 12.744685416750855,
+    "north_south": 34.378060302734
+  },
+  "main_lane_checks": [
+    {
+      "road_id": "8",
+      "checked_successors": 54,
+      "local_link_gaps": 0
+    },
+    {
+      "road_id": "9",
+      "checked_successors": 45,
+      "local_link_gaps": 0
+    }
+  ],
+  "straight_directions": [
+    "W→E",
+    "E→W",
+    "N→S",
+    "S→N"
+  ],
+  "turns": [
+    {
+      "from": "W",
+      "to": "S",
+      "turn": "right",
+      "lane_path": [
+        {
+          "road_id": "9",
+          "od_lane_id": -5
+        },
+        {
+          "road_id": "10",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "12",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "11",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "8",
+          "od_lane_id": -5
+        }
+      ],
+      "joins": [
+        "op-91A717B9-F359-409E-9476-1E21FD913DAE-63"
+      ]
+    },
+    {
+      "from": "E",
+      "to": "N",
+      "turn": "right",
+      "lane_path": [
+        {
+          "road_id": "100009",
+          "od_lane_id": 5
+        },
+        {
+          "road_id": "13",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "15",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "14",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "100008",
+          "od_lane_id": 5
+        }
+      ],
+      "joins": [
+        "op-91A717B9-F359-409E-9476-1E21FD913DAE-83"
+      ]
+    },
+    {
+      "from": "S",
+      "to": "E",
+      "turn": "right",
+      "lane_path": [
+        {
+          "road_id": "100008",
+          "od_lane_id": 5
+        },
+        {
+          "road_id": "16",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "18",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "17",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "9",
+          "od_lane_id": -5
+        }
+      ],
+      "joins": [
+        "op-91A717B9-F359-409E-9476-1E21FD913DAE-99"
+      ]
+    },
+    {
+      "from": "N",
+      "to": "W",
+      "turn": "right",
+      "lane_path": [
+        {
+          "road_id": "8",
+          "od_lane_id": -5
+        },
+        {
+          "road_id": "19",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "21",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "20",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "100009",
+          "od_lane_id": 5
+        }
+      ],
+      "joins": [
+        "op-91A717B9-F359-409E-9476-1E21FD913DAE-115"
+      ]
+    },
+    {
+      "from": "W",
+      "to": "N",
+      "turn": "left",
+      "lane_path": [
+        {
+          "road_id": "9",
+          "od_lane_id": -5
+        },
+        {
+          "road_id": "22",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "24",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "0",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "25",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "4",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "26",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "23",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "100008",
+          "od_lane_id": 6
+        }
+      ],
+      "joins": [
+        "op-91A717B9-F359-409E-9476-1E21FD913DAE-134",
+        "op-91A717B9-F359-409E-9476-1E21FD913DAE-137",
+        "op-91A717B9-F359-409E-9476-1E21FD913DAE-140"
+      ]
+    }
+  ],
+  "missing_turns": [
+    "ES",
+    "NE",
+    "SW"
+  ],
+  "unused_support_road_ids": [
+    "1",
+    "2",
+    "3",
+    "5",
+    "6",
+    "7"
+  ],
+  "save": {
+    "path": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\test-user-ac7def87-9e48-4e44-80f1-388a66a4965e\\Saved\\DSRecord\\Archive\\Level_5\\Manual_3.dsarchive",
+    "sha256": "fb3c73f59b548a81cc9f5d6df6cf0841c72cd99020c7cc3c8446b2faa120f3ac",
+    "slot": 3,
+    "reload": "op-91A717B9-F359-409E-9476-1E21FD913DAE-171"
+  },
+  "review": {
+    "verdict": "issues",
+    "issues": [
+      "缓和曲线构建失败",
+      "缓和曲线构建失败",
+      "缓和曲线构建失败",
+      "缓和曲线构建失败",
+      "缓和曲线构建失败"
+    ]
+  },
+  "asset_baseline": "0/0/0"
+}
