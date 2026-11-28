@@ -35,7 +35,13 @@ local builder = {GetWorld = owner, GetAddress = function() return 12 end,
 }
 local pawn = {GetWorld = owner, GetAddress = function() return 13 end,IsValid = yes, IsLocallyControlled = yes, GetFullName = name,
     BroadcastMouseLeftPressed = nop, BroadcastMouseLeftReleased = nop,
-    BroadcastMouseRightPressed = nop, BroadcastMouseRightReleased = nop}
+    BroadcastMouseRightPressed = nop, BroadcastMouseRightReleased = nop,
+    Controller = {GetViewportSize = function(_, x, y) x[1], y[1] = 1000, 800 end,
+        ProjectWorldLocationToScreen = function(_, point, screen)
+            assert(point.X == 1000 and point.Z == 500)
+            screen.X, screen.Y = 400, 300
+            return true
+        end}}
 function StaticFindObject() return {RoadBuilding = function(_, out) out.Result = 0; return builder end} end
 function FindAllOf(class)
     if class == "DSGameLevelSubsystem" then return {level} end
