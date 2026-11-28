@@ -56,6 +56,18 @@ public:
                 {"evaluator","FCloRoad.Logs_DesignStandard"},{"status",removed ? "removed" :
                 row.contains("logs") ? "read" : "unavailable"}});
         }
+        // A partial ramp undo can leave the parent changed. Once a completed
+        // removal retires the last member of that operation's scope, the issue
+        // no longer applies, including in an explicit review of the old IDs.
+        if (!partial && std::any_of(observation.at("roads").begin(), observation.at("roads").end(),
+                [](const json& row) { return row.at("removed") == true; })) {
+            world.issues.erase(std::remove_if(world.issues.begin(), world.issues.end(), [&](const Issue& i) {
+                if (i.scope.empty()) return false;
+                for (auto entry = i.scope.begin(); entry != i.scope.end(); ++entry)
+                    if (world.versions.count(entry.key())) return false;
+                return true;
+            }), world.issues.end());
+        }
         // Keep unresolved UI feedback on a modified road. Acknowledgement only covers its original version.
         unsigned carry = 0;
         for (auto it = world.issues.begin(); it != world.issues.end();) {
@@ -104,8 +116,7 @@ public:
         };
         for (const auto& raw : result.value("game_messages",json::array())) {
             const auto source = raw.at("source");
-            const bool menu = source == "message_box" && raw.value("ok_cancel",false) &&
-                raw.value("dialog_action","") == "confirmed";
+            const bool menu = source == "message_box" && raw.value("dialog_action","") == "confirmed";
             const bool metric = source == "geo_metric";
             const bool unbound = metric || ((source == "tips_warning" || source == "tools_error") &&
                 !raw.contains("matched_ui_time") && !raw.contains("phase"));
@@ -147,7 +158,6 @@ public:
     json review(const std::string& context, const json& params, const json& sampled, const std::string& query_id,
                 const std::vector<BoundVehiclePass>& bound_passes = {}) {
         const auto filter = targets(context, params);
-        const bool all = !params.contains("road_ids");
         auto& w = worlds[context];
         auto readings = json::array(), positive = json::array();
         unsigned sequence = 0;
@@ -199,7 +209,7 @@ public:
             for (const auto& [id,version] : it->second.versions)
                 if (contains(filter,id)) roads.push_back({{"road_id",id},{"road_version",version}});
             for (const auto& item : it->second.issues) {
-                bool relevant = all || item.scope.empty();
+                bool relevant = item.scope.empty();
                 for (const auto& id : filter) relevant |= item.scope.contains(id.get<std::string>());
                 if (!relevant) continue;
                 auto row = item.feedback;

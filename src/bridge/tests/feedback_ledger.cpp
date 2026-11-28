@@ -34,6 +34,18 @@ int main() {
     check(review()["verdict"]=="not_evaluated" && review()["issues"].empty());
     ledger.collect_late({{"context","world"},{"late",{{{"context","world"},{"source","show_tip"},{"message","late"}}}}},"q");
     check(review()["coverage"]["unattributed"].at(0)["operation_id"].is_null());
+    bridge::FeedbackLedger residual;
+    json both={{{"road_id","0"},{"removed",false},{"logs",empty}},{{"road_id","1"},{"removed",false},{"logs",empty}}};
+    json branch={{"_observations",{{"context","w"},{"roads",both}}},{"ramp_road_id","1"},
+        {"game_messages",{{{"source","show_tip"},{"message","alert"},{"phase","submit"}}}}};
+    residual.record(branch,"branch","road.diverge",{});
+    both[1]["removed"]=true;
+    json partial={{"_observations",{{"context","w"},{"roads",both}}},{"effect","partial"}};
+    residual.record(partial,"partial","edit.undo",{});
+    check(residual.review("w",json::object(),empty,"p")["verdict"]=="issues");
+    json removed={{"_observations",{{"context","w"},{"roads",{{{"road_id","0"},{"removed",true}}}}}}};
+    residual.record(removed,"delete","road.delete",{});
+    check(residual.review("w",{{"road_ids",{"0","1"}}},empty,"d")["issues"].empty());
     bridge::FeedbackLedger gaps;
     json logrows = {{{"road_id","8"},{"removed",false},{"logs",{"native A"}}}};
     json initial = {{"_observations",{{"context","gap"},{"roads",logrows}}}};
@@ -46,6 +58,9 @@ int main() {
     check(gap["coverage"]["native_reads"][0]["status"]=="unavailable");
     logrows[0]["logs"]=empty;
     check(gaps.review("gap",json::object(),logrows,"q-read")["issues"].empty());
+    json otherRows = {{{"road_id","9"},{"logs",{"outside change scope"}}}};
+    check(gaps.review("gap",{{"road_ids",{"9"}}},otherRows,"q-other")["verdict"]=="issues");
+    check(gaps.review("gap",json::object(),logrows,"q-default")["issues"].empty());
     bridge::FeedbackLedger clean;
     auto sample=clean.review("clean",{{"road_ids",{"0"}}},rows,"read");
     check(!sample["coverage"]["positive_evidence"].get<bool>());
