@@ -1,0 +1,775 @@
+[
+  {
+    "time": "2026-11-28T11:13:17.004Z",
+    "user": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\phase3-wp3\\build\\test-user-582645d8-3155-424e-88af-4e4748715a51",
+    "pid": 48500,
+    "relay": "alignment-wp7-f524b315-295d-4c40-b2e7-7a44f8ba558c",
+    "sha256": "7EAD11E2085C690D2C08554A4160D4857C1EB9D7CC866B7BC2A436A44B042F6D"
+  },
+  {
+    "time": "2026-11-28T11:13:51.282Z",
+    "tool": "road_create",
+    "args": {
+      "road_class": "Expressway",
+      "design_speed_kmh": 120,
+      "cross_section": "EXPWY_6L_34.5m",
+      "control_points": [
+        {
+          "x": 140,
+          "y": -160,
+          "z": 15
+        },
+        {
+          "x": 140,
+          "y": 160,
+          "z": 15
+        }
+      ]
+    },
+    "isError": false,
+    "receipt": {
+      "operation_id": "op-91596F00-4DF5-4D90-B8B3-65428690621C-18",
+      "effect": "applied",
+      "game_messages": [],
+      "affected_road_ids": [
+        "0"
+      ],
+      "feedback": [],
+      "review_state": "not_evaluated",
+      "evaluation": {
+        "design_standard_logs": {
+          "0": []
+        },
+        "coverage": [
+          {
+            "road_id": "0",
+            "road_version": "op-91596F00-4DF5-4D90-B8B3-65428690621C-18",
+            "phase": "evaluation",
+            "evaluator": "FCloRoad.Logs_DesignStandard",
+            "status": "read"
+          }
+        ]
+      },
+      "backup": null,
+      "road_id": "0"
+    }
+  },
+  {
+    "time": "2026-11-28T11:13:52.867Z",
+    "tool": "game_save",
+    "args": {},
+    "isError": false,
+    "receipt": {
+      "operation_id": "op-91596F00-4DF5-4D90-B8B3-65428690621C-23",
+      "effect": "applied",
+      "game_messages": [],
+      "name": "百里坦途_05_01",
+      "slot": 1
+    }
+  },
+  {
+    "time": "2026-11-28T11:13:52.875Z",
+    "manualSave": "百里坦途_05_01",
+    "path": "Saved/DSRecord/Archive/Level_5/Manual_1.dsarchive",
+    "bytes": 979653,
+    "sha256": "3A304B140612DE569339F3248EF15ECFB51759E9B138C9053214C49BD02FD4A2"
+  },
+  {
+    "time": "2026-11-28T11:13:54.779Z",
+    "tool": "road_diverge",
+    "args": {
+      "road_id": "0",
+      "s_nose_m": 160,
+      "n_before": 3,
+      "n_main_after": 3,
+      "n_ramp": 1,
+      "side": "Right",
+      "exit_form": "Direct",
+      "ramp_design_speed_kmh": 70,
+      "ramp_control_points": [
+        {
+          "x": 140,
+          "y": 0,
+          "z": 14
+        },
+        {
+          "x": 113,
+          "y": 15,
+          "z": 14
+        }
+      ]
+    },
+    "isError": false,
+    "receipt": {
+      "operation_id": "op-91596F00-4DF5-4D90-B8B3-65428690621C-25",
+      "effect": "applied",
+      "game_messages": [
+        {
+          "source": "show_tip",
+          "message": "匝道长度不足",
+          "duration": 2.5,
+          "phase": "submit",
+          "time": 42342718
+        }
+      ],
+      "affected_road_ids": [
+        "0",
+        "1"
+      ],
+      "feedback": [
+        {
+          "feedback_id": "op-91596F00-4DF5-4D90-B8B3-65428690621C-25/1",
+          "operation_id": "op-91596F00-4DF5-4D90-B8B3-65428690621C-25",
+          "source": "show_tip",
+          "phase": "submit",
+          "message": "匝道长度不足",
+          "native_severity": null,
+          "native_type": null,
+          "road_id": null,
+          "attribution": "operation",
+          "road_versions": {
+            "0": "op-91596F00-4DF5-4D90-B8B3-65428690621C-25",
+            "1": "op-91596F00-4DF5-4D90-B8B3-65428690621C-25"
+          },
+          "station_start_m": null,
+          "station_end_m": null,
+          "value": null,
+          "raw": {
+            "duration": 2.5,
+            "message": "匝道长度不足",
+            "phase": "submit",
+            "source": "show_tip",
+            "time": 42342718
+          },
+          "actionable": true
+        }
+      ],
+      "review_state": "pending",
+      "evaluation": {
+        "design_standard_logs": {
+          "0": [],
+          "1": []
+        },
+        "coverage": [
+          {
+            "road_id": "0",
+            "road_version": "op-91596F00-4DF5-4D90-B8B3-65428690621C-25",
+            "phase": "evaluation",
+            "evaluator": "FCloRoad.Logs_DesignStandard",
+            "status": "read"
+          },
+          {
+            "road_id": "1",
+            "road_version": "op-91596F00-4DF5-4D90-B8B3-65428690621C-25",
+            "phase": "evaluation",
+            "evaluator": "FCloRoad.Logs_DesignStandard",
+            "status": "read"
+          }
+        ]
+      },
+      "backup": null,
+      "main_road_id": "0",
+      "ramp_road_id": "1",
+      "native_station_m": 159.33004505277
+    },
+    "text_header": [
+      "游戏反馈（已生效，待处理）：",
+      "道路 0、1　匝道长度不足"
+    ]
+  },
+  {
+    "time": "2026-11-28T11:14:01.376Z",
+    "capture": "tip-0c23595e-6151-45c7-9d6b-9beac2767b58",
+    "expectedText": "匝道长度不足",
+    "matches": [
+      "frame-639314612351365819.jpg",
+      "frame-639314612353322732.jpg"
+    ]
+  },
+  {
+    "time": "2026-11-28T11:14:02.478Z",
+    "tool": "design_review",
+    "args": {
+      "road_ids": [
+        "0",
+        "1"
+      ]
+    },
+    "isError": true,
+    "review": {
+      "code": "E_DESIGN_REVIEW_PENDING",
+      "message": "仍有待处理的游戏反馈",
+      "data": {
+        "accepted_by_caller": [],
+        "coverage": {
+          "context": "140673342796800/140678711678288",
+          "evaluator": "FCloRoad.Logs_DesignStandard",
+          "native_reads": [
+            {
+              "design_standard_logs": [],
+              "road_id": "0",
+              "road_version": "op-91596F00-4DF5-4D90-B8B3-65428690621C-25",
+              "status": "read"
+            },
+            {
+              "design_standard_logs": [],
+              "road_id": "1",
+              "road_version": "op-91596F00-4DF5-4D90-B8B3-65428690621C-25",
+              "status": "read"
+            }
+          ],
+          "phase": "evaluation",
+          "positive_evidence": false,
+          "requested_road_ids": [
+            "0",
+            "1"
+          ],
+          "roads": [
+            {
+              "road_id": "0",
+              "road_version": "op-91596F00-4DF5-4D90-B8B3-65428690621C-25"
+            },
+            {
+              "road_id": "1",
+              "road_version": "op-91596F00-4DF5-4D90-B8B3-65428690621C-25"
+            }
+          ],
+          "truncated": false,
+          "unattributed": [],
+          "vehicle_passes": []
+        },
+        "issues": [
+          {
+            "actionable": true,
+            "attribution": "operation",
+            "current_road_versions": {
+              "0": "op-91596F00-4DF5-4D90-B8B3-65428690621C-25",
+              "1": "op-91596F00-4DF5-4D90-B8B3-65428690621C-25"
+            },
+            "feedback_id": "op-91596F00-4DF5-4D90-B8B3-65428690621C-25/1",
+            "message": "匝道长度不足",
+            "native_severity": null,
+            "native_type": null,
+            "operation_id": "op-91596F00-4DF5-4D90-B8B3-65428690621C-25",
+            "phase": "submit",
+            "raw": {
+              "duration": 2.5,
+              "message": "匝道长度不足",
+              "phase": "submit",
+              "source": "show_tip",
+              "time": 42342718
+            },
+            "road_id": null,
+            "road_versions": {
+              "0": "op-91596F00-4DF5-4D90-B8B3-65428690621C-25",
+              "1": "op-91596F00-4DF5-4D90-B8B3-65428690621C-25"
+            },
+            "source": "show_tip",
+            "station_end_m": null,
+            "station_start_m": null,
+            "value": null
+          }
+        ],
+        "verdict": "issues"
+      }
+    }
+  },
+  {
+    "time": "2026-11-28T11:14:02.522Z",
+    "tool": "operation_get",
+    "args": {
+      "operation_id": "op-91596F00-4DF5-4D90-B8B3-65428690621C-25"
+    },
+    "isError": false,
+    "operation_id": "op-91596F00-4DF5-4D90-B8B3-65428690621C-25",
+    "current_readback": {
+      "result": {
+        "level": "/Game/Maps/Levels/MapLevel05",
+        "world": "140673342796800",
+        "selected_key": "RAMP_1L_9.25m",
+        "edit_road_id": -1,
+        "roads": [
+          {
+            "road_id": "0",
+            "template_key": "EXPWY_6L_34.5m",
+            "length_m": 320.92057509794,
+            "start_m": {
+              "x": 140.91255675072,
+              "y": -161.03203317916
+            },
+            "end_m": {
+              "x": 139.92792216706,
+              "y": 159.88703140867
+            }
+          },
+          {
+            "road_id": "1",
+            "template_key": "RAMP_1L_9.25m",
+            "length_m": 30.120074159717,
+            "start_m": {
+              "x": 130.6637539107,
+              "y": -1.7329285046983
+            },
+            "end_m": {
+              "x": 113.70821373862,
+              "y": 14.418710689567
+            }
+          }
+        ]
+      }
+    },
+    "recorded_effect": "applied"
+  },
+  {
+    "time": "2026-11-28T11:14:08.180Z",
+    "tool": "edit_undo",
+    "args": {},
+    "isError": true,
+    "code": "E_GAME_STATE",
+    "message": "匝道已删除，主线连接或车道段尚未恢复",
+    "data": {
+      "affected_road_ids": [
+        "1",
+        "0"
+      ],
+      "effect": "partial",
+      "evaluation": {
+        "coverage": [
+          {
+            "evaluator": "FCloRoad.Logs_DesignStandard",
+            "phase": "evaluation",
+            "road_id": "1",
+            "road_version": "op-C18F8E88-68AB-4659-BD73-2F5C62542685-6",
+            "status": "removed"
+          },
+          {
+            "evaluator": "FCloRoad.Logs_DesignStandard",
+            "phase": "evaluation",
+            "road_id": "0",
+            "road_version": "op-C18F8E88-68AB-4659-BD73-2F5C62542685-6",
+            "status": "read"
+          }
+        ],
+        "design_standard_logs": {
+          "0": []
+        }
+      },
+      "feedback": [
+        {
+          "actionable": false,
+          "attribution": "operation",
+          "feedback_id": "op-C18F8E88-68AB-4659-BD73-2F5C62542685-6/1",
+          "message": "本次删除会影响关联道路，需要更新并提交",
+          "native_severity": null,
+          "native_type": null,
+          "operation_id": "op-C18F8E88-68AB-4659-BD73-2F5C62542685-6",
+          "phase": "submit",
+          "raw": {
+            "dialog_action": "confirmed",
+            "message": "本次删除会影响关联道路，需要更新并提交",
+            "ok_cancel": true,
+            "phase": "submit",
+            "source": "message_box",
+            "time": 42350656,
+            "title": "删除警告"
+          },
+          "road_id": null,
+          "road_versions": {
+            "0": "op-C18F8E88-68AB-4659-BD73-2F5C62542685-6",
+            "1": "op-C18F8E88-68AB-4659-BD73-2F5C62542685-6"
+          },
+          "source": "message_box",
+          "station_end_m": null,
+          "station_start_m": null,
+          "value": null
+        }
+      ],
+      "messages": [
+        {
+          "dialog_action": "confirmed",
+          "message": "本次删除会影响关联道路，需要更新并提交",
+          "ok_cancel": true,
+          "phase": "submit",
+          "source": "message_box",
+          "time": 42350656,
+          "title": "删除警告"
+        }
+      ],
+      "operation_id": "op-C18F8E88-68AB-4659-BD73-2F5C62542685-6",
+      "ramp_present": false,
+      "recovery": "operation_get",
+      "review_state": "not_evaluated",
+      "submitted": true
+    }
+  },
+  {
+    "time": "2026-11-28T11:14:08.269Z",
+    "tool": "operation_get",
+    "args": {
+      "operation_id": "op-C18F8E88-68AB-4659-BD73-2F5C62542685-6"
+    },
+    "isError": false,
+    "operation_id": "op-C18F8E88-68AB-4659-BD73-2F5C62542685-6",
+    "current_readback": {
+      "result": {
+        "level": "/Game/Maps/Levels/MapLevel05",
+        "world": "140673342796800",
+        "selected_key": "RAMP_1L_9.25m",
+        "edit_road_id": -1,
+        "roads": [
+          {
+            "road_id": "0",
+            "template_key": "EXPWY_6L_34.5m",
+            "length_m": 320.92057509794,
+            "start_m": {
+              "x": 140.91255675072,
+              "y": -161.03203317916
+            },
+            "end_m": {
+              "x": 139.92792216706,
+              "y": 159.88703140867
+            }
+          }
+        ]
+      }
+    },
+    "recorded_effect": "partial"
+  },
+  {
+    "time": "2026-11-28T11:14:08.357Z",
+    "tool": "design_review",
+    "args": {
+      "road_ids": [
+        "0"
+      ]
+    },
+    "isError": true,
+    "review": {
+      "code": "E_DESIGN_REVIEW_PENDING",
+      "message": "仍有待处理的游戏反馈",
+      "data": {
+        "accepted_by_caller": [],
+        "coverage": {
+          "context": "140673342796800/140678711678288",
+          "evaluator": "FCloRoad.Logs_DesignStandard",
+          "native_reads": [
+            {
+              "design_standard_logs": [],
+              "road_id": "0",
+              "road_version": "op-C18F8E88-68AB-4659-BD73-2F5C62542685-6",
+              "status": "read"
+            }
+          ],
+          "phase": "evaluation",
+          "positive_evidence": false,
+          "requested_road_ids": [
+            "0"
+          ],
+          "roads": [
+            {
+              "road_id": "0",
+              "road_version": "op-C18F8E88-68AB-4659-BD73-2F5C62542685-6"
+            }
+          ],
+          "truncated": false,
+          "unattributed": [],
+          "vehicle_passes": []
+        },
+        "issues": [
+          {
+            "actionable": true,
+            "attribution": "operation",
+            "current_road_versions": {
+              "0": "op-C18F8E88-68AB-4659-BD73-2F5C62542685-6",
+              "1": "op-C18F8E88-68AB-4659-BD73-2F5C62542685-6"
+            },
+            "feedback_id": "op-C18F8E88-68AB-4659-BD73-2F5C62542685-6/carry/1",
+            "message": "匝道长度不足",
+            "native_severity": null,
+            "native_type": null,
+            "operation_id": "op-91596F00-4DF5-4D90-B8B3-65428690621C-25",
+            "phase": "submit",
+            "raw": {
+              "duration": 2.5,
+              "message": "匝道长度不足",
+              "phase": "submit",
+              "source": "show_tip",
+              "time": 42342718
+            },
+            "road_id": null,
+            "road_versions": {
+              "0": "op-91596F00-4DF5-4D90-B8B3-65428690621C-25",
+              "1": "op-91596F00-4DF5-4D90-B8B3-65428690621C-25"
+            },
+            "source": "show_tip",
+            "station_end_m": null,
+            "station_start_m": null,
+            "value": null
+          }
+        ],
+        "verdict": "issues"
+      }
+    }
+  },
+  {
+    "time": "2026-11-28T11:14:08.406Z",
+    "partialUndo": "op-C18F8E88-68AB-4659-BD73-2F5C62542685-6",
+    "currentReview": {
+      "code": "E_DESIGN_REVIEW_PENDING",
+      "message": "仍有待处理的游戏反馈",
+      "data": {
+        "accepted_by_caller": [],
+        "coverage": {
+          "context": "140673342796800/140678711678288",
+          "evaluator": "FCloRoad.Logs_DesignStandard",
+          "native_reads": [
+            {
+              "design_standard_logs": [],
+              "road_id": "0",
+              "road_version": "op-C18F8E88-68AB-4659-BD73-2F5C62542685-6",
+              "status": "read"
+            }
+          ],
+          "phase": "evaluation",
+          "positive_evidence": false,
+          "requested_road_ids": [
+            "0"
+          ],
+          "roads": [
+            {
+              "road_id": "0",
+              "road_version": "op-C18F8E88-68AB-4659-BD73-2F5C62542685-6"
+            }
+          ],
+          "truncated": false,
+          "unattributed": [],
+          "vehicle_passes": []
+        },
+        "issues": [
+          {
+            "actionable": true,
+            "attribution": "operation",
+            "current_road_versions": {
+              "0": "op-C18F8E88-68AB-4659-BD73-2F5C62542685-6",
+              "1": "op-C18F8E88-68AB-4659-BD73-2F5C62542685-6"
+            },
+            "feedback_id": "op-C18F8E88-68AB-4659-BD73-2F5C62542685-6/carry/1",
+            "message": "匝道长度不足",
+            "native_severity": null,
+            "native_type": null,
+            "operation_id": "op-91596F00-4DF5-4D90-B8B3-65428690621C-25",
+            "phase": "submit",
+            "raw": {
+              "duration": 2.5,
+              "message": "匝道长度不足",
+              "phase": "submit",
+              "source": "show_tip",
+              "time": 42342718
+            },
+            "road_id": null,
+            "road_versions": {
+              "0": "op-91596F00-4DF5-4D90-B8B3-65428690621C-25",
+              "1": "op-91596F00-4DF5-4D90-B8B3-65428690621C-25"
+            },
+            "source": "show_tip",
+            "station_end_m": null,
+            "station_start_m": null,
+            "value": null
+          }
+        ],
+        "verdict": "issues"
+      }
+    },
+    "actual_parent": {
+      "road_id": "0",
+      "template_key": "EXPWY_6L_34.5m",
+      "length_m": 320.92057509793887,
+      "ramp_connections": [
+        {
+          "ramp_road_id": "1",
+          "native_station_m": 159.33004505277
+        }
+      ],
+      "min_lane_count": 6,
+      "max_lane_count": 6
+    }
+  },
+  {
+    "time": "2026-11-28T11:14:08.489Z",
+    "tool": "design_review",
+    "args": {
+      "road_ids": [
+        "0"
+      ]
+    },
+    "isError": true,
+    "review": {
+      "code": "E_DESIGN_REVIEW_PENDING",
+      "message": "仍有待处理的游戏反馈",
+      "data": {
+        "accepted_by_caller": [],
+        "coverage": {
+          "context": "140673342796800/140678711678288",
+          "evaluator": "FCloRoad.Logs_DesignStandard",
+          "native_reads": [
+            {
+              "design_standard_logs": [],
+              "road_id": "0",
+              "road_version": "op-C18F8E88-68AB-4659-BD73-2F5C62542685-6",
+              "status": "read"
+            }
+          ],
+          "phase": "evaluation",
+          "positive_evidence": false,
+          "requested_road_ids": [
+            "0"
+          ],
+          "roads": [
+            {
+              "road_id": "0",
+              "road_version": "op-C18F8E88-68AB-4659-BD73-2F5C62542685-6"
+            }
+          ],
+          "truncated": false,
+          "unattributed": [],
+          "vehicle_passes": []
+        },
+        "issues": [
+          {
+            "actionable": true,
+            "attribution": "operation",
+            "current_road_versions": {
+              "0": "op-C18F8E88-68AB-4659-BD73-2F5C62542685-6",
+              "1": "op-C18F8E88-68AB-4659-BD73-2F5C62542685-6"
+            },
+            "feedback_id": "op-C18F8E88-68AB-4659-BD73-2F5C62542685-6/carry/1",
+            "message": "匝道长度不足",
+            "native_severity": null,
+            "native_type": null,
+            "operation_id": "op-91596F00-4DF5-4D90-B8B3-65428690621C-25",
+            "phase": "submit",
+            "raw": {
+              "duration": 2.5,
+              "message": "匝道长度不足",
+              "phase": "submit",
+              "source": "show_tip",
+              "time": 42342718
+            },
+            "road_id": null,
+            "road_versions": {
+              "0": "op-91596F00-4DF5-4D90-B8B3-65428690621C-25",
+              "1": "op-91596F00-4DF5-4D90-B8B3-65428690621C-25"
+            },
+            "source": "show_tip",
+            "station_end_m": null,
+            "station_start_m": null,
+            "value": null
+          }
+        ],
+        "verdict": "issues"
+      }
+    }
+  },
+  {
+    "time": "2026-11-28T11:14:28.800Z",
+    "tool": "design_review",
+    "args": {
+      "road_ids": [
+        "0"
+      ]
+    },
+    "isError": false,
+    "review": {
+      "verdict": "not_evaluated",
+      "issues": [],
+      "accepted_by_caller": [],
+      "coverage": {
+        "context": "140673342796800/140678712497488",
+        "roads": [
+          {
+            "road_id": "0",
+            "road_version": "op-C18F8E88-68AB-4659-BD73-2F5C62542685-15"
+          }
+        ],
+        "requested_road_ids": [
+          "0"
+        ],
+        "evaluator": "FCloRoad.Logs_DesignStandard",
+        "phase": "evaluation",
+        "positive_evidence": false,
+        "native_reads": [
+          {
+            "road_id": "0",
+            "road_version": "op-C18F8E88-68AB-4659-BD73-2F5C62542685-15",
+            "status": "read",
+            "design_standard_logs": []
+          }
+        ],
+        "vehicle_passes": [],
+        "truncated": false,
+        "unattributed": []
+      }
+    }
+  },
+  {
+    "time": "2026-11-28T11:14:28.950Z",
+    "stopped": "AssertionError [ERR_ASSERTION]: Ramp connections changed\n+ actual - expected\n\n+ [\n+   '1'\n+ ]\n- []\n",
+    "archives": [
+      {
+        "path": "Saved/DSRecord/Archive/Level_5/Manual_1.dsarchive",
+        "bytes": 979653,
+        "sha256": "3A304B140612DE569339F3248EF15ECFB51759E9B138C9053214C49BD02FD4A2"
+      }
+    ]
+  },
+  {
+    "time": "2026-11-28T11:15:30.521Z",
+    "tool": "design_review",
+    "args": {
+      "road_ids": [
+        "0"
+      ]
+    },
+    "isError": false,
+    "review": {
+      "verdict": "not_evaluated",
+      "issues": [],
+      "accepted_by_caller": [],
+      "coverage": {
+        "context": "140673342796800/140678712497488",
+        "roads": [
+          {
+            "road_id": "0",
+            "road_version": "op-C18F8E88-68AB-4659-BD73-2F5C62542685-15"
+          }
+        ],
+        "requested_road_ids": [
+          "0"
+        ],
+        "evaluator": "FCloRoad.Logs_DesignStandard",
+        "phase": "evaluation",
+        "positive_evidence": false,
+        "native_reads": [
+          {
+            "road_id": "0",
+            "road_version": "op-C18F8E88-68AB-4659-BD73-2F5C62542685-15",
+            "status": "read",
+            "design_standard_logs": []
+          }
+        ],
+        "vehicle_passes": [],
+        "truncated": false,
+        "unattributed": []
+      }
+    }
+  },
+  {
+    "time": "2026-11-28T11:15:30.522Z",
+    "verifiedRemoval": "1",
+    "retiredFeedback": "op-91596F00-4DF5-4D90-B8B3-65428690621C-25/1",
+    "remaining": [
+      "0"
+    ],
+    "verdict": "not_evaluated"
+  }
+]
