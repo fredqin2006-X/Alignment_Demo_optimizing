@@ -1,0 +1,107 @@
+[
+  {
+    "profile": "test-user-26be192d-f771-49b5-83dd-cde38977cb41",
+    "path": "Saved/DSRecord/Archive/Level_5/Manual_1.dsarchive",
+    "name": "百里坦途_05_01",
+    "bytes": 975522,
+    "sha256": "C7ECD00968EDB3D8C03C45F4A27220ED258350098C419536BBC5672B74634C9C"
+  },
+  {
+    "profile": "test-user-26be192d-f771-49b5-83dd-cde38977cb41",
+    "path": "Saved/DSRecord/Mission/Global/Level-0-Main.record",
+    "name": null,
+    "bytes": 146,
+    "sha256": "C7520533A43FA6BBD6E4B990786F0DD273BCC2DE6E6F574673971012F32E8D45"
+  },
+  {
+    "profile": "test-user-26be192d-f771-49b5-83dd-cde38977cb41",
+    "path": "Saved/DSRecord/Mission/Global/Level-1-Main.record",
+    "name": null,
+    "bytes": 146,
+    "sha256": "C7520533A43FA6BBD6E4B990786F0DD273BCC2DE6E6F574673971012F32E8D45"
+  },
+  {
+    "profile": "test-user-26be192d-f771-49b5-83dd-cde38977cb41",
+    "path": "Saved/DSRecord/Mission/Global/Level-2-Main.record",
+    "name": null,
+    "bytes": 146,
+    "sha256": "C7520533A43FA6BBD6E4B990786F0DD273BCC2DE6E6F574673971012F32E8D45"
+  },
+  {
+    "profile": "test-user-45f194dd-0b33-4f34-9b9f-a35f00e82558",
+    "path": "Saved/DSRecord/Archive/Level_5/Manual_1.dsarchive",
+    "name": "百里坦途_05_01",
+    "bytes": 981028,
+    "sha256": "407F4B7945CA26885A5788984BED3831DF7E73E9F9FD2DCE33F63FCFACB226DB"
+  },
+  {
+    "profile": "test-user-45f194dd-0b33-4f34-9b9f-a35f00e82558",
+    "path": "Saved/DSRecord/Mission/Global/Level-0-Main.record",
+    "name": null,
+    "bytes": 146,
+    "sha256": "C7520533A43FA6BBD6E4B990786F0DD273BCC2DE6E6F574673971012F32E8D45"
+  },
+  {
+    "profile": "test-user-45f194dd-0b33-4f34-9b9f-a35f00e82558",
+    "path": "Saved/DSRecord/Mission/Global/Level-1-Main.record",
+    "name": null,
+    "bytes": 146,
+    "sha256": "C7520533A43FA6BBD6E4B990786F0DD273BCC2DE6E6F574673971012F32E8D45"
+  },
+  {
+    "profile": "test-user-45f194dd-0b33-4f34-9b9f-a35f00e82558",
+    "path": "Saved/DSRecord/Mission/Global/Level-2-Main.record",
+    "name": null,
+    "bytes": 146,
+    "sha256": "C7520533A43FA6BBD6E4B990786F0DD273BCC2DE6E6F574673971012F32E8D45"
+  },
+  {
+    "profile": "test-user-51ef5798-9855-42d1-a2f9-44e8798cf208",
+    "path": "Saved/DSRecord/Mission/Global/Level-0-Main.record",
+    "name": null,
+    "bytes": 146,
+    "sha256": "C7520533A43FA6BBD6E4B990786F0DD273BCC2DE6E6F574673971012F32E8D45"
+  },
+  {
+    "profile": "test-user-51ef5798-9855-42d1-a2f9-44e8798cf208",
+    "path": "Saved/DSRecord/Mission/Global/Level-1-Main.record",
+    "name": null,
+    "bytes": 146,
+    "sha256": "C7520533A43FA6BBD6E4B990786F0DD273BCC2DE6E6F574673971012F32E8D45"
+  },
+  {
+    "profile": "test-user-51ef5798-9855-42d1-a2f9-44e8798cf208",
+    "path": "Saved/DSRecord/Mission/Global/Level-2-Main.record",
+    "name": null,
+    "bytes": 146,
+    "sha256": "C7520533A43FA6BBD6E4B990786F0DD273BCC2DE6E6F574673971012F32E8D45"
+  },
+  {
+    "profile": "test-user-582645d8-3155-424e-88af-4e4748715a51",
+    "path": "Saved/DSRecord/Archive/Level_5/Manual_1.dsarchive",
+    "name": "百里坦途_05_01",
+    "bytes": 979653,
+    "sha256": "3A304B140612DE569339F3248EF15ECFB51759E9B138C9053214C49BD02FD4A2"
+  },
+  {
+    "profile": "test-user-582645d8-3155-424e-88af-4e4748715a51",
+    "path": "Saved/DSRecord/Mission/Global/Level-0-Main.record",
+    "name": null,
+    "bytes": 146,
+    "sha256": "C7520533A43FA6BBD6E4B990786F0DD273BCC2DE6E6F574673971012F32E8D45"
+  },
+  {
+    "profile": "test-user-582645d8-3155-424e-88af-4e4748715a51",
+    "path": "Saved/DSRecord/Mission/Global/Level-1-Main.record",
+    "name": null,
+    "bytes": 146,
+    "sha256": "C7520533A43FA6BBD6E4B990786F0DD273BCC2DE6E6F574673971012F32E8D45"
+  },
+  {
+    "profile": "test-user-582645d8-3155-424e-88af-4e4748715a51",
+    "path": "Saved/DSRecord/Mission/Global/Level-2-Main.record",
+    "name": null,
+    "bytes": 146,
+    "sha256": "C7520533A43FA6BBD6E4B990786F0DD273BCC2DE6E6F574673971012F32E8D45"
+  }
+]

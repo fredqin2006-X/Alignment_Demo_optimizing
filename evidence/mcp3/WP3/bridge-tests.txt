@@ -4,26 +4,26 @@ Test project E:/Codex-bulid/Alignment_Demo_optimizing/build/phase3-wp3/build/bri
       Start  2: bridge_build_contract
  2/12 Test  #2: bridge_build_contract ............   Passed    0.01 sec
       Start  3: bridge_scoped_undo
- 3/12 Test  #3: bridge_scoped_undo ...............   Passed    0.03 sec
+ 3/12 Test  #3: bridge_scoped_undo ...............   Passed    0.04 sec
       Start  4: bridge_profile_readback
  4/12 Test  #4: bridge_profile_readback ..........   Passed    0.01 sec
       Start  5: bridge_preflight
  5/12 Test  #5: bridge_preflight .................   Passed    0.02 sec
       Start  6: bridge_apply_template
- 6/12 Test  #6: bridge_apply_template ............   Passed    0.06 sec
+ 6/12 Test  #6: bridge_apply_template ............   Passed    0.07 sec
       Start  7: bridge_cross_sections
  7/12 Test  #7: bridge_cross_sections ............   Passed    0.01 sec
       Start  8: bridge_select_template
- 8/12 Test  #8: bridge_select_template ...........   Passed    0.01 sec
+ 8/12 Test  #8: bridge_select_template ...........   Passed    0.02 sec
       Start  9: bridge_game_messages
  9/12 Test  #9: bridge_game_messages .............   Passed    0.02 sec
       Start 10: bridge_message_dispatch
-10/12 Test #10: bridge_message_dispatch ..........   Passed    0.01 sec
+10/12 Test #10: bridge_message_dispatch ..........   Passed    0.02 sec
       Start 11: bridge_missing_preview
-11/12 Test #11: bridge_missing_preview ...........   Passed    0.01 sec
+11/12 Test #11: bridge_missing_preview ...........   Passed    0.02 sec
       Start 12: bridge_response_frame
-12/12 Test #12: bridge_response_frame ............   Passed    0.82 sec
+12/12 Test #12: bridge_response_frame ............   Passed    1.08 sec
 
 100% tests passed out of 12
 
-Total Test time (real) =   1.06 sec
+Total Test time (real) =   1.36 sec

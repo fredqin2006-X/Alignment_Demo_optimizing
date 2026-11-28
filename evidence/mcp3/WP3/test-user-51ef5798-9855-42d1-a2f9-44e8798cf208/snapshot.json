@@ -1,0 +1,162 @@
+[
+  {
+    "time": "2026-11-28T11:11:55.661Z",
+    "user": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\phase3-wp3\\build\\test-user-51ef5798-9855-42d1-a2f9-44e8798cf208",
+    "pid": 29144,
+    "relay": "alignment-wp7-b2f0c38a-6c9d-44d3-8a78-a912f4dbb02d",
+    "sha256": "7EAD11E2085C690D2C08554A4160D4857C1EB9D7CC866B7BC2A436A44B042F6D"
+  },
+  {
+    "time": "2026-11-28T11:12:30.566Z",
+    "tool": "road_create",
+    "args": {
+      "backup": "none",
+      "road_class": "Expressway",
+      "design_speed_kmh": 120,
+      "cross_section": "EXPWY_6L_34.5m",
+      "control_points": [
+        {
+          "x": 0,
+          "y": -180,
+          "z": 15
+        },
+        {
+          "x": 0,
+          "y": 180,
+          "z": 15
+        }
+      ]
+    },
+    "isError": false,
+    "receipt": {
+      "operation_id": "op-CE0935FD-7AD4-4173-A7AF-BE5289CEBC15-19",
+      "effect": "applied",
+      "game_messages": [],
+      "affected_road_ids": [
+        "0"
+      ],
+      "feedback": [],
+      "review_state": "not_evaluated",
+      "evaluation": {
+        "design_standard_logs": {
+          "0": []
+        },
+        "coverage": [
+          {
+            "road_id": "0",
+            "road_version": "op-CE0935FD-7AD4-4173-A7AF-BE5289CEBC15-19",
+            "phase": "evaluation",
+            "evaluator": "FCloRoad.Logs_DesignStandard",
+            "status": "read"
+          }
+        ]
+      },
+      "backup": null,
+      "road_id": "0"
+    }
+  },
+  {
+    "time": "2026-11-28T11:12:31.933Z",
+    "tool": "road_diverge",
+    "args": {
+      "road_id": "0",
+      "s_nose_m": 100,
+      "n_before": 3,
+      "n_main_after": 3,
+      "n_ramp": 1,
+      "ramp_design_speed_kmh": 70,
+      "ramp_control_points": [
+        {
+          "x": 0,
+          "y": -80,
+          "z": 14
+        },
+        {
+          "x": -100,
+          "y": 160,
+          "z": 15
+        }
+      ]
+    },
+    "isError": false,
+    "receipt": {
+      "operation_id": "op-CE0935FD-7AD4-4173-A7AF-BE5289CEBC15-24",
+      "effect": "applied",
+      "game_messages": [],
+      "affected_road_ids": [
+        "0",
+        "1"
+      ],
+      "feedback": [],
+      "review_state": "not_evaluated",
+      "evaluation": {
+        "design_standard_logs": {
+          "0": [],
+          "1": []
+        },
+        "coverage": [
+          {
+            "road_id": "0",
+            "road_version": "op-CE0935FD-7AD4-4173-A7AF-BE5289CEBC15-24",
+            "phase": "evaluation",
+            "evaluator": "FCloRoad.Logs_DesignStandard",
+            "status": "read"
+          },
+          {
+            "road_id": "1",
+            "road_version": "op-CE0935FD-7AD4-4173-A7AF-BE5289CEBC15-24",
+            "phase": "evaluation",
+            "evaluator": "FCloRoad.Logs_DesignStandard",
+            "status": "read"
+          }
+        ]
+      },
+      "backup": null,
+      "main_road_id": "0",
+      "ramp_road_id": "1",
+      "native_station_m": 100.27021273536
+    }
+  },
+  {
+    "time": "2026-11-28T11:12:38.388Z",
+    "tool": "cross_section_apply",
+    "args": {
+      "road_id": "1",
+      "template_key": "EXPWY_6L_34.5m"
+    },
+    "isError": true,
+    "code": "E_GAME_REJECTED",
+    "message": "匝道不能单向切换双向",
+    "data": {
+      "messages": [
+        {
+          "duration": 2.5,
+          "message": "匝道不能单向切换双向",
+          "source": "show_tip",
+          "time": 42261343
+        }
+      ],
+      "operation_id": "op-CE0935FD-7AD4-4173-A7AF-BE5289CEBC15-30",
+      "source": "show_tip",
+      "submitted": false
+    },
+    "text_blocks": [
+      "匝道不能单向切换双向"
+    ]
+  },
+  {
+    "time": "2026-11-28T11:12:40.332Z",
+    "capture": "tip-cbc8a67e-6e57-450d-8b84-28ccf50f932f",
+    "expectedText": "匝道不能单向切换双向",
+    "matches": [
+      "frame-639314611535949492.jpg",
+      "frame-639314611538250141.jpg"
+    ]
+  },
+  {
+    "time": "2026-11-28T11:12:40.428Z",
+    "singleVerbatimRefusal": "匝道不能单向切换双向",
+    "main": "0",
+    "ramp": "1"
+  }
+]
