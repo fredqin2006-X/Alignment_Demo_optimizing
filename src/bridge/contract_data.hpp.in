@@ -1,0 +1,3 @@
+#pragma once
+
+inline constexpr char contract_data[] = R"contracts(@contract_json@)contracts";

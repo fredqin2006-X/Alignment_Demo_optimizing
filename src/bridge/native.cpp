@@ -8,6 +8,7 @@
 #include "roadkit/coords.hpp"
 #include "road_read.hpp"
 #include "traffic_read.hpp"
+#include "build_contract.hpp"
 
 #include <algorithm>
 #include <array>
@@ -27,32 +28,11 @@ using json = nlohmann::json;
 using namespace std::chrono_literals;
 constexpr DWORD max_frame = 4 * 1024 * 1024;
 constexpr auto pipe_name = LR"(\\.\pipe\alignment-bridge-v1)";
-constexpr auto verified_build = "5.8.4-58902052";
-constexpr auto verified_exe_sha256 = "88f4b97770fdda3aa11859eb2d37fa1b301c2902a153ed147dae527c3b797402";
-constexpr auto features = {"game_status", "camera_get", "camera_set", "camera_move", "camera_orbit",
-    "camera_zoom", "camera_focus", "view_screenshot", "road_list", "road_get",
-    "terrain_sample", "cross_section_templates", "traffic_verify"};
-
 HMODULE module_handle;
 std::atomic<bool> started{false};
 std::filesystem::path directory;
 std::string build;
 bool allow_write = false;
-bool executable_verified = false;
-
-bool writable() {
-    return allow_write && executable_verified;
-}
-
-json capabilities() {
-    auto result = json(features);
-    if (writable()) {
-        for (const auto* feature : {"road_create", "road_diverge", "road_delete", "edit_undo", "game_save"})
-            result.push_back(feature);
-    }
-    return result;
-}
-
 struct Job {
     int generation = 0;
     bool claimed = false;
@@ -97,12 +77,12 @@ std::filesystem::path module_path(HMODULE module) {
     return std::filesystem::path(path);
 }
 
-bool matches_verified_executable() {
+std::string executable_sha256() {
     std::ifstream file(module_path(nullptr), std::ios::binary);
-    if (!file) return false;
+    if (!file) return {};
     HCRYPTPROV provider{};
     if (!CryptAcquireContextW(&provider, nullptr, MS_ENH_RSA_AES_PROV_W, PROV_RSA_AES, CRYPT_VERIFYCONTEXT))
-        return false;
+        return {};
     HCRYPTHASH hash{};
     bool ok = CryptCreateHash(provider, CALG_SHA_256, 0, 0, &hash);
     std::array<BYTE, 64 * 1024> buffer{};
@@ -117,14 +97,19 @@ bool matches_verified_executable() {
         && size == digest.size();
     if (hash) CryptDestroyHash(hash);
     CryptReleaseContext(provider, 0);
-    if (!ok) return false;
+    if (!ok) return {};
     constexpr auto hex = "0123456789abcdef";
     std::string checksum;
     for (const auto byte : digest) {
         checksum.push_back(hex[byte >> 4]);
         checksum.push_back(hex[byte & 15]);
     }
-    return checksum == verified_exe_sha256;
+    return checksum;
+}
+
+const BuildContract& contract() {
+    static const auto selected = BuildContract::lookup(executable_sha256());
+    return selected;
 }
 
 std::string read_build() {
@@ -311,10 +296,14 @@ json route(const json& request, bool& hello) {
         reply["error"] = error("E_BAD_PARAMS", "请求格式无效");
     } else if (method == "bridge.hello" && !hello && params.value("protocol_version", 0) == 1) {
         hello = true;
-        reply["result"] = {{"protocol_version", 1}, {"bridge_version", "0.1.0"}, {"game_build", build}, {"capabilities", capabilities()}};
+        reply["result"] = {{"protocol_version", 1}, {"bridge_version", "0.1.0"}, {"game_build", build}, {"capabilities", contract().capabilities(allow_write)}};
     } else if (!hello || method == "bridge.hello") {
         reply["error"] = error("E_BAD_PARAMS", "握手无效");
     } else if (method == "traffic.verify") {
+        if (!contract().supports("traffic_verify")) {
+            reply["error"] = error("E_GAME_STATE", "桥接未适配此构建的原生交通读取");
+            return reply;
+        }
         const auto ids = params.value("road_ids", json::array());
         json query = {{"for_traffic", true}};
         if (!ids.empty()) query["road_ids"] = ids;
@@ -330,23 +319,25 @@ json route(const json& request, bool& hello) {
         else {
             try {
                 const auto& capture = captured.at("result");
+                if (!capture.contains("runtime") || !capture.at("runtime").is_object()) {
+                    reply["error"] = error("E_GAME_STATE", "原生交通读取未就绪");
+                    return reply;
+                }
                 auto result = inspect_saved_lane_links(capture.at("roads"), ids);
-                if (capture.contains("runtime")) {
-                    auto runtime = capture.at("runtime");
-                    if (runtime.contains("stuck_vehicles")) {
-                        result["stuck_vehicles"] = runtime.at("stuck_vehicles");
-                        runtime.erase("stuck_vehicles");
-                    }
-                    // The Lua bridge omits object fields whose JSON value is null.
-                    if (runtime.contains("lane_routes")) {
-                        for (auto& route : runtime["lane_routes"]) {
-                            for (const auto* key : {"from_graph_lane", "to_graph_lane", "reachable"}) {
-                                if (!route.contains(key)) route[key] = nullptr;
-                            }
+                auto runtime = capture.at("runtime");
+                if (runtime.contains("stuck_vehicles")) {
+                    result["stuck_vehicles"] = runtime.at("stuck_vehicles");
+                    runtime.erase("stuck_vehicles");
+                }
+                // The Lua bridge omits object fields whose JSON value is null.
+                if (runtime.contains("lane_routes")) {
+                    for (auto& route : runtime["lane_routes"]) {
+                        for (const auto* key : {"from_graph_lane", "to_graph_lane", "reachable"}) {
+                            if (!route.contains(key)) route[key] = nullptr;
                         }
                     }
-                    result["runtime"] = std::move(runtime);
                 }
+                result["runtime"] = std::move(runtime);
                 reply["result"] = std::move(result);
             } catch (const std::exception& e) {
                 reply["error"] = error("E_GAME_STATE", e.what());
@@ -363,26 +354,19 @@ json route(const json& request, bool& hello) {
             reply["result"] = from_game.at("result");
             if (method == "game.status") {
                 reply["result"]["game_build"] = build;
-                reply["result"]["executable_verified"] = executable_verified;
-                reply["result"]["allow_write"] = writable();
-                reply["result"]["capabilities"] = capabilities();
+                reply["result"].update(contract().status(allow_write, reply["result"].at("level").get<std::string>()));
                 reply["result"]["coordinate_system"] = "UE_LEFT_HANDED_Z_UP_METERS";
             }
         } else reply["error"] = from_game.at("error");
-    } else {
-        const bool write = method == "road.create" || method == "road.delete" || method == "road.diverge" ||
-            method == "edit.undo" || method == "game.save";
-        if (write && !executable_verified)
-            reply["error"] = error("E_VERSION_MISMATCH", "游戏版本或可执行文件 SHA-256 与已验证构建不同");
-        else if (write && !allow_write)
-            reply["error"] = error("E_WRITE_DISABLED", "道路写入未开启");
-        else if (write) {
+    } else if (const char* feature = write_feature(method)) {
+        const auto denied = contract().write_error(feature, allow_write);
+        if (!denied.is_null()) reply["error"] = denied;
+        else {
             try { reply.update(native_edit(method, params)); }
             catch (const std::invalid_argument& e) { reply["error"] = error("E_BAD_PARAMS", e.what()); }
             catch (const std::runtime_error& e) { reply["error"] = error("E_GAME_STATE", e.what()); }
         }
-        else reply["error"] = error("E_GAME_STATE", "当前构建尚未通过此原生操作的验证");
-    }
+    } else reply["error"] = error("E_GAME_STATE", "桥接未适配该操作");
     return reply;
 }
 
@@ -428,7 +412,7 @@ void run() noexcept {
         if (!config.value("enabled", true)) { log("Bridge disabled"); return; }
         allow_write = config.value("allow_write", false);
         build = read_build();
-        executable_verified = build == verified_build && matches_verified_executable();
+        const auto& selected = contract();
         PSECURITY_DESCRIPTOR descriptor = current_user_descriptor();
         if (!descriptor) throw std::runtime_error("Cannot restrict named pipe to current user");
         SECURITY_ATTRIBUTES security{sizeof(SECURITY_ATTRIBUTES), descriptor, FALSE};
@@ -437,9 +421,8 @@ void run() noexcept {
             65536, 65536, 0, &security));
         LocalFree(descriptor);
         if (!pipe.valid()) throw std::runtime_error("Cannot bind local bridge pipe: " + std::to_string(GetLastError()));
-        log("AlignmentBridge 0.1.0 started for " + build +
-            (executable_verified ? " (verified executable)" : " (unverified executable)") +
-            (writable() ? " (demo writes enabled)" : " (road writes disabled)"));
+        log("AlignmentBridge 0.1.0 started for " + build + " SHA-256=" + selected.sha256 +
+            (selected.hit ? " (contract hit)" : " (unknown executable)"));
         while (true) {
             if (!ConnectNamedPipe(pipe.get(), nullptr) && GetLastError() != ERROR_PIPE_CONNECTED)
                 throw std::runtime_error("ConnectNamedPipe failed");
@@ -504,9 +487,15 @@ extern "C" __declspec(dllexport) int alignment_to_m(lua_State* state) {
     lua_pushnumber(state, roadkit::coords::to_metres(lua_tonumber(state, 1)));
     return 1;
 }
+extern "C" __declspec(dllexport) int alignment_level_supported(lua_State* state) {
+    size_t size = 0;
+    const auto* level = lua_tolstring(state, 1, &size);
+    lua_pushboolean(state, level && contract().supports_level(std::string(level, size)));
+    return 1;
+}
 extern "C" __declspec(dllexport) int alignment_traffic_runtime(lua_State* state) {
-    if (!executable_verified) return 0;
     try {
+        if (!contract().supports("traffic_verify")) return 0;
         auto routes = json::array();
         if (!lua_isnoneornil(state, 1)) {
             std::size_t size = 0;

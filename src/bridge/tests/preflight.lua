@@ -40,6 +40,7 @@ local bindings = {
     take = function() local job = pending; pending = nil; return job end,
     finish = function(_, value) response = json.decode(value) end,
     clock_ms = function() return 0 end,
+    level_supported = function(path) return path == "/Game/Maps/Levels/MapLevel05" end,
     is_foreground = function() return foreground end,
 }
 package.loadlib = function(_, symbol)
@@ -84,6 +85,9 @@ foreground = false
 check("road.create", {}, "E_GAME_STATE")
 check("game.save", {})
 slot.bValid = true
+check("game.save", {}, "E_GAME_STATE")
+slot.bValid = false
+map = "/Game/Maps/Levels/Other"
 check("game.save", {}, "E_GAME_STATE")
 objects.DSPawnGameLevel = {}
 check("game.save", {}, "E_GAME_STATE")
