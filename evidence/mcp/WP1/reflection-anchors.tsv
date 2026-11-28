@@ -1,0 +1,61 @@
+change	owner	kind	member	old declaration	old layout	old source	new declaration	new layout	new source
+layout changed	ABaseRampObject	class	—	class ABaseRampObject : public ACECommonActor	0x830	DSGame.hpp:2696	class ABaseRampObject : public ACECommonActor	0x840	DSGame.hpp:2915
+layout changed	ADSPawnGameLevel	class	—	class ADSPawnGameLevel : public ADSPawnBase	0x670	DSGame.hpp:3058	class ADSPawnGameLevel : public ADSPawnBase	0x690	DSGame.hpp:3279
+layout changed	ADSTerrainActor	class	—	class ADSTerrainActor : public ADSActor	0xCE8	DSGame.hpp:3137	class ADSTerrainActor : public ADSActor	0x1008	DSGame.hpp:3361
+layout changed	ADualRoadGeom	class	—	class ADualRoadGeom : public ARoadGeomActor	0xA28	DSGame.hpp:3205	class ADualRoadGeom : public ARoadGeomActor	0xAF0	DSGame.hpp:3429
+layout changed	ADualRoadGeom	property	m_CrossSectionKey	FString m_CrossSectionKey;	0x04D8 (size: 0x10)	DSGame.hpp:3211	FString m_CrossSectionKey;	0x04E0 (size: 0x10)	DSGame.hpp:3435
+layout changed	ADualRoadGeom	property	m_CrossSectionLaneParam	TArray<FRoadSectionLaneParam> m_CrossSectionLaneParam;	0x04C0 (size: 0x10)	DSGame.hpp:3209	TArray<FRoadSectionLaneParam> m_CrossSectionLaneParam;	0x04C8 (size: 0x10)	DSGame.hpp:3433
+layout changed	ADualRoadGeom	property	m_RoadConnectionInfo	FRoadConnectionInfo m_RoadConnectionInfo;	0x08A0 (size: 0x14)	DSGame.hpp:3239	FRoadConnectionInfo m_RoadConnectionInfo;	0x0968 (size: 0x14)	DSGame.hpp:3465
+layout changed	ARoadBuildingActor	class	—	class ARoadBuildingActor : public ADSActor	0x1480	DSGame.hpp:3663	class ARoadBuildingActor : public ADSActor	0x1450	DSGame.hpp:3930
+same	ARoadBuildingActor	function	GetCrossSectionKey	void GetCrossSectionKey(int32 InRoadId);	—	DSGame.hpp:3757	void GetCrossSectionKey(int32 InRoadId);	—	DSGame.hpp:4029
+same	ARoadBuildingActor	function	GetRoadsNeedSync	void GetRoadsNeedSync(int32 InRoadId, TArray<FVector2D>& OutRoads);	—	DSGame.hpp:3750	void GetRoadsNeedSync(int32 InRoadId, TArray<FVector2D>& OutRoads);	—	DSGame.hpp:4022
+same	ARoadBuildingActor	function	IsCanUndo	void IsCanUndo();	—	DSGame.hpp:3745	void IsCanUndo();	—	DSGame.hpp:4017
+added	ARoadBuildingActor	function	LaneOffsetRoad	—	—	—	void LaneOffsetRoad(bool bClicked, bool bHead);	—	DSGame.hpp:4006
+same	ARoadBuildingActor	function	OnCrossSectionKeyChanged	void OnCrossSectionKeyChanged(FString InKey);	—	DSGame.hpp:3733	void OnCrossSectionKeyChanged(FString InKey);	—	DSGame.hpp:4003
+same	ARoadBuildingActor	function	OnCrossSectionTypeChanged	void OnCrossSectionTypeChanged(FString InType);	—	DSGame.hpp:3732	void OnCrossSectionTypeChanged(FString InType);	—	DSGame.hpp:4002
+removed	ARoadBuildingActor	function	SeparateRoad	void SeparateRoad(bool bClicked, bool bHead);	—	DSGame.hpp:3721	—	—	—
+same	ARoadBuildingActor	function	SubmitDualRoads	void SubmitDualRoads(const TArray<FVector2D>& Roads_Flag);	—	DSGame.hpp:3716	void SubmitDualRoads(const TArray<FVector2D>& Roads_Flag);	—	DSGame.hpp:3985
+same	ARoadBuildingActor	function	Undo	void Undo();	—	DSGame.hpp:3705	void Undo();	—	DSGame.hpp:3974
+same	EGameLevelOperation	enumerator	RoadNetWork_03	RoadNetWork_03 = 8,	—	DSGame_enums.hpp:407	RoadNetWork_03 = 8,	—	DSGame_enums.hpp:415
+same	ELaneType	enumerator	LANE_TYPE_BORDER	LANE_TYPE_BORDER = 6,	—	DSGame_enums.hpp:506	LANE_TYPE_BORDER = 6,	—	DSGame_enums.hpp:514
+same	ELaneType	enumerator	LANE_TYPE_CONNECTING_RAMP	LANE_TYPE_CONNECTING_RAMP = 11,	—	DSGame_enums.hpp:511	LANE_TYPE_CONNECTING_RAMP = 11,	—	DSGame_enums.hpp:519
+same	ELaneType	enumerator	LANE_TYPE_CURB	LANE_TYPE_CURB = 10,	—	DSGame_enums.hpp:510	LANE_TYPE_CURB = 10,	—	DSGame_enums.hpp:518
+same	ELaneType	enumerator	LANE_TYPE_DRIVING	LANE_TYPE_DRIVING = 1,	—	DSGame_enums.hpp:501	LANE_TYPE_DRIVING = 1,	—	DSGame_enums.hpp:509
+added	ELaneType	enumerator	LANE_TYPE_INTERSECT_EDGE	—	—	—	LANE_TYPE_INTERSECT_EDGE = 22,	—	DSGame_enums.hpp:530
+same	ELaneType	enumerator	LANE_TYPE_MEDIAN	LANE_TYPE_MEDIAN = 9,	—	DSGame_enums.hpp:509	LANE_TYPE_MEDIAN = 9,	—	DSGame_enums.hpp:517
+same	ELaneType	enumerator	LANE_TYPE_SHOULDER	LANE_TYPE_SHOULDER = 3,	—	DSGame_enums.hpp:503	LANE_TYPE_SHOULDER = 3,	—	DSGame_enums.hpp:511
+same	ELaneType	enumerator	LANE_TYPE_STOP	LANE_TYPE_STOP = 2,	—	DSGame_enums.hpp:502	LANE_TYPE_STOP = 2,	—	DSGame_enums.hpp:510
+same	ERoadBuildingOperateType	enumerator	ConsecutiveLine	ConsecutiveLine = 5,	—	DSGame_enums.hpp:583	ConsecutiveLine = 5,	—	DSGame_enums.hpp:592
+same	ERoadBuildingOperateType	enumerator	Create	Create = 2,	—	DSGame_enums.hpp:580	Create = 2,	—	DSGame_enums.hpp:589
+declaration changed	ERoadBuildingOperateType	enumerator	EditElevation	EditElevation = 11,	—	DSGame_enums.hpp:589	EditElevation = 13,	—	DSGame_enums.hpp:600
+same	ERoadBuildingOperateType	enumerator	EditGeo	EditGeo = 1,	—	DSGame_enums.hpp:579	EditGeo = 1,	—	DSGame_enums.hpp:588
+added	ERoadBuildingOperateType	enumerator	LaneOffsetHead	—	—	—	LaneOffsetHead = 7,	—	DSGame_enums.hpp:594
+added	ERoadBuildingOperateType	enumerator	LaneOffsetTail	—	—	—	LaneOffsetTail = 8,	—	DSGame_enums.hpp:595
+same	ERoadBuildingOperateType	enumerator	None	None = 0,	—	DSGame_enums.hpp:578	None = 0,	—	DSGame_enums.hpp:587
+removed	ERoadBuildingOperateType	enumerator	SeparateHead	SeparateHead = 7,	—	DSGame_enums.hpp:585	—	—	—
+removed	ERoadBuildingOperateType	enumerator	SeparateTail	SeparateTail = 8,	—	DSGame_enums.hpp:586	—	—	—
+same	ERoadCustomType	enumerator	ROADTYPE_ClASS_A	ROADTYPE_ClASS_A = 1,	—	DSGame_enums.hpp:597	ROADTYPE_ClASS_A = 1,	—	DSGame_enums.hpp:608
+same	ERoadCustomType	enumerator	ROADTYPE_MOTORWAY	ROADTYPE_MOTORWAY = 0,	—	DSGame_enums.hpp:596	ROADTYPE_MOTORWAY = 0,	—	DSGame_enums.hpp:607
+same	ERoadCustomType	enumerator	ROADTYPE_RAMP	ROADTYPE_RAMP = 5,	—	DSGame_enums.hpp:601	ROADTYPE_RAMP = 5,	—	DSGame_enums.hpp:612
+same	FRoadSectionLaneParam	property	GreenBeltParam	FLaneGreenBeltParam GreenBeltParam;	0x0068 (size: 0x30)	DSGame.hpp:2301	FLaneGreenBeltParam GreenBeltParam;	0x0068 (size: 0x30)	DSGame.hpp:2460
+same	FRoadSectionLaneParam	property	GuardrailParam	FLaneGuardrailParam GuardrailParam;	0x0018 (size: 0x20)	DSGame.hpp:2299	FLaneGuardrailParam GuardrailParam;	0x0018 (size: 0x20)	DSGame.hpp:2458
+same	FRoadSectionLaneParam	property	LaneHeight	double LaneHeight;	0x0010 (size: 0x8)	DSGame.hpp:2298	double LaneHeight;	0x0010 (size: 0x8)	DSGame.hpp:2457
+same	FRoadSectionLaneParam	property	LaneId	int32 LaneId;	0x0000 (size: 0x4)	DSGame.hpp:2295	int32 LaneId;	0x0000 (size: 0x4)	DSGame.hpp:2454
+same	FRoadSectionLaneParam	property	LaneMarkParam	FRoadSectionLaneMarkParam LaneMarkParam;	0x0038 (size: 0x30)	DSGame.hpp:2300	FRoadSectionLaneMarkParam LaneMarkParam;	0x0038 (size: 0x30)	DSGame.hpp:2459
+same	FRoadSectionLaneParam	property	LaneType	ELaneType LaneType;	0x0004 (size: 0x1)	DSGame.hpp:2296	ELaneType LaneType;	0x0004 (size: 0x1)	DSGame.hpp:2455
+same	FRoadSectionLaneParam	property	LaneWidth	double LaneWidth;	0x0008 (size: 0x8)	DSGame.hpp:2297	double LaneWidth;	0x0008 (size: 0x8)	DSGame.hpp:2456
+same	UDSGameInstanceSubsystem	class	—	class UDSGameInstanceSubsystem : public UGameInstanceSubsystem	0xE0	DSGame.hpp:4551	class UDSGameInstanceSubsystem : public UGameInstanceSubsystem	0xE0	DSGame.hpp:4861
+layout changed	UDSGameLevelSubsystem	class	—	class UDSGameLevelSubsystem : public UWorldSubsystem	0x410	DSGame.hpp:4623	class UDSGameLevelSubsystem : public UWorldSubsystem	0x408	DSGame.hpp:4933
+same	UDSMessageWidget	class	—	class UDSMessageWidget : public UUserWidget	0x368	DSGame.hpp:4781	class UDSMessageWidget : public UUserWidget	0x368	DSGame.hpp:5093
+same	UDSMessageWidget	function	OnUserConfirmed	void OnUserConfirmed(bool bConfirmed);	—	DSGame.hpp:4786	void OnUserConfirmed(bool bConfirmed);	—	DSGame.hpp:5098
+same	UDSMessageWidget	function	ShowMessageBox	void ShowMessageBox(const FText& Title, const FText& Message, bool OKCancel);	—	DSGame.hpp:4785	void ShowMessageBox(const FText& Title, const FText& Message, bool OKCancel);	—	DSGame.hpp:5097
+same	UOpenDRIVE_AccessCtrl	class	—	class UOpenDRIVE_AccessCtrl : public UEngineSubsystem	0x288	DSGame.hpp:5356	class UOpenDRIVE_AccessCtrl : public UEngineSubsystem	0x288	DSGame.hpp:5688
+same	UResourceManage	class	—	class UResourceManage : public UEngineSubsystem	0xC0	DSGame.hpp:5476	class UResourceManage : public UEngineSubsystem	0xC0	DSGame.hpp:5812
+same	UResourceManage	function	GetCrossSection	void GetCrossSection(FString SectionKey);	—	DSGame.hpp:5493	void GetCrossSection(FString SectionKey);	—	DSGame.hpp:5829
+same	UResourceManage	function	GetCrossSections	void GetCrossSections();	—	DSGame.hpp:5492	void GetCrossSections();	—	DSGame.hpp:5828
+same	UResourceManage	function	GetRoadDesignStandard	void GetRoadDesignStandard(FString StandardKey, FRoadDesignStandardRow& OutRow);	—	DSGame.hpp:5490	void GetRoadDesignStandard(FString StandardKey, FRoadDesignStandardRow& OutRow);	—	DSGame.hpp:5826
+same	UResourceManage	function	GetRoadDesignStandardByTemplate	void GetRoadDesignStandardByTemplate(const FRSDLElementData& TemplateData, FRoadDesignStandardRow& OutRow);	—	DSGame.hpp:5489	void GetRoadDesignStandardByTemplate(const FRSDLElementData& TemplateData, FRoadDesignStandardRow& OutRow);	—	DSGame.hpp:5825
+same	URoadGeoEditComponent	property	m_DirectConnectTips	TArray<FDirectConnectTipData> m_DirectConnectTips;	0x02E0 (size: 0x10)	DSGame.hpp:5587	TArray<FDirectConnectTipData> m_DirectConnectTips;	0x02E0 (size: 0x10)	DSGame.hpp:5931
+same	URoadGeoEditComponent	property	m_SelectedDirectConnectTip	FDirectConnectTipData m_SelectedDirectConnectTip;	0x02F0 (size: 0x30)	DSGame.hpp:5588	FDirectConnectTipData m_SelectedDirectConnectTip;	0x02F0 (size: 0x30)	DSGame.hpp:5932
+removed	URoadGeoEditComponent	property	m_SelectedSeparateConnectTip	FSeparateConnectTipData m_SelectedSeparateConnectTip;	0x0330 (size: 0x58)	DSGame.hpp:5590	—	—	—
+removed	URoadGeoEditComponent	property	m_SeparateConnectTips	TArray<FSeparateConnectTipData> m_SeparateConnectTips;	0x0320 (size: 0x10)	DSGame.hpp:5589	—	—	—
