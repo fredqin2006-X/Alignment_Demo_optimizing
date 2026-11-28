@@ -28,6 +28,7 @@
 | 工具 | 提交请求及回执 |
 |---|---|
 | `cross_section_select` | 传 `template_key` 选择后续新建道路的活动模板。确认空槽备份后，桥接在同一世界的空闲编辑器调用 `OnCrossSectionKeyChanged`。下一帧开始读取 `m_CreateParams.SelectedCrossSectionKey`，读到目标值才返回 `selected_key`、`previous_key`、`backup` 和 `game_messages`。调用期间编辑器变忙会中止提交。 |
+| `cross_section_apply` | 候选写入。参数为字符串 `road_id`、非空 `template_key` 和可选 `dry_run`。以整条已建道路为目标。预检只返回 `{dry_run:true,ready:true}`。提交先备份，随后复核同一世界的编辑器、选区和同步队列。成功回执含 `road_id`、`template_key`、`previous_key`、`backup`、`game_messages`、与 `road_get` 同结构的 `road` 及与 `cross_section_get` 同结构的 `cross_section`。 |
 | `road_create` | 传控制点、等级、设计速度、横断面及可选高程模式。用 `extend_road_id` 指定接续目标。成功返回 `road_id`。 |
 | `road_diverge` | 传主线编号、鼻端里程、车道数、匝道设计速度和控制点，可指定侧向与形式。返回主线及匝道编号，桥接读到连接里程时附 `native_station_m`。 |
 | `road_delete` | 按 `road_id` 删除，成功返回 `ok: true`。 |
@@ -35,6 +36,8 @@
 | `game_save` | 使用空槽保存，可传 `name`，回执以游戏实际存档名为准，槽号 `slot` 从 1 起算。 |
 
 `backup` 记录写前备份的实际存档名。支持提示捕获的桥接在提交回执中附 `game_messages`，按发生时间排列。新版游戏的可写构建与原生操作仍需按开发计划复验。 [开发计划](MCP-PLAN.md)
+
+整路应用允许空闲编辑器按 ID 临时选路，也允许线形编辑器已选中请求道路。其他活动选区会阻止提交。原生校验可在有连接的道路上运行。确认时只允许已证明在请求范围内的变化，范围拒绝的 `error.data.scope` 记录原生字段、道路 ID 和相关数量。成功要求道路核心、原生 getter 和可见道路对象的模板键一致，且目标同步队列为空。重复应用同一键会在备份后返回当前读回。验证期间，仅主线实测使用的临时构建契约开放此工具。[WP5 回执与范围说明](../evidence/mcp/WP5/REPORT.md)
 
 ## 错误与超时
 

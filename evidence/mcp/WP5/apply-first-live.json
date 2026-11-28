@@ -1,0 +1,80 @@
+{
+  "source": "main/evidence/mcp/WP5/run-MaIzBN/receipts.jsonl",
+  "sha256": "4981279998d2fa5a308cd9d291ac0924a5e38d0ff3c50bc507a19216cbd77369",
+  "receipts": [
+    {
+      "line": 20,
+      "name": "road_list",
+      "args": {
+        "limit": 1000
+      },
+      "body": {
+        "roads": [
+          {
+            "road_id": "0",
+            "road_class": "Expressway",
+            "design_speed_kmh": 120,
+            "length_m": 320.38249910106,
+            "min_lane_count": 6,
+            "max_lane_count": 6
+          }
+        ]
+      }
+    },
+    {
+      "line": 21,
+      "name": "road_get",
+      "args": {
+        "road_id": "0"
+      },
+      "body": {
+        "road_id": "0",
+        "template_key": "EXPWY_6L_34.5m",
+        "ramp_connections": [],
+        "length_m": 320.38249910106,
+        "min_lane_count": 6,
+        "max_lane_count": 6,
+        "link_coverage": "editor_geometry"
+      }
+    },
+    {
+      "line": 24,
+      "name": "cross_section_apply",
+      "args": {
+        "road_id": "0",
+        "template_key": "EXPWY_4L_26m_100",
+        "dry_run": true
+      },
+      "body": {
+        "dry_run": true,
+        "ready": true
+      }
+    },
+    {
+      "line": 25,
+      "name": "cross_section_apply",
+      "args": {
+        "road_id": "0",
+        "template_key": "EXPWY_4L_26m_100"
+      },
+      "body": {
+        "code": "E_GAME_STATE",
+        "message": "确认已取消，无法证明变更仅影响目标道路",
+        "data": {
+          "backup": "百里坦途_05_02",
+          "messages": [
+            {
+              "dialog_action": "cancelled",
+              "message": "是否切换横断面",
+              "ok_cancel": true,
+              "source": "message_box",
+              "time": 28717328,
+              "title": "切换横断面"
+            }
+          ],
+          "submitted": true
+        }
+      }
+    }
+  ]
+}

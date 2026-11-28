@@ -15,3 +15,14 @@ WP1 记录包含 86 个模板。UI 钩子先记录 `EXPWY_6L_34.5m`，随后记�
 本次为实测将 `cross_section_select` 单独登记在 `7ead11e2…` 的 `MapLevel05` 契约中，并沿用 `allow_write` 开关。若实测未通过，从该构建的 `features` 删除此项并重新构建 bridge，即可关闭此工具的原生写入。[版本契约](../../../src/bridge/build-contracts.json) · [DLL 和配套文件哈希](artifacts.txt)
 
 Win64 Release bridge 已构建，CTest 8/8 通过。Lua 调度测试覆盖预检零写入、空槽不足、备份后编辑器变忙、成功选择、原生键未变和精确传回游戏拒绝文本。MCP 构建及 SDK/模拟桥接测试通过。SDK 会校验错误回执的结构化内容，因此工具列表的输出 schema 同时描述成功结果与错误对象，管道成功结果仍依原 schema 校验。[构建记录](bridge-build.txt) · [CTest 输出](ctest.txt) · [MCP 输出](mcp-test.txt) · [导出的协议](../../../docs/protocol-schemas.json)
+
+
+## 整路模板应用候选版
+
+游戏构建为 `7ead11e2085c690d2c08554a4160d4857c1eb9d7cc866b7bc2a436a44b042f6d`。WP1 静态记录显示，原生调用与确认回调分别在 RVA `0x57ee79b` 和 `0x57baa7d` 读取 `m_Core.EditRoadId`。备份前后用原生 getter 复核目标和空闲状态，在确认时再次验证。桥接临时写入原生选择的道路 ID 和几何下标，保留操作模式。操作结束时，仅在原世界、原编辑器、道路和几何选区仍匹配且没有拖动或弹窗时恢复临时选择。[静态指令](../WP1/static/g1-cross-section/native.tsv) · [字段与 UI 调用](../WP1/static/g1-cross-section/replay.txt)
+
+主线实测 `run-MaIzBN` 读到唯一的道路 0，长 320.382499 m，六车道，模板为 `EXPWY_6L_34.5m`，匝道连接为空。预检通过。提交创建空槽备份“百里坦途_05_02”，游戏显示标题“切换横断面”、正文“是否切换横断面”。早期候选版取消了确认。该回执缺少触发字段，因此只能确认取消发生，不能从此次观测确定是哪条引用。相关行、原文件 SHA-256 和回执已存档。[实测节选](apply-first-live.json)
+
+`35cf6b6` 在确认和同步前区分引用目标。对唯一已提交且唯一可见的道路，可接受本路 ID、同一 Actor 的车行方向、空管理器条目及指回本路的默认连接。另一条已提交道路、显式范围外 ID、活动匝道、非空关联或待处理队列会限制确认。新错误数据包含原生字段、actor/core ID 列表及可用的引用或条目数。游戏先行校验并显示的拒绝继续由 WP4 关联至同一请求。成功需得到目标道路的原生键、actor 车道和道路详情，并核对范围外的道路。[Lua 回归](../../../src/bridge/tests/apply_template.lua) · [WP4 捕获](../WP4/REPORT.md)
+
+正式 `src/bridge/build-contracts.json` 保持验收前配置。测试构建使用 `-DALIGNMENT_BUILD_CONTRACTS=<临时 JSON 绝对路径>`，从正式表复制后仅向本构建的 `features` 增加 `cross_section_apply`。候选 DLL 位于本工作树 `build/apply-candidate/alignment_native.dll`，配套 Lua 位于 `src/bridge/lua`。默认及候选构建各通过 11 项 CTest，MCP 的 30 项测试通过。整路应用成功、拒绝原文和保存重载的实机验收由主线负责。[产物与来源 SHA-256](apply-hashes.txt) · [默认 CTest](apply-default-ctest.txt) · [候选 CTest](apply-candidate-ctest.txt) · [MCP 测试](apply-mcp-test.txt)
