@@ -545,10 +545,20 @@ end
 
 local function selection_idle(builder)
     local params, mode = builder.m_CreateParams, builder:GetOperateType()
-    if (mode ~= 0 and mode ~= 2) or builder:GetEditRoadId() >= 0 or params.bFirst_Click or
-        params.bSecond_Press or params.bSecond_Release or params.bThird_Click or dialog_in_view() then
+    -- None and EditGeo can retain the previous Create gesture after submission.
+    local creating = mode == 2 and (params.bFirst_Click or params.bSecond_Press or params.bSecond_Release or params.bThird_Click)
+    if (mode ~= 0 and mode ~= 1 and mode ~= 2) or creating or builder:GetEditRoadId() >= 0 or
+        builder:IsDragging() or dialog_in_view() then
         fail("E_GAME_STATE", "请先完成当前编辑并关闭游戏对话框")
     end
+    local pending_id
+    builder.m_Core.Map_Road:ForEach(function(_, entry)
+        local id = entry:get().RoadId
+        local flags = {}
+        builder:GetRoadsNeedSync(id, flags)
+        if #flags > 0 then pending_id = id; return true end
+    end)
+    if pending_id then fail("E_GAME_STATE", "道路仍有待同步的编辑", {road_id = tostring(pending_id)}) end
 end
 
 local function selected_keys(builder)
@@ -1007,7 +1017,9 @@ function M.advance(state, api)
     if state.phase == "save_ready" then
         if not live(state.level) then fail("E_GAME_STATE", "关卡编辑子系统未就绪") end
         if not state.level:IsCanSave() and api.clock() < state.ready then return end
-        if state.builder:GetEditRoadId() >= 0 or state.builder.m_CreateParams.bFirst_Click or dialog_in_view() then
+        -- Selection has already checked its mode, active edit and sync queue above.
+        if state.method ~= "cross_section.select" and
+            (state.builder:GetEditRoadId() >= 0 or state.builder.m_CreateParams.bFirst_Click or dialog_in_view()) then
             fail("E_GAME_STATE", "存档前编辑器状态已变化")
         end
         state.receipt = begin_save(state.level)

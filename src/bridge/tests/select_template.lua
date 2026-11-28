@@ -27,8 +27,18 @@ local archive = object({
     end,
 })
 local resources = object({GetCrossSections = function() return {{TypeCode = text("B")}} end})
+local editor_mode, edit_id, dragging, pending_id = 2, -1, false, nil
 local builder = object({GetWorld = current_world, m_CreateParams = params,
-    GetOperateType = function() return 2 end, GetEditRoadId = function() return -1 end,
+    GetOperateType = function() return editor_mode end, GetEditRoadId = function() return edit_id end,
+    IsDragging = function() return dragging end,
+    m_Core = {Map_Road = {ForEach = function(_, fn)
+        for _, id in ipairs({0, 1}) do
+            if fn(nil, {get = function() return {RoadId = id} end}) then break end
+        end
+    end}},
+    GetRoadsNeedSync = function(_, id, out)
+        if id == pending_id then out[1] = {X = id, Y = 1} end
+    end,
     OnCrossSectionKeyChanged = function(_, key)
         assert(slot.bValid and key == "B")
         calls = calls + 1
@@ -60,6 +70,8 @@ local function run(action, dry)
         tick()
         if reply then return reply end
         if action == "busy after backup" and slot.bValid then params.bSecond_Press = true end
+        if action == "edit after backup" and slot.bValid then edit_id = 0 end
+        if action == "sync after backup" and slot.bValid then pending_id = 1 end
     end
     error("missing selection reply")
 end
@@ -73,6 +85,21 @@ slot.bValid = false
 local busy = run("busy after backup", false).error
 assert(busy.code == "E_GAME_STATE" and busy.data.backup == "saved" and calls == 0)
 params.bSecond_Press, slot.bValid = false, false
+editor_mode = 1
+params.bFirst_Click, params.bSecond_Press, params.bSecond_Release, params.bThird_Click = true, true, true, true
+assert(run("dry", true).result.ready and calls == 0)
+edit_id = 0
+assert(run("editing", true).error.code == "E_GAME_STATE")
+edit_id, dragging = -1, true
+assert(run("dragging", true).error.code == "E_GAME_STATE")
+dragging, pending_id = false, 0
+assert(run("pending sync", false).error.data.road_id == "0" and not slot.bValid and calls == 0)
+pending_id = nil
+assert(run("edit after backup", false).error.data.backup == "saved" and calls == 0)
+edit_id, slot.bValid = -1, false
+local pending = run("sync after backup", false).error
+assert(pending.data.road_id == "1" and pending.data.backup == "saved" and calls == 0)
+pending_id, slot.bValid = nil, false
 local success = run("apply", false).result
 assert(calls == 1 and success.previous_key == "A" and success.selected_key == "B" and success.backup == "saved")
 assert(#success.game_messages == 0 and params.UsedCrossSectionKey:ToString() == "A")
