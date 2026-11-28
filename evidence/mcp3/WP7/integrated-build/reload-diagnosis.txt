@@ -1,0 +1,42 @@
+UE4SS v4.0.0 SHA-256 3843d81a8280096b0de3c750eebf15507e374c250dc551cbf07e7be7acc1e2ba
+Installed DLL preferred base 0x180000000; PE plus application crash XML are the static inputs.
+REA opened the PE and verified its SHA-256. Deep overview reached the client deadline. Native instruction excerpt was read with local objdump.
+Three isolated runs report identical PCallStackHash 60C258020FD8CBF59FCC56E881496632C042A1A3
+E:\Codex-bulid\Alignment_Demo_optimizing\build\test-user-03024b7f-6e84-410d-912f-733ce278c919\Saved\Crashes\UECC-Windows-A7960C6B46801BE167E6C8A9AB79FA5D_0000\CrashContext.runtime-xml SHA-256 87c7534ddd3ea330475c7f92d878a2ab3eabb1c9248c21abd0ca75455d6aa1ca
+At UE4SS RVA afddd6, instruction bytes 48 8b 00 load from [RAX]. The crash report records address 0x0.
+At RVA affe79 the caller invokes the flags lookup; RVA affe7e tests bit 28. The pinned UE4SS LuaUObject.hpp validates remote objects via IsUnreachable().
+The third run recorded the following last Lua-side events. The last recorded stage is not necessarily the instruction that crashed.
+2026-11-28 19:53:39.9955494 尚未核对载入存档
+2026-11-28 19:53:40.0410106 pawn
+2026-11-28 19:53:40.0428129 readback
+2026-11-28 19:53:40.0429409 IsValid caller 27
+2026-11-28 19:53:40.0429893 IsValid caller 20
+2026-11-28 19:53:40.0430781 IsValid caller 20
+2026-11-28 19:53:40.0436908 IsValid caller 32
+2026-11-28 19:53:40.0437439 IsValid caller 20
+2026-11-28 19:53:40.0437661 IsValid caller 20
+2026-11-28 19:53:40.0437813 IsValid caller 20
+2026-11-28 19:53:40.0437986 IsValid caller 20
+2026-11-28 19:53:40.0443963 IsValid caller 135
+2026-11-28 19:53:40.0446284 IsValid caller 126
+2026-11-28 19:53:40.0448541 level
+2026-11-28 19:53:40.0452615 IsValid caller 44
+2026-11-28 19:53:40.0452960 IsValid caller 20
+2026-11-28 19:53:40.0453116 IsValid caller 20
+2026-11-28 19:53:40.0453300 slot
+2026-11-28 19:53:40.0457336 IsValid caller 872
+2026-11-28 19:53:40.0457863 IsValid caller 859
+2026-11-28 19:53:40.0459014 editor
+2026-11-28 19:53:40.0459758 IsValid caller 27
+2026-11-28 19:53:40.0459999 IsValid caller 20
+2026-11-28 19:53:40.0460145 IsValid caller 20
+2026-11-28 19:53:40.0463427 IsValid caller 32
+2026-11-28 19:53:40.0463697 IsValid caller 20
+2026-11-28 19:53:40.0463834 IsValid caller 20
+2026-11-28 19:53:40.0463982 IsValid caller 20
+2026-11-28 19:53:40.0464111 IsValid caller 20
+2026-11-28 19:53:40.0464285 loaded
+2026-11-28 19:53:40.0464472 IsValid caller 897
+2026-11-28 19:53:40.0464833 尚未核对载入存档
+Raw trace stored at build/phase3-candidate/reload-trace.txt SHA-256 41fc44cd37f2b8a0b860be52c987703f34eb7aea6edbd1edefb21d0a6123a59a
+Tracing patch stored at build/phase3-candidate/trace-instrumentation.patch SHA-256 5136f36729bd861c4961471501506990d5028fcc40e9e1a3a910c4b3c05ca64b

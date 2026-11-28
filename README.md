@@ -29,7 +29,7 @@ $manifest = './tools/baseline/game-manifest.txt'
 
 ## 能力与验收
 
-第三阶段截至 WP3 已验收写入恢复、原生反馈和交付审查。MapLevel05 上，22 次连续默认编辑未占用手动槽，两份新档均能重载续写。另一轮短匝道分流已生效，游戏显示「匝道长度不足」，重连审查仍返回同一条反馈。[第三阶段报告](docs/DEVELOPMENT-REPORT-phase3.md) · [分流与审查回执](evidence/mcp3/WP3/integrated-snapshot.json)
+第三阶段已核验按需备份、超时后查询、原生反馈、逐路评估及入口合流。MapLevel05 上，22 次连续默认编辑未占用手动槽，两份新档均能重载续写。分流和合流均实测取得游戏原文并核对修正前后的路网。[第三阶段开发与验收报告](docs/DEVELOPMENT-REPORT-phase3.md)
 
 `game_status.capabilities` 给出此刻可用的工具。桥接根据游戏 EXE 的实际 SHA-256、已适配能力、安装时的写入开关和当前关卡决定能否写入。选择活动横断面模板会影响随后新建的道路。对独立的已建整路换模板使用 `cross_section_apply`。读取已建道路的车道、护栏、标线和绿化带参数使用 `cross_section_get`。[使用手册与实测回执](docs/USER-GUIDE.md) · [构建契约](src/bridge/build-contracts.json)
 

@@ -31,7 +31,7 @@
 | `cross_section_apply` | 传 `road_id` 和 `template_key`，对该道路发起整路换模板。先核对原生选区和目标。原生确认框只有在可证明改动仅涉及目标时才确认；成功回执含 `road`、`cross_section`、前后键、备份与提示。能力由当前构建契约单独开启。 |
 | `road_create` | 传控制点、等级、设计速度、横断面及可选高程模式。用 `extend_road_id` 指定接续目标。成功返回 `road_id`。 |
 | `road_diverge` | 传主线编号、鼻端里程、车道数、匝道设计速度和控制点，可指定侧向与形式。核心或可见连接读回须核对驶出方向。 |
-| `road_merge` | 与分流共用原生布点，省略出口形式。核对驶入方向、主线、侧别与原生连接里程后返回 `applied`。两种工具发现新路但未核对完整时返回 `partial`、`connection_status` 与实际读回。当前发布契约等待合流实测。 |
+| `road_merge` | 与分流共用原生布点，省略出口形式。核对驶入方向、主线、侧别与原生连接里程后返回 `applied`。两种工具发现新路但未核对完整时返回 `partial`、`connection_status` 与实际读回。入口在当前构建的 MapLevel05 开放。[合流实机与重载信息](../evidence/mcp3/WP5/REPORT.md) |
 | `road_delete` | 按 `road_id` 删除，成功返回 `ok: true`。 |
 | `edit_undo` | 撤销最近一次可撤销的桥接道路操作。优先使用经快照核对的原生撤销，也支持已有的限定范围删除逆操作。返回 `operation`。 |
 | `game_save` | 使用空槽保存，可传 `name`，回执以游戏实际存档名为准，槽号 `slot` 从 1 起算。 |
@@ -44,7 +44,7 @@
 
 `road_evaluate {road_id}` 按当前世界的已注册道路解析右侧 RoadID 和 DualID。设计日志在 `design_standard_logs.property` 与 `.getter`，质量项在 `quality_items`，工程量在 `quantity_report`。每个来源独立返回 `{ok:true,value}` 或 `{ok:false,error}`。空列表、原文、负值和原生数值均保留。工程量可能被多条道路共用，`coverage.dual_ids` 记录调用实际使用的编号，`quantity_attribution` 为 `unknown`。
 
-`vehicle_trial_start {}` 在当前受支持世界的唯一试验车辆上调用原生 NearbyOd 设计验证，立即返回启动读回。`vehicle_trial_get {}` 读取当前车辆，`vehicle_trial_get {run_id}` 查询指定运行，`vehicle_trial_abort {run_id}` 对匹配的活动运行调用原生 OperatorAbort。启动与中止须开启写入，均有操作台账回执。传给 get/abort 的 `run_id` 是桥接签发的字符串。桥接核对世界、车辆、组件、原生 RunId、RouteId 与 RouteVersion。
+`vehicle_trial_get {}` 读取当前车辆，`vehicle_trial_get {run_id}` 查询指定运行。候选构建中的 `vehicle_trial_start {}` 在当前受支持世界的唯一试验车辆上调用原生 NearbyOd 设计验证。`vehicle_trial_abort {run_id}` 对匹配的活动运行调用原生 OperatorAbort。候选启动和中止须开启写入，均有操作台账回执。传给 get/abort 的 `run_id` 是桥接签发的字符串。桥接核对世界、车辆、组件、原生 RunId、RouteId 与 RouteVersion。[候选实机及发布边界](../evidence/mcp3/WP4/REPORT.md)
 
 `snapshot` 包含原生 Spec、运行状态、结束原因和 Evaluation，`evaluation` 独立记录 GetEvaluation 的结果。启动和中止还返回 `native_return`。原生正常完成且两次读取一致时可报告运行级 `verdict: passed`；原生终态失败且两次读取一致时可报告 `failed`。OperatorAbort、未完成、冲突或缺失读回均为 `not_evaluated`。运行首次观察后限时 120 秒，超时返回 `E_TIMEOUT` 和当时可读的原始结果，超期的 Passed 仍保留在原始字段中。当前 NearbyOd/0 仅覆盖该次试验，`coverage.road_version_known` 为 false。
 

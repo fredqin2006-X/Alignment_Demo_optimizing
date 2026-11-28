@@ -1,0 +1,82 @@
+[
+  {
+    "sha256": "AD06378E4014ADF86FF9A2AA8BCFB3C5FF90F8920B1C609D0BDC7796FF5FB6A4",
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\-1.-1.Elevations",
+    "archive": "build\\phase3-candidate\\trace-cache\\-1.-1.Elevations"
+  },
+  {
+    "sha256": "26A8C0C2CFEFFBBBDB9E29F6B9816F8A07B89625CD94BB27B09752B45A7E878A",
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\-1.-2.Elevations",
+    "archive": "build\\phase3-candidate\\trace-cache\\-1.-2.Elevations"
+  },
+  {
+    "sha256": "A3FADFC0E5AE368768F1DCC527548236F978A0ADCE8C13290D1B08CC33E17B82",
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\-1.0.Elevations",
+    "archive": "build\\phase3-candidate\\trace-cache\\-1.0.Elevations"
+  },
+  {
+    "sha256": "6E1C7521169FD2D71410041F6DF00883A293320443AC73E2FF59386C18E3A654",
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\-1.1.Elevations",
+    "archive": "build\\phase3-candidate\\trace-cache\\-1.1.Elevations"
+  },
+  {
+    "sha256": "E144695836264BBEF0FF15328DFAC45C7DC940441EDF3688EC9E089865B3E62F",
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\-2.-1.Elevations",
+    "archive": "build\\phase3-candidate\\trace-cache\\-2.-1.Elevations"
+  },
+  {
+    "sha256": "46B0CF046A3B34DBC18D9116039A1F747D697D228C49534C72D722AC6A118053",
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\-2.-2.Elevations",
+    "archive": "build\\phase3-candidate\\trace-cache\\-2.-2.Elevations"
+  },
+  {
+    "sha256": "93EC14231B22177146EACACA4A0D7345E10A43FB9E4B73FBBB26658D854ED30A",
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\-2.0.Elevations",
+    "archive": "build\\phase3-candidate\\trace-cache\\-2.0.Elevations"
+  },
+  {
+    "sha256": "A271C8F76A76116DF0786C89DFAA316DCBE5FF33DEE0F501C5587DA0E4470086",
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\-2.1.Elevations",
+    "archive": "build\\phase3-candidate\\trace-cache\\-2.1.Elevations"
+  },
+  {
+    "sha256": "3C134C004495C102B370CCF4E2FC2AA5C83C67E681933E2934B48D6CA7384AF3",
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\0.-1.Elevations",
+    "archive": "build\\phase3-candidate\\trace-cache\\0.-1.Elevations"
+  },
+  {
+    "sha256": "B933B7E19ABEDAA5F2473E84F8750E9F304D8B89422D47F6595DE6C33DD55552",
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\0.-2.Elevations",
+    "archive": "build\\phase3-candidate\\trace-cache\\0.-2.Elevations"
+  },
+  {
+    "sha256": "3B8A2FE0F171A3891E67A6D957317B004B8BA3774FEA2ED75CA944DBBCCFC71A",
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\0.0.Elevations",
+    "archive": "build\\phase3-candidate\\trace-cache\\0.0.Elevations"
+  },
+  {
+    "sha256": "FB5E89F5D44116439E1CC85C7F1A9EBED42A67360B34C744402145DB743EC615",
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\0.1.Elevations",
+    "archive": "build\\phase3-candidate\\trace-cache\\0.1.Elevations"
+  },
+  {
+    "sha256": "2456E7773A982C350E1ACAFADF10698F38EAC1BE42F44DF0875A100177D3825F",
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\1.-1.Elevations",
+    "archive": "build\\phase3-candidate\\trace-cache\\1.-1.Elevations"
+  },
+  {
+    "sha256": "C7080FB64B4BDF8BA35884C65B965B4026F0E6A5CAC0966D611340B6F34D70F8",
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\1.-2.Elevations",
+    "archive": "build\\phase3-candidate\\trace-cache\\1.-2.Elevations"
+  },
+  {
+    "sha256": "5358861BB28DA3456D1F8A684EF73F734D75B68029E1D70A563B15B198616BAA",
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\1.0.Elevations",
+    "archive": "build\\phase3-candidate\\trace-cache\\1.0.Elevations"
+  },
+  {
+    "sha256": "BD172937C9E3DD903D17E52580979D24BA337ABAA13DA078659BFB7A4D0B4ED1",
+    "source": "DSGame\\Content\\Config\\Terrain\\MapLevel05\\PlayTemp\\CacheCur\\1.1.Elevations",
+    "archive": "build\\phase3-candidate\\trace-cache\\1.1.Elevations"
+  }
+]

@@ -75,6 +75,13 @@ async function saveReload(saved) {
     const file = await run.save();
     const onSave = await snapshot();
     const onReload = await loadCheckpoint(file, saved);
+    // Native OpenDRIVE can populate sections after an edit has already returned.
+    // Verify the saved geometry against the edit, then compare the saved and reloaded graph.
+    assert.deepEqual(Object.keys(onSave).sort(), Object.keys(saved).sort());
+    for (const [id, row] of Object.entries(saved)) {
+        checkRoad(onSave[id].detail, row.detail);
+        assert.deepEqual(onSave[id].section, row.section);
+    }
     for (const [stage, observed] of [["saved", onSave], ["reloaded", onReload]]) {
         for (const [main, row] of Object.entries(saved)) {
             const expected = row.detail.ramp_connections ?? [];
@@ -90,8 +97,7 @@ async function saveReload(saved) {
             }
         }
     }
-    sameRoads(onSave, saved);
-    sameRoads(onReload, saved);
+    sameRoads(onReload, onSave);
 }
 
 async function ramp(main, repaired) {

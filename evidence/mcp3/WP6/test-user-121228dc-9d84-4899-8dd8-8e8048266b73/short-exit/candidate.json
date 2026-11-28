@@ -1,0 +1,5 @@
+{
+  "id": "short-exit",
+  "message": "匝道长度不足",
+  "status": "receipt_and_immediate_readback_checked; visual_and_native_review_pending"
+}

@@ -41,7 +41,6 @@ async function reloadSingleRoad(save, id, original) {
         list.structuredContent.roads[0].road_id === id) return true;
   });
   checkRoad(await run.detail(id), original);
-  await run.roadEditor();
 }
 
 async function roads() {

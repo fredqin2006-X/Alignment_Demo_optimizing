@@ -1,0 +1,44 @@
+{
+  "transcribed_from_frame": "封闭式道路禁止设置平面交叉路口",
+  "frame": {
+    "name": "frame-639314644487390260.jpg",
+    "utc": "2026-11-28T12:07:28.739Z",
+    "sha256": "5F2E6BA932FD9FAEE4D72216537ED8ACF9460C2BF7DF0D179001E14B7737EFF9"
+  },
+  "native_tip": {
+    "event": "/Game/Blueprints/UI/Popups/Tips/UI_Tips.UI_Tips_C:ShowTip",
+    "tick_ms": 45556609,
+    "utc": "2026-11-28T12:07:28Z",
+    "data": {
+      "phase": "bp_post",
+      "Message": "封闭式道路禁止设置平面交叉路口",
+      "object": "UI_Tips_C /Engine/Transient.GameEngine_2147482588:BP_GameInstance_C_2147482525.UI_Tips_C_2147482404",
+      "Time": 2.5
+    }
+  },
+  "submissions": [
+    {
+      "event": "/Script/DSGame.RoadBuildingActor:SubmitDualRoads",
+      "tick_ms": 45556593,
+      "utc": "2026-11-28T12:07:28Z",
+      "data": {
+        "object": "0x7ff1eb8aeaa0"
+      }
+    }
+  ],
+  "raw_native_sha256": "9a7c3b4f5722c7824ef61ac7a40781f846804e360605c157adf4245d72d76b98",
+  "files": {
+    "survey.json": "f0396fbc65bbad1b2bad259b83a9766e119af8f70bc4937a1dee9d0388197393",
+    "survey-after.json": "b5973208d003feefc0e8bfc4224b6e7bfd7cff6fa255c1d13f8a81128c96e814",
+    "before.json": "96f7a4075f304d61ee5e82b6210b08a1b81f28a0fa35a9f953e83711b50655c1",
+    "after.json": "6cb58b494dcbcd550be848ec33088caf5152189ce8b7e060f9d0083a9d2b5bdc",
+    "delayed.json": "581c91a9590bc81097e240fd9ac64e824456ed222066bb1f698a905554d16830",
+    "operation.json": "cbd494010c754589b739a2b7d0b9f2f5510fa50cdf28713e42bc545b3e29215d",
+    "response.json": "a173c1c6595643971d844e314991a5acb666612538cacfaf070fcb661ab590fc",
+    "native.jsonl.gz": "ec1cbeb179f083a7fc02bfaa3ee2c8ff226da91a162519e569c66abf3a90928f",
+    "receipts.jsonl": "a08806d8cc4a39b70141ff10a15dccc049e8cd37d56296c92619fbf4e70605ca",
+    "archive-manifest.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "frames.json": "56058326a9402c37e72b62c76e3879d23206f7355f42688b3c578eb4c9b0fa76",
+    "candidate.json": "b661225e06ea019b3efbc79117297092ba87bdf1d4fa2cc47b66366a62952f97"
+  }
+}

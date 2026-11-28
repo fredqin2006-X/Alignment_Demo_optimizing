@@ -1,0 +1,17 @@
+{
+  "event": "wp6_survey",
+  "tick_ms": 45532765,
+  "utc": "2026-11-28T12:07:04Z",
+  "data": {
+    "bEnforceForbidArea": true,
+    "map": "MapLevel05",
+    "editor": "BP_RoadBuidling_C /Game/Maps/Levels/MapLevel05.MapLevel05:PersistentLevel.BP_RoadBuidling_C_2147476997",
+    "passing": [],
+    "history_cursor": 0,
+    "actors": [],
+    "world": "World /Game/Maps/Levels/MapLevel05.MapLevel05",
+    "covering": [],
+    "roads": [],
+    "selected": -1
+  }
+}

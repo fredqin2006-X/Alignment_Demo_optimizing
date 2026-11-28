@@ -1,6 +1,6 @@
-# WP6 负向取证 · 离线准备
+# WP6 负向取证与实机告警
 
-**当前实机验收未达成。** 本轮调用游戏 0 次，新建存档 0 份。建路拒绝和分流拒绝各缺 1 例，新反馈协议下三类已生效告警均待取证。入场时 Shipping EXE 的 SHA-256 与计划完全一致。独立工作树为 `build/phase3-wp6`，分支为 `mcp3/wp6`。[入场记录](start.json) · [WP6 完成标准](../../../docs/MCP-PLAN.md#wp6-负向取证补齐需要游戏)
+三种已生效告警已实机逐字核对。建路和分流的真实拒绝各缺一例。入场时 Shipping EXE 的 SHA-256 与计划完全一致。离线工作最初在 `mcp3/wp6` 上进行，实机使用整合后的候选构建。[入场记录](start.json) · [WP6 完成标准](../../../docs/MCP-PLAN.md#wp6-负向取证补齐需要游戏)
 
 ## 已验收 WP3 的离线集成
 
@@ -48,4 +48,16 @@ node --test tools/wp6-offline.test.mjs
 3. 拒绝用例先依据同档普查选择落点，按需要在隔离测试档准备一条可编辑主路。用 `tools/wp7-session.ps1 -Action capture -UserDir <userDir> -GamePid <pid>` 留下该次目标画面。将本次测得的绑定存为 UTF-8 JSON 后执行 `node tools/wp6-capture.mjs --live CASE target.json`。公共字段为 `user`（test-user-UUID 目录名）、`pid`、`map`（完整包路径）及 `frame`（该档的 game-*.jpg 文件名）。建路另填 `area_guid, control_points`。分流另填字符串 `parent_road_id, protected_road_id`、数值 `s_nose_m`、`ramp_control_points`。两组 points 各为两个含 x、y、z 的米制对象。若默认镜头覆盖不到目标，先原生定位或用 camera_set，保留投影截图。拒绝用例不采用编造的坐标。
 4. 一次真实写前完成布尔 dry_run、逐路及横断面读回、手动槽核对和截帧 READY。原始 MCP text、structuredContent、operation_get、设计审查、前后及延迟世界读回分别归档。截帧周期 250 ms，覆盖提交及后续提示；JPEG 文件名来自 UTC ticks。原生片段按准确字节范围无损压缩，保留 UTC、tick_ms 和原文。超时、目标消失或部分生效保留失败包，依据操作 ID 查询，禁止重放写入。
 5. 逐帧看本轮原图，逐字抄下实际文本，运行 `python -X utf8 tools/wp6-evidence.py review <case-dir> <frame-UTCticks.jpg> "<逐字抄录>"`。工具核对帧哈希、显示时间窗、原生提示、提交先后和 MCP 回执；合流另查父子 ID 与方向。已核对的无损原帧及视觉复核记录置于用例目录。原生等级未知保留 null，阶段不清时保留 null 和原始时间。原图无法辨认、时序不明或缺回执时保留未达。每一类计一个独立操作，同次操作的重建提示不充作第三种独立样本。
-6. 每档用 `tools/wp2-session.ps1 -Action close` 释放 PID。结尾核对所有隔离档名/哈希、完整原始截帧目录、原生日志和运行中模块清单；大文件留在对应 build/test-user-*，小图、压缩片段、manifest 和结论在 evidence/mcp3/WP6。正式收尾以 §5 核验结果为准。当前仅完成离线准备。
+6. 每档用 `tools/wp2-session.ps1 -Action close` 释放 PID。结尾核对所有隔离档名和哈希。大文件留在对应 build/test-user-*，原始截图、压缩片段和清单保留在 evidence/mcp3/WP6。
+
+## 三份隔离档的告警
+
+三项均为独立操作，回执为 `applied / pending`。来源均为原生 `ShowTip`，阶段为 `submit`，原生等级为 `null`。每份档的游戏界面、同次原生事件和 MCP 回执逐字一致，并查询原操作及当前道路。本轮三个场景均无新存档槽。
+
+| 场景 | 游戏原文与读回 |
+|---|---|
+| 短出口 | 「匝道长度不足」。匝道 1 已写入，原生连接里程 159.32893124292 m。[逐字核对](test-user-121228dc-9d84-4899-8dd8-8e8048266b73/short-exit/visual-review.json) · [截图](test-user-121228dc-9d84-4899-8dd8-8e8048266b73/short-exit/displayed.jpg) |
+| 封闭式道路平交 | 「封闭式道路禁止设置平面交叉路口」。道路 4 已写入。后续另有交通路网重建提示，未重复计数。[逐字核对](test-user-9c56e62d-0c0d-40c6-93a3-551864e35072/closed-intersection/visual-review.json) · [截图](test-user-9c56e62d-0c0d-40c6-93a3-551864e35072/closed-intersection/displayed.jpg) |
+| 短入口 | 「前方长度不足：110.096 - 98.563」。匝道 2 已写入，原生连接为驶入，里程 110.09588106941 m。[逐字核对](test-user-7d66ca4c-95c2-4574-a073-93f3591f3358/short-entry/visual-review.json) · [截图](test-user-7d66ca4c-95c2-4574-a073-93f3591f3358/short-entry/displayed.jpg) |
+
+三个 MapLevel05 测试档的禁区执行开关为 true，均未发现活动禁区实例或覆盖、穿越记录。三个档中观测的测试道路均允许修改与创建匝道。因缺少实际目标，建路和分流的原生拒绝仍未达成。[建路场景普查](test-user-9c56e62d-0c0d-40c6-93a3-551864e35072/closed-intersection/survey-after.json) · [入口场景普查](test-user-7d66ca4c-95c2-4574-a073-93f3591f3358/short-entry/survey-after.json)

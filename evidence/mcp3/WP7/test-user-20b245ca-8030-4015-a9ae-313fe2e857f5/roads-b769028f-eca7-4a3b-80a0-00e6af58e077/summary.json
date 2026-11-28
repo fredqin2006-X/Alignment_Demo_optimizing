@@ -1,0 +1,43 @@
+{
+  "mode": "roads",
+  "pid": 17572,
+  "profile": "test-user-20b245ca-8030-4015-a9ae-313fe2e857f5",
+  "seen": [
+    "game_status",
+    "terrain_sample",
+    "road_list",
+    "camera_set",
+    "cross_section_templates",
+    "camera_get",
+    "traffic_verify",
+    "view_screenshot",
+    "camera_move",
+    "camera_zoom",
+    "camera_orbit",
+    "camera_focus",
+    "road_create",
+    "road_get",
+    "cross_section_get",
+    "cross_section_select",
+    "cross_section_apply",
+    "edit_undo",
+    "road_delete",
+    "game_save",
+    "operation_get",
+    "road_diverge",
+    "road_evaluate",
+    "feedback_ack",
+    "design_review",
+    "game_reload_checkpoint"
+  ],
+  "errors": [
+    "AssertionError [ERR_ASSERTION]: road_merge dry_run: {\"code\":\"E_GAME_STATE\",\"message\":\"请先在游戏道路面板选择一个模板，初始化原生编辑器\",\"data\":{\"active_first_click\":false,\"dragging\":false,\"dragging_supported\":true,\"edit_road_id\":-1,\"first_click\":false,\"level_operation_type\":0,\"modal_count\":0,\"modal_visible\":false,\"operation_mode\":0,\"phase\":\"preflight\",\"second_press\":false,\"second_release\":false,\"third_click\":false}}"
+  ],
+  "archives": [
+    {
+      "path": "Saved/DSRecord/Archive/Level_5/Manual_1.dsarchive",
+      "bytes": 1488814,
+      "sha256": "58D6289745BB6170D9B09E0C316D75E473883A775F9007856FA82D61DF43EFE4"
+    }
+  ]
+}

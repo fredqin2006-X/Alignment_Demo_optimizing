@@ -1,0 +1,149 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"operation_id\":\"op-FD31AD51-802A-4580-8D7C-78CC79AA4218-26\",\"method\":\"road.create\",\"receipt\":{\"result\":{\"affected_road_ids\":[\"4\"],\"backup\":null,\"effect\":\"applied\",\"evaluation\":{\"coverage\":[{\"evaluator\":\"FCloRoad.Logs_DesignStandard\",\"phase\":\"evaluation\",\"road_id\":\"4\",\"road_version\":\"op-FD31AD51-802A-4580-8D7C-78CC79AA4218-26\",\"status\":\"read\"}],\"design_standard_logs\":{\"4\":[]}},\"feedback\":[{\"actionable\":true,\"attribution\":\"operation\",\"feedback_id\":\"op-FD31AD51-802A-4580-8D7C-78CC79AA4218-26/1\",\"message\":\"封闭式道路禁止设置平面交叉路口\",\"native_severity\":null,\"native_type\":null,\"operation_id\":\"op-FD31AD51-802A-4580-8D7C-78CC79AA4218-26\",\"phase\":\"submit\",\"raw\":{\"duration\":2.5,\"message\":\"封闭式道路禁止设置平面交叉路口\",\"phase\":\"submit\",\"source\":\"show_tip\",\"time\":45556609},\"road_id\":null,\"road_versions\":{\"4\":\"op-FD31AD51-802A-4580-8D7C-78CC79AA4218-26\"},\"source\":\"show_tip\",\"station_end_m\":null,\"station_start_m\":null,\"value\":null}],\"game_messages\":[{\"duration\":2.5,\"message\":\"封闭式道路禁止设置平面交叉路口\",\"phase\":\"submit\",\"source\":\"show_tip\",\"time\":45556609}],\"operation_id\":\"op-FD31AD51-802A-4580-8D7C-78CC79AA4218-26\",\"review_state\":\"pending\",\"road_id\":\"4\"}},\"current_readback\":{\"result\":{\"level\":\"/Game/Maps/Levels/MapLevel05\",\"world\":\"140671647171584\",\"selected_key\":\"RAMP_1L_9.25m\",\"edit_road_id\":-1,\"roads\":[{\"road_id\":\"0\",\"template_key\":\"EXPWY_6L_34.5m\",\"length_m\":320.91530851739,\"start_m\":{\"x\":140.90721118428,\"y\":-161.02909916004},\"end_m\":{\"x\":139.92389700437,\"y\":159.88470287102}},{\"road_id\":\"1\",\"template_key\":\"RAMP_1L_9.25m\",\"length_m\":30.110555635291,\"start_m\":{\"x\":130.65906494258,\"y\":-1.7329491990385},\"end_m\":{\"x\":113.70940719439,\"y\":14.418778803824}},{\"road_id\":\"2\",\"template_key\":\"EXPWY_6L_34.5m\",\"length_m\":245.30548767022,\"start_m\":{\"x\":30.367100076681,\"y\":-120.36018617105},\"end_m\":{\"x\":38.083766984026,\"y\":124.82389841228}},{\"road_id\":\"3\",\"template_key\":\"EXPWY_6L_34.5m\",\"length_m\":169.8722496054,\"start_m\":{\"x\":-89.496116059735,\"y\":-110.56843920284},\"end_m\":{\"x\":-149.23975993104,\"y\":9.2680190920404}},{\"road_id\":\"4\",\"template_key\":\"RAMP_1L_9.25m\",\"length_m\":314.38505251232,\"start_m\":{\"x\":72.312957113476,\"y\":-213.47361628368},\"end_m\":{\"x\":133.40423341076,\"y\":94.918694261738}}]}}}"
+    }
+  ],
+  "structuredContent": {
+    "operation_id": "op-FD31AD51-802A-4580-8D7C-78CC79AA4218-26",
+    "method": "road.create",
+    "receipt": {
+      "result": {
+        "affected_road_ids": [
+          "4"
+        ],
+        "backup": null,
+        "effect": "applied",
+        "evaluation": {
+          "coverage": [
+            {
+              "evaluator": "FCloRoad.Logs_DesignStandard",
+              "phase": "evaluation",
+              "road_id": "4",
+              "road_version": "op-FD31AD51-802A-4580-8D7C-78CC79AA4218-26",
+              "status": "read"
+            }
+          ],
+          "design_standard_logs": {
+            "4": []
+          }
+        },
+        "feedback": [
+          {
+            "actionable": true,
+            "attribution": "operation",
+            "feedback_id": "op-FD31AD51-802A-4580-8D7C-78CC79AA4218-26/1",
+            "message": "封闭式道路禁止设置平面交叉路口",
+            "native_severity": null,
+            "native_type": null,
+            "operation_id": "op-FD31AD51-802A-4580-8D7C-78CC79AA4218-26",
+            "phase": "submit",
+            "raw": {
+              "duration": 2.5,
+              "message": "封闭式道路禁止设置平面交叉路口",
+              "phase": "submit",
+              "source": "show_tip",
+              "time": 45556609
+            },
+            "road_id": null,
+            "road_versions": {
+              "4": "op-FD31AD51-802A-4580-8D7C-78CC79AA4218-26"
+            },
+            "source": "show_tip",
+            "station_end_m": null,
+            "station_start_m": null,
+            "value": null
+          }
+        ],
+        "game_messages": [
+          {
+            "duration": 2.5,
+            "message": "封闭式道路禁止设置平面交叉路口",
+            "phase": "submit",
+            "source": "show_tip",
+            "time": 45556609
+          }
+        ],
+        "operation_id": "op-FD31AD51-802A-4580-8D7C-78CC79AA4218-26",
+        "review_state": "pending",
+        "road_id": "4"
+      }
+    },
+    "current_readback": {
+      "result": {
+        "level": "/Game/Maps/Levels/MapLevel05",
+        "world": "140671647171584",
+        "selected_key": "RAMP_1L_9.25m",
+        "edit_road_id": -1,
+        "roads": [
+          {
+            "road_id": "0",
+            "template_key": "EXPWY_6L_34.5m",
+            "length_m": 320.91530851739,
+            "start_m": {
+              "x": 140.90721118428,
+              "y": -161.02909916004
+            },
+            "end_m": {
+              "x": 139.92389700437,
+              "y": 159.88470287102
+            }
+          },
+          {
+            "road_id": "1",
+            "template_key": "RAMP_1L_9.25m",
+            "length_m": 30.110555635291,
+            "start_m": {
+              "x": 130.65906494258,
+              "y": -1.7329491990385
+            },
+            "end_m": {
+              "x": 113.70940719439,
+              "y": 14.418778803824
+            }
+          },
+          {
+            "road_id": "2",
+            "template_key": "EXPWY_6L_34.5m",
+            "length_m": 245.30548767022,
+            "start_m": {
+              "x": 30.367100076681,
+              "y": -120.36018617105
+            },
+            "end_m": {
+              "x": 38.083766984026,
+              "y": 124.82389841228
+            }
+          },
+          {
+            "road_id": "3",
+            "template_key": "EXPWY_6L_34.5m",
+            "length_m": 169.8722496054,
+            "start_m": {
+              "x": -89.496116059735,
+              "y": -110.56843920284
+            },
+            "end_m": {
+              "x": -149.23975993104,
+              "y": 9.2680190920404
+            }
+          },
+          {
+            "road_id": "4",
+            "template_key": "RAMP_1L_9.25m",
+            "length_m": 314.38505251232,
+            "start_m": {
+              "x": 72.312957113476,
+              "y": -213.47361628368
+            },
+            "end_m": {
+              "x": 133.40423341076,
+              "y": 94.918694261738
+            }
+          }
+        ]
+      }
+    }
+  }
+}

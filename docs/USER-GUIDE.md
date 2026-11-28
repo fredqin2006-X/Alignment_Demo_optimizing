@@ -71,6 +71,7 @@ if ($LASTEXITCODE) { throw '游戏目录与基线不符，请核对上面的差�
 - **给已有道路换模板。** 从 `cross_section_templates` 取游戏键，从 `road_list` 取目标 ID。对一条独立道路调用 `cross_section_apply`，例如 `{"road_id":"0","template_key":"EXPWY_4L_26m_100","dry_run":true}`。就绪后移除 `dry_run` 提交，从 `road`、`cross_section.lanes`、`previous_key` 和 `backup` 核对整路改动。若原生关联表中仍有其他道路的条目，范围守卫会取消确认并返回 `E_GAME_STATE`，删除其他道路后也可能遇到此情况。当前工具仅支持整路换模板。[成功回执](../evidence/mcp/WP5/run-KwE6Gv/receipts.jsonl) · [重载换模板与范围守卫实测](../evidence/mcp3/WP2/live/REPORT.md)
 - **备份与读回。** 默认 `backup: "none"`，普通编辑返回 `backup: null`。需要保留写前版本时，在该次请求里传 `backup: "slot"`。七个手动槽都满时，显式备份会在提交前报错，默认编辑仍可进行。用 `road_get` 和 `cross_section_get` 核对目标道路及相邻道路。[七槽实测](../evidence/mcp3/WP2/live/REPORT.md)
 - **断线或超时。** 保留错误数据里的 `operation_id`。重新连接后将它传给 `operation_get`。先读 `receipt` 看原操作的结果，再读 `current_readback` 核对当前道路。实机测试的一次建路在客户端超时后已生效，重查可定位新道路，避免重复提交。[超时与重连记录](../evidence/mcp3/WP2/live/REPORT.md)
+- **入口匝道与逐路评估。** `road_merge` 创建入口匝道。提交后从 `road_get` 核对驶入方向、主路和匝道编号及有原生证据的连接里程。用 `road_evaluate {"road_id":"0"}` 查看逐路质量、工程量和设计日志。车辆试验可用 `vehicle_trial_get` 读取当前试验或已观察的历史运行。[合流实测](../evidence/mcp3/WP5/REPORT.md) · [评估与车辆读取范围](../evidence/mcp3/WP4/REPORT.md)
 
 ## 写入后审查游戏反馈
 

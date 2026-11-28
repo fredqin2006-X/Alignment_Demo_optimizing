@@ -27,7 +27,10 @@
       "cross_section_apply",
       "game_reload_checkpoint",
       "design_review",
-      "feedback_ack"
+      "feedback_ack",
+      "road_evaluate",
+      "vehicle_trial_get",
+      "road_merge"
     ]
   }
 }

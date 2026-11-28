@@ -103,6 +103,13 @@ if (exit && Array.isArray(delivered)) {
   if (!finalIds || !sameIds(finalIds, [...after])) missing.push("final_road_set");
 }
 const timedOut = calls.filter(c => c.body?.code === "E_TIMEOUT" || c.error);
+const timeoutRecovery = timedOut.map(c => {
+  const operationId = c.body?.data?.operation_id;
+  const query = operationId && calls.find(q => q.at > c.at && q.ok && q.name === "operation_get" &&
+    q.args.operation_id === operationId);
+  return { ref: c.ref, name: c.name, code: c.body?.code, error: c.error, operation_id: operationId,
+    query: query?.ref, original_effect: query?.body.receipt?.result?.effect };
+});
 const outcome = {
   profile: basename(root), hosts: hosts.map(e => e.name), requests: calls.length,
   milestones: Object.fromEntries(Object.entries(seen).map(([step, c]) => [step, c.ref])),
@@ -114,7 +121,7 @@ const outcome = {
     ref: c.ref, name: c.name, arguments: c.args, ok: c.ok, effect: c.body?.effect,
     operation_id: c.body?.operation_id ?? c.body?.data?.operation_id, road_id: c.body?.road_id ?? c.body?.ramp_road_id,
   })),
-  transport_errors: timedOut.map(c => ({ ref: c.ref, name: c.name, code: c.body?.code, error: c.error })),
+  transport_errors: timeoutRecovery,
 };
 await writeFile(join(root, "agent-audit.json"), JSON.stringify(outcome, null, 2) + "\n");
 console.log(JSON.stringify({ profile, missing, final_verdict: outcome.final_verdict }));

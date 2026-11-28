@@ -1,0 +1,154 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"operation_id\":\"op-B8F0B768-1270-42DE-A74B-A84F63ED9646-11\",\"method\":\"road.diverge\",\"receipt\":{\"result\":{\"affected_road_ids\":[\"1\",\"0\"],\"backup\":null,\"connection_coverage\":\"live_native_objects\",\"connection_status\":\"verified\",\"effect\":\"applied\",\"evaluation\":{\"coverage\":[{\"evaluator\":\"FCloRoad.Logs_DesignStandard\",\"phase\":\"evaluation\",\"road_id\":\"1\",\"road_version\":\"op-B8F0B768-1270-42DE-A74B-A84F63ED9646-11\",\"status\":\"read\"},{\"evaluator\":\"FCloRoad.Logs_DesignStandard\",\"phase\":\"evaluation\",\"road_id\":\"0\",\"road_version\":\"op-B8F0B768-1270-42DE-A74B-A84F63ED9646-11\",\"status\":\"read\"}],\"design_standard_logs\":{\"0\":[],\"1\":[]}},\"feedback\":[{\"actionable\":true,\"attribution\":\"operation\",\"feedback_id\":\"op-B8F0B768-1270-42DE-A74B-A84F63ED9646-11/1\",\"message\":\"匝道长度不足\",\"native_severity\":null,\"native_type\":null,\"operation_id\":\"op-B8F0B768-1270-42DE-A74B-A84F63ED9646-11\",\"phase\":\"submit\",\"raw\":{\"duration\":2.5,\"message\":\"匝道长度不足\",\"phase\":\"submit\",\"source\":\"show_tip\",\"time\":45495859},\"road_id\":null,\"road_versions\":{\"0\":\"op-B8F0B768-1270-42DE-A74B-A84F63ED9646-11\",\"1\":\"op-B8F0B768-1270-42DE-A74B-A84F63ED9646-11\"},\"source\":\"show_tip\",\"station_end_m\":null,\"station_start_m\":null,\"value\":null}],\"game_messages\":[{\"duration\":2.5,\"message\":\"匝道长度不足\",\"phase\":\"submit\",\"source\":\"show_tip\",\"time\":45495859}],\"main_road_id\":\"0\",\"native_station_m\":159.32893124292,\"observed_connections\":[{\"core_direction\":\"exit\",\"core_evidence\":[{\"bAsOut\":true,\"field\":\"Ramps\",\"owner_road_id\":0},{\"bAsOut\":true,\"field\":\"RampOut\",\"owner_road_id\":1}],\"direction\":\"exit\",\"m_RoadOut\":true,\"main_road_id\":\"0\",\"native_main_id\":0,\"native_ramp_id\":1,\"native_station_m\":159.32893124292,\"outIsSubHead\":true,\"ramp_road_id\":\"1\",\"side\":\"Right\",\"source\":\"BaseRampObject\",\"station_source\":\"outMainRoadS\"}],\"operation_id\":\"op-B8F0B768-1270-42DE-A74B-A84F63ED9646-11\",\"ramp_road_id\":\"1\",\"requested_direction\":\"exit\",\"requested_main_road_id\":\"0\",\"review_state\":\"pending\"}},\"current_readback\":{\"result\":{\"level\":\"/Game/Maps/Levels/MapLevel05\",\"world\":\"140670948068352\",\"selected_key\":\"RAMP_1L_9.25m\",\"edit_road_id\":-1,\"roads\":[{\"road_id\":\"0\",\"template_key\":\"EXPWY_6L_34.5m\",\"length_m\":320.91846992627,\"start_m\":{\"x\":140.91060370386,\"y\":-161.03096147158},\"end_m\":{\"x\":139.92613655776,\"y\":159.88599844836}},{\"road_id\":\"1\",\"template_key\":\"RAMP_1L_9.25m\",\"length_m\":30.115221309403,\"start_m\":{\"x\":130.66188409617,\"y\":-1.7329354173837},\"end_m\":{\"x\":113.70932194708,\"y\":14.418773939192}}]}}}"
+    }
+  ],
+  "structuredContent": {
+    "operation_id": "op-B8F0B768-1270-42DE-A74B-A84F63ED9646-11",
+    "method": "road.diverge",
+    "receipt": {
+      "result": {
+        "affected_road_ids": [
+          "1",
+          "0"
+        ],
+        "backup": null,
+        "connection_coverage": "live_native_objects",
+        "connection_status": "verified",
+        "effect": "applied",
+        "evaluation": {
+          "coverage": [
+            {
+              "evaluator": "FCloRoad.Logs_DesignStandard",
+              "phase": "evaluation",
+              "road_id": "1",
+              "road_version": "op-B8F0B768-1270-42DE-A74B-A84F63ED9646-11",
+              "status": "read"
+            },
+            {
+              "evaluator": "FCloRoad.Logs_DesignStandard",
+              "phase": "evaluation",
+              "road_id": "0",
+              "road_version": "op-B8F0B768-1270-42DE-A74B-A84F63ED9646-11",
+              "status": "read"
+            }
+          ],
+          "design_standard_logs": {
+            "0": [],
+            "1": []
+          }
+        },
+        "feedback": [
+          {
+            "actionable": true,
+            "attribution": "operation",
+            "feedback_id": "op-B8F0B768-1270-42DE-A74B-A84F63ED9646-11/1",
+            "message": "匝道长度不足",
+            "native_severity": null,
+            "native_type": null,
+            "operation_id": "op-B8F0B768-1270-42DE-A74B-A84F63ED9646-11",
+            "phase": "submit",
+            "raw": {
+              "duration": 2.5,
+              "message": "匝道长度不足",
+              "phase": "submit",
+              "source": "show_tip",
+              "time": 45495859
+            },
+            "road_id": null,
+            "road_versions": {
+              "0": "op-B8F0B768-1270-42DE-A74B-A84F63ED9646-11",
+              "1": "op-B8F0B768-1270-42DE-A74B-A84F63ED9646-11"
+            },
+            "source": "show_tip",
+            "station_end_m": null,
+            "station_start_m": null,
+            "value": null
+          }
+        ],
+        "game_messages": [
+          {
+            "duration": 2.5,
+            "message": "匝道长度不足",
+            "phase": "submit",
+            "source": "show_tip",
+            "time": 45495859
+          }
+        ],
+        "main_road_id": "0",
+        "native_station_m": 159.32893124292,
+        "observed_connections": [
+          {
+            "core_direction": "exit",
+            "core_evidence": [
+              {
+                "bAsOut": true,
+                "field": "Ramps",
+                "owner_road_id": 0
+              },
+              {
+                "bAsOut": true,
+                "field": "RampOut",
+                "owner_road_id": 1
+              }
+            ],
+            "direction": "exit",
+            "m_RoadOut": true,
+            "main_road_id": "0",
+            "native_main_id": 0,
+            "native_ramp_id": 1,
+            "native_station_m": 159.32893124292,
+            "outIsSubHead": true,
+            "ramp_road_id": "1",
+            "side": "Right",
+            "source": "BaseRampObject",
+            "station_source": "outMainRoadS"
+          }
+        ],
+        "operation_id": "op-B8F0B768-1270-42DE-A74B-A84F63ED9646-11",
+        "ramp_road_id": "1",
+        "requested_direction": "exit",
+        "requested_main_road_id": "0",
+        "review_state": "pending"
+      }
+    },
+    "current_readback": {
+      "result": {
+        "level": "/Game/Maps/Levels/MapLevel05",
+        "world": "140670948068352",
+        "selected_key": "RAMP_1L_9.25m",
+        "edit_road_id": -1,
+        "roads": [
+          {
+            "road_id": "0",
+            "template_key": "EXPWY_6L_34.5m",
+            "length_m": 320.91846992627,
+            "start_m": {
+              "x": 140.91060370386,
+              "y": -161.03096147158
+            },
+            "end_m": {
+              "x": 139.92613655776,
+              "y": 159.88599844836
+            }
+          },
+          {
+            "road_id": "1",
+            "template_key": "RAMP_1L_9.25m",
+            "length_m": 30.115221309403,
+            "start_m": {
+              "x": 130.66188409617,
+              "y": -1.7329354173837
+            },
+            "end_m": {
+              "x": 113.70932194708,
+              "y": 14.418773939192
+            }
+          }
+        ]
+      }
+    }
+  }
+}

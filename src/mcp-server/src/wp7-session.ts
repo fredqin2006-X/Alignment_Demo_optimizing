@@ -28,7 +28,7 @@ export async function digest(path: string) {
 
 // Attach to a dev-env game that the scenario host already started and verified.
 // The relay checks the named pipe's server PID on every connection.
-export async function attachTestSession(clientName: string) {
+export async function attachTestSession(clientName: string, timeoutFirstCreate = false) {
   const { pid, userDir: user, relay } = JSON.parse(await readFile(join(repo, "build/wp2-session.json"), "utf8"));
   const guid = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
   assert.equal(dirname(resolve(user)), resolve(repo, "build"));
@@ -38,9 +38,10 @@ export async function attachTestSession(clientName: string) {
   assert.equal(await digest(exe), expectedHash);
   await plainDirectory(user);
   const client = new Client({ name: clientName, version: "1" });
+  const server = timeoutFirstCreate ? join(repo, "tools/wp2-timeout-server.mjs") : fileURLToPath(new URL("index.js", import.meta.url));
   try {
     await client.connect(new StdioClientTransport({
-      command: process.execPath, args: [fileURLToPath(new URL("index.js", import.meta.url))],
+      command: process.execPath, args: [server],
       env: { ALIGNMENT_PIPE: "\\\\.\\pipe\\" + relay,
         ALIGNMENT_SCREENSHOT_ROOT: join(dirname(exe), "ue4ss/Mods/AlignmentBridge/screenshots") },
     }));

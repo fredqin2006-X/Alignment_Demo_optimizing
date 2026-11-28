@@ -11,7 +11,10 @@ import { attachTestSession, expectedHash, repo } from "../src/mcp-server/dist/wp
 const require = createRequire(new URL("../src/mcp-server/package.json", import.meta.url));
 const { CallToolResultSchema } = require("@modelcontextprotocol/sdk/types.js");
 
-const { pid, user, client } = await attachTestSession("alignment-wp7-independent-agent");
+const flags = process.argv.slice(2);
+assert(flags.length === 0 || (flags.length === 1 && flags[0] === "--timeout-first-create"));
+const timeoutFirstCreate = flags.length === 1;
+const { pid, user, client } = await attachTestSession("alignment-wp7-independent-agent", timeoutFirstCreate);
 const hostId = randomUUID();
 const folder = join(repo, "evidence/mcp3/WP7", basename(user), "agent-" + hostId);
 await mkdir(folder, { recursive: true });
@@ -22,7 +25,7 @@ try {
   const { tools } = await client.listTools();
   const names = new Set(tools.map(tool => tool.name));
   await writeFile(join(folder, "tools.json"), JSON.stringify(tools, null, 2) + "\n", { flag: "wx" });
-  await record({ event: "start", hostId, pid, profile: basename(user), build: expectedHash });
+  await record({ event: "start", hostId, pid, profile: basename(user), build: expectedHash, timeoutFirstCreate });
   console.log(JSON.stringify({ ready: true, tools: [...names], input: { name: "game_status", arguments: {} } }));
   for await (const line of createInterface({ input: process.stdin, crlfDelay: Infinity, terminal: false })) {
     if (!line.trim()) continue;
