@@ -1,86 +1,98 @@
 # AlignmentBridge 使用手册
 
-当前交付面向已校验的 **ALIGNMENT Demo 5.8.4-58902052** 隔离构建。桥接提供读取、镜头、截图、地形取样、规划预览、原生自动建路、右侧单车道出口、独立道路删除、近期操作撤销、原生保存重载与车道段检查。安装默认只读。
+以下步骤使用 Windows x64、PowerShell 7 和本机 stdio MCP 客户端。桥接装在 Steam 游戏本体的 Win64 目录，测试存档放在仓库的独立用户目录。下列 PowerShell 示例在同一窗口、从仓库根目录运行。
 
-> 2026-11-28 更新：第一阶段的全长换模板、原生连接段渐变和按里程减道已移除，改由游戏原生横断面系统承担。项目 `build/` 目录已清空，下文引用的隔离游戏副本（`build/p0-game`、`build/p0-user`）、便携工具链（`build/toolchain`）、UE4SS 源码与发布包（`build/ue4ss-source`、`build/downloads`）以及各验收存档均不再存在，按下文操作前须重新准备。桥接仍钉在旧版 EXE 的 SHA-256 上，Steam 更新后的游戏只开放只读能力。
+## 构建和安装
 
-## 打开验收存档
-
-从仓库根目录执行以下命令启动隔离副本，随后点「继续旅程」读取 `百里坦途_05_06`。该存档包含报告的道路、横断面和原生出口。
+安装 Node.js 20.19 或更高版本（含 npm）、Python 3，并准备好 Windows 的 `curl.exe` 和 `tar.exe`。首次构建会下载固定版本的 UE4SS、编译工具和 npm 依赖。仓库位置不同的机器应替换第一行。
 
 ```powershell
-$game = (Resolve-Path build/p0-game).Path
-$data = (Resolve-Path build/p0-user).Path
-Start-Process -FilePath "$game/DSGame/Binaries/Win64/DSGame-Win64-Shipping.exe" -WorkingDirectory $game -ArgumentList @("-UserDir=$data",'-windowed','-ResX=1280','-ResY=720','-NOINI')
+Set-Location E:/Codex-bulid/Alignment_Demo_optimizing
+$game = 'F:/SteamLibrary/steamapps/common/ALIGNMENT_Demo'
+$manifest = './tools/baseline/game-manifest.txt'
+./tools/dev-env.ps1
 ```
 
-## 构建
-
-本次使用 Node 24.18.0、CMake 3.31.12、MinGW-w64/GCC 16.2.0。CMake 和编译器使用项目 `build/toolchain` 下的便携版。Windows 上确保 CMake、C/C++ 和相应构建工具在 PATH 中。本机有 MinGW 时可按下列命令构建。
+构建成功后应有 `build/bridge/alignment_native.dll`、已解压的 `build/downloads/ue4ss/` 和 `src/mcp-server/dist/index.js`。退出游戏。首次安装在干净的游戏目录执行以下步骤，每次核验退出码应为 0。
 
 ```powershell
-cmake -S src/roadkit -B build/roadkit -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release
-cmake --build build/roadkit --parallel
-ctest --test-dir build/roadkit --output-on-failure
-cmake -S src/bridge -B build/bridge -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release -DUE4SS_LUA_RAW="E:/Codex-bulid/Alignment_Demo_optimizing/build/ue4ss-source/LuaRaw"
-cmake --build build/bridge --parallel
-Push-Location src/mcp-server
-npm ci
-npm run build
-npm test
-Pop-Location
+./tools/verify-install.ps1 -Root $game -Manifest $manifest -State Clean
+if ($LASTEXITCODE) { throw '游戏目录与基线不符，请核对上面的差异' }
+./tools/install-bridge.ps1 -Root $game -UE4SS ./build/downloads/ue4ss -NativeDll ./build/bridge/alignment_native.dll
+./tools/verify-install.ps1 -Root $game -Manifest $manifest -State Installed
 ```
 
-`UE4SS_LUA_RAW` 应指向 RE-UE4SS v4.0.0 源码的 `deps/first/LuaRaw`。本版与发布提交 `30afe5fff94a94c2313e220b2002059a080da9a0` 的 Lua 5.4.7 配套。下载二进制使用正式发布包。 [UE4SS v4.0.0](https://github.com/UE4SS-RE/RE-UE4SS/releases/tag/v4.0.0)
+安装器在 `DSGame/Binaries/Win64/` 下添加 `dwmapi.dll` 和带所有权标记的 `ue4ss/` 目录。已有第三方 UE4SS 安装时脚本会停止。`Installed` 状态检查基线文件的大小与哈希，并核对新增文件的位置和桥接必需文件。WP3 记录为 `CHANGED 0 MISSING 0 ADDED 26`，探针或运行日志可能改变新增文件数。[安装核验回执](../evidence/mcp/WP3/install.txt)
 
-## 安装和撤除
-
-安装脚本检查目标游戏已关闭、版本和可执行文件 SHA-256 均匹配，且 Win64 内没有其他 UE4SS 安装。对同一套包重复安装可安全退出。2026 年 11 月 28 日 00:56 的 Steam 更新沿用了同一个版本字符串，但已经换了 EXE。当前工作站的实际验证使用项目内隔离副本。
+**需要写入测试时**，在安装命令末尾加 `-AllowWrite`。默认安装仍可移动镜头和截图。如果已有本项目的安装，安装器会直接返回。切换模式或换用新构建时，先保留需要的截图，按文末步骤退出和卸载，再按所需模式安装并核验。
 
 ```powershell
-$game = 'E:/Codex-bulid/Alignment_Demo_optimizing/build/p0-game'
-./tools/install-bridge.ps1 -Root $game -UE4SS build/downloads/ue4ss -NativeDll build/bridge/alignment_native.dll
-./tools/verify-install.ps1 -Root $game -Manifest tools/baseline/game-manifest.txt
+./tools/install-bridge.ps1 -Root $game -UE4SS ./build/downloads/ue4ss -NativeDll ./build/bridge/alignment_native.dll -AllowWrite
+./tools/verify-install.ps1 -Root $game -Manifest $manifest -State Installed
+```
+
+## 配置 MCP 客户端
+
+在支持 `mcpServers` 的客户端中添加以下配置。对于分别填写传输、命令、参数和环境变量的客户端，选择 **stdio**，使用同样的值。若客户端无法从 PATH 找到 `node`，将 `command` 改为 `node.exe` 的绝对路径。两个绝对路径分别对应源码构建位置和实际安装游戏的位置。
+
+```json
+{
+  "mcpServers": {
+    "alignment": {
+      "command": "node",
+      "args": ["E:/Codex-bulid/Alignment_Demo_optimizing/src/mcp-server/dist/index.js"],
+      "env": {
+        "ALIGNMENT_SCREENSHOT_ROOT": "F:/SteamLibrary/steamapps/common/ALIGNMENT_Demo/DSGame/Binaries/Win64/ue4ss/Mods/AlignmentBridge/screenshots"
+      }
+    }
+  }
+}
+```
+
+保存配置并重新加载该服务。客户端负责启动 Node，Node 以当前 Windows 用户连接游戏内的本机管道 `\\.\pipe\alignment-bridge-v1`。同一时间使用一个客户端会话。工具列表在游戏关闭时也可显示，实际连接以 `game_status {}` 的回执为准。
+
+## 用新存档连接
+
+```powershell
+./tools/dev-env.ps1 -StartGame -GameRoot $game
+```
+
+1. 记下终端输出的 `Fresh test user directory`。该命令直接启动 Steam 安装目录内的 Shipping EXE，传入全新的 `-UserDir`（仓库下的 `build/test-user-<GUID>/`）。每次运行都会另建目录。
+2. 到主菜单后调用 `game_status {}`，应返回 `mode: "menu"`。在游戏中选「开始」，新建「百里坦途」自由建造游戏。再次调用应返回 `mode: "level"` 和 `level: "/Game/Maps/Levels/MapLevel05"`。
+3. 先调用 `camera_get {}`、`road_list {}` 和 `view_screenshot {}`。新地图的道路数组可以为空。需要横断面时调用 `cross_section_templates {}` 枚举原生目录。已有道路时，从 `road_list` 取字符串编号，例如以 `{"road_id":"0"}` 调用 `road_get` 或 `cross_section_get`。截图回执含路径，MCP 客户端还会收到 PNG 图像。
+4. 写入前查看 `executable_sha256`、`contract_hit`、`level_supported`、`allow_write` 和 `capabilities`。本次实测的 Steam EXE 为 `7ead11e2085c690d2c08554a4160d4857c1eb9d7cc866b7bc2a436a44b042f6d`。写入按工具逐项开放。其他哈希或关卡请以本次状态回执为准。表外哈希保留反射读取、镜头和截图。原生交通读取另查 `traffic_verify` 能力。[版本契约](../src/bridge/build-contracts.json) · [其他关卡的门禁回执](../evidence/mcp/WP3/off-map.jsonl)
+
+## 在测试地图操作道路
+
+先打开道路面板，选中原生模板，等待编辑器空闲，并使游戏窗口位于前台。使用本次新建用户的空手动存档槽。以 `game_save {"dry_run":true}` 检查保存前提，成功返回 `{"dry_run":true,"ready":true}`。实际调用 `game_save {}` 后记下返回的 `name` 与从 1 开始的 `slot`。该会话的手动档位于输出用户目录的 `Saved/DSRecord/Archive/Level_5/Manual_<slot>.dsarchive`。
+
+- **建路与编辑。** 从模板目录取真实的键、道路等级和设计速度，在当前可见建造区选择控制点，坐标使用米。先以 `dry_run: true` 调用 `road_create`，准备提交时移除该字段。预检只检查接入前提。提交后用回执中的 `road_id` 读取结果。分流、删除及撤销也按 `capabilities` 和各自的请求 schema 调用。[工具参数](PROTOCOL.md)
+- **横断面。** `cross_section_get` 返回已建道路当前模板键及原生车道数组。`cross_section_select` 选择随后新建道路使用的活动模板。例如，若目录含该键且状态开放该能力，可先传 `{"template_key":"EXPWY_4L_26m_100","dry_run":true}`。提交后的回执给出 `selected_key`、`previous_key` 和备份。WP1 在原生界面切换模板后，道路 0 在存档重载后仍为 `EXPWY_6L_34.5m`。[界面调用记录](../evidence/mcp/WP1/trace.txt) · [重载读回](../evidence/mcp/WP1/road-reload.jsonl)
+- **读回和重载。** 写入回执中的 `backup` 指向本次测试用户的写前空槽备份。用道路编号、模板键和车道数据复核结果。需要重载时，在本次游戏内选择刚保存的手动档。跨进程重载可按开发者场景操作，该场景会记录槽号与哈希，复制本轮生成的最终槽到第二个测试目录。[重载场景](../tests/scenarios/WP7/run.md)
+
+## 已有实机回执
+
+| 工作包 | 此次记录 |
+| --- | --- |
+| WP3 读取 | 在 MapLevel05 成功调用六个镜头工具、截图、地形采样、道路列表和交通读取。模板目录返回 86 项。[调用回执](../evidence/mcp/WP3/live-reads.jsonl) · [视口 PNG](../evidence/mcp/WP3/img_view.png) |
+| WP6 道路与保存 | 保存到手动槽 1，创建并读回道路 0。分流回执给出主线 0、匝道 1、原生连接里程约 100.27 m。另一轮创建道路 2 后撤销，再次列出道路只剩 0。删除测试也返回成功。[保存与建路](../evidence/mcp/WP6/trial-writes.jsonl) · [分流](../evidence/mcp/WP6/trial-ramp.jsonl) · [建路撤销](../evidence/mcp/WP6/trial-create-undo.jsonl) · [删除](../evidence/mcp/WP6/trial-delete.jsonl) |
+| WP5 横断面工具 | 三个工具已有离线测试。WP1 的原生界面操作和 WP3 的目录查询各有回执。整套 G1 MCP 工具仍待完整实机验收。[WP5 交付记录](../evidence/mcp/WP5/REPORT.md)。 |
+
+## 排查与卸载
+
+| 回执 | 操作 |
+| --- | --- |
+| `E_NOT_CONNECTED` | 核对游戏已启动、安装核验通过、客户端与游戏属于同一 Windows 用户，其他客户端已释放桥接。 |
+| `E_WRITE_DISABLED` / `E_VERSION_MISMATCH` | 前者检查安装时的 `-AllowWrite`。后者比较实际 EXE 哈希与契约，Steam 更新后重新核对构建。 |
+| `E_GAME_STATE` | 读错误消息，检查目标能力、关卡、窗口、编辑器是否空闲及手动空槽。原生交通读取还要求相应构建的 ABI 检查通过。 |
+| `E_GAME_REJECTED` / `E_NOT_APPLIED` | 前者保留游戏提示原文和来源，后者可查看 `data` 中的前后读回。超时后也应先查询路网和存档，再决定是否重试。 |
+| 截图返回 `E_INTERNAL` | 核对客户端的 `ALIGNMENT_SCREENSHOT_ROOT` 指向当前安装的 screenshots 目录。PNG 超过 4 MiB 时可指定较小的宽高重试。 |
+
+结束测试后退出 MCP 会话，正常关闭游戏。若要保留截图或 `ue4ss/Mods/AlignmentBridge/bridge.log`，先复制到仓库或其他目录。卸载移除本项目拥有的 UE4SS 目录和代理 DLL。测试用户目录与存档保留在仓库 `build/` 下。
+
+```powershell
 ./tools/uninstall-bridge.ps1 -Root $game
-./tools/verify-install.ps1 -Root $game -Manifest tools/baseline/game-manifest.txt
+./tools/verify-install.ps1 -Root $game -Manifest $manifest -State Clean
 ```
 
-卸载会移除这套安装所拥有的 `ue4ss` 目录及代理 DLL。桥接日志与桥接所生成的截图也位于该目录。需要保存的截图可在卸载前复制到项目目录。
-
-## MCP 客户端和预览
-
-按协议设置 MCP 客户端的 stdio 命令和截图目录。以隔离副本根目录替换配置示例中的路径。启动游戏并进入建造关卡后，用 `game_status` 检查版本、关卡和能力。当前原生写入支持 `MapLevel05`。 [协议与配置示例](PROTOCOL.md)
-
-`road_list` 列出可读取的高速与一级公路。使用返回的 ID 调用 `road_get` 或进行 `dry_run: true` 规划。预览中的原生测量缺项和待核实规则列入 `violations`。 `cross_section_templates` 可查询原生模板编号、总宽度和设计速度。
-
-## 原生写入与复验
-
-1. 游戏关闭时编辑目标副本的 `DSGame/Binaries/Win64/ue4ss/Mods/AlignmentBridge/config.json`，把 `allow_write` 设为 `true`。当前验收副本已开启。
-2. 进入关卡，在道路面板选择一次模板，保持游戏前台。调用工具时，建路控制点应处于当前可见建造区域。写前备份占用一个空的手动存档槽。
-3. `E_WRITE_DISABLED` 提示写入未开启。 `E_GAME_STATE` 可由道路工具未初始化、窗口失焦、存档位用尽等引起。 `E_TIMEOUT` 后先读回道路和存档，确认状态后再操作。
-
-验收存档重载后的只读复验可从项目根目录运行。
-
-```powershell
-$env:ALIGNMENT_SCREENSHOT_ROOT = (Resolve-Path build/p0-game/DSGame/Binaries/Win64/ue4ss/Mods/AlignmentBridge/screenshots).Path
-node src/mcp-server/dist/write-scenario.js .clawbench/generated --reloaded
-```
-
-主验收档也可以用 `--ramp-traffic-120` 复跑两分钟的原生卡死计数和外侧车道到匝道的寻路测试。
-
-从隔离存档 `Manual_1.dsarchive` 单独复制的干净测试环境重跑全流程时，省略 `--reloaded`，并先打开道路工具选一个模板。测试需要至少四个空的手动存档槽。建议为复跑指定新的图片输出目录。
-
-删除及撤销的复跑从仅有 `Manual_6.dsarchive` 的隔离数据目录开始，使用 `--transactions`。流程需要六个空的手动存档槽。已验证删除后的存档位于 `build/p0-edit-retest`，读取 `百里坦途_05_07` 后运行 `--deletion-reloaded` 可核对读回和截图。
-
-原生匝道撤销的复跑从独立的单主线基线开始，使用 `--ramp-undo`。匝道建造使用一个备份槽。撤销再使用两个槽，分别保存撤销前路网和供自动重载的撤销结果。已验证的撤销结果保存在 `build/p0-ramp-acceptance` 的 `百里坦途_05_07`，可用 `--ramp-undo-reloaded` 核对。
-
-指定直线纵坡时，调用 `road_create` 并传入 `elevation_mode: "LinearProfile"`，以两个控制点的 `z` 设置起终点高程。纵坡验收从独立的单主线基线开始。先将镜头支点设为 `(70, 0, 14)` m、镜头臂长设为 650 m，再选择道路模板并运行 `--linear-profile`。流程使用一个备份槽和一个结果槽。验收档保存在 `build/p0-grade-acceptance` 的 `百里坦途_05_03`，重载后运行 `--linear-profile-reloaded` 核对。
-
-接续既有独立直路时，`road_create` 另带 `extend_road_id`，并使用既有道路的末端点、接续终点和原模板。接续复跑从独立的单主线基线开始。镜头支点 `(70, 280, 14)` m、镜头臂长 900 m，选好模板后运行 `--extend-road`。场景包含偏离直线的预览撤回和有效接续，需要三个空槽。写入后通过 `--extend-road-reloaded` 复核。已提交接续可从回执的 `backup` 存档恢复。
-
-模拟桥接用于验证 MCP 协议和客户端集成。由 `npm run mock` 启动，`--allow-write` 仅作用于模拟内存状态。模拟结果采用固定截图与模拟道路，适用规范仍由真实规划器评估。
-
-## 源码依赖
-
-- Roadkit 使用 doctest 2.4.12 和 nlohmann/json 3.12.0 的单头文件。
-- 原生桥接使用 TinyXML-2 11.0.0 和 rxi/json.lua 0.1.2，许可声明随源文件。
+干净基线的预期末行为 `CHANGED 0 MISSING 0 ADDED 0`，退出码为 0。[WP3 卸载核验](../evidence/mcp/WP3/uninstall.txt)
