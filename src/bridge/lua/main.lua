@@ -130,7 +130,14 @@ local function target_camera(pawn, patch)
 
     if position then
         local moved = pawn:K2_SetActorLocation(position, false, {}, true)
-        if not moved then fail("E_GAME_STATE", "原生镜头位置设置失败") end
+        if not moved then
+            -- Unreal can report no movement when the camera is already at its target.
+            local actual = pawn:K2_GetActorLocation()
+            if math.abs(actual.X - position.X) > 0.01 or math.abs(actual.Y - position.Y) > 0.01
+                or math.abs(actual.Z - position.Z) > 0.01 then
+                fail("E_GAME_STATE", "原生镜头位置设置失败")
+            end
+        end
     end
     if patch.yaw ~= nil or patch.pitch ~= nil or patch.arm_length_m ~= nil then
         pawn:SetGoalRotatorAndArmLength3D({Pitch = target_pitch, Yaw = target_yaw, Roll = 0}, to_cm(target_arm))
