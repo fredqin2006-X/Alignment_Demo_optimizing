@@ -50,4 +50,8 @@ G3 通过后，用 `v1.0.0` 冻结制品在百里坦途隔离档建成两条分�
 
 附加测试发现后续控制点越界时可能遗留原生待同步状态。`22c04de` 在第一次点击前核验全部控制点，故意给出第三点越界后，同轮仍能建路并保存。修复已合入本地 `main`，本报告的 `v1.0.0` 标签对应 G3 的 RC4 制品。[视口修复实机复验](../../evidence/v1.0/Turbine/viewport-dev/viewport-check.json)
 
-同档最完整结果保存在槽 4，核验重载后有 24 条唯一道路。四个直行方向及六个转向通过原生车道图复核，两条主线共检查 120 条车道后继，缺口为 0。北到西、南到东在四右转场景中分别验证成功，与四个左转合建的试验仍缺这两条右转。车道采样失败在错开合流鼻端、更换不同连接曲线和增加高架中段的试验中仍有复现，附加场景尚未达成全互通。保留存档的 `design_review` 为 `E_DESIGN_REVIEW_PENDING`，其中七条原生预览提示为“缓和曲线构建失败”。存档路径、SHA-256 和逐向车道路径见核对记录。附加测试结束后，Steam 资产仍为 0 变更、0 缺失、0 新增。[六转向存档核对](../../evidence/v1.0/Turbine/turbine-north-last/acceptance.json) · [四右转对照](../../evidence/v1.0/Turbine/connected-right/receipts.jsonl) · [加设高架后复测](../../evidence/v1.0/Turbine/turbine-extra-decks/acceptance.json) · [资产核验](../../evidence/v1.0/Turbine/turbine-extra-decks/clean-after.txt)
+百里坦途全互通场景已建成并保存在同一隔离档的槽 6。两条主线均为设计时速 120 km/h 的双向六车道高速。最终重载通过拓扑核验，重连后的 MCP 读到 50 条唯一道路、156 条主线车道后继和 0 个局部连接缺口。四个直行方向连续，四条左转和四条右转均在游戏原生车道图逐段可达。最终采用短分流接独立跨线匝道，并降低南到西的跨线段末端标高，使南到西和西到北的匝道能够分层接续。[全互通存档、校验值与逐向路径](../../evidence/v1.0/Turbine/turbine-lower-south-feeder/acceptance.json) · [原生回执](../../evidence/v1.0/Turbine/turbine-lower-south-feeder/receipts.jsonl)
+
+试验另发现端点连接未提交时，游戏可能保留源道路选区并阻塞存档。候选提交 `466cc6d` 清理并核验原生选区，实机复现失败后，存档预检、重载、续写与再次保存均通过。一次中间布局试验期间游戏原生崩溃，收尾时移走该轮留下的临时地形缓存。最终同档复验正常退出，Steam EXE 哈希一致，安装文件为 0 变更、0 缺失、0 新增。[选区修复实机复验](../../evidence/v1.0/Turbine/turbine-connect-cleanup-verified/cleanup-check.json) · [中间试验崩溃记录](../../evidence/v1.0/Turbine/turbine-short-offramps/crash-summary.json) · [最终资产核验](../../evidence/v1.0/Turbine/turbine-lower-south-feeder/clean-after.txt)
+
+最后一轮的 `design_review` 保留四条游戏原文“缓和曲线构建失败”，均来自预览阶段，原生等级未知。原生设计审查状态为 `E_DESIGN_REVIEW_PENDING`。[最终原生审查](../../evidence/v1.0/Turbine/turbine-lower-south-feeder/receipts.jsonl)
