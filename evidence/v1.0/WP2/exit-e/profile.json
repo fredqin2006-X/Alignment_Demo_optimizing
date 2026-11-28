@@ -1,0 +1,38 @@
+{
+  "user": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\test-user-fa7ad6af-3bde-44fb-b18a-72227b50bb65",
+  "pid": 50964,
+  "screenshots": [
+    {
+      "path": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\test-user-fa7ad6af-3bde-44fb-b18a-72227b50bb65\\game-639314769596972262.jpg",
+      "sha256": "73f9bef1a3e6d42f34d182fbf0bf983e07e18ee4ba7e4caf1ffc119738f8201f"
+    },
+    {
+      "path": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\test-user-fa7ad6af-3bde-44fb-b18a-72227b50bb65\\map-selection-639314768739882987.jpg",
+      "sha256": "59d503e832c17f8d5354a90482a4f5ce4d7d6f4c7c36bf0f603db596cee12ebe"
+    },
+    {
+      "path": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\test-user-fa7ad6af-3bde-44fb-b18a-72227b50bb65\\maps-639314768721850171.jpg",
+      "sha256": "c9602f0736cd4c37dc8e6975a90d29a45762e1a0a1441a71346582783c618694"
+    },
+    {
+      "path": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\test-user-fa7ad6af-3bde-44fb-b18a-72227b50bb65\\menu-639314768693572950.jpg",
+      "sha256": "f243cad80e256b13825422d867e10dcb3df0e42b349bab9599f08c5e7c7c0223"
+    },
+    {
+      "path": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\test-user-fa7ad6af-3bde-44fb-b18a-72227b50bb65\\template-639314768962644716.jpg",
+      "sha256": "06346f49523d333d0162a7a1c5182f652a6a004766d490e03adad7aba04af3c2"
+    }
+  ],
+  "saves": [
+    {
+      "path": "Saved/DSRecord/Archive/Level_5/Manual_1.dsarchive",
+      "bytes": 976348,
+      "sha256": "44624E3761B0CE07F73D248BA99C46C94E1A5C8946D4BAEF75207D69A4D72146"
+    },
+    {
+      "path": "Saved/DSRecord/Archive/Level_5/Manual_2.dsarchive",
+      "bytes": 1146372,
+      "sha256": "C9591E3E88DD240BD01336A7F1EAFC3BCCB5C9A2302707C3DB398E10B4F89063"
+    }
+  ]
+}

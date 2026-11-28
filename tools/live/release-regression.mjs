@@ -157,6 +157,7 @@ try {
       assert(removed.ok);
       writes.add(removed.operation_id);
       assert.deepEqual(await run.list(), [parent]);
+      if (round === 0) assert.deepEqual(tools.filter(tool => !called.has(tool)), []);
       if ([23, 39].includes(round)) await reload(checkpoint);
       assert.equal((await run.status("level")).available_save_slots, 6);
       const elapsed = performance.now() - started;

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { createHash, randomUUID } from "node:crypto";
+import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 import { withLiveSession } from "./client.mjs";
@@ -14,12 +14,16 @@ await mkdir(folder, { recursive: true });
 const six = "EXPWY_6L_34.5m";
 const four = "EXPWY_4L_26m_100";
 
-await withLiveSession(session, folder, async ({run, record, list, window, mods}) => {
+await withLiveSession(session, folder, async ({run, record, list, window, user, mods}) => {
   const observer = join(mods, "Phase3Probe/observations.jsonl");
-  const first = (await readFile(observer)).length;
+  const initial = await readFile(observer);
+  const first = initial.lastIndexOf(10) + 1;
   const native = async () => (await readFile(observer)).subarray(first);
-  const readNative = async () => (await native()).toString("utf8").trimEnd().split("\n")
-    .filter(Boolean).map(line => JSON.parse(line));
+  const readNative = async () => {
+    const bytes = await native();
+    return bytes.subarray(0, bytes.lastIndexOf(10) + 1).toString("utf8").split("\n")
+      .filter(Boolean).map(line => JSON.parse(line));
+  };
   const verifyTip = async (message, offset) => {
     await wait(400);
     const matched = (await readNative()).slice(offset).filter(row =>
@@ -96,10 +100,17 @@ await withLiveSession(session, folder, async ({run, record, list, window, mods})
       const beforeRejection = await snapshot();
       const args = await run.selectApplyTarget(exit.ramp_road_id, six, true);
       const offset = (await readNative()).length;
-      const frames = window("capture-tip", "-BurstName", "tip-" + randomUUID());
+      const burst = "tip-" + randomUUID();
+      const frames = window("capture-tip", "-BurstName", burst);
       await wait(900);
       const rejected = await run.raw("cross_section_apply", args);
       await frames;
+      const frameFolder = join(user, burst);
+      const frameFiles = (await readdir(frameFolder)).filter(name => name.endsWith(".jpg")).sort();
+      await record({tip_frames: await Promise.all(frameFiles.map(async name => {
+        const path = join(frameFolder, name);
+        return {path, sha256: createHash("sha256").update(await readFile(path)).digest("hex")};
+      }))});
       const text = "匝道不能单向切换双向";
       assert(rejected.isError && rejected.structuredContent.code === "E_GAME_REJECTED");
       assert.equal(rejected.structuredContent.message, text);
