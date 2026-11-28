@@ -199,7 +199,9 @@ test.each([false, true])("public checkpoint reload and operation recovery, incom
     const op = incomplete ? (reload.data as {operation_id: string}).operation_id : reload.operation_id;
     if (incomplete) expect(reload).toMatchObject({ code: "E_TIMEOUT", data: { effect: "unknown" } });
     else expect(reload).toMatchObject({ ...target, reloaded: true, slot: save.slot, name: save.name, road_ids: [first.road_id] });
-    expect(await call("game_reload_checkpoint", target)).toMatchObject({ code: "E_BAD_PARAMS", data: { reload_operation_id: op } });
+    expect(await call("game_reload_checkpoint", target)).toMatchObject({
+      code: incomplete ? "E_GAME_STATE" : "E_BAD_PARAMS", data: { reload_operation_id: op },
+    });
     expect(await call("operation_get", { operation_id: op })).toMatchObject({
       receipt: incomplete ? { error: { data: { effect: "unknown" } } } : { result: { reloaded: true } },
       current_readback: { result: { reload_status: incomplete ? "unknown" : "verified", roads: [{ road_id: first.road_id }] } },

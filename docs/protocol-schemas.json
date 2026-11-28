@@ -932,6 +932,63 @@
                           "unknown"
                         ]
                       },
+                      "reloaded": {
+                        "type": "boolean"
+                      },
+                      "topology": {
+                        "type": "string",
+                        "enum": [
+                          "verified",
+                          "mismatch",
+                          "unverified"
+                        ]
+                      },
+                      "topology_differences": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "mismatch",
+                                "unavailable"
+                              ]
+                            },
+                            "field": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            },
+                            "road_id": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            },
+                            "detail": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "field",
+                            "detail"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "readback_error": {
+                        "type": "object",
+                        "properties": {
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      },
                       "roads": {
                         "type": "array",
                         "items": {
@@ -1015,10 +1072,7 @@
                     },
                     "required": [
                       "level",
-                      "world",
-                      "selected_key",
-                      "edit_road_id",
-                      "roads"
+                      "world"
                     ],
                     "additionalProperties": false
                   }
@@ -1146,6 +1200,18 @@
           "coordinate_system": {
             "type": "string",
             "const": "UE_LEFT_HANDED_Z_UP_METERS"
+          },
+          "available_save_slots": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 7
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -1155,7 +1221,8 @@
           "mode",
           "capabilities",
           "allow_write",
-          "coordinate_system"
+          "coordinate_system",
+          "available_save_slots"
         ],
         "additionalProperties": false
       }
@@ -4806,6 +4873,56 @@
                   "additionalProperties": {}
                 }
               },
+              "checkpoint": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "available": {
+                        "type": "boolean",
+                        "const": true
+                      },
+                      "checkpoint_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "reason": {
+                        "type": "null"
+                      }
+                    },
+                    "required": [
+                      "available",
+                      "checkpoint_id",
+                      "reason"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "available": {
+                        "type": "boolean",
+                        "const": false
+                      },
+                      "checkpoint_id": {
+                        "type": "null"
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      }
+                    },
+                    "required": [
+                      "available",
+                      "checkpoint_id",
+                      "reason"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
               "data": {
                 "type": "object",
                 "properties": {
@@ -5194,6 +5311,56 @@
                   ],
                   "additionalProperties": {}
                 }
+              },
+              "checkpoint": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "available": {
+                        "type": "boolean",
+                        "const": true
+                      },
+                      "checkpoint_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "reason": {
+                        "type": "null"
+                      }
+                    },
+                    "required": [
+                      "available",
+                      "checkpoint_id",
+                      "reason"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "available": {
+                        "type": "boolean",
+                        "const": false
+                      },
+                      "checkpoint_id": {
+                        "type": "null"
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      }
+                    },
+                    "required": [
+                      "available",
+                      "checkpoint_id",
+                      "reason"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
               },
               "data": {
                 "type": "object",
@@ -6731,6 +6898,56 @@
                   "additionalProperties": {}
                 }
               },
+              "checkpoint": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "available": {
+                        "type": "boolean",
+                        "const": true
+                      },
+                      "checkpoint_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "reason": {
+                        "type": "null"
+                      }
+                    },
+                    "required": [
+                      "available",
+                      "checkpoint_id",
+                      "reason"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "available": {
+                        "type": "boolean",
+                        "const": false
+                      },
+                      "checkpoint_id": {
+                        "type": "null"
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      }
+                    },
+                    "required": [
+                      "available",
+                      "checkpoint_id",
+                      "reason"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
               "data": {
                 "type": "object",
                 "properties": {
@@ -7172,6 +7389,56 @@
                   ],
                   "additionalProperties": {}
                 }
+              },
+              "checkpoint": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "available": {
+                        "type": "boolean",
+                        "const": true
+                      },
+                      "checkpoint_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "reason": {
+                        "type": "null"
+                      }
+                    },
+                    "required": [
+                      "available",
+                      "checkpoint_id",
+                      "reason"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "available": {
+                        "type": "boolean",
+                        "const": false
+                      },
+                      "checkpoint_id": {
+                        "type": "null"
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      }
+                    },
+                    "required": [
+                      "available",
+                      "checkpoint_id",
+                      "reason"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
               },
               "data": {
                 "type": "object",
@@ -7642,6 +7909,56 @@
                   ],
                   "additionalProperties": {}
                 }
+              },
+              "checkpoint": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "available": {
+                        "type": "boolean",
+                        "const": true
+                      },
+                      "checkpoint_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "reason": {
+                        "type": "null"
+                      }
+                    },
+                    "required": [
+                      "available",
+                      "checkpoint_id",
+                      "reason"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "available": {
+                        "type": "boolean",
+                        "const": false
+                      },
+                      "checkpoint_id": {
+                        "type": "null"
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      }
+                    },
+                    "required": [
+                      "available",
+                      "checkpoint_id",
+                      "reason"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
               },
               "data": {
                 "type": "object",
@@ -8244,6 +8561,56 @@
                   "additionalProperties": {}
                 }
               },
+              "checkpoint": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "available": {
+                        "type": "boolean",
+                        "const": true
+                      },
+                      "checkpoint_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "reason": {
+                        "type": "null"
+                      }
+                    },
+                    "required": [
+                      "available",
+                      "checkpoint_id",
+                      "reason"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "available": {
+                        "type": "boolean",
+                        "const": false
+                      },
+                      "checkpoint_id": {
+                        "type": "null"
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      }
+                    },
+                    "required": [
+                      "available",
+                      "checkpoint_id",
+                      "reason"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
               "data": {
                 "type": "object",
                 "properties": {
@@ -8713,6 +9080,56 @@
                   ],
                   "additionalProperties": {}
                 }
+              },
+              "checkpoint": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "available": {
+                        "type": "boolean",
+                        "const": true
+                      },
+                      "checkpoint_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "reason": {
+                        "type": "null"
+                      }
+                    },
+                    "required": [
+                      "available",
+                      "checkpoint_id",
+                      "reason"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "available": {
+                        "type": "boolean",
+                        "const": false
+                      },
+                      "checkpoint_id": {
+                        "type": "null"
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      }
+                    },
+                    "required": [
+                      "available",
+                      "checkpoint_id",
+                      "reason"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
               },
               "data": {
                 "type": "object",
@@ -9260,6 +9677,56 @@
                   "additionalProperties": {}
                 }
               },
+              "checkpoint": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "available": {
+                        "type": "boolean",
+                        "const": true
+                      },
+                      "checkpoint_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "reason": {
+                        "type": "null"
+                      }
+                    },
+                    "required": [
+                      "available",
+                      "checkpoint_id",
+                      "reason"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "available": {
+                        "type": "boolean",
+                        "const": false
+                      },
+                      "checkpoint_id": {
+                        "type": "null"
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      }
+                    },
+                    "required": [
+                      "available",
+                      "checkpoint_id",
+                      "reason"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
               "data": {
                 "type": "object",
                 "properties": {
@@ -9630,6 +10097,56 @@
                   ],
                   "additionalProperties": {}
                 }
+              },
+              "checkpoint": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "available": {
+                        "type": "boolean",
+                        "const": true
+                      },
+                      "checkpoint_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "reason": {
+                        "type": "null"
+                      }
+                    },
+                    "required": [
+                      "available",
+                      "checkpoint_id",
+                      "reason"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "available": {
+                        "type": "boolean",
+                        "const": false
+                      },
+                      "checkpoint_id": {
+                        "type": "null"
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      }
+                    },
+                    "required": [
+                      "available",
+                      "checkpoint_id",
+                      "reason"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
               },
               "data": {
                 "type": "object",
@@ -10052,6 +10569,56 @@
                   "additionalProperties": {}
                 }
               },
+              "checkpoint": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "available": {
+                        "type": "boolean",
+                        "const": true
+                      },
+                      "checkpoint_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "reason": {
+                        "type": "null"
+                      }
+                    },
+                    "required": [
+                      "available",
+                      "checkpoint_id",
+                      "reason"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "available": {
+                        "type": "boolean",
+                        "const": false
+                      },
+                      "checkpoint_id": {
+                        "type": "null"
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      }
+                    },
+                    "required": [
+                      "available",
+                      "checkpoint_id",
+                      "reason"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
               "data": {
                 "type": "object",
                 "properties": {
@@ -10087,6 +10654,10 @@
                 },
                 "additionalProperties": false
               },
+              "saved": {
+                "type": "boolean",
+                "const": true
+              },
               "name": {
                 "type": "string",
                 "minLength": 1,
@@ -10094,14 +10665,50 @@
               },
               "slot": {
                 "type": "integer",
-                "exclusiveMinimum": 0,
-                "maximum": 9007199254740991
+                "minimum": 1,
+                "maximum": 7
+              },
+              "topology_differences": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "mismatch",
+                        "unavailable"
+                      ]
+                    },
+                    "field": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "road_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "field",
+                    "detail"
+                  ],
+                  "additionalProperties": false
+                }
               }
             },
             "required": [
               "operation_id",
               "effect",
-              "name"
+              "checkpoint",
+              "saved",
+              "slot"
             ],
             "additionalProperties": false
           }
@@ -10162,6 +10769,56 @@
               "additionalProperties": {}
             }
           },
+          "checkpoint": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "available": {
+                    "type": "boolean",
+                    "const": true
+                  },
+                  "checkpoint_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "reason": {
+                    "type": "null"
+                  }
+                },
+                "required": [
+                  "available",
+                  "checkpoint_id",
+                  "reason"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "available": {
+                    "type": "boolean",
+                    "const": false
+                  },
+                  "checkpoint_id": {
+                    "type": "null"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "available",
+                  "checkpoint_id",
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
           "data": {
             "type": "object",
             "properties": {
@@ -10200,6 +10857,53 @@
           "reloaded": {
             "type": "boolean",
             "const": true
+          },
+          "topology": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "mismatch",
+              "unverified"
+            ]
+          },
+          "topology_differences": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "mismatch",
+                    "unavailable"
+                  ]
+                },
+                "field": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "road_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "detail": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "field",
+                "detail"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "checkpoint_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
           },
           "save_operation_id": {
             "type": "string",
@@ -10254,6 +10958,9 @@
           "operation_id",
           "effect",
           "reloaded",
+          "topology",
+          "topology_differences",
+          "checkpoint_id",
           "save_operation_id",
           "level",
           "world",
