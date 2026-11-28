@@ -1,0 +1,12 @@
+[
+  {
+    "profile": "build/check-idle",
+    "cross_section_apply": false,
+    "cross_section_select": true
+  },
+  {
+    "profile": "build/apply-candidate",
+    "cross_section_apply": true,
+    "cross_section_select": true
+  }
+]
