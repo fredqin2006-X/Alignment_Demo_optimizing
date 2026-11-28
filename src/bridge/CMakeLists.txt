@@ -43,6 +43,8 @@ if(BUILD_TESTING)
     add_test(NAME bridge_build_contract COMMAND build_contract_test "${contracts}")
     add_executable(bridge_test_lua "${UE4SS_LUA_RAW}/src/lua.c")
     target_link_libraries(bridge_test_lua PRIVATE bridge_lua)
+    add_test(NAME bridge_scoped_undo COMMAND bridge_test_lua
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/scoped_undo.lua" "${CMAKE_CURRENT_SOURCE_DIR}/lua")
     add_test(NAME bridge_profile_readback COMMAND bridge_test_lua
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/profile_readback.lua" "${CMAKE_CURRENT_SOURCE_DIR}/lua")
     add_test(NAME bridge_preflight COMMAND bridge_test_lua

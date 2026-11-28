@@ -60,13 +60,25 @@ local function templates()
     return result
 end
 
-local function template(key, class, speed)
+local road_classes = {[0] = "Expressway", "Class1", "Class2", "Class3", "Class4", "Ramp",
+    "ROADTYPE_RURAL", "ROADTYPE_XODR", "ROADTYPE_TOWN_MAIN", "ROADTYPE_TOWN_SUB", "ROADTYPE_TOWN_BRANCH"}
+
+function M.class_name(native_class)
+    return road_classes[native_class]
+end
+
+local function template(key, class, speed, ramp_lanes)
     for _, item in ipairs(templates()) do
-        if item.key == key and item.native_class == class and item.design_speed_kmh == speed then return item end
-        if key == "" and class == 5 and item.native_class == 5 and item.design_speed_kmh == speed then
+        if item.key == key then
+            if M.class_name(item.native_class) ~= class or item.design_speed_kmh ~= speed then
+                fail("E_GAME_STATE", "桥接未适配独立于原生模板的等级或设计速度覆盖")
+            end
+            return item
+        end
+        if key == "" and class == "Ramp" and item.native_class == 5 and item.design_speed_kmh == speed then
             local count = 0
             for _, lane in ipairs(item.lanes) do if lane.type == "Driving" then count = count + 1 end end
-            if count == 1 then return item end
+            if count == ramp_lanes then return item end
         end
     end
     fail("E_NOT_FOUND", "未找到请求的原生模板、等级和速度组合")
@@ -117,16 +129,23 @@ local function actor_index(map)
     return roads
 end
 
-function M.connections(map)
-    local result = {}
+function M.connections(map, with_side)
+    local result, canonical = {}, {}
+    for _, actor in ipairs(M.road_actors(map)) do
+        local right, left = actor.m_RightRoadID, actor.m_LeftRoadID
+        canonical[right] = {id = right, side = "Right"}
+        if left and left >= 0 and left ~= right then canonical[left] = {id = right, side = "Left"} end
+    end
     for _, object in ipairs(FindAllOf("BaseRampObject") or {}) do
         if live(object) and object:GetFullName():find(map .. ".", 1, true) then
             local c = object.m_ConnetData
             if c.MainRoadId.RoadId >= 0 and c.SubRoadID.RoadId >= 0 then
-                local id = tostring(c.MainRoadId.RoadId)
+                local main, sub = canonical[c.MainRoadId.RoadId], canonical[c.SubRoadID.RoadId]
+                local id = tostring(main and main.id or c.MainRoadId.RoadId)
                 result[id] = result[id] or {}
                 local list = result[id]
-                list[#list + 1] = {ramp_road_id = tostring(c.SubRoadID.RoadId), native_station_m = c.outMainRoadS}
+                list[#list + 1] = {ramp_road_id = tostring(sub and sub.id or c.SubRoadID.RoadId),
+                    native_station_m = c.outMainRoadS, side = with_side and main and main.side or nil}
             end
         end
     end
@@ -152,7 +171,7 @@ end
 local function independent(builder, map, actor, id, permitted_main)
     if not live(actor) then fail("E_NOT_FOUND", "道路不存在") end
     if actor.m_PredecessorRoadIds >= 0 or actor.m_SuccessorRoadIds >= 0 then
-        fail("E_GAME_STATE", "该道路已有前后道路连接")
+        fail("E_GAME_STATE", "操作会涉及请求范围外的前后道路")
     end
     for main, ramps in pairs(M.connections(map)) do
         for _, ramp in ipairs(ramps) do
@@ -179,11 +198,8 @@ local function independent(builder, map, actor, id, permitted_main)
     if separated then fail("E_GAME_STATE", "该道路已有分幅连接") end
 end
 
-local function road_stamp(builder, actor, id, geometry_only)
-    local road = core_road(builder, id)
-    if not road or not live(actor) then return nil end
+local function geometry_stamp(road)
     local data = {road.CrossSectionKey:ToString()}
-    if not geometry_only then data[#data+1] = actor:GetFullName() end
     road.Geometries:ForEach(function(_, entry)
         local g = entry:get()
         data[#data+1] = string.format("%d,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f",
@@ -193,7 +209,151 @@ local function road_stamp(builder, actor, id, geometry_only)
         local e = entry:get()
         data[#data+1] = string.format("%.6f,%.6f", e.S, e.Z)
     end)
+    road.Elevations.Curves:ForEach(function(_, entry)
+        local c = entry:get()
+        data[#data+1] = string.format("%.12g,%.12g,%.12g,%.12g,%.12g", c.S, c.A, c.B, c.C, c.D)
+    end)
     return table.concat(data, "|")
+end
+
+local function section_stamp(actor)
+    local lanes = {actor.m_CrossSectionKey:ToString()}
+    actor.m_CrossSectionLaneParam:ForEach(function(_, entry)
+        local lane = entry:get()
+        lanes[#lanes+1] = string.format("%d:%d:%.9g:%.9g", lane.LaneId, lane.LaneType, lane.LaneWidth, lane.LaneHeight)
+    end)
+    return table.concat(lanes, "|")
+end
+
+local function actor_stamp(road, actor, geometry_only)
+    if not road or not live(actor) then return nil end
+    local geometry = geometry_stamp(road)
+    if geometry_only then return geometry end
+    return table.concat({tostring(actor:GetAddress()), section_stamp(actor), geometry,
+        tostring(actor.m_PredecessorRoadIds), tostring(actor.m_SuccessorRoadIds)}, "|")
+end
+
+local function road_stamp(builder, actor, id, geometry_only)
+    return actor_stamp(core_road(builder, id), actor, geometry_only)
+end
+
+local function capture_stamps(builder, actors, target, main)
+    local result = {}
+    builder.m_Core.Map_Road:ForEach(function(_, entry)
+        local road = entry:get()
+        local id = road.RoadId
+        if id ~= target and id ~= main then
+            result[id] = actor_stamp(road, actors[id])
+            if not result[id] then fail("E_GAME_STATE", "原生道路集合与编辑器核心不同步") end
+        end
+    end)
+    for id in pairs(actors) do
+        if id ~= target and id ~= main and not result[id] then fail("E_GAME_STATE", "原生道路缺少核心线形") end
+    end
+    return result
+end
+
+local function check_scope(state, actors, target, main)
+    local after = capture_stamps(state.builder, actors, target, main)
+    for id, expected in pairs(state.stamps) do
+        if id ~= target and id ~= main and after[id] ~= expected then
+            fail("E_GAME_STATE", "请求范围外的道路已变化", {road_id = tostring(id)})
+        end
+    end
+    for id in pairs(after) do
+        if not state.stamps[id] then fail("E_GAME_STATE", "出现请求范围外的道路", {road_id = tostring(id)}) end
+    end
+end
+
+-- Undo restores the relationship and pending-update managers with the roads.
+-- Without a scoped inverse for these collections, accept only empty managers.
+local manager_fields = {
+    OverlapManager = {"Map_Overlaps", "Map_Passing"},
+    JunctionManager = {"Map_Junctions", "Map_RoadPassing", "Map_Junction_WaitUpdate", "WaitRemoveJunctions"},
+    RampManager = {"Map_Ramps", "WaitUpdate"},
+    SeparateManager = {"Map_Separates", "WaitUpdate"},
+    ConnectRoadManager = {"Map_ConnectRoads"},
+    ForbidAreaManager = {"Map_Passing", "Map_ForbidArea"},
+}
+
+local function solo_core(core, id)
+    for manager, fields in pairs(manager_fields) do
+        for _, field in ipairs(fields) do
+            local empty = true
+            core[manager][field]:ForEach(function() empty = false; return true end)
+            if not empty then return false end
+        end
+    end
+    local stamp = "absent"
+    core.Map_Road:ForEach(function(_, entry)
+        local road = entry:get()
+        if road.RoadId ~= id or stamp ~= "absent" then stamp = false
+        else stamp = geometry_stamp(road) end
+    end)
+    if not stamp then return false end
+    local parts = {stamp, core.NextRoadId, core.JunctionManager.JunctionIdCount, core.OverlapManager.IdCount}
+    core.RecycledIds:ForEach(function(_, value) parts[#parts+1] = value:get() end)
+    return table.concat(parts, "|"), stamp == "absent"
+end
+
+local function solo_actor(map, id)
+    local roads = actor_index(map)
+    for other in pairs(roads) do if other ~= id then return false end end
+    local actor = roads[id]
+    if not actor then return "absent" end
+    local values = {section_stamp(actor)}
+    actor.m_RoadGeomDrawPoints_Right.RoadGeomDrawPoints_R:ForEach(function(_, entry)
+        local p = entry:get().Point
+        values[#values+1] = string.format("%.9g,%.9g,%.9g", p.X, p.Y, p.Z)
+    end)
+    if #values < 2 then return false end
+    return table.concat(values, "|")
+end
+
+local function history_start(builder, map, id)
+    local cursor = builder.m_SnapshotCursor
+    if type(cursor) ~= "number" or cursor < 0 or #builder.m_Snapshots ~= cursor + 1 then return end
+    local core, absent = solo_core(builder.m_Core, id)
+    local actor = core and solo_actor(map, id)
+    if core and actor and (absent == (actor == "absent")) then
+        return {cursor = cursor, before = core, visible_before = actor}
+    end
+end
+
+local function owns_step(builder, map, id, h)
+    if not h or not builder:IsCanUndo() or builder.m_SnapshotCursor ~= h.cursor + 1 or
+        #builder.m_Snapshots ~= h.cursor + 2 then return false end
+    local previous, top
+    builder.m_Snapshots:ForEach(function(i, entry)
+        if i == h.cursor + 1 then previous = solo_core(entry:get(), id)
+        elseif i == h.cursor + 2 then top = solo_core(entry:get(), id) end
+    end)
+    return previous == h.before and top == h.after and h.before ~= h.after and
+        solo_core(builder.m_Core, id) == h.after and solo_actor(map, id) == h.visible_after
+end
+
+local function finish_step(state, id)
+    local h = state.history
+    if not h then return end
+    h.after = solo_core(state.builder.m_Core, id)
+    h.visible_after = h.after and solo_actor(state.map, id)
+    if h.visible_after and h.visible_before ~= h.visible_after and owns_step(state.builder, state.map, id, h) then return h end
+end
+
+local function connection_stamp(map, id)
+    local entries = {}
+    for _, connection in ipairs(M.connections(map, true)[tostring(id)] or {}) do
+        entries[#entries+1] = string.format("%s:%s:%.9g", connection.ramp_road_id, connection.side or "?", connection.native_station_m)
+    end
+    table.sort(entries)
+    return table.concat(entries, "|")
+end
+
+local function check_ramp_parent(undo, builder, map, actors)
+    if undo and undo.main and (road_stamp(builder, actors[undo.main], undo.main) ~= undo.parent_after or
+        connection_stamp(map, undo.main) ~= undo.connections_after) then
+        fail("E_GAME_STATE", "匝道主线已经发生变化")
+    end
 end
 
 local function lane_section_count(actor)
@@ -215,14 +375,14 @@ end
 local function delete_target(builder, map, actor, id, permitted_main)
     independent(builder, map, actor, id, permitted_main)
     local road = core_road(builder, id)
-    if not road or not road.PrimaryData.bAllowRemoveRoad or #road.Geometries < 1 then
-        fail("E_GAME_STATE", "该道路不允许原生删除")
+    if not road or #road.Geometries < 1 then
+        fail("E_GAME_STATE", "未读到可定位的原生道路线形")
     end
     if dialog_in_view() then fail("E_GAME_STATE", "请先关闭当前游戏对话框") end
     return road
 end
 
-local function available_save(level, min_slots)
+local function available_save(level)
     local archive = FindFirstOf("DSGameInstanceSubsystem")
     if not live(archive) or not level:IsCanSave() then fail("E_GAME_STATE", "当前关卡不能原生保存") end
     local level_id = level:GetGameLevel()
@@ -231,12 +391,12 @@ local function available_save(level, min_slots)
         local item = archive:GetGameArchive(false, level_id, i)
         if live(item) and not item.bValid then empty[#empty+1] = i end
     end
-    if #empty < (min_slots or 1) then fail("E_GAME_STATE", "原生写入所需的空存档槽不足") end
+    if #empty == 0 then fail("E_GAME_STATE", "原生写入所需的空存档槽不足") end
     return {archive = archive, level_id = level_id, slot = empty[1]}
 end
 
-local function begin_save(level, min_slots)
-    local receipt = available_save(level, min_slots)
+local function begin_save(level)
+    local receipt = available_save(level)
     if not receipt.archive:SaveGameArchive(false, true, receipt.slot, nil) then
         local item = receipt.archive:GetGameArchive(false, receipt.level_id, receipt.slot)
         if live(item) and item.bValid == false then
@@ -271,9 +431,11 @@ local function mouse(pawn, point, api)
     controller:SetMouseLocation(math.floor(viewport.X + 0.5), math.floor(viewport.Y + 0.5))
 end
 
-local function submit(state, id, parent, expected_template)
-    local builder, before, map = state.builder, state.before, state.map
-    if not builder:IsCanPushRoads() then fail("E_GAME_STATE", "原生编辑器拒绝提交预览") end
+local function submit(state, id, parent)
+    local builder, map = state.builder, state.map
+    if not builder:IsCanPushRoads() then
+        fail("E_GAME_STATE", "原生编辑器尚不能提交预览", {road_id = tostring(id), can_push = false})
+    end
     local out = {}
     builder:GetRoadsNeedSync(id, out)
     local flags = {}
@@ -285,16 +447,9 @@ local function submit(state, id, parent, expected_template)
         flags[#flags + 1] = {X = value.X, Y = value.Y}
     end
     if #flags == 0 then fail("E_GAME_STATE", "原生预览没有提交标志") end
+    check_scope(state, actor_index(map), id, parent)
     state.did_submit = true
     builder:SubmitDualRoads(flags)
-    local current = actor_index(map)
-    if not live(current[id]) or current[id].m_CrossSectionKey:ToString() ~= expected_template then
-        fail("E_GAME_STATE", "提交后未读回指定道路和横断面")
-    end
-    for road_id in pairs(before) do
-        if not current[road_id] then fail("E_GAME_STATE", "提交后道路集合意外改变") end
-    end
-    return current[id]
 end
 
 function M.read_templates()
@@ -336,17 +491,19 @@ function M.begin(job, pawn, api)
             available_save(level)
             return {dry_run = true, ready = true}
         end
-        return {phase = "save_ready", method = method, level = level, ready = api.clock() + 3000}
+        return {phase = "save_ready", method = method, level = level, pawn = pawn, builder = builder, ready = api.clock() + 3000}
     end
-    if not api.foreground() then fail("E_GAME_STATE", "游戏窗口需要保持前台") end
+    local uses_pointer = method == "road.create" or method == "road.diverge"
+    if uses_pointer and not api.foreground() then fail("E_GAME_STATE", "游戏窗口需要保持前台") end
     local before = actor_index(map)
     local undo = method == "edit.undo" and last_edit or nil
-    if level.m_OperationTypeFirst ~= 8 or builder:GetOperateType() == 0 then
+    if uses_pointer and (level.m_OperationTypeFirst ~= 8 or builder:GetOperateType() == 0) then
         fail("E_GAME_STATE", "请先在游戏道路面板选择一个模板，初始化原生编辑器")
     end
     if method == "edit.undo" then
         if not undo then fail("E_NOT_FOUND", "没有可撤销的桥接操作") end
-        if undo.pawn ~= pawn:GetFullName() or
+        if not live(undo.builder) or undo.builder:GetAddress() ~= builder:GetAddress() or
+            undo.pawn ~= pawn:GetFullName() or
             road_stamp(builder, before[undo.id], undo.id) ~= undo.stamp then
             fail("E_GAME_STATE", "当前道路状态没有可撤销的桥接操作")
         end
@@ -362,8 +519,11 @@ function M.begin(job, pawn, api)
             fail("E_NOT_FOUND", "道路不存在")
         end
     end
-    local deleting = method == "road.delete" or (undo and
-        (undo.operation == "road.create" or undo.operation == "road.diverge"))
+    local use_native = undo and owns_step(builder, map, undo.id, undo.history)
+    if undo and not use_native and not undo.can_remove then
+        fail("E_GAME_STATE", "原生撤销栈未覆盖该操作")
+    end
+    local deleting = method == "road.delete" or (undo and not use_native)
     if job.params.dry_run then
         -- A template key references a game object. Other design parameters are
         -- interpreted only when performing the edit.
@@ -374,35 +534,37 @@ function M.begin(job, pawn, api)
             end
             if not found then fail("E_NOT_FOUND", "未找到请求的原生横断面模板") end
         end
-        available_save(level, (undo and undo.main) and 2 or 1)
+        available_save(level)
         return {dry_run = true, ready = true}
     end
-    local parent_before, parent_sections
-    if branch and #(M.connections(map)[tostring(p.parent)] or {}) == 0 then
-        parent_before = road_stamp(builder, before[p.parent], p.parent, true)
-        parent_sections = lane_section_count(before[p.parent])
+    local parent_before
+    if branch then
+        local main = before[p.parent]
+        parent_before = {geometry = road_stamp(builder, main, p.parent, true), lanes = section_stamp(main),
+            connections = connection_stamp(map, p.parent), sections = lane_section_count(main)}
     end
     local profile
     if deleting then
-        if undo and undo.main and road_stamp(builder, before[undo.main], undo.main, true) ~= undo.parent_after then
-            fail("E_GAME_STATE", "匝道主线已经发生变化")
-        end
+        if not api.remove_element then fail("E_GAME_STATE", "桥接未适配当前删除确认回调") end
+        check_ramp_parent(undo, builder, map, before)
         delete_target(builder, map, before[p.parent], p.parent, undo and undo.main)
-    else
-        profile = template(p.template_key, p.native_class, p.design_speed_kmh)
+    elseif not undo then
+        profile = template(p.template_key, p.road_class or M.class_name(p.native_class), p.design_speed_kmh, p.ramp_lanes)
         if extension then extension_base(builder, map, before[p.parent], p, profile, api) end
     end
     return {phase = "save_ready", ready = api.clock() + 3000,
         method = method, params = p, pawn = pawn, map = map, level = level, builder = builder,
-        before = before, branch = branch, extension = extension, profile = profile,
-        deleting = deleting, undo = undo, parent_before = parent_before, parent_sections = parent_sections,
+        before = before, stamps = capture_stamps(builder, before), uses_pointer = uses_pointer, branch = branch, extension = extension, profile = profile,
+        deleting = deleting, undo = undo, native_undo = use_native, parent_before = parent_before,
         index = 1}
 end
 
 local function verify_removal(state, api)
     local b, id, map = state.builder, state.params.parent, state.map
     local after = actor_index(map)
+    check_scope(state, after, id, state.undo and state.undo.main)
     if b:HasRoad(id) or live(after[id]) then
+        if api.clock() < state.ready then return end
         fail("E_GAME_STATE", "删除后仍能读到原生道路", {road_id = tostring(id), present_after = true})
     end
     for other in pairs(state.before) do
@@ -412,19 +574,24 @@ local function verify_removal(state, api)
     end
     local undo = state.undo
     if undo and undo.main then
-        if road_stamp(b, after[undo.main], undo.main, true) ~= undo.parent_before then
+        if road_stamp(b, after[undo.main], undo.main, true) ~= undo.parent_before.geometry then
             fail("E_GAME_STATE", "撤销后主线状态与写前不一致")
         end
-        state.expected_keys = {}
-        for road_id, actor in pairs(after) do
-            state.expected_keys[road_id] = actor.m_CrossSectionKey:ToString()
-        end
-        state.phase = "ramp_resave"
-        state.ready = api.clock() + 3000
+        state.phase = "ramp_readback"
+        state.ready = api.clock() + 5500
         return
     end
     if undo then return {operation = undo.operation, backup = state.backup.name} end
+    if state.history then state.record = {id = id} end
     return {ok = true, backup = state.backup.name}
+end
+
+local function clear_delete_selection(state)
+    local b = state.builder
+    if live(b) and live(state.pawn) and state.pawn:IsLocallyControlled() and
+        b:GetEditRoadId() == state.params.parent and not b.m_CreateParams.bFirst_Click and not dialog_in_view() then
+        b:CancelOperate()
+    end
 end
 
 local function remove_road(state, api)
@@ -437,8 +604,12 @@ local function remove_road(state, api)
     while remaining > 0 do
         b.m_Core.EditRoadId = id
         b.m_Core.EditGeoIndex = 0
+        if b:GetEditRoadId() ~= id or b:GetEditGeoIndex() ~= 0 or not b:HasRoad(id) then
+            fail("E_GAME_STATE", "原生删除选区与请求目标不符")
+        end
         state.did_submit = true
         api.remove_element(b, id, dialog_in_view)
+        check_scope(state, actor_index(map), id, state.undo and state.undo.main)
         for other in pairs(state.before) do
             if other >= 0 and other ~= id and not b:HasRoad(other) then
                 fail("E_GAME_STATE", "删除过程中出现意外的道路变动")
@@ -458,13 +629,16 @@ local function remove_road(state, api)
         if not live(actor) or not b:HasRoad(main) then fail("E_GAME_STATE", "无法更新匝道主线") end
         local flags = {}
         b:GetRoadsNeedSync(main, flags)
+        local sync = {}
         for _, item in ipairs(flags) do
-            if item:get().X ~= main then
-                fail("E_GAME_STATE", "撤销需要更新请求范围外的道路")
-            end
+            local value = item:get()
+            if value.X ~= main then fail("E_GAME_STATE", "撤销需要更新请求范围外的道路") end
+            sync[#sync+1] = {X = value.X, Y = value.Y}
         end
-        b:SubmitDualRoads({{X = main, Y = 1}})
+        if #sync > 0 then b:SubmitDualRoads(sync) end
     end
+    clear_delete_selection(state)
+    state.phase, state.ready = "delete_readback", api.clock() + 5500
     return verify_removal(state, api)
 end
 
@@ -526,9 +700,9 @@ local function position_extension(state, api)
     local p, b = state.params, state.builder
     local actor = actor_index(state.map)[p.parent]
     state.extension_base = extension_base(b, state.map, actor, p, state.profile, api)
+    state.has_started = true
     b:SetOperateType(1)
     b.m_Core.EditRoadId, b.m_Core.EditGeoIndex = p.parent, 0
-    state.has_started = true
     if not b:CanOperate(5) then fail("E_GAME_STATE", "原生编辑器禁止该道路末端接续") end
     b:SetOperateType(5)
     mouse(state.pawn, p.points[2], api)
@@ -538,8 +712,14 @@ end
 local function commit_extension(state, api)
     local p, b = state.params, state.builder
     if b:GetEditRoadId() ~= p.parent then fail("E_GAME_STATE", "原生接续目标已变化") end
-    state.extension_cursor = b.m_SnapshotCursor
+    local preview = history_start(b, state.map, p.parent)
     b:ConsecutiveGeo(true, false, true)
+    if preview then
+        preview.after, preview.visible_after = solo_core(b.m_Core, p.parent), solo_actor(state.map, p.parent)
+        if preview.after and preview.visible_after and owns_step(b, state.map, p.parent, preview) then
+            state.preview_history = preview
+        end
+    end
     local road = core_road(b, p.parent)
     local geometry = single_straight(road)
     if geometry and geometry.ES == state.extension_base then
@@ -552,65 +732,116 @@ local function commit_extension(state, api)
     local expected = api.metres(geometry.ES)
     state.pawn:BroadcastMouseRightPressed({})
     state.pawn:BroadcastMouseRightReleased({})
-    submit(state, p.parent, nil, state.profile.key)
+    submit(state, p.parent)
     state.extension_length, state.ready, state.phase = expected, api.clock() + 5500, "extend_readback"
 end
 
-local function commit_preview(state, api)
-        local p, pawn, builder = state.params, state.pawn, state.builder
-        local before, map, profile = state.before, state.map, state.profile
-        pawn:BroadcastMouseRightPressed({})
-        pawn:BroadcastMouseRightReleased({})
-        local created
-        builder.m_Core.Map_Road:ForEach(function(_, value)
-            local road = value:get()
-            if not before[road.RoadId] and road.CrossSectionKey:ToString() == profile.key then
-                if created ~= nil then fail("E_GAME_STATE", "出现多个非预期道路预览") end
-                created = road.RoadId
-            end
-        end)
-        if created == nil then fail("E_GAME_STATE", "原生工具未生成道路预览") end
-        local grade = p.elevation_mode == "LinearProfile" and apply_linear_profile(state, created, api)
-        local actor = submit(state, created, p.parent, profile.key)
-        local info = {backup = state.backup.name}
-        if state.branch then
-            for _, connection in ipairs(M.connections(map)[tostring(p.parent)] or {}) do
-                if connection.ramp_road_id == tostring(created) then
-                    info.main_road_id = tostring(p.parent)
-                    info.ramp_road_id = connection.ramp_road_id
-                    info.native_station_m = connection.native_station_m
-                    if state.parent_before and state.parent_sections > 0 then
-                        local main = actor_index(map)[p.parent]
-                        state.record = {id = created, stamp = road_stamp(builder, actor, created),
-                            main = p.parent, parent_before = state.parent_before,
-                            parent_after = road_stamp(builder, main, p.parent, true),
-                            parent_sections = state.parent_sections}
-                    end
-                    return info
+local function created_readback(state, api)
+    local map, p, builder, created = state.map, state.params, state.builder, state.preview_id
+    local current = actor_index(map)
+    check_scope(state, current, created, p.parent)
+    local actor = current[created]
+    if not live(actor) or actor.m_CrossSectionKey:ToString() ~= state.profile.key or
+        (p.parent and not live(current[p.parent])) then
+        if api.clock() >= state.ready then
+            fail("E_GAME_STATE", "提交后未读回目标道路、主线或模板", {road_id = tostring(created), present = live(actor) == true})
+        end
+        return
+    end
+    local info = {backup = state.backup.name}
+    if state.branch then
+        for _, connection in ipairs(M.connections(map, true)[tostring(p.parent)] or {}) do
+            if connection.ramp_road_id == tostring(created) then
+                if connection.side ~= p.side then
+                    fail("E_GAME_STATE", "原生连接所在幅与请求不符", {road_id = tostring(created), side = connection.side})
                 end
+                info.main_road_id = tostring(p.parent)
+                info.ramp_road_id = connection.ramp_road_id
+                info.native_station_m = connection.native_station_m
+                state.record = {id = created, stamp = road_stamp(builder, actor, created),
+                    main = p.parent, parent_before = state.parent_before,
+                    parent_after = road_stamp(builder, current[p.parent], p.parent),
+                    connections_after = connection_stamp(map, p.parent)}
+                return info
             end
-            fail("E_GAME_STATE", "匝道已生成，未确认主线连接。可从写前存档恢复。")
         end
-        info.road_id = tostring(created)
-        if grade then
-            state.phase = "grade_readback"
-            state.ready = api.clock() + 5500
-            state.grade, state.grade_id, state.grade_result = grade, created, info
-            return
+        if api.clock() >= state.ready then
+            fail("E_GAME_STATE", "匝道已生成，未读回请求的主线连接", {road_id = tostring(created)})
         end
-        state.record = {id = created, stamp = road_stamp(builder, actor, created)}
-        return info
+        return
+    end
+    info.road_id = tostring(created)
+    if state.grade then
+        state.phase = "grade_readback"
+        state.ready = api.clock() + 5500
+        state.grade_id, state.grade_result = created, info
+        return
+    end
+    state.record = {id = created, stamp = road_stamp(builder, actor, created)}
+    return info
+end
+
+local function commit_preview(state, api)
+    local p, pawn, builder = state.params, state.pawn, state.builder
+    local before, map, profile = state.before, state.map, state.profile
+    pawn:BroadcastMouseRightPressed({})
+    pawn:BroadcastMouseRightReleased({})
+    local created
+    builder.m_Core.Map_Road:ForEach(function(_, value)
+        local road = value:get()
+        if not before[road.RoadId] then
+            if road.CrossSectionKey:ToString() ~= profile.key then
+                fail("E_GAME_STATE", "出现请求模板以外的道路预览", {road_id = tostring(road.RoadId)})
+            end
+            if created ~= nil then fail("E_GAME_STATE", "出现多个非预期道路预览") end
+            created = road.RoadId
+        end
+    end)
+    if created == nil then
+        check_scope(state, actor_index(map))
+        not_applied({matching_preview = false}, {matching_preview = false})
+    end
+    state.preview_id = created
+    state.grade = p.elevation_mode == "LinearProfile" and apply_linear_profile(state, created, api)
+    submit(state, created, p.parent)
+    state.phase, state.ready = "created_readback", api.clock() + 5500
+    return created_readback(state, api)
 end
 
 function M.advance(state, api)
+    if (state.pawn and (not live(state.pawn) or not state.pawn:IsLocallyControlled())) or not live(state.builder) then
+        fail("E_GAME_STATE", "编辑期间关卡或编辑器已切换")
+    end
+    if state.phase == "created_readback" then return created_readback(state, api) end
+    if state.phase == "delete_readback" then return verify_removal(state, api) end
+    if state.phase == "undo_readback" then
+        local h, id = state.undo.history, state.undo.id
+        local b = state.builder
+        if not live(b) then fail("E_GAME_STATE", "原生撤销期间编辑器已切换") end
+        local core, actor = solo_core(b.m_Core, id), solo_actor(state.map, id)
+        if b.m_SnapshotCursor == h.cursor and core == h.before and actor == h.visible_before then
+            return {operation = state.undo.operation, backup = state.backup.name}
+        end
+        if api.clock() >= state.ready then
+            local readback = {road_id = tostring(id), cursor = b.m_SnapshotCursor,
+                core_restored = core == h.before, actor_restored = actor == h.visible_before}
+            if b.m_SnapshotCursor == h.cursor + 1 and core == h.after and actor == h.visible_after then
+                not_applied({road_id = tostring(id), cursor = h.cursor + 1}, readback)
+            end
+            fail("E_GAME_STATE", "原生撤销后的核心或道路对象未恢复", readback)
+        end
+        return
+    end
     if state.phase == "extend_readback" then
         local id = state.params.parent
-        local actor = actor_index(state.map)[id]
-        local length
-        if live(actor) then
+        local actors = actor_index(state.map)
+        local actor, length = actors[id], nil
+        check_scope(state, actors, id)
+        if live(actor) and actor.m_CrossSectionKey:ToString() == state.profile.key then
             actor.m_RoadGeomDrawPoints_Right.RoadGeomDrawPoints_L:ForEach(function(_, point) length = point:get().S end)
         end
         if length and math.abs(length - state.extension_length) < 0.01 then
+            state.record = {id = id, stamp = road_stamp(state.builder, actor, id)}
             return {road_id = tostring(id), backup = state.backup.name}
         end
         if api.clock() >= state.ready then fail("E_TIMEOUT", "原生道路未读回接续后的长度") end
@@ -618,7 +849,9 @@ function M.advance(state, api)
     end
     if state.phase == "grade_readback" then
         local id = state.grade_id
-        local actor = actor_index(state.map)[id]
+        local actors = actor_index(state.map)
+        check_scope(state, actors, id)
+        local actor = actors[id]
         if live(actor) and linear_profile_applied(actor, state.grade) then
             state.record = {id = id, stamp = road_stamp(state.builder, actor, id)}
             return state.grade_result
@@ -626,46 +859,29 @@ function M.advance(state, api)
         if api.clock() >= state.ready then fail("E_TIMEOUT", "原生道路未读回指定纵坡") end
         return
     end
-    if state.phase == "ramp_reload" then
-        local pawn = api.current_pawn()
-        if not live(pawn) or not pawn:GetFullName():find(state.map .. ".", 1, true) then return end
+    if state.phase == "ramp_readback" then
         local actors = actor_index(state.map)
-        for road_id, key in pairs(state.expected_keys) do
-            if not live(actors[road_id]) or actors[road_id].m_CrossSectionKey:ToString() ~= key then return end
-        end
-        for road_id in pairs(actors) do
-            if not state.expected_keys[road_id] then return end
-        end
         local main = actors[state.undo.main]
-        if lane_section_count(main) ~= state.undo.parent_sections or
-            #(M.connections(state.map)[tostring(state.undo.main)] or {}) > 0 then return end
-        return {operation = state.undo.operation, backup = state.backup.name, restored_from = state.restored.name}
-    end
-    if state.phase == "ramp_saved" then
-        state.restored = saved(state.ramp_save)
-        if not state.restored then
-            if api.clock() >= state.ready then fail("E_TIMEOUT", "未收到匝道撤销存档回执") end
-            return
+        local baseline = state.undo.parent_before
+        check_scope(state, actors, state.undo.id, state.undo.main)
+        if live(main) and not actors[state.undo.id] and section_stamp(main) == baseline.lanes and
+            (baseline.sections == 0 or lane_section_count(main) == baseline.sections) and
+            road_stamp(state.builder, main, state.undo.main, true) == baseline.geometry and
+            connection_stamp(state.map, state.undo.main) == baseline.connections then
+            return {operation = state.undo.operation, backup = state.backup.name}
         end
-        local r = state.ramp_save
-        local item = r.archive:GetGameArchive(false, r.level_id, r.slot)
-        if not live(state.pawn) or not api.foreground() then fail("E_GAME_STATE", "重载前游戏失去焦点或关卡") end
-        state.phase = "ramp_reload"
-        r.archive:LoadGameArchive(item)
-        return
-    end
-    if state.phase == "ramp_resave" then
-        if not live(state.level) then fail("E_GAME_STATE", "关卡编辑子系统未就绪") end
-        if not state.level:IsCanSave() and api.clock() < state.ready then return end
-        state.ramp_save = begin_save(state.level)
-        state.phase = "ramp_saved"
-        state.ready = api.clock() + 5000
+        if api.clock() >= state.ready then
+            fail("E_GAME_STATE", "匝道已删除，主线连接或车道段尚未恢复", {ramp_present = actors[state.undo.id] ~= nil})
+        end
         return
     end
     if state.phase == "save_ready" then
         if not live(state.level) then fail("E_GAME_STATE", "关卡编辑子系统未就绪") end
         if not state.level:IsCanSave() and api.clock() < state.ready then return end
-        state.receipt = begin_save(state.level, (state.undo and state.undo.main) and 2 or 1)
+        if state.builder:GetEditRoadId() >= 0 or state.builder.m_CreateParams.bFirst_Click or dialog_in_view() then
+            fail("E_GAME_STATE", "存档前编辑器状态已变化")
+        end
+        state.receipt = begin_save(state.level)
         state.phase = "backup"
         state.ready = api.clock() + 5000
         return
@@ -681,33 +897,50 @@ function M.advance(state, api)
         state.phase = "editor"
         return
     end
-    local pawn, builder = state.pawn, state.builder
-    if not live(pawn) or not live(builder) or not pawn:IsLocallyControlled() or not api.foreground() then
+    local builder = state.builder
+    if state.uses_pointer and not api.foreground() then
         fail("E_GAME_STATE", "编辑过程中失去游戏焦点或关卡")
     end
     if state.phase == "editor" then
-        if state.undo and road_stamp(builder, actor_index(state.map)[state.undo.id], state.undo.id) ~= state.undo.stamp then
+        if builder:GetEditRoadId() >= 0 or builder.m_CreateParams.bFirst_Click or dialog_in_view() then
+            fail("E_GAME_STATE", "保存期间编辑器状态已变化")
+        end
+        local actors = actor_index(state.map)
+        check_scope(state, actors)
+        check_ramp_parent(state.undo, builder, state.map, actors)
+        if state.undo and road_stamp(builder, actors[state.undo.id], state.undo.id) ~= state.undo.stamp then
             fail("E_GAME_STATE", "道路在保存期间发生变化")
+        end
+        if state.native_undo then
+            if not owns_step(builder, state.map, state.undo.id, state.undo.history) then
+                fail("E_GAME_STATE", "保存期间原生撤销栈已变化")
+            end
+            state.did_submit = true
+            builder:Undo()
+            state.phase, state.ready = "undo_readback", api.clock() + 5500
+            return
+        end
+        if not state.undo and not state.branch then
+            state.history = history_start(builder, state.map, state.params.parent)
         end
         if state.deleting then return remove_road(state, api) end
         if state.extension then return position_extension(state, api) end
+        state.has_started = true
         builder:OnCrossSectionKeyChanged(state.profile.key)
         if builder:GetOperateType() ~= 2 then fail("E_GAME_STATE", "原生建路模式未激活") end
         state.phase = "position"
     end
     if state.phase == "position" then
-        mouse(pawn, state.params.points[state.index], api)
+        mouse(state.pawn, state.params.points[state.index], api)
         state.ready = api.clock() + 240
         state.phase = "click"
         return
     end
     if api.clock() < state.ready then return end
     if state.phase == "extend_click" then return commit_extension(state, api) end
-    local first_before
-    if state.index == 1 then first_before = builder.m_CreateParams.bFirst_Click end
-    pawn:BroadcastMouseLeftPressed({})
+    local first_before = builder.m_CreateParams.bFirst_Click
     state.has_started = true
-    pawn:BroadcastMouseLeftReleased({})
+    builder:CreateGeo(true)
     if state.index == 1 then
         local hit = builder.m_CreateParams
         if first_before == false and hit.bFirst_Click == false then
@@ -717,6 +950,13 @@ function M.advance(state, api)
             fail("E_GAME_STATE", "原生工具未按请求吸附起点")
         end
     end
+    local edited = builder:GetEditRoadId()
+    if edited >= 0 then
+        if state.before[edited] and edited ~= state.params.parent then
+            fail("E_GAME_STATE", "命中请求范围外的既有道路")
+        end
+        state.preview_id = edited
+    end
     state.index = state.index + 1
     if state.index > #state.params.points then return commit_preview(state, api) end
     state.phase = "position"
@@ -725,24 +965,35 @@ end
 function M.complete(state, ok, details)
     if state.did_submit then
         last_edit = nil
-        if ok and state.record and state.record.stamp then
+        if ok and state.record then
+            state.record.history = finish_step(state, state.record.id)
+            state.record.can_remove = state.record.stamp and
+                (state.method == "road.diverge" or (state.method == "road.create" and not state.extension))
+            if not state.record.history and not state.record.can_remove then return end
             last_edit = state.record
+            last_edit.builder = state.builder
             last_edit.pawn = state.pawn:GetFullName()
             last_edit.operation = state.method
         end
     end
     if not ok then
+        if state.deleting and state.did_submit then pcall(clear_delete_selection, state) end
         local restored
         if state.has_started and not state.did_submit and live(state.builder) then
             local b = state.builder
             local rollback_ok, result = pcall(function()
+                local id = state.params.parent
+                if not live(state.pawn) or not state.pawn:IsLocallyControlled() then return false end
+                local selected = b:GetEditRoadId()
+                if selected >= 0 and selected ~= id and selected ~= state.preview_id then return false end
+                local preview = state.preview_history
+                if preview and owns_step(b, state.map, id, preview) then b:Undo() end
                 b:CancelOperate()
-                if not state.extension_cursor then return end
-                if b.m_SnapshotCursor == state.extension_cursor + 1 and b:IsCanUndo() then b:Undo() end
-                local geometry = single_straight(core_road(b, state.params.parent))
+                if not state.extension then return end
+                local geometry = single_straight(core_road(b, id))
                 return geometry ~= nil and geometry.ES == state.extension_base
             end)
-            if state.extension_cursor then restored = rollback_ok and result == true end
+            if state.extension then restored = rollback_ok and result == true end
         end
         if type(details) == "table" and state.backup then
             details.data = details.data or {}

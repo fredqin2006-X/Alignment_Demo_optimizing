@@ -3,7 +3,7 @@
 #include "roadkit/opendrive.hpp"
 
 struct RoadSnapshot : roadkit::OpenDriveRoad {
-    roadkit::RoadClass road_class{};
+    std::string road_class;
     double design_speed_kmh{};
     std::string id, template_key, link_coverage = "lane_section_successors";
     nlohmann::json ramp_connections = nlohmann::json::array();

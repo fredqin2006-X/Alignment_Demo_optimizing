@@ -146,10 +146,7 @@ RoadSnapshot read_road(const nlohmann::json& source) {
         }
     }
     result.design_speed_kmh = source.at("design_speed_kmh");
-    const auto klass = source.at("road_class").get<std::string>();
-    if (klass == "Expressway") result.road_class = RoadClass::Expressway;
-    else if (klass == "Class1") result.road_class = RoadClass::Class1;
-    else throw std::runtime_error("道路等级不在当前读取范围");
+    result.road_class = source.at("road_class").get<std::string>();
     return result;
 }
 
@@ -162,7 +159,7 @@ nlohmann::json RoadSnapshot::summary() const {
         minimum = std::min(minimum, count);
         maximum = std::max(maximum, count);
     }
-    return {{"road_id", id}, {"road_class", road_class == roadkit::RoadClass::Expressway ? "Expressway" : "Class1"},
+    return {{"road_id", id}, {"road_class", road_class},
         {"design_speed_kmh", design_speed_kmh}, {"length_m", context.length_m},
         {"min_lane_count", minimum}, {"max_lane_count", maximum}};
 }

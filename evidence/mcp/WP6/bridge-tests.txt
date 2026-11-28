@@ -1,0 +1,29 @@
+cmake version 3.31.12
+g++.exe (MinGW-W64 x86_64-ucrt-posix-seh, built by Brecht Sanders, r3) 16.2.0
+[  6%] Built target roadkit
+[ 10%] Built target build_contract
+[ 79%] Built target bridge_lua
+[ 83%] Built target bridge_response_frame
+[ 87%] Built target build_contract_test
+[ 95%] Built target alignment_native
+[100%] Built target bridge_test_lua
+Internal ctest changing into directory: E:/Codex-bulid/Alignment_Demo_optimizing/build/wp6/build/bridge
+Test project E:/Codex-bulid/Alignment_Demo_optimizing/build/wp6/build/bridge
+    Start 1: bridge_build_contract
+1/7 Test #1: bridge_build_contract ............   Passed    0.01 sec
+    Start 2: bridge_scoped_undo
+2/7 Test #2: bridge_scoped_undo ...............   Passed    0.02 sec
+    Start 3: bridge_profile_readback
+3/7 Test #3: bridge_profile_readback ..........   Passed    0.01 sec
+    Start 4: bridge_preflight
+4/7 Test #4: bridge_preflight .................   Passed    0.01 sec
+    Start 5: bridge_game_messages
+5/7 Test #5: bridge_game_messages .............   Passed    0.01 sec
+    Start 6: bridge_message_dispatch
+6/7 Test #6: bridge_message_dispatch ..........   Passed    0.01 sec
+    Start 7: bridge_response_frame
+7/7 Test #7: bridge_response_frame ............   Passed    0.69 sec
+
+100% tests passed, 0 tests failed out of 7
+
+Total Test time (real) =   0.78 sec

@@ -203,14 +203,13 @@ json native_edit(const std::string& method, const json& params) {
         const auto mode = params.value("elevation_mode", "Terrain");
         if (mode != "Terrain" && mode != "LinearProfile")
             return {{"error", error("E_BAD_PARAMS", "未知高程模式")}};
-        const auto klass = params.at("road_class").get<std::string>();
-        if (!params.at("cross_section").is_string() || (klass != "Expressway" && klass != "Class1"))
-            return {{"error", error("E_GAME_STATE", "桥接未适配该道路等级或自定义横断面")}};
-        if (points.size() > 12 || (mode == "LinearProfile" && points.size() != 2) ||
+        if (!params.at("cross_section").is_string())
+            return {{"error", error("E_GAME_STATE", "桥接未适配自定义横断面参数建路")}};
+        if ((mode == "LinearProfile" && points.size() != 2) ||
             (params.contains("extend_road_id") && (points.size() != 2 || mode != "Terrain")))
             return {{"error", error("E_GAME_STATE", "桥接未适配该控制点数量或接续高程模式")}};
 
-        json native_params = {{"template_key", params.at("cross_section")}, {"native_class", klass == "Expressway" ? 0 : 1},
+        json native_params = {{"template_key", params.at("cross_section")}, {"road_class", params.at("road_class")},
             {"design_speed_kmh", params.at("design_speed_kmh")}, {"points", points}, {"elevation_mode", mode}};
         if (params.contains("extend_road_id")) native_params["extend_road_id"] = params.at("extend_road_id");
         return game_request(method, native_params, true);
@@ -222,9 +221,8 @@ json native_edit(const std::string& method, const json& params) {
     if (roads.empty()) return {{"error", error("E_NOT_FOUND", "当前关卡未找到主线道路")}};
     if (roads.size() != 1) return {{"error", error("E_GAME_STATE", "原生道路编号重复")}};
     const auto road = read_road(roads.at(0));
-    if (params.value("side", "Right") != "Right" || params.value("exit_form", "Direct") != "Direct" ||
-        params.at("n_ramp") != 1 || params.at("n_before") != params.at("n_main_after"))
-        return {{"error", error("E_GAME_STATE", "桥接未适配该出口形式、方向或车道变更")}};
+    if (params.value("exit_form", "Direct") != "Direct")
+        return {{"error", error("E_GAME_STATE", "桥接未适配平行式匝道的原生布局参数")}};
 
     const double s = params.at("s_nose_m");
     auto start = road.location(s);
@@ -236,20 +234,37 @@ json native_edit(const std::string& method, const json& params) {
     if (section == road.context.sections.end())
         return {{"error", error("E_GAME_STATE", "无法读回鼻端里程的横断面")}};
     double offset = 0, lane_center = 0;
-    for (const auto& lane : section->xs.right) {
-        if (roadkit::is_travel_lane(lane.type)) lane_center = offset + lane.width_m / 2;
-        offset += lane.width_m;
+    const bool left = params.value("side", "Right") == "Left";
+    int observed_lanes = 0;
+    for (const auto& lane : (left ? section->xs.left : section->xs.right)) {
+        double width = lane.width_m;
+        const roadkit::WidthPoly* active = nullptr;
+        for (const auto& curve : road.widths) {
+            if (curve.lane_id == lane.id && curve.s0_m <= s && (!active || active->s0_m < curve.s0_m))
+                active = &curve;
+        }
+        if (active) {
+            const double ds = s - active->s0_m;
+            width = active->a + ds * (active->b + ds * (active->c + ds * active->d));
+        }
+        if (roadkit::is_travel_lane(lane.type)) {
+            ++observed_lanes;
+            lane_center = offset + width / 2;
+        }
+        offset += width;
     }
     const double length = std::hypot(b.x - a.x, b.y - a.y);
     if (length <= 0 || lane_center <= 0) return {{"error", error("E_GAME_STATE", "无法定位原生匝道起点")}};
+    if (params.at("n_main_after") != observed_lanes)
+        return {{"error", error("E_GAME_STATE", "桥接未适配出口处主线车道数变更")}};
+    if (left) lane_center = -lane_center;
     start.x -= lane_center * (b.y - a.y) / length;
     start.y += lane_center * (b.x - a.x) / length;
     auto points = params.at("ramp_control_points");
     read_points(points);
-    if (points.size() != 2) return {{"error", error("E_GAME_STATE", "桥接未适配多段匝道")}};
     points.at(0) = point_payload(start);
     return game_request(method, {{"road_id", road.id}, {"points", points}, {"native_class", 5},
-        {"design_speed_kmh", params.at("ramp_design_speed_kmh")}, {"template_key", ""}}, true);
+        {"ramp_lanes", params.at("n_ramp")}, {"side", left ? "Left" : "Right"}, {"design_speed_kmh", params.at("ramp_design_speed_kmh")}, {"template_key", ""}}, true);
 }
 
 json with_roads(const std::string& method, const json& params) {
