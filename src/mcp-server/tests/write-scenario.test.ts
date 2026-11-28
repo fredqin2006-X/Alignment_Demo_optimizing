@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { mkdtemp, mkdir, readFile, writeFile, rm, link } from "node:fs/promises";
-import { join, dirname } from "node:path";
+import { join, dirname, basename } from "node:path";
 import { tmpdir } from "node:os";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -249,6 +249,78 @@ const baseMain = {
   length_m: 360, control_points: [{ x: 0, y: -180, z: 15 },{ x: 0, y: 180, z: 15 }],
   min_lane_count: 6, max_lane_count: 6, ramp_connections: [],
 };
+
+test.each([true,false])("ordinary busy preflight releases once and rechecks the same target (ready=%s)", async ready => {
+  const run = new Run(await temp());
+  const window = vi.fn();
+  run.game = { window } as unknown as GameSession;
+  const args = { road_id: "0" };
+  vi.spyOn(run,"call").mockResolvedValueOnce({ ...writable, capabilities: ["road_diverge"] }).mockResolvedValue({});
+  const busy = { isError: true, content: [], structuredContent: { code: "E_GAME_STATE", message: "请先完成当前编辑并关闭游戏对话框" } };
+  const dry = vi.spyOn(run,"dryRun").mockResolvedValueOnce(busy)
+    .mockResolvedValueOnce(ready ? {content:[],structuredContent:{dry_run:true,ready:true}} : busy);
+  if (ready) await run.commit("road_diverge",args);
+  else await expect(run.commit("road_diverge",args)).rejects.toThrow(busy.structuredContent.message);
+  expect(window.mock.calls).toEqual([["release-road"]]);
+  expect(dry.mock.calls).toEqual([["road_diverge",args],["road_diverge",args]]);
+  expect(vi.mocked(run.call).mock.calls.filter(([name]) => name === "road_diverge")).toHaveLength(ready ? 1 : 0);
+});
+
+test("full scenario builds the network before reload, reloads the applied section for edits and finishes on the original network", async () => {
+  const dir = await temp(), run = new Run(dir);
+  const tools = ["road_create","road_diverge","road_delete","edit_undo","game_save","cross_section_apply"];
+  run.caps = run.declared = new Set(tools);
+  let profile = "", state = "empty", tempRoad = false;
+  const trace: string[] = [];
+  const step = (event: string) => trace.push(profile + ":" + event);
+  vi.spyOn(run,"connect").mockImplementation(async user => {
+    profile = basename(user);
+    state = "empty";
+    run.game = { user, window: vi.fn(), close: vi.fn(), loadSlot: async (save: {path:string}) => {
+      state = await readFile(join(user,save.path),"utf8");
+      step("load " + state);
+    }} as unknown as GameSession;
+    const ini = join(user,"Saved/Config/Windows/GameUserSettings.ini");
+    await mkdir(dirname(ini),{recursive:true});
+    if (profile === "user") await writeFile(ini,"fixture");
+  });
+  vi.spyOn(run,"status").mockResolvedValue(writable);
+  vi.spyOn(run,"terrainReady").mockResolvedValue();
+  vi.spyOn(run,"reads").mockResolvedValue();
+  vi.spyOn(run,"roadEditor").mockResolvedValue();
+  vi.spyOn(run,"list").mockImplementation(async () => state === "empty" ? [] : tempRoad ? ["0","2"] : ["0"]);
+  vi.spyOn(run,"raw").mockImplementation(async () => ({content:[],structuredContent:{roads:(await run.list()).map(road_id => ({road_id}))}}));
+  vi.spyOn(run,"detail").mockImplementation(async () => ({...baseMain,template_key:state === "four" ? "EXPWY_4L_26m_100" : baseMain.template_key,
+    ramp_connections: state === "network" ? [{ ramp_road_id:"1",native_station_m:100 }] : []}));
+  vi.spyOn(run,"call").mockImplementation(async () => ({ section:state }));
+  vi.spyOn(run,"save").mockImplementation(async () => {
+    const user = run.game.user;
+    const occupied = (await archives(user)).map(manualSlot);
+    const number = [1,2,3,4,5,6,7].find(slot => !occupied.includes(slot));
+    expect(number).toBeDefined();
+    const path = join(user,"Saved/DSRecord/Archive/Level_5","Manual_" + number + ".dsarchive");
+    await mkdir(dirname(path),{recursive:true});
+    await writeFile(path,state,{flag:"wx"});
+    step("save " + state);
+    return (await archives(user)).find(s => basename(s.path) === basename(path))!;
+  });
+  vi.spyOn(run,"create").mockImplementation(async x => {
+    if (x === 0) { state = "six"; return "0"; }
+    expect(state).toBe("four");
+    tempRoad = true;
+    return "2";
+  });
+  vi.spyOn(run,"diverge").mockImplementation(async () => { step("diverge"); state = "network"; return "1"; });
+  vi.spyOn(run,"selectTemplates").mockResolvedValue({});
+  vi.spyOn(run,"applyIsolated").mockImplementation(async () => { step("apply"); state = "four"; return {section:state}; });
+  vi.spyOn(run,"commit").mockImplementation(async name => { step(name); tempRoad = false; return {}; });
+  vi.spyOn(run,"rejectRamp").mockImplementation(async () => { step("reject " + state); });
+  await exercise(run,dir,true,{});
+  expect(run.errors).toEqual([]);
+  expect(trace).toEqual(["user:save empty","user:save six","user:diverge","user:save network",
+    "extras-user:load six","extras-user:apply","extras-user:save four","edits-user:load four",
+    "edits-user:edit_undo","edits-user:road_delete","reload-user:load network","reload-user:reject network"]);
+});
 
 test("isolated apply requires native receipt, changed actor lanes and independent target readback", async () => {
   const run = new Run(await temp());

@@ -22,6 +22,8 @@ const template = "EXPWY_6L_34.5m";
 const fourLane = "EXPWY_4L_26m_100";
 const rampTemplate = "RAMP_1L_9.25m";
 const rampWarning = "匝道不能单向切换双向";
+const editorBusy = "请先完成当前编辑并关闭游戏对话框";
+const unsuitableSelection = "已选中的原生编辑目标无法用于整路操作";
 const rampEnd = { x: -100, y: 160, z: 15 };
 const usage = "node dist/write-scenario.js (--read-only | --write [--cases file.json] | --ramp-rejection)";
 export function options(args: string[]) {
@@ -165,10 +167,21 @@ export class Run {
   async commit(name: string, args: Body = {}) {
     const status = await this.call("game_status");
     assert(mayWrite(status) && Array.isArray(status.capabilities) && status.capabilities.includes(name), "Write unavailable: " + name);
-    const probe = await this.dryRun(name,args);
+    const probe = await this.editorPreflight(name,args);
     assert(!probe.isError, name + " dry_run: " + JSON.stringify(probe.structuredContent ?? probe.content));
     assert.deepEqual(probe.structuredContent, { dry_run: true, ready: true });
     return this.call(name, args);
+  }
+  async editorPreflight(name: string, args: Body) {
+    const probe = await this.dryRun(name,args);
+    const error = probe.structuredContent;
+    if (probe.isError && error?.code === "E_GAME_STATE" && (error.message === editorBusy ||
+      (name === "cross_section_apply" && error.message === unsuitableSelection))) {
+      await this.record({ editorRecovery: name, args, message: error.message, action: "release-road" });
+      await this.game.window("release-road");
+      return this.dryRun(name,args);
+    }
+    return probe;
   }
   async save() {
     const before = await archives(this.game.user);
@@ -262,19 +275,9 @@ export class Run {
     assert(mayWrite(status) && this.declared.has(name) && Array.isArray(status.capabilities) && status.capabilities.includes(name),
       "WP5 scoped apply unavailable for this build");
     const args = { road_id: id, template_key: key };
-    const probe = () => this.dryRun(name,args);
-    let result = await probe();
-    if (result.isError) {
-      const error = result.structuredContent;
-      assert(error?.code === "E_GAME_STATE" && (error.message === "请先完成当前编辑并关闭游戏对话框" ||
-        error.message === "已选中的原生编辑目标无法用于整路操作"),
-        "Apply preflight: " + JSON.stringify(error));
-      await this.game.window("capture");
-      await this.game.window("release-road");
-      result = await probe();
-    }
+    let result = await this.editorPreflight(name,args);
     if (result.isError && result.structuredContent?.code === "E_GAME_STATE" &&
-      result.structuredContent.message === "已选中的原生编辑目标无法用于整路操作") {
+      result.structuredContent.message === unsuitableSelection) {
       let focus;
       if (!ramp) {
         const d = await this.detail(id);
@@ -287,7 +290,7 @@ export class Run {
       await this.call("camera_focus", { ...focus, arm_length_m: 120 });
       await wait(650);
       await this.game.window("pick-road");
-      result = await probe();
+      result = await this.dryRun(name,args);
     }
     assert(!result.isError, "Native editor did not confirm road " + id + ": " + JSON.stringify(result.structuredContent));
     assert.deepEqual(result.structuredContent, { dry_run: true, ready: true });
@@ -479,33 +482,10 @@ export async function exercise(run: Run, session: string, write: boolean, cases:
     return;
   }
 
-  // Keep the verified six-lane network input independent of the four-lane apply trial.
   const six = await run.save();
   const sixDetail = await run.detail(id);
-  let extrasSave = six, extrasDetail = sixDetail;
-  let extrasSection = await run.call("cross_section_get", { road_id: id });
-  if (supported) {
-    try {
-      const changed = await run.applyIsolated(id);
-      const idle = await run.dryRun("game_save");
-      if (idle.isError) {
-        assert.equal(idle.structuredContent?.message,"请先完成当前编辑并关闭游戏对话框");
-        await run.game.window("release-road");
-      }
-      const changedDetail = await run.detail(id);
-      assert.equal(changedDetail.template_key,fourLane);
-      extrasSave = await run.save();
-      extrasDetail = changedDetail;
-      extrasSection = changed;
-    } catch (e) {
-      run.errors.push("Isolated road apply: " + e);
-      await run.record({ isolatedApplyError: String(e) });
-    }
-  }
-  const network = join(session,"network-user");
-  await reloadCheckpoint(run,user,network,six,id);
-  checkRoad(await run.detail(id),sixDetail);
-  await run.roadEditor();
+  const sixSection = await run.call("cross_section_get", { road_id: id });
+  // Build the ramp with the same native editor that created its parent.
   const ramp = await run.diverge(id);
   const final = await run.save();
   const prior = await run.detail(id);
@@ -515,12 +495,27 @@ export async function exercise(run: Run, session: string, write: boolean, cases:
     await run.selectTemplates(id);
   } catch (e) { run.errors.push("Active template selection: " + e); }
 
-  // Optional writes cannot exhaust the profile used for the final rejection.
   const extras = join(session,"extras-user");
+  let checkpoint = { source: user, save: six, detail: sixDetail, section: sixSection };
+  if (supported) {
+    try {
+      await reloadCheckpoint(run,user,extras,six,id);
+      checkRoad(await run.detail(id),sixDetail);
+      assert.deepEqual(await run.call("cross_section_get", { road_id: id }),sixSection);
+      await run.roadEditor();
+      const changedSection = await run.applyIsolated(id);
+      const changedDetail = await run.detail(id);
+      assert.equal(changedDetail.template_key,fourLane);
+      checkpoint = { source: extras, save: await run.save(), detail: changedDetail, section: changedSection };
+    } catch (e) {
+      run.errors.push("Isolated road apply: " + e);
+      await run.record({ isolatedApplyError: String(e) });
+    }
+  }
   try {
-    await reloadCheckpoint(run,user,extras,extrasSave,id);
-    checkRoad(await run.detail(id),extrasDetail);
-    assert.deepEqual(await run.call("cross_section_get", { road_id: id }),extrasSection);
+    await reloadCheckpoint(run,checkpoint.source,join(session,"edits-user"),checkpoint.save,id);
+    checkRoad(await run.detail(id),checkpoint.detail);
+    assert.deepEqual(await run.call("cross_section_get", { road_id: id }),checkpoint.section);
     await run.roadEditor();
     const before = await run.list();
     await run.create(180);
@@ -535,7 +530,7 @@ export async function exercise(run: Run, session: string, write: boolean, cases:
     await run.record({ optionalScenarioError: String(e) });
   }
 
-  await reloadCheckpoint(run,network,join(session,"reload-user"),final,id);
+  await reloadCheckpoint(run,user,join(session,"reload-user"),final,id);
   assert.deepEqual(await run.list(),ids);
   checkRoad(await run.detail(id),prior);
   assert.deepEqual(await run.call("cross_section_get", { road_id: id }),section);
@@ -569,7 +564,7 @@ async function main() {
       try { await run.game?.close(); } catch (e) { run.errors.push("Closing game: " + e); }
       for (const item of await readdir(session, { withFileTypes: true })) {
         if (item.isFile() && item.name.endsWith(".jpg")) await copyFile(join(session,item.name),join(dir,item.name));
-        if (item.isDirectory() && ["user","network-user","extras-user","reload-user"].includes(item.name)) {
+        if (item.isDirectory() && ["user","edits-user","extras-user","reload-user"].includes(item.name)) {
           try { await run.record({ profile: item.name, archives: await archives(join(session,item.name)) }); }
           catch (e) { run.errors.push("Hashing archives: " + e); }
         }
