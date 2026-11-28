@@ -1,0 +1,686 @@
+change	owner	kind	member	old declaration	old layout	old source	new declaration	new layout	new source
+added	AAlignmentLabActor	class	—	—	—	—	class AAlignmentLabActor : public AActor	0x788	DSGame.hpp:2861
+added	AAlignmentLabActor	function	AddNewMainlineRoute	—	—	—	void AddNewMainlineRoute(FString Name);	—	DSGame.hpp:2908
+added	AAlignmentLabActor	function	ClearRoute	—	—	—	void ClearRoute();	—	DSGame.hpp:2907
+added	AAlignmentLabActor	function	CommitRealRoadSlopesAndTerrain	—	—	—	void CommitRealRoadSlopesAndTerrain();	—	DSGame.hpp:2906
+added	AAlignmentLabActor	function	CreateDockedRampFromActive	—	—	—	void CreateDockedRampFromActive(double StationM, int32 Side, bool bIsEntry, FName PresetRowName);	—	DSGame.hpp:2905
+added	AAlignmentLabActor	function	CreateParallelAuxiliaryRoute	—	—	—	void CreateParallelAuxiliaryRoute(int32 Side, double OffsetM);	—	DSGame.hpp:2904
+added	AAlignmentLabActor	function	CreateSArcConnectorBetweenRoutes	—	—	—	void CreateSArcConnectorBetweenRoutes(int32 RouteIndexA, int32 RouteIndexB, double SA, FName PresetRowName);	—	DSGame.hpp:2903
+added	AAlignmentLabActor	function	ExportDebugJsonToFile	—	—	—	void ExportDebugJsonToFile();	—	DSGame.hpp:2902
+added	AAlignmentLabActor	function	ExportICDToFile	—	—	—	void ExportICDToFile(FString RouteName);	—	DSGame.hpp:2901
+added	AAlignmentLabActor	function	ExportJDToFile	—	—	—	void ExportJDToFile(FString RouteName);	—	DSGame.hpp:2900
+added	AAlignmentLabActor	function	FinishPendingRoute	—	—	—	void FinishPendingRoute();	—	DSGame.hpp:2899
+added	AAlignmentLabActor	function	GenerateRealRoad	—	—	—	void GenerateRealRoad();	—	DSGame.hpp:2898
+added	AAlignmentLabActor	function	GetActiveRouteIndex	—	—	—	void GetActiveRouteIndex();	—	DSGame.hpp:2897
+added	AAlignmentLabActor	function	GetRouteCount	—	—	—	void GetRouteCount();	—	DSGame.hpp:2896
+added	AAlignmentLabActor	function	ImportDebugJsonFromFile	—	—	—	void ImportDebugJsonFromFile(FString FilePath);	—	DSGame.hpp:2895
+added	AAlignmentLabActor	function	ImportJDFromFile	—	—	—	void ImportJDFromFile(FString FilePath);	—	DSGame.hpp:2894
+added	AAlignmentLabActor	function	RemoveRealRoad	—	—	—	void RemoveRealRoad();	—	DSGame.hpp:2893
+added	AAlignmentLabActor	function	RunCloRoadAdapterSelfTest	—	—	—	void RunCloRoadAdapterSelfTest(FString& OutReport);	—	DSGame.hpp:2892
+added	AAlignmentLabActor	function	SetLabActive	—	—	—	void SetLabActive(bool bActive);	—	DSGame.hpp:2891
+added	AAlignmentLabActor	function	SetToolEdit	—	—	—	void SetToolEdit();	—	DSGame.hpp:2890
+added	AAlignmentLabActor	function	SetToolPolyline	—	—	—	void SetToolPolyline();	—	DSGame.hpp:2889
+added	AAlignmentLabActor	function	SetToolUniformGrade	—	—	—	void SetToolUniformGrade();	—	DSGame.hpp:2888
+added	AAlignmentLabActor	function	SlideActiveRampDock	—	—	—	void SlideActiveRampDock(double DeltaStationM, bool bEntryDock);	—	DSGame.hpp:2887
+added	AAlignmentLabActor	function	SwitchActiveRoute	—	—	—	void SwitchActiveRoute(int32 RouteIndex);	—	DSGame.hpp:2886
+added	AAlignmentLabActor	function	ToggleRoadRibbonMesh	—	—	—	void ToggleRoadRibbonMesh();	—	DSGame.hpp:2885
+added	AAlignmentLabActor	function	UpdateSArcConnectorEndpoints	—	—	—	void UpdateSArcConnectorEndpoints(int32 ConnectorIndex, double NewSA, double NewSBTarget);	—	DSGame.hpp:2884
+added	AAlignmentLabActor	property	AutoElevationPreset	—	—	—	EAutoElevationPreset AutoElevationPreset;	0x02CC (size: 0x1)	DSGame.hpp:2866
+added	AAlignmentLabActor	property	DesignSpeedKmh	—	—	—	double DesignSpeedKmh;	0x02D8 (size: 0x8)	DSGame.hpp:2868
+added	AAlignmentLabActor	property	GradeStepLenM	—	—	—	double GradeStepLenM;	0x02F8 (size: 0x8)	DSGame.hpp:2872
+added	AAlignmentLabActor	property	LabDualRoadId	—	—	—	int32 LabDualRoadId;	0x02C8 (size: 0x4)	DSGame.hpp:2865
+added	AAlignmentLabActor	property	MaxGradePct	—	—	—	double MaxGradePct;	0x02E8 (size: 0x8)	DSGame.hpp:2870
+added	AAlignmentLabActor	property	MinRadiusM	—	—	—	double MinRadiusM;	0x02E0 (size: 0x8)	DSGame.hpp:2869
+added	AAlignmentLabActor	property	OverlayLines	—	—	—	class UDebugLineComponent* OverlayLines;	0x0328 (size: 0x8)	DSGame.hpp:2880
+added	AAlignmentLabActor	property	RadiusOverlay	—	—	—	class UScreenGizmoOverlay* RadiusOverlay;	0x0330 (size: 0x8)	DSGame.hpp:2881
+added	AAlignmentLabActor	property	RibbonMaterial	—	—	—	class UMaterialInterface* RibbonMaterial;	0x0310 (size: 0x8)	DSGame.hpp:2877
+added	AAlignmentLabActor	property	RibbonWidthM	—	—	—	double RibbonWidthM;	0x0308 (size: 0x8)	DSGame.hpp:2876
+added	AAlignmentLabActor	property	RoadCrossSectionKey	—	—	—	FString RoadCrossSectionKey;	0x02B8 (size: 0x10)	DSGame.hpp:2864
+added	AAlignmentLabActor	property	RoadRibbonPMC	—	—	—	class UProceduralMeshComponent* RoadRibbonPMC;	0x0338 (size: 0x8)	DSGame.hpp:2882
+added	AAlignmentLabActor	property	RootComp	—	—	—	class USceneComponent* RootComp;	0x0318 (size: 0x8)	DSGame.hpp:2878
+added	AAlignmentLabActor	property	SpeedChangeLaneTable	—	—	—	class UDataTable* SpeedChangeLaneTable;	0x02D0 (size: 0x8)	DSGame.hpp:2867
+added	AAlignmentLabActor	property	TargetGradePct	—	—	—	double TargetGradePct;	0x02F0 (size: 0x8)	DSGame.hpp:2871
+added	AAlignmentLabActor	property	WorldLines	—	—	—	class UDebugLineComponent* WorldLines;	0x0320 (size: 0x8)	DSGame.hpp:2879
+added	AAlignmentLabActor	property	bEnableRibbonCollision	—	—	—	bool bEnableRibbonCollision;	0x0302 (size: 0x1)	DSGame.hpp:2875
+added	AAlignmentLabActor	property	bGradeUphill	—	—	—	bool bGradeUphill;	0x0300 (size: 0x1)	DSGame.hpp:2873
+added	AAlignmentLabActor	property	bLabActive	—	—	—	bool bLabActive;	0x02B0 (size: 0x1)	DSGame.hpp:2863
+added	AAlignmentLabActor	property	bShowRoadRibbon	—	—	—	bool bShowRoadRibbon;	0x0301 (size: 0x1)	DSGame.hpp:2874
+layout changed	ABaseRampObject	class	—	class ABaseRampObject : public ACECommonActor	0x830	DSGame.hpp:2696	class ABaseRampObject : public ACECommonActor	0x840	DSGame.hpp:2915
+layout changed	ABriderTunnelManagerActor	class	—	class ABriderTunnelManagerActor : public AActor	0x3C0	DSGame.hpp:2782	class ABriderTunnelManagerActor : public AActor	0x3D0	DSGame.hpp:3001
+declaration changed	ABriderTunnelManagerActor	function	ApplyNewBridge	void ApplyNewBridge(bool IsState);	—	DSGame.hpp:2812	void ApplyNewBridge(bool IsState, FName PresetKey);	—	DSGame.hpp:3032
+declaration changed	ABriderTunnelManagerActor	function	CreateNewBridge	void CreateNewBridge();	—	DSGame.hpp:2803	void CreateNewBridge(FName PresetKey);	—	DSGame.hpp:3023
+added	ABriderTunnelManagerActor	property	m_OpIntersect	—	—	—	TArray<AOpIntersectActor*> m_OpIntersect;	0x0300 (size: 0x10)	DSGame.hpp:3008
+layout changed	ABriderTunnelManagerActor	property	m_pDA	class UBridgeTunnelManagerAsset* m_pDA;	0x03B8 (size: 0x8)	DSGame.hpp:2789	class UBridgeTunnelManagerAsset* m_pDA;	0x03C8 (size: 0x8)	DSGame.hpp:3009
+layout changed	ABridgeObject	class	—	class ABridgeObject : public ACECommonActor	0x510	DSGame.hpp:2888	class ABridgeObject : public ACECommonActor	0x528	DSGame.hpp:3108
+layout changed	ABridgeObject	property	m_Angle	double m_Angle;	0x04B0 (size: 0x8)	DSGame.hpp:2905	double m_Angle;	0x04C8 (size: 0x8)	DSGame.hpp:3126
+layout changed	ABridgeObject	property	m_BeamGUID	TArray<FTypeBeamGUID> m_BeamGUID;	0x04E0 (size: 0x10)	DSGame.hpp:2912	TArray<FTypeBeamGUID> m_BeamGUID;	0x04F8 (size: 0x10)	DSGame.hpp:3133
+layout changed	ABridgeObject	property	m_BeamTypeName	FString m_BeamTypeName;	0x04C8 (size: 0x10)	DSGame.hpp:2910	FString m_BeamTypeName;	0x04E0 (size: 0x10)	DSGame.hpp:3131
+layout changed	ABridgeObject	property	m_BoxBeamHeight	double m_BoxBeamHeight;	0x04D8 (size: 0x8)	DSGame.hpp:2911	double m_BoxBeamHeight;	0x04F0 (size: 0x8)	DSGame.hpp:3132
+layout changed	ABridgeObject	property	m_BridgeElementData	FBridgeElementData m_BridgeElementData;	0x0428 (size: 0x30)	DSGame.hpp:2892	FBridgeElementData m_BridgeElementData;	0x0428 (size: 0x40)	DSGame.hpp:3112
+layout changed	ABridgeObject	property	m_CenterGuardrailIndex	int32 m_CenterGuardrailIndex;	0x04C4 (size: 0x4)	DSGame.hpp:2909	int32 m_CenterGuardrailIndex;	0x04DC (size: 0x4)	DSGame.hpp:3130
+layout changed	ABridgeObject	property	m_CurK	TArray<double> m_CurK;	0x04A0 (size: 0x10)	DSGame.hpp:2904	TArray<double> m_CurK;	0x04B8 (size: 0x10)	DSGame.hpp:3125
+layout changed	ABridgeObject	property	m_EndAbutmentHeight	double m_EndAbutmentHeight;	0x0490 (size: 0x8)	DSGame.hpp:2901	double m_EndAbutmentHeight;	0x04A8 (size: 0x8)	DSGame.hpp:3122
+layout changed	ABridgeObject	property	m_EndAbutmentLength	double m_EndAbutmentLength;	0x0480 (size: 0x8)	DSGame.hpp:2899	double m_EndAbutmentLength;	0x0498 (size: 0x8)	DSGame.hpp:3120
+layout changed	ABridgeObject	property	m_Index	int32 m_Index;	0x0458 (size: 0x4)	DSGame.hpp:2893	int32 m_Index;	0x0470 (size: 0x4)	DSGame.hpp:3114
+layout changed	ABridgeObject	property	m_KeptSpanLengths	TArray<double> m_KeptSpanLengths;	0x04F0 (size: 0x10)	DSGame.hpp:2913	TArray<double> m_KeptSpanLengths;	0x0508 (size: 0x10)	DSGame.hpp:3134
+layout changed	ABridgeObject	property	m_KeptSpanTypes	TArray<int32> m_KeptSpanTypes;	0x0500 (size: 0x10)	DSGame.hpp:2914	TArray<int32> m_KeptSpanTypes;	0x0518 (size: 0x10)	DSGame.hpp:3135
+layout changed	ABridgeObject	property	m_LeftGuardrailIndex	int32 m_LeftGuardrailIndex;	0x04BC (size: 0x4)	DSGame.hpp:2907	int32 m_LeftGuardrailIndex;	0x04D4 (size: 0x4)	DSGame.hpp:3128
+added	ABridgeObject	property	m_PresetKey	—	—	—	FName m_PresetKey;	0x0468 (size: 0x8)	DSGame.hpp:3113
+layout changed	ABridgeObject	property	m_RightGuardrailIndex	int32 m_RightGuardrailIndex;	0x04C0 (size: 0x4)	DSGame.hpp:2908	int32 m_RightGuardrailIndex;	0x04D8 (size: 0x4)	DSGame.hpp:3129
+layout changed	ABridgeObject	property	m_RoadID	int32 m_RoadID;	0x045C (size: 0x4)	DSGame.hpp:2894	int32 m_RoadID;	0x0474 (size: 0x4)	DSGame.hpp:3115
+layout changed	ABridgeObject	property	m_StartAbutmentHeight	double m_StartAbutmentHeight;	0x0488 (size: 0x8)	DSGame.hpp:2900	double m_StartAbutmentHeight;	0x04A0 (size: 0x8)	DSGame.hpp:3121
+layout changed	ABridgeObject	property	m_StartAbutmentLength	double m_StartAbutmentLength;	0x0478 (size: 0x8)	DSGame.hpp:2898	double m_StartAbutmentLength;	0x0490 (size: 0x8)	DSGame.hpp:3119
+layout changed	ABridgeObject	property	m_bRight	bool m_bRight;	0x0499 (size: 0x1)	DSGame.hpp:2903	bool m_bRight;	0x04B1 (size: 0x1)	DSGame.hpp:3124
+layout changed	ABridgeObject	property	m_bWhole	bool m_bWhole;	0x0498 (size: 0x1)	DSGame.hpp:2902	bool m_bWhole;	0x04B0 (size: 0x1)	DSGame.hpp:3123
+layout changed	ABridgeObject	property	m_eERoadRayMode	ERoadRayMode m_eERoadRayMode;	0x0460 (size: 0x1)	DSGame.hpp:2895	ERoadRayMode m_eERoadRayMode;	0x0478 (size: 0x1)	DSGame.hpp:3116
+layout changed	ABridgeObject	property	m_eRoadCustomType	ERoadCustomType m_eRoadCustomType;	0x04B8 (size: 0x1)	DSGame.hpp:2906	ERoadCustomType m_eRoadCustomType;	0x04D0 (size: 0x1)	DSGame.hpp:3127
+layout changed	ABridgeObject	property	m_end_K	double m_end_K;	0x0470 (size: 0x8)	DSGame.hpp:2897	double m_end_K;	0x0488 (size: 0x8)	DSGame.hpp:3118
+layout changed	ABridgeObject	property	m_start_K	double m_start_K;	0x0468 (size: 0x8)	DSGame.hpp:2896	double m_start_K;	0x0480 (size: 0x8)	DSGame.hpp:3117
+layout changed	ACloGeoActor	class	—	class ACloGeoActor : public ADSActor	0x4D8	DSGame.hpp:2974	class ACloGeoActor : public ADSActor	0x568	DSGame.hpp:3195
+layout changed	ACloGeoActor	property	m_CloRoad	FCloRoad m_CloRoad;	0x02E0 (size: 0x1F8)	DSGame.hpp:2979	FCloRoad m_CloRoad;	0x02E0 (size: 0x288)	DSGame.hpp:3200
+layout changed	ADSPawnGameLevel	class	—	class ADSPawnGameLevel : public ADSPawnBase	0x670	DSGame.hpp:3058	class ADSPawnGameLevel : public ADSPawnBase	0x690	DSGame.hpp:3279
+added	ADSPawnGameLevel	function	BeginRoadRightMouseGesture	—	—	—	void BeginRoadRightMouseGesture();	—	DSGame.hpp:3313
+added	ADSPawnGameLevel	function	EndRoadRightMouseGesture	—	—	—	void EndRoadRightMouseGesture(bool bLegacyMoved);	—	DSGame.hpp:3305
+added	ADSPawnGameLevel	function	UpdateRoadRightMouseGesture	—	—	—	void UpdateRoadRightMouseGesture();	—	DSGame.hpp:3291
+layout changed	ADSPawnGameLevel	property	JumpDuration	float JumpDuration;	0x0668 (size: 0x4)	DSGame.hpp:3068	float JumpDuration;	0x0688 (size: 0x4)	DSGame.hpp:3289
+layout changed	ADSTerrainActor	class	—	class ADSTerrainActor : public ADSActor	0xCE8	DSGame.hpp:3137	class ADSTerrainActor : public ADSActor	0x1008	DSGame.hpp:3361
+layout changed	ADualRoadGeom	class	—	class ADualRoadGeom : public ARoadGeomActor	0xA28	DSGame.hpp:3205	class ADualRoadGeom : public ARoadGeomActor	0xAF0	DSGame.hpp:3429
+layout changed	ADualRoadGeom	property	m_BridgeRoot	FGuid m_BridgeRoot;	0x0868 (size: 0x10)	DSGame.hpp:3234	FGuid m_BridgeRoot;	0x0930 (size: 0x10)	DSGame.hpp:3460
+layout changed	ADualRoadGeom	property	m_CachedBridgeDeformLowers	TArray<FCachedDeformLower> m_CachedBridgeDeformLowers;	0x08E8 (size: 0x10)	DSGame.hpp:3242	TArray<FCachedDeformLower> m_CachedBridgeDeformLowers;	0x09B0 (size: 0x10)	DSGame.hpp:3468
+layout changed	ADualRoadGeom	property	m_CachedSubgradeDeformLowers	TArray<FCachedDeformLower> m_CachedSubgradeDeformLowers;	0x08D8 (size: 0x10)	DSGame.hpp:3241	TArray<FCachedDeformLower> m_CachedSubgradeDeformLowers;	0x09A0 (size: 0x10)	DSGame.hpp:3467
+layout changed	ADualRoadGeom	property	m_CachedTunnelMeshRanges	TArray<FVector2D> m_CachedTunnelMeshRanges;	0x08F8 (size: 0x10)	DSGame.hpp:3243	TArray<FVector2D> m_CachedTunnelMeshRanges;	0x09C0 (size: 0x10)	DSGame.hpp:3469
+layout changed	ADualRoadGeom	property	m_CenterBarrierGaps	TMap<FString, FVector2D> m_CenterBarrierGaps;	0x0960 (size: 0x50)	DSGame.hpp:3246	TMap<FString, FVector2D> m_CenterBarrierGaps;	0x0A28 (size: 0x50)	DSGame.hpp:3472
+layout changed	ADualRoadGeom	property	m_CrossSectionKey	FString m_CrossSectionKey;	0x04D8 (size: 0x10)	DSGame.hpp:3211	FString m_CrossSectionKey;	0x04E0 (size: 0x10)	DSGame.hpp:3435
+layout changed	ADualRoadGeom	property	m_CrossSectionLaneParam	TArray<FRoadSectionLaneParam> m_CrossSectionLaneParam;	0x04C0 (size: 0x10)	DSGame.hpp:3209	TArray<FRoadSectionLaneParam> m_CrossSectionLaneParam;	0x04C8 (size: 0x10)	DSGame.hpp:3433
+layout changed	ADualRoadGeom	property	m_DeformLowerMaxLength	double m_DeformLowerMaxLength;	0x0908 (size: 0x8)	DSGame.hpp:3244	double m_DeformLowerMaxLength;	0x09D0 (size: 0x8)	DSGame.hpp:3470
+layout changed	ADualRoadGeom	property	m_DualID	int32 m_DualID;	0x04E8 (size: 0x4)	DSGame.hpp:3212	int32 m_DualID;	0x04F0 (size: 0x4)	DSGame.hpp:3436
+layout changed	ADualRoadGeom	property	m_GreenBeltRoot	FGuid m_GreenBeltRoot;	0x0888 (size: 0x10)	DSGame.hpp:3236	FGuid m_GreenBeltRoot;	0x0950 (size: 0x10)	DSGame.hpp:3462
+layout changed	ADualRoadGeom	property	m_IgnoreLeftGuardrailData	FWBMergeLineSec m_IgnoreLeftGuardrailData;	0x0738 (size: 0x60)	DSGame.hpp:3230	FWBMergeLineSec m_IgnoreLeftGuardrailData;	0x0740 (size: 0x60)	DSGame.hpp:3454
+layout changed	ADualRoadGeom	property	m_IgnoreRenderData	FWBMergeLineSec m_IgnoreRenderData;	0x07F8 (size: 0x60)	DSGame.hpp:3232	FWBMergeLineSec m_IgnoreRenderData;	0x0800 (size: 0x60)	DSGame.hpp:3456
+added	ADualRoadGeom	property	m_IgnoreRenderLeft	—	—	—	FWBMergeLineSec m_IgnoreRenderLeft;	0x0860 (size: 0x60)	DSGame.hpp:3457
+added	ADualRoadGeom	property	m_IgnoreRenderRight	—	—	—	FWBMergeLineSec m_IgnoreRenderRight;	0x08C0 (size: 0x60)	DSGame.hpp:3458
+layout changed	ADualRoadGeom	property	m_IgnoreRightGuardrailData	FWBMergeLineSec m_IgnoreRightGuardrailData;	0x0798 (size: 0x60)	DSGame.hpp:3231	FWBMergeLineSec m_IgnoreRightGuardrailData;	0x07A0 (size: 0x60)	DSGame.hpp:3455
+layout changed	ADualRoadGeom	property	m_IsDual	bool m_IsDual;	0x04EC (size: 0x1)	DSGame.hpp:3213	bool m_IsDual;	0x04F4 (size: 0x1)	DSGame.hpp:3437
+layout changed	ADualRoadGeom	property	m_IsLaneGuardrail	bool m_IsLaneGuardrail;	0x04D0 (size: 0x1)	DSGame.hpp:3210	bool m_IsLaneGuardrail;	0x04D8 (size: 0x1)	DSGame.hpp:3434
+layout changed	ADualRoadGeom	property	m_IsRoadOverlap	bool m_IsRoadOverlap;	0x0730 (size: 0x1)	DSGame.hpp:3229	bool m_IsRoadOverlap;	0x0738 (size: 0x1)	DSGame.hpp:3453
+layout changed	ADualRoadGeom	property	m_LeftRoadID	int32 m_LeftRoadID;	0x04F0 (size: 0x4)	DSGame.hpp:3214	int32 m_LeftRoadID;	0x04F8 (size: 0x4)	DSGame.hpp:3438
+layout changed	ADualRoadGeom	property	m_MergedRoadDataSection	TMap<ELaneType, FDSProceduralMeshSectionData> m_MergedRoadDataSection;	0x05D8 (size: 0x50)	DSGame.hpp:3222	TMap<ELaneType, FDSProceduralMeshSectionData> m_MergedRoadDataSection;	0x05E0 (size: 0x50)	DSGame.hpp:3446
+layout changed	ADualRoadGeom	property	m_OtherRoot	FGuid m_OtherRoot;	0x0858 (size: 0x10)	DSGame.hpp:3233	FGuid m_OtherRoot;	0x0920 (size: 0x10)	DSGame.hpp:3459
+layout changed	ADualRoadGeom	property	m_PredecessorRoadIds	int32 m_PredecessorRoadIds;	0x0898 (size: 0x4)	DSGame.hpp:3237	int32 m_PredecessorRoadIds;	0x0960 (size: 0x4)	DSGame.hpp:3463
+layout changed	ADualRoadGeom	property	m_RSDLElementData	FRSDLElementData m_RSDLElementData;	0x03C8 (size: 0xF8)	DSGame.hpp:3208	FRSDLElementData m_RSDLElementData;	0x03C8 (size: 0x100)	DSGame.hpp:3432
+layout changed	ADualRoadGeom	property	m_RightRoadID	int32 m_RightRoadID;	0x04F4 (size: 0x4)	DSGame.hpp:3215	int32 m_RightRoadID;	0x04FC (size: 0x4)	DSGame.hpp:3439
+layout changed	ADualRoadGeom	property	m_RoadConnectionInfo	FRoadConnectionInfo m_RoadConnectionInfo;	0x08A0 (size: 0x14)	DSGame.hpp:3239	FRoadConnectionInfo m_RoadConnectionInfo;	0x0968 (size: 0x14)	DSGame.hpp:3465
+layout changed	ADualRoadGeom	property	m_RoadCtrParser	FRoadCtrParser m_RoadCtrParser;	0x0528 (size: 0x60)	DSGame.hpp:3220	FRoadCtrParser m_RoadCtrParser;	0x0530 (size: 0x60)	DSGame.hpp:3444
+layout changed	ADualRoadGeom	property	m_RoadEdgeDrawInfo	FDSProceduralMeshSectionData m_RoadEdgeDrawInfo;	0x0628 (size: 0x78)	DSGame.hpp:3223	FDSProceduralMeshSectionData m_RoadEdgeDrawInfo;	0x0630 (size: 0x78)	DSGame.hpp:3447
+layout changed	ADualRoadGeom	property	m_RoadGeomDrawPoints_Left	FArrayRoadGeomDrawPoint m_RoadGeomDrawPoints_Left;	0x06A0 (size: 0x30)	DSGame.hpp:3224	FArrayRoadGeomDrawPoint m_RoadGeomDrawPoints_Left;	0x06A8 (size: 0x30)	DSGame.hpp:3448
+layout changed	ADualRoadGeom	property	m_RoadGeomDrawPoints_Right	FArrayRoadGeomDrawPoint m_RoadGeomDrawPoints_Right;	0x06D0 (size: 0x30)	DSGame.hpp:3225	FArrayRoadGeomDrawPoint m_RoadGeomDrawPoints_Right;	0x06D8 (size: 0x30)	DSGame.hpp:3449
+layout changed	ADualRoadGeom	property	m_RoadGeomPolygon_Left	FPolygon m_RoadGeomPolygon_Left;	0x0700 (size: 0x10)	DSGame.hpp:3226	FPolygon m_RoadGeomPolygon_Left;	0x0708 (size: 0x10)	DSGame.hpp:3450
+layout changed	ADualRoadGeom	property	m_RoadGeomPolygon_Right	FPolygon m_RoadGeomPolygon_Right;	0x0710 (size: 0x10)	DSGame.hpp:3227	FPolygon m_RoadGeomPolygon_Right;	0x0718 (size: 0x10)	DSGame.hpp:3451
+layout changed	ADualRoadGeom	property	m_RoadGeomPolygon_Whole	FPolygon m_RoadGeomPolygon_Whole;	0x0720 (size: 0x10)	DSGame.hpp:3228	FPolygon m_RoadGeomPolygon_Whole;	0x0728 (size: 0x10)	DSGame.hpp:3452
+layout changed	ADualRoadGeom	property	m_RoadMarkDraw	TMap<ERoadMarkColor, FDSProceduralMeshSectionData> m_RoadMarkDraw;	0x0588 (size: 0x50)	DSGame.hpp:3221	TMap<ERoadMarkColor, FDSProceduralMeshSectionData> m_RoadMarkDraw;	0x0590 (size: 0x50)	DSGame.hpp:3445
+layout changed	ADualRoadGeom	property	m_RoadSlopeEndData	FRoadSlopeEndData m_RoadSlopeEndData;	0x08B8 (size: 0x20)	DSGame.hpp:3240	FRoadSlopeEndData m_RoadSlopeEndData;	0x0980 (size: 0x20)	DSGame.hpp:3466
+layout changed	ADualRoadGeom	property	m_SuccessorRoadIds	int32 m_SuccessorRoadIds;	0x089C (size: 0x4)	DSGame.hpp:3238	int32 m_SuccessorRoadIds;	0x0964 (size: 0x4)	DSGame.hpp:3464
+layout changed	ADualRoadGeom	property	m_TunnelRoot	FGuid m_TunnelRoot;	0x0878 (size: 0x10)	DSGame.hpp:3235	FGuid m_TunnelRoot;	0x0940 (size: 0x10)	DSGame.hpp:3461
+layout changed	ADualRoadGeom	property	m_ViaductGreenBeltGaps	TMap<FString, FVector2D> m_ViaductGreenBeltGaps;	0x0910 (size: 0x50)	DSGame.hpp:3245	TMap<FString, FVector2D> m_ViaductGreenBeltGaps;	0x09D8 (size: 0x50)	DSGame.hpp:3471
+layout changed	ADualRoadGeom	property	m_bOpenDrivePersistedByOwner	bool m_bOpenDrivePersistedByOwner;	0x0520 (size: 0x1)	DSGame.hpp:3219	bool m_bOpenDrivePersistedByOwner;	0x0528 (size: 0x1)	DSGame.hpp:3443
+layout changed	ADualRoadGeom	property	m_eRoadCustomType	ERoadCustomType m_eRoadCustomType;	0x04F8 (size: 0x1)	DSGame.hpp:3216	ERoadCustomType m_eRoadCustomType;	0x0500 (size: 0x1)	DSGame.hpp:3440
+layout changed	ADualRoadGeom	property	m_pBridgeRoot	class AWBBaseObject* m_pBridgeRoot;	0x09B8 (size: 0x8)	DSGame.hpp:3248	class AWBBaseObject* m_pBridgeRoot;	0x0A80 (size: 0x8)	DSGame.hpp:3474
+layout changed	ADualRoadGeom	property	m_pGreenBeltRoot	class AWBBaseObject* m_pGreenBeltRoot;	0x09C8 (size: 0x8)	DSGame.hpp:3250	class AWBBaseObject* m_pGreenBeltRoot;	0x0A90 (size: 0x8)	DSGame.hpp:3476
+layout changed	ADualRoadGeom	property	m_pOtherRoot	class AWBBaseObject* m_pOtherRoot;	0x09B0 (size: 0x8)	DSGame.hpp:3247	class AWBBaseObject* m_pOtherRoot;	0x0A78 (size: 0x8)	DSGame.hpp:3473
+layout changed	ADualRoadGeom	property	m_pTunnelRoot	class AWBBaseObject* m_pTunnelRoot;	0x09C0 (size: 0x8)	DSGame.hpp:3249	class AWBBaseObject* m_pTunnelRoot;	0x0A88 (size: 0x8)	DSGame.hpp:3475
+layout changed	ADualRoadGeom	property	m_strOpenDRIVE_Left	FString m_strOpenDRIVE_Left;	0x0500 (size: 0x10)	DSGame.hpp:3217	FString m_strOpenDRIVE_Left;	0x0508 (size: 0x10)	DSGame.hpp:3441
+layout changed	ADualRoadGeom	property	m_strOpenDRIVE_Right	FString m_strOpenDRIVE_Right;	0x0510 (size: 0x10)	DSGame.hpp:3218	FString m_strOpenDRIVE_Right;	0x0518 (size: 0x10)	DSGame.hpp:3442
+added	ADynamicSeparateActor	class	—	—	—	—	class ADynamicSeparateActor : public ARoadSeparateActor	0x428	DSGame.hpp:3480
+added	ADynamicSeparateObject	class	—	—	—	—	class ADynamicSeparateObject : public ADynamicSeparateActor	0x4A8	DSGame.hpp:3484
+added	ADynamicSeparateObject	property	m_EdgeIgnores	—	—	—	TArray<FDSDynamicEdgeIgnore> m_EdgeIgnores;	0x0460 (size: 0x10)	DSGame.hpp:3489
+added	ADynamicSeparateObject	property	m_KeyGUID	—	—	—	FString m_KeyGUID;	0x0428 (size: 0x10)	DSGame.hpp:3486
+added	ADynamicSeparateObject	property	m_NoseList	—	—	—	TArray<FDSDynamicNosePath> m_NoseList;	0x0450 (size: 0x10)	DSGame.hpp:3488
+added	ADynamicSeparateObject	property	m_SeparateData	—	—	—	FIE_DynamicSeparateConnect m_SeparateData;	0x0438 (size: 0x18)	DSGame.hpp:3487
+layout changed	AFGearVehicleActor	class	—	class AFGearVehicleActor : public AFGearVehicle	0x9A0	DSGame.hpp:3254	class AFGearVehicleActor : public AFGearVehicle	0x9D0	DSGame.hpp:3493
+layout changed	AFGearVehicleActor	property	CautiousCruiseChord	FInputChord CautiousCruiseChord;	0x0798 (size: 0x20)	DSGame.hpp:3259	FInputChord CautiousCruiseChord;	0x07A8 (size: 0x20)	DSGame.hpp:3498
+layout changed	AFGearVehicleActor	property	ChangeCameraInputAction	class UInputAction* ChangeCameraInputAction;	0x07B8 (size: 0x8)	DSGame.hpp:3260	class UInputAction* ChangeCameraInputAction;	0x07C8 (size: 0x8)	DSGame.hpp:3499
+layout changed	AFGearVehicleActor	property	DriveModeComponent	class UDSVehicleDriveModeComponent* DriveModeComponent;	0x0890 (size: 0x8)	DSGame.hpp:3274	class UDSVehicleDriveModeComponent* DriveModeComponent;	0x08B8 (size: 0x8)	DSGame.hpp:3513
+layout changed	AFGearVehicleActor	property	DriveModeToggleChord	FInputChord DriveModeToggleChord;	0x0778 (size: 0x20)	DSGame.hpp:3258	FInputChord DriveModeToggleChord;	0x0788 (size: 0x20)	DSGame.hpp:3497
+layout changed	AFGearVehicleActor	property	DriveModeToggleInputAction	class UInputAction* DriveModeToggleInputAction;	0x0768 (size: 0x8)	DSGame.hpp:3256	class UInputAction* DriveModeToggleInputAction;	0x0778 (size: 0x8)	DSGame.hpp:3495
+layout changed	AFGearVehicleActor	property	FreelookMaxPitch	float FreelookMaxPitch;	0x08B8 (size: 0x4)	DSGame.hpp:3281	float FreelookMaxPitch;	0x08E0 (size: 0x4)	DSGame.hpp:3520
+layout changed	AFGearVehicleActor	property	FreelookReturnSpeed	float FreelookReturnSpeed;	0x08B4 (size: 0x4)	DSGame.hpp:3280	float FreelookReturnSpeed;	0x08DC (size: 0x4)	DSGame.hpp:3519
+layout changed	AFGearVehicleActor	property	FreelookSensitivity	float FreelookSensitivity;	0x08B0 (size: 0x4)	DSGame.hpp:3279	float FreelookSensitivity;	0x08D8 (size: 0x4)	DSGame.hpp:3518
+layout changed	AFGearVehicleActor	property	GamepadDriveFeelPreset	FDriveFeelPreset GamepadDriveFeelPreset;	0x0820 (size: 0x30)	DSGame.hpp:3270	FDriveFeelPreset GamepadDriveFeelPreset;	0x0838 (size: 0x38)	DSGame.hpp:3509
+layout changed	AFGearVehicleActor	property	GroundSurfaceResolver	class UGroundSurfaceResolverComponent* GroundSurfaceResolver;	0x08A0 (size: 0x8)	DSGame.hpp:3276	class UGroundSurfaceResolverComponent* GroundSurfaceResolver;	0x08C8 (size: 0x8)	DSGame.hpp:3515
+layout changed	AFGearVehicleActor	property	HeadlightInputAction	class UInputAction* HeadlightInputAction;	0x07C0 (size: 0x8)	DSGame.hpp:3261	class UInputAction* HeadlightInputAction;	0x07D0 (size: 0x8)	DSGame.hpp:3500
+layout changed	AFGearVehicleActor	property	HorizonLockEnterUpDot	float HorizonLockEnterUpDot;	0x08C0 (size: 0x4)	DSGame.hpp:3283	float HorizonLockEnterUpDot;	0x08E8 (size: 0x4)	DSGame.hpp:3522
+layout changed	AFGearVehicleActor	property	HorizonLockRecoverUpDot	float HorizonLockRecoverUpDot;	0x08C4 (size: 0x4)	DSGame.hpp:3284	float HorizonLockRecoverUpDot;	0x08EC (size: 0x4)	DSGame.hpp:3523
+layout changed	AFGearVehicleActor	property	KeyboardDriveFeelPreset	FDriveFeelPreset KeyboardDriveFeelPreset;	0x07F0 (size: 0x30)	DSGame.hpp:3269	FDriveFeelPreset KeyboardDriveFeelPreset;	0x0800 (size: 0x38)	DSGame.hpp:3508
+layout changed	AFGearVehicleActor	property	MarkerLightDMI	class UMaterialInstanceDynamic* MarkerLightDMI;	0x08D8 (size: 0x8)	DSGame.hpp:3287	class UMaterialInstanceDynamic* MarkerLightDMI;	0x0908 (size: 0x8)	DSGame.hpp:3527
+layout changed	AFGearVehicleActor	property	MarkerLightMaterialIndex	int32 MarkerLightMaterialIndex;	0x07E0 (size: 0x4)	DSGame.hpp:3266	int32 MarkerLightMaterialIndex;	0x07F0 (size: 0x4)	DSGame.hpp:3505
+layout changed	AFGearVehicleActor	property	MarkerLightParameterName	FName MarkerLightParameterName;	0x07E4 (size: 0x8)	DSGame.hpp:3267	FName MarkerLightParameterName;	0x07F4 (size: 0x8)	DSGame.hpp:3506
+layout changed	AFGearVehicleActor	property	MaxAngularVelocityRadians	float MaxAngularVelocityRadians;	0x08AC (size: 0x4)	DSGame.hpp:3278	float MaxAngularVelocityRadians;	0x08D4 (size: 0x4)	DSGame.hpp:3517
+added	AFGearVehicleActor	property	OriginalDriveFeelSteerSpeedCurve	—	—	—	class UCurveFloat* OriginalDriveFeelSteerSpeedCurve;	0x0900 (size: 0x8)	DSGame.hpp:3526
+layout changed	AFGearVehicleActor	property	ParkInputAction	class UInputAction* ParkInputAction;	0x0770 (size: 0x8)	DSGame.hpp:3257	class UInputAction* ParkInputAction;	0x0780 (size: 0x8)	DSGame.hpp:3496
+layout changed	AFGearVehicleActor	property	RoadResetComponent	class UDSVehicleRoadResetComponent* RoadResetComponent;	0x0888 (size: 0x8)	DSGame.hpp:3273	class UDSVehicleRoadResetComponent* RoadResetComponent;	0x08B0 (size: 0x8)	DSGame.hpp:3512
+layout changed	AFGearVehicleActor	property	RuntimeDriveFeelSteerLimitCurve	class UCurveFloat* RuntimeDriveFeelSteerLimitCurve;	0x08D0 (size: 0x8)	DSGame.hpp:3286	class UCurveFloat* RuntimeDriveFeelSteerLimitCurve;	0x08F8 (size: 0x8)	DSGame.hpp:3525
+layout changed	AFGearVehicleActor	property	TrialRunComponent	class UDSVehicleTrialRunComponent* TrialRunComponent;	0x0898 (size: 0x8)	DSGame.hpp:3275	class UDSVehicleTrialRunComponent* TrialRunComponent;	0x08C0 (size: 0x8)	DSGame.hpp:3514
+layout changed	AFGearVehicleActor	property	VehicleResetInputAction	class UInputAction* VehicleResetInputAction;	0x07C8 (size: 0x8)	DSGame.hpp:3262	class UInputAction* VehicleResetInputAction;	0x07D8 (size: 0x8)	DSGame.hpp:3501
+layout changed	AFGearVehicleActor	property	VehicleResetPayloadActorTag	FName VehicleResetPayloadActorTag;	0x07D4 (size: 0x8)	DSGame.hpp:3264	FName VehicleResetPayloadActorTag;	0x07E4 (size: 0x8)	DSGame.hpp:3503
+layout changed	AFGearVehicleActor	property	WheelDriveFeelPreset	FDriveFeelPreset WheelDriveFeelPreset;	0x0850 (size: 0x30)	DSGame.hpp:3271	FDriveFeelPreset WheelDriveFeelPreset;	0x0870 (size: 0x38)	DSGame.hpp:3510
+layout changed	AFGearVehicleActor	property	bClampMaxAngularVelocity	bool bClampMaxAngularVelocity;	0x08A8 (size: 0x1)	DSGame.hpp:3277	bool bClampMaxAngularVelocity;	0x08D0 (size: 0x1)	DSGame.hpp:3516
+layout changed	AFGearVehicleActor	property	bDisplayForwardGearAsDrive	bool bDisplayForwardGearAsDrive;	0x0880 (size: 0x1)	DSGame.hpp:3272	bool bDisplayForwardGearAsDrive;	0x08A8 (size: 0x1)	DSGame.hpp:3511
+layout changed	AFGearVehicleActor	property	bDrivingHorizonLock	bool bDrivingHorizonLock;	0x08BC (size: 0x1)	DSGame.hpp:3282	bool bDrivingHorizonLock;	0x08E4 (size: 0x1)	DSGame.hpp:3521
+layout changed	AFGearVehicleActor	property	bEnableDriveFeelPresets	bool bEnableDriveFeelPresets;	0x07EC (size: 0x1)	DSGame.hpp:3268	bool bEnableDriveFeelPresets;	0x07FC (size: 0x1)	DSGame.hpp:3507
+layout changed	AFGearVehicleActor	property	bIsParked	bool bIsParked;	0x08C8 (size: 0x1)	DSGame.hpp:3285	bool bIsParked;	0x08F0 (size: 0x1)	DSGame.hpp:3524
+layout changed	AFGearVehicleActor	property	bRetainBlueprintVehicleResetInput	bool bRetainBlueprintVehicleResetInput;	0x07D0 (size: 0x1)	DSGame.hpp:3263	bool bRetainBlueprintVehicleResetInput;	0x07E0 (size: 0x1)	DSGame.hpp:3502
+layout changed	AFGearVehicleActor	property	bSyncMarkerLightFromHeadlights	bool bSyncMarkerLightFromHeadlights;	0x07DC (size: 0x1)	DSGame.hpp:3265	bool bSyncMarkerLightFromHeadlights;	0x07EC (size: 0x1)	DSGame.hpp:3504
+layout changed	AIERoadGatewayObject	class	—	class AIERoadGatewayObject : public AWBBaseObject	0x4C8	DSGame.hpp:3348	class AIERoadGatewayObject : public AWBBaseObject	0x4F0	DSGame.hpp:3588
+layout changed	AIERoadGatewayObject	property	m_GatewayData	FCustomEditor_RoadGatewayData m_GatewayData;	0x0310 (size: 0x1B8)	DSGame.hpp:3351	FCustomEditor_RoadGatewayData m_GatewayData;	0x0310 (size: 0x1E0)	DSGame.hpp:3591
+layout changed	AIERoadIntersectObject	class	—	class AIERoadIntersectObject : public AIERoadIntersectActor	0x848	DSGame.hpp:3363	class AIERoadIntersectObject : public AIERoadIntersectActor	0x878	DSGame.hpp:3603
+layout changed	AIERoadIntersectObject	property	m_BorderLines	TArray<FPolygon> m_BorderLines;	0x06B0 (size: 0x10)	DSGame.hpp:3382	TArray<FPolygon> m_BorderLines;	0x06C0 (size: 0x10)	DSGame.hpp:3623
+added	AIERoadIntersectObject	property	m_BorderMarkingChamferRanges	—	—	—	TArray<FIntPoint> m_BorderMarkingChamferRanges;	0x06F0 (size: 0x10)	DSGame.hpp:3626
+layout changed	AIERoadIntersectObject	property	m_BorderMarkings	TArray<FPolygon> m_BorderMarkings;	0x06D0 (size: 0x10)	DSGame.hpp:3384	TArray<FPolygon> m_BorderMarkings;	0x06E0 (size: 0x10)	DSGame.hpp:3625
+layout changed	AIERoadIntersectObject	property	m_BorderPath	TArray<FPolygon> m_BorderPath;	0x06C0 (size: 0x10)	DSGame.hpp:3383	TArray<FPolygon> m_BorderPath;	0x06D0 (size: 0x10)	DSGame.hpp:3624
+layout changed	AIERoadIntersectObject	property	m_ChamferBorderData	TArray<FCustomEditor_RoadChamferData> m_ChamferBorderData;	0x06A0 (size: 0x10)	DSGame.hpp:3381	TArray<FCustomEditor_RoadChamferData> m_ChamferBorderData;	0x06B0 (size: 0x10)	DSGame.hpp:3622
+layout changed	AIERoadIntersectObject	property	m_ChamferData	TArray<FCustomEditor_RoadChamferData> m_ChamferData;	0x0690 (size: 0x10)	DSGame.hpp:3380	TArray<FCustomEditor_RoadChamferData> m_ChamferData;	0x06A0 (size: 0x10)	DSGame.hpp:3621
+added	AIERoadIntersectObject	property	m_RoadShapeBaseline	—	—	—	TArray<FIERoadShapeBaseline> m_RoadShapeBaseline;	0x0690 (size: 0x10)	DSGame.hpp:3620
+layout changed	AOpBridgeActor	class	—	class AOpBridgeActor : public ACECommonActor	0x7F0	DSGame.hpp:3490	class AOpBridgeActor : public ACECommonActor	0x808	DSGame.hpp:3732
+added	AOpBridgeActor	function	GetBridgePresetKey	—	—	—	void GetBridgePresetKey();	—	DSGame.hpp:3747
+added	AOpBridgeActor	function	SetBridgePresetKey	—	—	—	void SetBridgePresetKey(FName PresetKey);	—	DSGame.hpp:3746
+layout changed	AOpBridgeActor	property	EndPointWidgetClass	TSubclassOf<class UUserWidget_ScreenPoint> EndPointWidgetClass;	0x04D0 (size: 0x8)	DSGame.hpp:3495	TSubclassOf<class UUserWidget_ScreenPoint> EndPointWidgetClass;	0x04E0 (size: 0x8)	DSGame.hpp:3737
+layout changed	AOpBridgeActor	property	PierPointWidgetClass	TSubclassOf<class UUserWidget_ScreenPoint> PierPointWidgetClass;	0x04D8 (size: 0x8)	DSGame.hpp:3496	TSubclassOf<class UUserWidget_ScreenPoint> PierPointWidgetClass;	0x04E8 (size: 0x8)	DSGame.hpp:3738
+layout changed	AOpBridgeActor	property	StartPointWidgetClass	TSubclassOf<class UUserWidget_ScreenPoint> StartPointWidgetClass;	0x04C8 (size: 0x8)	DSGame.hpp:3494	TSubclassOf<class UUserWidget_ScreenPoint> StartPointWidgetClass;	0x04D8 (size: 0x8)	DSGame.hpp:3736
+layout changed	AOpBridgeActor	property	m_BeginPoint	class UScreenPointWidgetComponent* m_BeginPoint;	0x04B8 (size: 0x8)	DSGame.hpp:3492	class UScreenPointWidgetComponent* m_BeginPoint;	0x04C8 (size: 0x8)	DSGame.hpp:3734
+layout changed	AOpBridgeActor	property	m_BridgeInfoNumberComponents	TArray<URSSNumberComponent*> m_BridgeInfoNumberComponents;	0x0500 (size: 0x10)	DSGame.hpp:3499	TArray<URSSNumberComponent*> m_BridgeInfoNumberComponents;	0x0510 (size: 0x10)	DSGame.hpp:3741
+layout changed	AOpBridgeActor	property	m_CreationCursorStakeNumberComponent	class URSSNumberComponent* m_CreationCursorStakeNumberComponent;	0x0520 (size: 0x8)	DSGame.hpp:3501	class URSSNumberComponent* m_CreationCursorStakeNumberComponent;	0x0530 (size: 0x8)	DSGame.hpp:3743
+layout changed	AOpBridgeActor	property	m_CreationStartStakeNumberComponent	class URSSNumberComponent* m_CreationStartStakeNumberComponent;	0x0528 (size: 0x8)	DSGame.hpp:3502	class URSSNumberComponent* m_CreationStartStakeNumberComponent;	0x0538 (size: 0x8)	DSGame.hpp:3744
+layout changed	AOpBridgeActor	property	m_EndPoint	class UScreenPointWidgetComponent* m_EndPoint;	0x04C0 (size: 0x8)	DSGame.hpp:3493	class UScreenPointWidgetComponent* m_EndPoint;	0x04D0 (size: 0x8)	DSGame.hpp:3735
+layout changed	AOpBridgeActor	property	m_PierNodes	TArray<FBridgePierNode> m_PierNodes;	0x04E0 (size: 0x10)	DSGame.hpp:3497	TArray<FBridgePierNode> m_PierNodes;	0x04F0 (size: 0x10)	DSGame.hpp:3739
+layout changed	AOpBridgeActor	property	m_PierStakeNumberComponent	class URSSNumberComponent* m_PierStakeNumberComponent;	0x0510 (size: 0x8)	DSGame.hpp:3500	class URSSNumberComponent* m_PierStakeNumberComponent;	0x0520 (size: 0x8)	DSGame.hpp:3742
+layout changed	AOpBridgeActor	property	m_SpanNumberComponents	TArray<URSSNumberComponent*> m_SpanNumberComponents;	0x04F0 (size: 0x10)	DSGame.hpp:3498	TArray<URSSNumberComponent*> m_SpanNumberComponents;	0x0500 (size: 0x10)	DSGame.hpp:3740
+added	AOpIntersectActor	class	—	—	—	—	class AOpIntersectActor : public ACECommonActor	0x6E8	DSGame.hpp:3771
+added	AOpIntersectActor	function	OnLengthPressed	—	—	—	void OnLengthPressed(class UScreenPointWidgetComponent* Component);	—	DSGame.hpp:3791
+added	AOpIntersectActor	function	OnLengthReleased	—	—	—	void OnLengthReleased(class UScreenPointWidgetComponent* Component);	—	DSGame.hpp:3790
+added	AOpIntersectActor	function	OnRadiusPressed	—	—	—	void OnRadiusPressed(class UScreenPointWidgetComponent* Component);	—	DSGame.hpp:3789
+added	AOpIntersectActor	function	OnRadiusReleased	—	—	—	void OnRadiusReleased(class UScreenPointWidgetComponent* Component);	—	DSGame.hpp:3788
+added	AOpIntersectActor	function	OnStopPressed	—	—	—	void OnStopPressed(class UScreenPointWidgetComponent* Component);	—	DSGame.hpp:3787
+added	AOpIntersectActor	function	OnStopReleased	—	—	—	void OnStopReleased(class UScreenPointWidgetComponent* Component);	—	DSGame.hpp:3786
+added	AOpIntersectActor	property	m_ExitLimitPoint	—	—	—	class UScreenPointWidgetComponent* m_ExitLimitPoint;	0x05F8 (size: 0x8)	DSGame.hpp:3782
+added	AOpIntersectActor	property	m_FillMID	—	—	—	class UMaterialInstanceDynamic* m_FillMID;	0x05B8 (size: 0x8)	DSGame.hpp:3776
+added	AOpIntersectActor	property	m_GhostMaterial	—	—	—	class UMaterialInterface* m_GhostMaterial;	0x05A8 (size: 0x8)	DSGame.hpp:3774
+added	AOpIntersectActor	property	m_GradeTip	—	—	—	class UDSGradeEditTipComponent* m_GradeTip;	0x0608 (size: 0x8)	DSGame.hpp:3784
+added	AOpIntersectActor	property	m_InnerMID	—	—	—	class UMaterialInstanceDynamic* m_InnerMID;	0x05B0 (size: 0x8)	DSGame.hpp:3775
+added	AOpIntersectActor	property	m_LengthPoints	—	—	—	TArray<UScreenPointWidgetComponent*> m_LengthPoints;	0x05E0 (size: 0x10)	DSGame.hpp:3780
+added	AOpIntersectActor	property	m_Mesh	—	—	—	class UDSProceduralMeshComponent* m_Mesh;	0x05A0 (size: 0x8)	DSGame.hpp:3773
+added	AOpIntersectActor	property	m_PointClass	—	—	—	TSubclassOf<class UUserWidget_ScreenPoint> m_PointClass;	0x0600 (size: 0x8)	DSGame.hpp:3783
+added	AOpIntersectActor	property	m_RadiusPoints	—	—	—	TArray<UScreenPointWidgetComponent*> m_RadiusPoints;	0x05D0 (size: 0x10)	DSGame.hpp:3779
+added	AOpIntersectActor	property	m_StopPoint	—	—	—	class UScreenPointWidgetComponent* m_StopPoint;	0x05F0 (size: 0x8)	DSGame.hpp:3781
+added	AOpIntersectActor	property	m_ZoneHotMID	—	—	—	class UMaterialInstanceDynamic* m_ZoneHotMID;	0x05C8 (size: 0x8)	DSGame.hpp:3778
+added	AOpIntersectActor	property	m_ZoneMID	—	—	—	class UMaterialInstanceDynamic* m_ZoneMID;	0x05C0 (size: 0x8)	DSGame.hpp:3777
+layout changed	ARoadBuildingActor	class	—	class ARoadBuildingActor : public ADSActor	0x1480	DSGame.hpp:3663	class ARoadBuildingActor : public ADSActor	0x1450	DSGame.hpp:3930
+added	ARoadBuildingActor	function	CanAutoElevation	—	—	—	void CanAutoElevation(int32 InRoadId);	—	DSGame.hpp:4049
+added	ARoadBuildingActor	function	ExecuteAutoElevation	—	—	—	void ExecuteAutoElevation(int32 InRoadId, EAutoElevationPreset Preset);	—	DSGame.hpp:4034
+removed	ARoadBuildingActor	function	FixOldData	void FixOldData();	—	DSGame.hpp:3760	—	—	—
+added	ARoadBuildingActor	function	GeoTransform	—	—	—	void GeoTransform(bool bClicked);	—	DSGame.hpp:4032
+added	ARoadBuildingActor	function	IsUsingAlignmentLabSolver	—	—	—	void IsUsingAlignmentLabSolver();	—	DSGame.hpp:4007
+added	ARoadBuildingActor	function	LaneOffsetRoad	—	—	—	void LaneOffsetRoad(bool bClicked, bool bHead);	—	DSGame.hpp:4006
+added	ARoadBuildingActor	function	OnGeoTransformLoadGamePre	—	—	—	void OnGeoTransformLoadGamePre(bool bIsEditor);	—	DSGame.hpp:3999
+removed	ARoadBuildingActor	function	SeparateRoad	void SeparateRoad(bool bClicked, bool bHead);	—	DSGame.hpp:3721	—	—	—
+added	ARoadBuildingActor	function	SetUseAlignmentLabSolver	—	—	—	void SetUseAlignmentLabSolver(bool bEnable);	—	DSGame.hpp:3986
+layout changed	ARoadBuildingActor	property	Class_GeoActor	TSubclassOf<class ACloGeoActor> Class_GeoActor;	0x0E68 (size: 0x8)	DSGame.hpp:3687	TSubclassOf<class ACloGeoActor> Class_GeoActor;	0x0DF8 (size: 0x8)	DSGame.hpp:3956
+layout changed	ARoadBuildingActor	property	Class_GeoEditActor	TSubclassOf<class ARoadGeoEditActor> Class_GeoEditActor;	0x0E70 (size: 0x8)	DSGame.hpp:3688	TSubclassOf<class ARoadGeoEditActor> Class_GeoEditActor;	0x0E00 (size: 0x8)	DSGame.hpp:3957
+layout changed	ARoadBuildingActor	property	OnCreatedAnchor	FRoadBuildingActorOnCreatedAnchor OnCreatedAnchor;	0x13F8 (size: 0x10)	DSGame.hpp:3698	FRoadBuildingActorOnCreatedAnchor OnCreatedAnchor;	0x1368 (size: 0x10)	DSGame.hpp:3967
+layout changed	ARoadBuildingActor	property	OnEditElevationIndexChanged	FRoadBuildingActorOnEditElevationIndexChanged OnEditElevationIndexChanged;	0x1418 (size: 0x10)	DSGame.hpp:3702	FRoadBuildingActorOnEditElevationIndexChanged OnEditElevationIndexChanged;	0x1388 (size: 0x10)	DSGame.hpp:3971
+layout changed	ARoadBuildingActor	property	OnEditRoad	FRoadBuildingActorOnEditRoad OnEditRoad;	0x1408 (size: 0x10)	DSGame.hpp:3700	FRoadBuildingActorOnEditRoad OnEditRoad;	0x1378 (size: 0x10)	DSGame.hpp:3969
+layout changed	ARoadBuildingActor	property	OnOperateTypeChanged	FRoadBuildingActorOnOperateTypeChanged OnOperateTypeChanged;	0x13E8 (size: 0x10)	DSGame.hpp:3696	FRoadBuildingActorOnOperateTypeChanged OnOperateTypeChanged;	0x1358 (size: 0x10)	DSGame.hpp:3965
+layout changed	ARoadBuildingActor	property	RecycledIds	TArray<int32> RecycledIds;	0x1398 (size: 0x10)	DSGame.hpp:3695	TArray<int32> RecycledIds;	0x1308 (size: 0x10)	DSGame.hpp:3964
+layout changed	ARoadBuildingActor	property	RoadHashCode	int32 RoadHashCode;	0x1390 (size: 0x4)	DSGame.hpp:3694	int32 RoadHashCode;	0x1300 (size: 0x4)	DSGame.hpp:3963
+added	ARoadBuildingActor	property	bUseAlignmentLabSolver	—	—	—	bool bUseAlignmentLabSolver;	0x0D98 (size: 0x1)	DSGame.hpp:3944
+added	ARoadBuildingActor	property	m_AlignmentLabEdit	—	—	—	class UAlignmentLabRoadEditComponent* m_AlignmentLabEdit;	0x0D90 (size: 0x8)	DSGame.hpp:3943
+layout changed	ARoadBuildingActor	property	m_ConnectRoadManager	FCloRoad_ConnectRoadManager m_ConnectRoadManager;	0x0D50 (size: 0x50)	DSGame.hpp:3672	FCloRoad_ConnectRoadManager m_ConnectRoadManager;	0x0CD0 (size: 0x50)	DSGame.hpp:3939
+layout changed	ARoadBuildingActor	property	m_Core	FRBCore m_Core;	0x0F90 (size: 0x3D8)	DSGame.hpp:3690	FRBCore m_Core;	0x0F00 (size: 0x3D8)	DSGame.hpp:3959
+layout changed	ARoadBuildingActor	property	m_CreateParams	FRoadBuilding_CreateParams m_CreateParams;	0x0E78 (size: 0x108)	DSGame.hpp:3689	FRoadBuilding_CreateParams m_CreateParams;	0x0E08 (size: 0xE8)	DSGame.hpp:3958
+layout changed	ARoadBuildingActor	property	m_DC_Slope	class UDecalComponent* m_DC_Slope;	0x0E50 (size: 0x8)	DSGame.hpp:3684	class UDecalComponent* m_DC_Slope;	0x0DE0 (size: 0x8)	DSGame.hpp:3953
+layout changed	ARoadBuildingActor	property	m_ElevationEdit	class URoadElevationEditComponent* m_ElevationEdit;	0x0E08 (size: 0x8)	DSGame.hpp:3675	class URoadElevationEditComponent* m_ElevationEdit;	0x0D88 (size: 0x8)	DSGame.hpp:3942
+layout changed	ARoadBuildingActor	property	m_ForcedInteraction	TWeakObjectPtr<class AActor> m_ForcedInteraction;	0x0E10 (size: 0x8)	DSGame.hpp:3676	TWeakObjectPtr<class AActor> m_ForcedInteraction;	0x0D9C (size: 0x8)	DSGame.hpp:3945
+layout changed	ARoadBuildingActor	property	m_GeoAnchors	TArray<ACloGeoActor*> m_GeoAnchors;	0x0BD8 (size: 0x10)	DSGame.hpp:3669	TArray<ACloGeoActor*> m_GeoAnchors;	0x0B58 (size: 0x10)	DSGame.hpp:3936
+layout changed	ARoadBuildingActor	property	m_GeoEdit	class URoadGeoEditComponent* m_GeoEdit;	0x0E00 (size: 0x8)	DSGame.hpp:3674	class URoadGeoEditComponent* m_GeoEdit;	0x0D80 (size: 0x8)	DSGame.hpp:3941
+layout changed	ARoadBuildingActor	property	m_JunctionManager	FCloRoad_JunctionManager m_JunctionManager;	0x0BE8 (size: 0x108)	DSGame.hpp:3670	FCloRoad_JunctionManager m_JunctionManager;	0x0B68 (size: 0x108)	DSGame.hpp:3937
+layout changed	ARoadBuildingActor	property	m_PMC_LanePreview	class UProceduralMeshComponent* m_PMC_LanePreview;	0x0E30 (size: 0x8)	DSGame.hpp:3680	class UProceduralMeshComponent* m_PMC_LanePreview;	0x0DC0 (size: 0x8)	DSGame.hpp:3949
+layout changed	ARoadBuildingActor	property	m_PreviewGeoLine	class UDebugLineComponent* m_PreviewGeoLine;	0x0E28 (size: 0x8)	DSGame.hpp:3679	class UDebugLineComponent* m_PreviewGeoLine;	0x0DB8 (size: 0x8)	DSGame.hpp:3948
+layout changed	ARoadBuildingActor	property	m_RampManager	FCloRoad_RampManager m_RampManager;	0x0CF0 (size: 0x60)	DSGame.hpp:3671	FCloRoad_RampManager m_RampManager;	0x0C70 (size: 0x60)	DSGame.hpp:3938
+layout changed	ARoadBuildingActor	property	m_Rules	FRBRules m_Rules;	0x1380 (size: 0x10)	DSGame.hpp:3693	FRBRules m_Rules;	0x12F0 (size: 0x10)	DSGame.hpp:3962
+layout changed	ARoadBuildingActor	property	m_SMC_DirPreview	class UStaticMeshComponent* m_SMC_DirPreview;	0x0E38 (size: 0x8)	DSGame.hpp:3681	class UStaticMeshComponent* m_SMC_DirPreview;	0x0DC8 (size: 0x8)	DSGame.hpp:3950
+layout changed	ARoadBuildingActor	property	m_SMC_IsValidCreate	class UStaticMeshComponent* m_SMC_IsValidCreate;	0x0E40 (size: 0x8)	DSGame.hpp:3682	class UStaticMeshComponent* m_SMC_IsValidCreate;	0x0DD0 (size: 0x8)	DSGame.hpp:3951
+layout changed	ARoadBuildingActor	property	m_SMC_IsValidCreate2	class UStaticMeshComponent* m_SMC_IsValidCreate2;	0x0E48 (size: 0x8)	DSGame.hpp:3683	class UStaticMeshComponent* m_SMC_IsValidCreate2;	0x0DD8 (size: 0x8)	DSGame.hpp:3952
+layout changed	ARoadBuildingActor	property	m_SelectView	class URoadSelectViewComponent* m_SelectView;	0x0E20 (size: 0x8)	DSGame.hpp:3678	class URoadSelectViewComponent* m_SelectView;	0x0DB0 (size: 0x8)	DSGame.hpp:3947
+layout changed	ARoadBuildingActor	property	m_SeparateManager	FCloRoad_SeparateManager m_SeparateManager;	0x0DA0 (size: 0x60)	DSGame.hpp:3673	FCloRoad_SeparateManager m_SeparateManager;	0x0D20 (size: 0x60)	DSGame.hpp:3940
+layout changed	ARoadBuildingActor	property	m_SnapshotCursor	int32 m_SnapshotCursor;	0x1378 (size: 0x4)	DSGame.hpp:3692	int32 m_SnapshotCursor;	0x12E8 (size: 0x4)	DSGame.hpp:3961
+layout changed	ARoadBuildingActor	property	m_Snapshots	TArray<FRBCore> m_Snapshots;	0x1368 (size: 0x10)	DSGame.hpp:3691	TArray<FRBCore> m_Snapshots;	0x12D8 (size: 0x10)	DSGame.hpp:3960
+layout changed	ARoadBuildingActor	property	m_TempRoad	FCloRoad m_TempRoad;	0x09E0 (size: 0x1F8)	DSGame.hpp:3668	FCloRoad m_TempRoad;	0x08D0 (size: 0x288)	DSGame.hpp:3935
+layout changed	ARoadBuildingActor	property	m_WC_FailInfo	class UWidgetComponent* m_WC_FailInfo;	0x0E58 (size: 0x8)	DSGame.hpp:3685	class UWidgetComponent* m_WC_FailInfo;	0x0DE8 (size: 0x8)	DSGame.hpp:3954
+layout changed	ARoadBuildingActor	property	m_pDA	class URoadBuildingDataAsset* m_pDA;	0x0E60 (size: 0x8)	DSGame.hpp:3686	class URoadBuildingDataAsset* m_pDA;	0x0DF0 (size: 0x8)	DSGame.hpp:3955
+layout changed	ARoadBuildingActor	property	m_pTempAnchor	class ACloGeoActor* m_pTempAnchor;	0x09D8 (size: 0x8)	DSGame.hpp:3667	class ACloGeoActor* m_pTempAnchor;	0x08C8 (size: 0x8)	DSGame.hpp:3934
+layout changed	ARoadBuildingActor	property	m_pTutorialMission	TWeakObjectPtr<class UDSMissionProgress> m_pTutorialMission;	0x0E18 (size: 0x8)	DSGame.hpp:3677	TWeakObjectPtr<class UDSMissionProgress> m_pTutorialMission;	0x0DA4 (size: 0x8)	DSGame.hpp:3946
+layout changed	ARoadConicalSlopeObject	class	—	class ARoadConicalSlopeObject : public ASlopeBaseActor	0x778	DSGame.hpp:3783	class ARoadConicalSlopeObject : public ASlopeBaseActor	0x788	DSGame.hpp:4057
+layout changed	ARoadConicalSlopeObject	property	m_Angle	double m_Angle;	0x05C0 (size: 0x8)	DSGame.hpp:3792	double m_Angle;	0x05D0 (size: 0x8)	DSGame.hpp:4066
+layout changed	ARoadConicalSlopeObject	property	m_CenterArrayPoint2D	TArray<FPolygon> m_CenterArrayPoint2D;	0x0768 (size: 0x10)	DSGame.hpp:3803	TArray<FPolygon> m_CenterArrayPoint2D;	0x0778 (size: 0x10)	DSGame.hpp:4077
+layout changed	ARoadConicalSlopeObject	property	m_ConicalLastSlopePoints	TArray<FVector> m_ConicalLastSlopePoints;	0x0608 (size: 0x10)	DSGame.hpp:3798	TArray<FVector> m_ConicalLastSlopePoints;	0x0618 (size: 0x10)	DSGame.hpp:4072
+layout changed	ARoadConicalSlopeObject	property	m_ConicalSlopePoints	TArray<FVector> m_ConicalSlopePoints;	0x0758 (size: 0x10)	DSGame.hpp:3802	TArray<FVector> m_ConicalSlopePoints;	0x0768 (size: 0x10)	DSGame.hpp:4076
+layout changed	ARoadConicalSlopeObject	property	m_HeightRatio	FString m_HeightRatio;	0x05E0 (size: 0x10)	DSGame.hpp:3795	FString m_HeightRatio;	0x05F0 (size: 0x10)	DSGame.hpp:4069
+layout changed	ARoadConicalSlopeObject	property	m_Index	int32 m_Index;	0x0588 (size: 0x4)	DSGame.hpp:3785	int32 m_Index;	0x0598 (size: 0x4)	DSGame.hpp:4059
+layout changed	ARoadConicalSlopeObject	property	m_JumpPos	FVector m_JumpPos;	0x0598 (size: 0x18)	DSGame.hpp:3788	FVector m_JumpPos;	0x05A8 (size: 0x18)	DSGame.hpp:4062
+layout changed	ARoadConicalSlopeObject	property	m_RoadID	int32 m_RoadID;	0x058C (size: 0x4)	DSGame.hpp:3786	int32 m_RoadID;	0x059C (size: 0x4)	DSGame.hpp:4060
+layout changed	ARoadConicalSlopeObject	property	m_SlopeRatio	FString m_SlopeRatio;	0x05D0 (size: 0x10)	DSGame.hpp:3794	FString m_SlopeRatio;	0x05E0 (size: 0x10)	DSGame.hpp:4068
+layout changed	ARoadConicalSlopeObject	property	m_SlopeRatioValue	double m_SlopeRatioValue;	0x05C8 (size: 0x8)	DSGame.hpp:3793	double m_SlopeRatioValue;	0x05D8 (size: 0x8)	DSGame.hpp:4067
+layout changed	ARoadConicalSlopeObject	property	m_WidthRatio	FString m_WidthRatio;	0x05F0 (size: 0x10)	DSGame.hpp:3796	FString m_WidthRatio;	0x0600 (size: 0x10)	DSGame.hpp:4070
+layout changed	ARoadConicalSlopeObject	property	m_arrConicalSlope	FDSProceduralMeshSectionData m_arrConicalSlope;	0x0618 (size: 0x78)	DSGame.hpp:3799	FDSProceduralMeshSectionData m_arrConicalSlope;	0x0628 (size: 0x78)	DSGame.hpp:4073
+layout changed	ARoadConicalSlopeObject	property	m_arrConicalSlopeEx	FDSProceduralMeshSectionData m_arrConicalSlopeEx;	0x0690 (size: 0x78)	DSGame.hpp:3800	FDSProceduralMeshSectionData m_arrConicalSlopeEx;	0x06A0 (size: 0x78)	DSGame.hpp:4074
+layout changed	ARoadConicalSlopeObject	property	m_bDigSlopeTerrain	bool m_bDigSlopeTerrain;	0x0600 (size: 0x1)	DSGame.hpp:3797	bool m_bDigSlopeTerrain;	0x0610 (size: 0x1)	DSGame.hpp:4071
+layout changed	ARoadConicalSlopeObject	property	m_bFrontSide	bool m_bFrontSide;	0x05B1 (size: 0x1)	DSGame.hpp:3790	bool m_bFrontSide;	0x05C1 (size: 0x1)	DSGame.hpp:4064
+layout changed	ARoadConicalSlopeObject	property	m_bRightSide	bool m_bRightSide;	0x05B0 (size: 0x1)	DSGame.hpp:3789	bool m_bRightSide;	0x05C0 (size: 0x1)	DSGame.hpp:4063
+layout changed	ARoadConicalSlopeObject	property	m_cur_K	double m_cur_K;	0x05B8 (size: 0x8)	DSGame.hpp:3791	double m_cur_K;	0x05C8 (size: 0x8)	DSGame.hpp:4065
+layout changed	ARoadConicalSlopeObject	property	m_eERoadRayMode	ERoadRayMode m_eERoadRayMode;	0x0590 (size: 0x1)	DSGame.hpp:3787	ERoadRayMode m_eERoadRayMode;	0x05A0 (size: 0x1)	DSGame.hpp:4061
+layout changed	ARoadConicalSlopeObject	property	m_saveRoadSlopeMatrial	TMap<FString, FString> m_saveRoadSlopeMatrial;	0x0708 (size: 0x50)	DSGame.hpp:3801	TMap<FString, FString> m_saveRoadSlopeMatrial;	0x0718 (size: 0x50)	DSGame.hpp:4075
+layout changed	ARoadConnectionTestActor	class	—	class ARoadConnectionTestActor : public ADualRoadGeom	0xA28	DSGame.hpp:3807	class ARoadConnectionTestActor : public ADualRoadGeom	0xAF0	DSGame.hpp:4081
+layout changed	ARoadEdgeSkirtActor	class	—	class ARoadEdgeSkirtActor : public ACECommonActor	0x3C0	DSGame.hpp:3838	class ARoadEdgeSkirtActor : public ACECommonActor	0x3D0	DSGame.hpp:4112
+layout changed	ARoadEdgeSkirtActor	property	m_SkirtBlendAmount	float m_SkirtBlendAmount;	0x03B8 (size: 0x4)	DSGame.hpp:3842	float m_SkirtBlendAmount;	0x03C8 (size: 0x4)	DSGame.hpp:4117
+layout changed	ARoadEdgeSkirtActor	property	m_SkirtMID	class UMaterialInstanceDynamic* m_SkirtMID;	0x03B0 (size: 0x8)	DSGame.hpp:3841	class UMaterialInstanceDynamic* m_SkirtMID;	0x03C0 (size: 0x8)	DSGame.hpp:4116
+added	ARoadEdgeSkirtActor	property	m_SlopeBase	—	—	—	class USlopeBaseAsset* m_SlopeBase;	0x03B0 (size: 0x8)	DSGame.hpp:4115
+layout changed	ARoadGeoEditActor	class	—	class ARoadGeoEditActor : public AActor	0x798	DSGame.hpp:3846	class ARoadGeoEditActor : public AActor	0x878	DSGame.hpp:4121
+layout changed	ARoadGeoEditActor	property	Class_ScreenPoint	TSubclassOf<class UUserWidget_ScreenPoint> Class_ScreenPoint;	0x0778 (size: 0x8)	DSGame.hpp:3854	TSubclassOf<class UUserWidget_ScreenPoint> Class_ScreenPoint;	0x0858 (size: 0x8)	DSGame.hpp:4129
+layout changed	ARoadGeoEditActor	property	Class_ScreenPoint_Head	TSubclassOf<class UUserWidget_ScreenPoint> Class_ScreenPoint_Head;	0x0780 (size: 0x8)	DSGame.hpp:3855	TSubclassOf<class UUserWidget_ScreenPoint> Class_ScreenPoint_Head;	0x0860 (size: 0x8)	DSGame.hpp:4130
+layout changed	ARoadGeoEditActor	property	Class_ScreenPoint_Preview	TSubclassOf<class UUserWidget_ScreenPoint> Class_ScreenPoint_Preview;	0x0790 (size: 0x8)	DSGame.hpp:3857	TSubclassOf<class UUserWidget_ScreenPoint> Class_ScreenPoint_Preview;	0x0870 (size: 0x8)	DSGame.hpp:4132
+layout changed	ARoadGeoEditActor	property	Class_ScreenPoint_Tail	TSubclassOf<class UUserWidget_ScreenPoint> Class_ScreenPoint_Tail;	0x0788 (size: 0x8)	DSGame.hpp:3856	TSubclassOf<class UUserWidget_ScreenPoint> Class_ScreenPoint_Tail;	0x0868 (size: 0x8)	DSGame.hpp:4131
+layout changed	ARoadRampObject	class	—	class ARoadRampObject : public ABaseRampObject	0x830	DSGame.hpp:3911	class ARoadRampObject : public ABaseRampObject	0x840	DSGame.hpp:4186
+added	ARoadRampObject	function	DeleteObject	—	—	—	void DeleteObject();	—	DSGame.hpp:4191
+added	ARoadRampObject	function	UpdataObject	—	—	—	void UpdataObject();	—	DSGame.hpp:4190
+layout changed	ARoadSlopeManagerActor	class	—	class ARoadSlopeManagerActor : public AActor	0x2B8	DSGame.hpp:3938	class ARoadSlopeManagerActor : public AActor	0x2C0	DSGame.hpp:4215
+layout changed	ARoadSlopeManagerActor	property	m_OperateType	ERoadSlopeScopeOperateType m_OperateType;	0x02A9 (size: 0x1)	DSGame.hpp:3940	ERoadSlopeScopeOperateType m_OperateType;	0x02A8 (size: 0x1)	DSGame.hpp:4217
+added	ARoadSlopeManagerActor	property	m_SecondarySelectKey	—	—	—	FName m_SecondarySelectKey;	0x02AC (size: 0x8)	DSGame.hpp:4218
+layout changed	ARoadSlopePawnInputActor	class	—	class ARoadSlopePawnInputActor : public AActor	0x2D8	DSGame.hpp:3944	class ARoadSlopePawnInputActor : public AActor	0x318	DSGame.hpp:4222
+added	ARoadSlopePawnInputActor	function	EscapePressed	—	—	—	void EscapePressed();	—	DSGame.hpp:4232
+added	ARoadSlopePawnInputActor	function	EscapePressed__DelegateSignature	—	—	—	void EscapePressed__DelegateSignature();	—	DSGame.hpp:4244
+added	ARoadSlopePawnInputActor	function	HasSelectActor	—	—	—	void HasSelectActor(EYesOrNo& Result);	—	DSGame.hpp:4242
+added	ARoadSlopePawnInputActor	function	RedoHistory	—	—	—	void RedoHistory();	—	DSGame.hpp:4241
+added	ARoadSlopePawnInputActor	function	SelectedScopeType	—	—	—	void SelectedScopeType(FName Item, bool bCustom);	—	DSGame.hpp:4234
+added	ARoadSlopePawnInputActor	function	SelectedScopeType__DelegateSignature	—	—	—	void SelectedScopeType__DelegateSignature(FName Item, bool bCustom);	—	DSGame.hpp:4240
+added	ARoadSlopePawnInputActor	function	SetSecondarySelected	—	—	—	void SetSecondarySelected(const FName SelectKey);	—	DSGame.hpp:4238
+added	ARoadSlopePawnInputActor	function	UndoHistory	—	—	—	void UndoHistory();	—	DSGame.hpp:4237
+added	ARoadSlopePawnInputActor	property	OnEscapePressed	—	—	—	FRoadSlopePawnInputActorOnEscapePressed OnEscapePressed;	0x02F8 (size: 0x10)	DSGame.hpp:4231
+added	ARoadSlopePawnInputActor	property	OnSelectedScopeType	—	—	—	FRoadSlopePawnInputActorOnSelectedScopeType OnSelectedScopeType;	0x0308 (size: 0x10)	DSGame.hpp:4233
+layout changed	ARoadSlopePawnInputActor	property	OnUpdateOperate	FRoadSlopePawnInputActorOnUpdateOperate OnUpdateOperate;	0x02C8 (size: 0x10)	DSGame.hpp:3948	FRoadSlopePawnInputActorOnUpdateOperate OnUpdateOperate;	0x02E8 (size: 0x10)	DSGame.hpp:4229
+added	ARoadSlopePawnInputActor	property	m_HistoryIndex	—	—	—	int32 m_HistoryIndex;	0x02C8 (size: 0x4)	DSGame.hpp:4226
+layout changed	ARoadSlopePawnInputActor	property	m_OperateType	ERoadSlopeScopeOperateType m_OperateType;	0x02C0 (size: 0x1)	DSGame.hpp:3947	ERoadSlopeScopeOperateType m_OperateType;	0x02E1 (size: 0x1)	DSGame.hpp:4228
+added	ARoadSlopePawnInputActor	property	m_SelectActor	—	—	—	TWeakObjectPtr<class ARoadSlopeManagerActor> m_SelectActor;	0x02C0 (size: 0x8)	DSGame.hpp:4225
+added	ARoadSlopePawnInputActor	property	m_ViewHistory	—	—	—	TArray<URSSUndoRedo*> m_ViewHistory;	0x02D0 (size: 0x10)	DSGame.hpp:4227
+layout changed	ARoadSlopeScopeManagerActor	class	—	class ARoadSlopeScopeManagerActor : public ARoadSlopeManagerActor	0x328	DSGame.hpp:3956	class ARoadSlopeScopeManagerActor : public ARoadSlopeManagerActor	0x338	DSGame.hpp:4247
+added	ARoadSlopeScopeManagerActor	function	GetSelectedMesh	—	—	—	void GetSelectedMesh(EValidOrInvalid& Result);	—	DSGame.hpp:4259
+added	ARoadSlopeScopeManagerActor	function	UpdateSelectedSlopeType	—	—	—	void UpdateSelectedSlopeType(const FName& SlopeType);	—	DSGame.hpp:4253
+layout changed	ARoadSlopeScopeManagerActor	property	OnSlopeSelected	FRoadSlopeScopeManagerActorOnSlopeSelected OnSlopeSelected;	0x02B8 (size: 0x10)	DSGame.hpp:3958	FRoadSlopeScopeManagerActorOnSlopeSelected OnSlopeSelected;	0x02C0 (size: 0x10)	DSGame.hpp:4249
+layout changed	ARoadSlopeScopeManagerActor	property	m_PreviewMeshes	TMap<TWeakObjectPtr<class ASlopePart>, URoadSlopeScopeSceneComponent*> m_PreviewMeshes;	0x02C8 (size: 0x50)	DSGame.hpp:3960	TMap<TWeakObjectPtr<class ASlopePart>, URoadSlopeScopeSceneComponent*> m_PreviewMeshes;	0x02D0 (size: 0x50)	DSGame.hpp:4251
+layout changed	ARoadSlopeSegmentManagerActor	class	—	class ARoadSlopeSegmentManagerActor : public ARoadSlopeManagerActor	0x318	DSGame.hpp:3980	class ARoadSlopeSegmentManagerActor : public ARoadSlopeManagerActor	0x328	DSGame.hpp:4273
+added	ARoadSlopeSegmentManagerActor	function	GetSelectedMesh	—	—	—	void GetSelectedMesh(EValidOrInvalid& Result);	—	DSGame.hpp:4296
+added	ARoadSlopeSegmentManagerActor	function	UpdateSelectedSlopeType	—	—	—	void UpdateSelectedSlopeType(const FName& SlopeType);	—	DSGame.hpp:4277
+layout changed	ARoadSlopeSegmentManagerActor	property	m_PreviewMeshes	TMap<TWeakObjectPtr<class ASlopePart>, FRoadSlopeSegments> m_PreviewMeshes;	0x02B8 (size: 0x50)	DSGame.hpp:3982	TMap<TWeakObjectPtr<class ASlopePart>, FRoadSlopeSegments> m_PreviewMeshes;	0x02C0 (size: 0x50)	DSGame.hpp:4275
+removed	ARoadSlopeSegmentManagerActor	property	m_SelectedMesh	TWeakObjectPtr<class URoadSlopeSegmentMeshComponent> m_SelectedMesh;	0x0308 (size: 0x8)	DSGame.hpp:3983	—	—	—
+layout changed	ASlopeBaseActor	class	—	class ASlopeBaseActor : public ACECommonActor	0x588	DSGame.hpp:4006	class ASlopeBaseActor : public ACECommonActor	0x598	DSGame.hpp:4300
+layout changed	ASlopeBaseActor	property	m_ChamferMID	class UMaterialInstanceDynamic* m_ChamferMID;	0x0560 (size: 0x8)	DSGame.hpp:4018	class UMaterialInstanceDynamic* m_ChamferMID;	0x0570 (size: 0x8)	DSGame.hpp:4313
+added	ASlopeBaseActor	property	m_SlopeBase	—	—	—	class USlopeBaseAsset* m_SlopeBase;	0x0560 (size: 0x8)	DSGame.hpp:4312
+layout changed	ASlopeBaseActor	property	m_SlopeComponentEx	class UDSProceduralMeshComponent* m_SlopeComponentEx;	0x0578 (size: 0x8)	DSGame.hpp:4020	class UDSProceduralMeshComponent* m_SlopeComponentEx;	0x0588 (size: 0x8)	DSGame.hpp:4315
+layout changed	ASlopeBaseActor	property	m_SlopeWallComponent	class UDSProceduralMeshComponent* m_SlopeWallComponent;	0x0580 (size: 0x8)	DSGame.hpp:4021	class UDSProceduralMeshComponent* m_SlopeWallComponent;	0x0590 (size: 0x8)	DSGame.hpp:4316
+layout changed	ASlopeBaseActor	property	m_arrSlopeComponent	TArray<UDSProceduralMeshComponent*> m_arrSlopeComponent;	0x0568 (size: 0x10)	DSGame.hpp:4019	TArray<UDSProceduralMeshComponent*> m_arrSlopeComponent;	0x0578 (size: 0x10)	DSGame.hpp:4314
+layout changed	ASlopePart	class	—	class ASlopePart : public ASlopeBaseActor	0x8A0	DSGame.hpp:4025	class ASlopePart : public ASlopeBaseActor	0x900	DSGame.hpp:4320
+layout changed	ASlopePart	property	m_AccessType	EAccessType m_AccessType;	0x059A (size: 0x1)	DSGame.hpp:4032	EAccessType m_AccessType;	0x05AA (size: 0x1)	DSGame.hpp:4327
+layout changed	ASlopePart	property	m_ArtificialSlopeSegments	TArray<FArtificialSlopeSegment> m_ArtificialSlopeSegments;	0x05E0 (size: 0x10)	DSGame.hpp:4037	TArray<FArtificialSlopeSegment> m_ArtificialSlopeSegments;	0x0640 (size: 0x10)	DSGame.hpp:4333
+layout changed	ASlopePart	property	m_BaseChamferDrawInfo	FDSProceduralMeshSectionData m_BaseChamferDrawInfo;	0x0810 (size: 0x78)	DSGame.hpp:4058	FDSProceduralMeshSectionData m_BaseChamferDrawInfo;	0x0870 (size: 0x78)	DSGame.hpp:4354
+layout changed	ASlopePart	property	m_BaseSlopeDrawInfo	TArray<FDSProceduralMeshSectionData> m_BaseSlopeDrawInfo;	0x0788 (size: 0x10)	DSGame.hpp:4056	TArray<FDSProceduralMeshSectionData> m_BaseSlopeDrawInfo;	0x07E8 (size: 0x10)	DSGame.hpp:4352
+layout changed	ASlopePart	property	m_BaseSlopeDrawInfoEx	FDSProceduralMeshSectionData m_BaseSlopeDrawInfoEx;	0x0798 (size: 0x78)	DSGame.hpp:4057	FDSProceduralMeshSectionData m_BaseSlopeDrawInfoEx;	0x07F8 (size: 0x78)	DSGame.hpp:4353
+layout changed	ASlopePart	property	m_BoundingBox2D	FBox2D m_BoundingBox2D;	0x0688 (size: 0x28)	DSGame.hpp:4044	FBox2D m_BoundingBox2D;	0x06E8 (size: 0x28)	DSGame.hpp:4340
+layout changed	ASlopePart	property	m_ConicalSlopeObject_Back	FGuid m_ConicalSlopeObject_Back;	0x0710 (size: 0x10)	DSGame.hpp:4054	FGuid m_ConicalSlopeObject_Back;	0x0770 (size: 0x10)	DSGame.hpp:4350
+layout changed	ASlopePart	property	m_ConicalSlopeObject_Front	FGuid m_ConicalSlopeObject_Front;	0x0700 (size: 0x10)	DSGame.hpp:4053	FGuid m_ConicalSlopeObject_Front;	0x0760 (size: 0x10)	DSGame.hpp:4349
+layout changed	ASlopePart	property	m_CulvertHoles	TArray<FCulvertHoleRecord> m_CulvertHoles;	0x0888 (size: 0x10)	DSGame.hpp:4059	TArray<FCulvertHoleRecord> m_CulvertHoles;	0x08E8 (size: 0x10)	DSGame.hpp:4355
+layout changed	ASlopePart	property	m_CutSlopeFirstHitLevel	int32 m_CutSlopeFirstHitLevel;	0x06CC (size: 0x4)	DSGame.hpp:4049	int32 m_CutSlopeFirstHitLevel;	0x072C (size: 0x4)	DSGame.hpp:4345
+layout changed	ASlopePart	property	m_HeightRatio	TArray<FString> m_HeightRatio;	0x05B0 (size: 0x10)	DSGame.hpp:4034	TArray<FString> m_HeightRatio;	0x05C0 (size: 0x10)	DSGame.hpp:4329
+layout changed	ASlopePart	property	m_Index	int32 m_Index;	0x0588 (size: 0x4)	DSGame.hpp:4027	int32 m_Index;	0x0598 (size: 0x4)	DSGame.hpp:4322
+layout changed	ASlopePart	property	m_IsSlopeIntersect	bool m_IsSlopeIntersect;	0x06B0 (size: 0x1)	DSGame.hpp:4045	bool m_IsSlopeIntersect;	0x0710 (size: 0x1)	DSGame.hpp:4341
+added	ASlopePart	property	m_LevelMaterialKeys	—	—	—	TMap<int32, FName> m_LevelMaterialKeys;	0x05E0 (size: 0x50)	DSGame.hpp:4331
+layout changed	ASlopePart	property	m_NaturalSlopeDeformationGuids	TArray<FGuid> m_NaturalSlopeDeformationGuids;	0x05F0 (size: 0x10)	DSGame.hpp:4038	TArray<FGuid> m_NaturalSlopeDeformationGuids;	0x0650 (size: 0x10)	DSGame.hpp:4334
+layout changed	ASlopePart	property	m_PatchPoint	TArray<FVector> m_PatchPoint;	0x0600 (size: 0x10)	DSGame.hpp:4039	TArray<FVector> m_PatchPoint;	0x0660 (size: 0x10)	DSGame.hpp:4335
+layout changed	ASlopePart	property	m_RawDitchDataRef	TArray<FPolygon> m_RawDitchDataRef;	0x0668 (size: 0x10)	DSGame.hpp:4042	TArray<FPolygon> m_RawDitchDataRef;	0x06C8 (size: 0x10)	DSGame.hpp:4338
+layout changed	ASlopePart	property	m_RawGridDataRef	TArray<FPolygon> m_RawGridDataRef;	0x0678 (size: 0x10)	DSGame.hpp:4043	TArray<FPolygon> m_RawGridDataRef;	0x06D8 (size: 0x10)	DSGame.hpp:4339
+layout changed	ASlopePart	property	m_RawSlopeDataRef	FPolygon m_RawSlopeDataRef;	0x06D0 (size: 0x10)	DSGame.hpp:4050	FPolygon m_RawSlopeDataRef;	0x0730 (size: 0x10)	DSGame.hpp:4346
+layout changed	ASlopePart	property	m_SelectIndex	int32 m_SelectIndex;	0x058C (size: 0x4)	DSGame.hpp:4028	int32 m_SelectIndex;	0x059C (size: 0x4)	DSGame.hpp:4323
+layout changed	ASlopePart	property	m_ShowSlopLevel	int32 m_ShowSlopLevel;	0x06C8 (size: 0x4)	DSGame.hpp:4048	int32 m_ShowSlopLevel;	0x0728 (size: 0x4)	DSGame.hpp:4344
+layout changed	ASlopePart	property	m_SideDitchInfo	FString m_SideDitchInfo;	0x06B8 (size: 0x10)	DSGame.hpp:4047	FString m_SideDitchInfo;	0x0718 (size: 0x10)	DSGame.hpp:4343
+layout changed	ASlopePart	property	m_SideDitchType	EDitchType m_SideDitchType;	0x06B1 (size: 0x1)	DSGame.hpp:4046	EDitchType m_SideDitchType;	0x0711 (size: 0x1)	DSGame.hpp:4342
+layout changed	ASlopePart	property	m_SkewSlopeClipRecords	TArray<FSkewSlopeClipRecord> m_SkewSlopeClipRecords;	0x06F0 (size: 0x10)	DSGame.hpp:4052	TArray<FSkewSlopeClipRecord> m_SkewSlopeClipRecords;	0x0750 (size: 0x10)	DSGame.hpp:4348
+layout changed	ASlopePart	property	m_SlopeLength2D	double m_SlopeLength2D;	0x0590 (size: 0x8)	DSGame.hpp:4029	double m_SlopeLength2D;	0x05A0 (size: 0x8)	DSGame.hpp:4324
+layout changed	ASlopePart	property	m_SlopePatchRuns	TArray<FPolygon> m_SlopePatchRuns;	0x0610 (size: 0x10)	DSGame.hpp:4040	TArray<FPolygon> m_SlopePatchRuns;	0x0670 (size: 0x10)	DSGame.hpp:4336
+layout changed	ASlopePart	property	m_SlopeRatio	TArray<FString> m_SlopeRatio;	0x05A0 (size: 0x10)	DSGame.hpp:4033	TArray<FString> m_SlopeRatio;	0x05B0 (size: 0x10)	DSGame.hpp:4328
+layout changed	ASlopePart	property	m_SlopeSegments	TArray<FSlopePartSegment> m_SlopeSegments;	0x05D0 (size: 0x10)	DSGame.hpp:4036	TArray<FSlopePartSegment> m_SlopeSegments;	0x0630 (size: 0x10)	DSGame.hpp:4332
+layout changed	ASlopePart	property	m_SlopeSideType	EWBSlopeSideType m_SlopeSideType;	0x0599 (size: 0x1)	DSGame.hpp:4031	EWBSlopeSideType m_SlopeSideType;	0x05A9 (size: 0x1)	DSGame.hpp:4326
+layout changed	ASlopePart	property	m_SlopeType	EWBSlopeType m_SlopeType;	0x0598 (size: 0x1)	DSGame.hpp:4030	EWBSlopeType m_SlopeType;	0x05A8 (size: 0x1)	DSGame.hpp:4325
+layout changed	ASlopePart	property	m_UnclippedRawSlopeDataRef	FPolygon m_UnclippedRawSlopeDataRef;	0x06E0 (size: 0x10)	DSGame.hpp:4051	FPolygon m_UnclippedRawSlopeDataRef;	0x0740 (size: 0x10)	DSGame.hpp:4347
+layout changed	ASlopePart	property	m_UpTopPoint	TArray<FVector> m_UpTopPoint;	0x0630 (size: 0x10)	DSGame.hpp:4041	TArray<FVector> m_UpTopPoint;	0x0690 (size: 0x10)	DSGame.hpp:4337
+layout changed	ASlopePart	property	m_WidthRatio	TArray<FString> m_WidthRatio;	0x05C0 (size: 0x10)	DSGame.hpp:4035	TArray<FString> m_WidthRatio;	0x05D0 (size: 0x10)	DSGame.hpp:4330
+layout changed	ASlopePart	property	m_bHasConflictDerivedClip	bool m_bHasConflictDerivedClip;	0x0780 (size: 0x1)	DSGame.hpp:4055	bool m_bHasConflictDerivedClip;	0x07E0 (size: 0x1)	DSGame.hpp:4351
+added	EBridgeSubstructType	enum class	—	—	—	—	enum class EBridgeSubstructType	—	DSGame_enums.hpp:30
+added	EBridgeSubstructType	enumerator	CapBeamPier	—	—	—	CapBeamPier = 0,	—	DSGame_enums.hpp:31
+added	EBridgeSubstructType	enumerator	ColumnPier	—	—	—	ColumnPier = 0,	—	DSGame_enums.hpp:32
+added	EBridgeSubstructType	enumerator	EBridgeSubstructType_MAX	—	—	—	EBridgeSubstructType_MAX = 1,	—	DSGame_enums.hpp:33
+added	EDSCursorState	enumerator	Build	—	—	—	Build = 3,	—	DSGame_enums.hpp:122
+declaration changed	EDSCursorState	enumerator	EDSCursorState_MAX	EDSCursorState_MAX = 3,	—	DSGame_enums.hpp:116	EDSCursorState_MAX = 4,	—	DSGame_enums.hpp:123
+declaration changed	EDSUpscaler	enumerator	EDSUpscaler_MAX	EDSUpscaler_MAX = 5,	—	DSGame_enums.hpp:304	EDSUpscaler_MAX = 6,	—	DSGame_enums.hpp:312
+added	EDSUpscaler	enumerator	FSR	—	—	—	FSR = 5,	—	DSGame_enums.hpp:311
+added	ELaneType	enumerator	LANE_TYPE_INTERSECT_EDGE	—	—	—	LANE_TYPE_INTERSECT_EDGE = 22,	—	DSGame_enums.hpp:530
+declaration changed	ELaneType	enumerator	LANE_TYPE_MAX	LANE_TYPE_MAX = 22,	—	DSGame_enums.hpp:522	LANE_TYPE_MAX = 23,	—	DSGame_enums.hpp:531
+declaration changed	ERoadBuildingOperateType	enumerator	AddElevationPoint	AddElevationPoint = 12,	—	DSGame_enums.hpp:590	AddElevationPoint = 14,	—	DSGame_enums.hpp:601
+declaration changed	ERoadBuildingOperateType	enumerator	ERoadBuildingOperateType_MAX	ERoadBuildingOperateType_MAX = 14,	—	DSGame_enums.hpp:592	ERoadBuildingOperateType_MAX = 16,	—	DSGame_enums.hpp:603
+declaration changed	ERoadBuildingOperateType	enumerator	EditElevation	EditElevation = 11,	—	DSGame_enums.hpp:589	EditElevation = 13,	—	DSGame_enums.hpp:600
+added	ERoadBuildingOperateType	enumerator	GeoOffset	—	—	—	GeoOffset = 11,	—	DSGame_enums.hpp:598
+added	ERoadBuildingOperateType	enumerator	GeoRotate	—	—	—	GeoRotate = 12,	—	DSGame_enums.hpp:599
+added	ERoadBuildingOperateType	enumerator	LaneOffsetHead	—	—	—	LaneOffsetHead = 7,	—	DSGame_enums.hpp:594
+added	ERoadBuildingOperateType	enumerator	LaneOffsetTail	—	—	—	LaneOffsetTail = 8,	—	DSGame_enums.hpp:595
+declaration changed	ERoadBuildingOperateType	enumerator	RemoveElevationPoint	RemoveElevationPoint = 13,	—	DSGame_enums.hpp:591	RemoveElevationPoint = 15,	—	DSGame_enums.hpp:602
+removed	ERoadBuildingOperateType	enumerator	SeparateHead	SeparateHead = 7,	—	DSGame_enums.hpp:585	—	—	—
+removed	ERoadBuildingOperateType	enumerator	SeparateTail	SeparateTail = 8,	—	DSGame_enums.hpp:586	—	—	—
+added	FBridgeData	property	PresetKey	—	—	—	FName PresetKey;	0x00C0 (size: 0x8)	DSGame.hpp:91
+layout changed	FBridgeData	struct	—	struct FBridgeData	0xC0	DSGame.hpp:72	struct FBridgeData	0xC8	DSGame.hpp:72
+layout changed	FBridgeElementData	property	BridgeBeamType	EBridgeBeamType BridgeBeamType;	0x001C (size: 0x1)	DSGame.hpp:98	EBridgeBeamType BridgeBeamType;	0x0028 (size: 0x1)	DSGame.hpp:100
+layout changed	FBridgeElementData	property	BridgePierX	double BridgePierX;	0x0020 (size: 0x8)	DSGame.hpp:99	double BridgePierX;	0x0030 (size: 0x8)	DSGame.hpp:101
+layout changed	FBridgeElementData	property	MaxBridgePierType	EBridgePierType MaxBridgePierType;	0x0029 (size: 0x1)	DSGame.hpp:101	EBridgePierType MaxBridgePierType;	0x0039 (size: 0x1)	DSGame.hpp:103
+layout changed	FBridgeElementData	property	MinBridgePierType	EBridgePierType MinBridgePierType;	0x0028 (size: 0x1)	DSGame.hpp:100	EBridgePierType MinBridgePierType;	0x0038 (size: 0x1)	DSGame.hpp:102
+added	FBridgeElementData	property	TextureConfig	—	—	—	class UTexture2D* TextureConfig;	0x0020 (size: 0x8)	DSGame.hpp:99
+layout changed	FBridgeElementData	struct	—	struct FBridgeElementData : public FTableRowBase	0x30	DSGame.hpp:94	struct FBridgeElementData : public FTableRowBase	0x40	DSGame.hpp:95
+added	FBridgeManageData	property	PresetKey	—	—	—	FName PresetKey;	0x0048 (size: 0x8)	DSGame.hpp:116
+layout changed	FBridgeManageData	struct	—	struct FBridgeManageData	0x48	DSGame.hpp:105	struct FBridgeManageData	0x50	DSGame.hpp:107
+added	FCloRoad	property	AlignmentIntent	—	—	—	FCloRoadAlignmentIntent AlignmentIntent;	0x00E8 (size: 0x90)	DSGame.hpp:362
+layout changed	FCloRoad	property	BVH	FCloRoad_BVH BVH;	0x01A0 (size: 0x20)	DSGame.hpp:365	FCloRoad_BVH BVH;	0x0230 (size: 0x20)	DSGame.hpp:369
+layout changed	FCloRoad	property	Find_Step	double Find_Step;	0x0198 (size: 0x8)	DSGame.hpp:364	double Find_Step;	0x0228 (size: 0x8)	DSGame.hpp:368
+layout changed	FCloRoad	property	GeoBegins	TArray<int32> GeoBegins;	0x01C0 (size: 0x10)	DSGame.hpp:366	TArray<int32> GeoBegins;	0x0250 (size: 0x10)	DSGame.hpp:370
+layout changed	FCloRoad	property	KnotSpans	TArray<FCloRoad_OverlapSpan> KnotSpans;	0x01D0 (size: 0x10)	DSGame.hpp:367	TArray<FCloRoad_OverlapSpan> KnotSpans;	0x0260 (size: 0x10)	DSGame.hpp:371
+layout changed	FCloRoad	property	Logs_DesignStandard	TArray<FText> Logs_DesignStandard;	0x0178 (size: 0x10)	DSGame.hpp:362	TArray<FText> Logs_DesignStandard;	0x0208 (size: 0x10)	DSGame.hpp:366
+layout changed	FCloRoad	property	PrimaryData	FCloRoadPrimaryData PrimaryData;	0x0160 (size: 0x10)	DSGame.hpp:360	FCloRoadPrimaryData PrimaryData;	0x01F0 (size: 0x10)	DSGame.hpp:364
+layout changed	FCloRoad	property	S_Finder	TArray<int32> S_Finder;	0x0188 (size: 0x10)	DSGame.hpp:363	TArray<int32> S_Finder;	0x0218 (size: 0x10)	DSGame.hpp:367
+layout changed	FCloRoad	property	SelfOverlaps	TArray<FCloRoad_OverlapSpan> SelfOverlaps;	0x01E0 (size: 0x10)	DSGame.hpp:368	TArray<FCloRoad_OverlapSpan> SelfOverlaps;	0x0270 (size: 0x10)	DSGame.hpp:372
+layout changed	FCloRoad	property	WidthInfo	FCloRoadWidthInfo WidthInfo;	0x00E8 (size: 0x78)	DSGame.hpp:359	FCloRoadWidthInfo WidthInfo;	0x0178 (size: 0x78)	DSGame.hpp:363
+layout changed	FCloRoad	property	bSync_od	bool bSync_od;	0x0170 (size: 0x1)	DSGame.hpp:361	bool bSync_od;	0x0200 (size: 0x1)	DSGame.hpp:365
+layout changed	FCloRoad	struct	—	struct FCloRoad	0x1F8	DSGame.hpp:352	struct FCloRoad	0x288	DSGame.hpp:355
+added	FCloRoadAlignmentControlPoint	property	BulbK	—	—	—	double BulbK;	0x0048 (size: 0x8)	DSGame.hpp:387
+added	FCloRoadAlignmentControlPoint	property	L1	—	—	—	double L1;	0x0028 (size: 0x8)	DSGame.hpp:383
+added	FCloRoadAlignmentControlPoint	property	L2	—	—	—	double L2;	0x0038 (size: 0x8)	DSGame.hpp:385
+added	FCloRoadAlignmentControlPoint	property	PinCircle	—	—	—	FCloRoadAlignmentPinCircle PinCircle;	0x0058 (size: 0x50)	DSGame.hpp:391
+added	FCloRoadAlignmentControlPoint	property	R	—	—	—	double R;	0x0018 (size: 0x8)	DSGame.hpp:381
+added	FCloRoadAlignmentControlPoint	property	Uid	—	—	—	int32 Uid;	0x0000 (size: 0x4)	DSGame.hpp:378
+added	FCloRoadAlignmentControlPoint	property	X	—	—	—	double X;	0x0008 (size: 0x8)	DSGame.hpp:379
+added	FCloRoadAlignmentControlPoint	property	Y	—	—	—	double Y;	0x0010 (size: 0x8)	DSGame.hpp:380
+added	FCloRoadAlignmentControlPoint	property	bBulb	—	—	—	bool bBulb;	0x0040 (size: 0x1)	DSGame.hpp:386
+added	FCloRoadAlignmentControlPoint	property	bBulbAutoR	—	—	—	bool bBulbAutoR;	0x0051 (size: 0x1)	DSGame.hpp:389
+added	FCloRoadAlignmentControlPoint	property	bBulbG2	—	—	—	bool bBulbG2;	0x0050 (size: 0x1)	DSGame.hpp:388
+added	FCloRoadAlignmentControlPoint	property	bHasL1	—	—	—	bool bHasL1;	0x0020 (size: 0x1)	DSGame.hpp:382
+added	FCloRoadAlignmentControlPoint	property	bHasL2	—	—	—	bool bHasL2;	0x0030 (size: 0x1)	DSGame.hpp:384
+added	FCloRoadAlignmentControlPoint	property	bHasPinCircle	—	—	—	bool bHasPinCircle;	0x0052 (size: 0x1)	DSGame.hpp:390
+added	FCloRoadAlignmentControlPoint	struct	—	—	—	—	struct FCloRoadAlignmentControlPoint	0xA8	DSGame.hpp:376
+added	FCloRoadAlignmentDockIntent	property	HostRoadId	—	—	—	int32 HostRoadId;	0x0004 (size: 0x4)	DSGame.hpp:398
+added	FCloRoadAlignmentDockIntent	property	PresetRowName	—	—	—	FName PresetRowName;	0x0018 (size: 0x8)	DSGame.hpp:402
+added	FCloRoadAlignmentDockIntent	property	Side	—	—	—	int32 Side;	0x0010 (size: 0x4)	DSGame.hpp:400
+added	FCloRoadAlignmentDockIntent	property	StationM	—	—	—	double StationM;	0x0008 (size: 0x8)	DSGame.hpp:399
+added	FCloRoadAlignmentDockIntent	property	bEnabled	—	—	—	bool bEnabled;	0x0000 (size: 0x1)	DSGame.hpp:397
+added	FCloRoadAlignmentDockIntent	property	bIsEntry	—	—	—	bool bIsEntry;	0x0014 (size: 0x1)	DSGame.hpp:401
+added	FCloRoadAlignmentDockIntent	struct	—	—	—	—	struct FCloRoadAlignmentDockIntent	0x20	DSGame.hpp:395
+added	FCloRoadAlignmentIntent	property	ControlPoints	—	—	—	TArray<FCloRoadAlignmentControlPoint> ControlPoints;	0x0040 (size: 0x10)	DSGame.hpp:417
+added	FCloRoadAlignmentIntent	property	DesignSpeedKmh	—	—	—	double DesignSpeedKmh;	0x0008 (size: 0x8)	DSGame.hpp:410
+added	FCloRoadAlignmentIntent	property	EndAz	—	—	—	double EndAz;	0x0038 (size: 0x8)	DSGame.hpp:416
+added	FCloRoadAlignmentIntent	property	EntryDock	—	—	—	FCloRoadAlignmentDockIntent EntryDock;	0x0070 (size: 0x20)	DSGame.hpp:419
+added	FCloRoadAlignmentIntent	property	ExitDock	—	—	—	FCloRoadAlignmentDockIntent ExitDock;	0x0050 (size: 0x20)	DSGame.hpp:418
+added	FCloRoadAlignmentIntent	property	MaxGradePct	—	—	—	double MaxGradePct;	0x0018 (size: 0x8)	DSGame.hpp:412
+added	FCloRoadAlignmentIntent	property	MinRadiusM	—	—	—	double MinRadiusM;	0x0010 (size: 0x8)	DSGame.hpp:411
+added	FCloRoadAlignmentIntent	property	SchemaVersion	—	—	—	int32 SchemaVersion;	0x0004 (size: 0x4)	DSGame.hpp:409
+added	FCloRoadAlignmentIntent	property	StartAz	—	—	—	double StartAz;	0x0028 (size: 0x8)	DSGame.hpp:414
+added	FCloRoadAlignmentIntent	property	bEnabled	—	—	—	bool bEnabled;	0x0000 (size: 0x1)	DSGame.hpp:408
+added	FCloRoadAlignmentIntent	property	bLockEndAz	—	—	—	bool bLockEndAz;	0x0030 (size: 0x1)	DSGame.hpp:415
+added	FCloRoadAlignmentIntent	property	bLockStartAz	—	—	—	bool bLockStartAz;	0x0020 (size: 0x1)	DSGame.hpp:413
+added	FCloRoadAlignmentIntent	struct	—	—	—	—	struct FCloRoadAlignmentIntent	0x90	DSGame.hpp:406
+added	FCloRoadAlignmentPinCircle	property	CCType	—	—	—	uint8 CCType;	0x0030 (size: 0x1)	DSGame.hpp:434
+added	FCloRoadAlignmentPinCircle	property	CommonR	—	—	—	double CommonR;	0x0048 (size: 0x8)	DSGame.hpp:438
+added	FCloRoadAlignmentPinCircle	property	CtrlMode	—	—	—	uint8 CtrlMode;	0x0031 (size: 0x1)	DSGame.hpp:435
+added	FCloRoadAlignmentPinCircle	property	Cx	—	—	—	double Cx;	0x0000 (size: 0x8)	DSGame.hpp:425
+added	FCloRoadAlignmentPinCircle	property	Cy	—	—	—	double Cy;	0x0008 (size: 0x8)	DSGame.hpp:426
+added	FCloRoadAlignmentPinCircle	property	EntryAz	—	—	—	double EntryAz;	0x0020 (size: 0x8)	DSGame.hpp:432
+added	FCloRoadAlignmentPinCircle	property	ExitAz	—	—	—	double ExitAz;	0x0028 (size: 0x8)	DSGame.hpp:433
+added	FCloRoadAlignmentPinCircle	property	FixA	—	—	—	double FixA;	0x0040 (size: 0x8)	DSGame.hpp:437
+added	FCloRoadAlignmentPinCircle	property	R	—	—	—	double R;	0x0010 (size: 0x8)	DSGame.hpp:427
+added	FCloRoadAlignmentPinCircle	property	Ratio	—	—	—	double Ratio;	0x0038 (size: 0x8)	DSGame.hpp:436
+added	FCloRoadAlignmentPinCircle	property	Sg	—	—	—	int32 Sg;	0x0018 (size: 0x4)	DSGame.hpp:428
+added	FCloRoadAlignmentPinCircle	property	bLockEntryAz	—	—	—	bool bLockEntryAz;	0x001D (size: 0x1)	DSGame.hpp:430
+added	FCloRoadAlignmentPinCircle	property	bLockExitAz	—	—	—	bool bLockExitAz;	0x001E (size: 0x1)	DSGame.hpp:431
+added	FCloRoadAlignmentPinCircle	property	bLockRim	—	—	—	bool bLockRim;	0x001C (size: 0x1)	DSGame.hpp:429
+added	FCloRoadAlignmentPinCircle	struct	—	—	—	—	struct FCloRoadAlignmentPinCircle	0x50	DSGame.hpp:423
+added	FCloRoadRampList	property	LaneOffsetAsIn	—	—	—	int32 LaneOffsetAsIn;	0x0034 (size: 0x4)	DSGame.hpp:517
+added	FCloRoadRampList	property	LaneOffsetAsOut	—	—	—	int32 LaneOffsetAsOut;	0x002C (size: 0x4)	DSGame.hpp:515
+added	FCloRoadRampList	property	bOnRightAsIn	—	—	—	bool bOnRightAsIn;	0x0030 (size: 0x1)	DSGame.hpp:516
+added	FCloRoadRampList	property	bOnRightAsOut	—	—	—	bool bOnRightAsOut;	0x0028 (size: 0x1)	DSGame.hpp:514
+layout changed	FCloRoadRampList	struct	—	struct FCloRoadRampList	0x28	DSGame.hpp:439	struct FCloRoadRampList	0x38	DSGame.hpp:509
+removed	FCloRoad_SeparateItem	property	NeedLaneCount	int32 NeedLaneCount;	0x0014 (size: 0x4)	DSGame.hpp:621	—	—	—
+added	FCloRoad_SeparateItem	property	NeedLaneCount_Left	—	—	—	int32 NeedLaneCount_Left;	0x0018 (size: 0x4)	DSGame.hpp:696
+added	FCloRoad_SeparateItem	property	NeedLaneCount_Right	—	—	—	int32 NeedLaneCount_Right;	0x0014 (size: 0x4)	DSGame.hpp:695
+layout changed	FCloRoad_SeparateItem	struct	—	struct FCloRoad_SeparateItem	0x18	DSGame.hpp:612	struct FCloRoad_SeparateItem	0x1C	DSGame.hpp:686
+added	FCustomEditor_InOutGatewayData	property	InOffsetLength	—	—	—	double InOffsetLength;	0x0018 (size: 0x8)	DSGame.hpp:788
+removed	FCustomEditor_InOutGatewayData	property	InOffsetPileNumber	double InOffsetPileNumber;	0x0018 (size: 0x8)	DSGame.hpp:713	—	—	—
+added	FCustomEditor_InOutGatewayData	property	OutOffsetLength	—	—	—	double OutOffsetLength;	0x0040 (size: 0x8)	DSGame.hpp:794
+removed	FCustomEditor_InOutGatewayData	property	OutOffsetPileNumber	double OutOffsetPileNumber;	0x0040 (size: 0x8)	DSGame.hpp:719	—	—	—
+layout changed	FCustomEditor_RoadChamferData	struct	—	struct FCustomEditor_RoadChamferData	0x88	DSGame.hpp:773	struct FCustomEditor_RoadChamferData	0xC8	DSGame.hpp:848
+layout changed	FCustomEditor_RoadGatewayData	property	ChamferNextIndex	int32 ChamferNextIndex;	0x0028 (size: 0x4)	DSGame.hpp:822	int32 ChamferNextIndex;	0x0050 (size: 0x4)	DSGame.hpp:902
+layout changed	FCustomEditor_RoadGatewayData	property	ChamferPrevIndex	int32 ChamferPrevIndex;	0x0024 (size: 0x4)	DSGame.hpp:821	int32 ChamferPrevIndex;	0x004C (size: 0x4)	DSGame.hpp:901
+layout changed	FCustomEditor_RoadGatewayData	property	First	bool First;	0x0038 (size: 0x1)	DSGame.hpp:824	bool First;	0x0060 (size: 0x1)	DSGame.hpp:904
+layout changed	FCustomEditor_RoadGatewayData	property	IgnoreSecIndex	int32 IgnoreSecIndex;	0x0020 (size: 0x4)	DSGame.hpp:820	int32 IgnoreSecIndex;	0x0048 (size: 0x4)	DSGame.hpp:900
+layout changed	FCustomEditor_RoadGatewayData	property	InOutGatewayData	FCustomEditor_InOutGatewayData InOutGatewayData;	0x00E0 (size: 0x60)	DSGame.hpp:829	FCustomEditor_InOutGatewayData InOutGatewayData;	0x0108 (size: 0x60)	DSGame.hpp:909
+layout changed	FCustomEditor_RoadGatewayData	property	InOutWidenData	FCustomEditor_InOutWidenData InOutWidenData;	0x0098 (size: 0x48)	DSGame.hpp:828	FCustomEditor_InOutWidenData InOutWidenData;	0x00C0 (size: 0x48)	DSGame.hpp:908
+layout changed	FCustomEditor_RoadGatewayData	property	LeftTurnR	double LeftTurnR;	0x0030 (size: 0x8)	DSGame.hpp:823	double LeftTurnR;	0x0058 (size: 0x8)	DSGame.hpp:903
+layout changed	FCustomEditor_RoadGatewayData	property	LeftTurnZoneData	FCustomEditor_LeftTurnZoneData LeftTurnZoneData;	0x0140 (size: 0x38)	DSGame.hpp:830	FCustomEditor_LeftTurnZoneData LeftTurnZoneData;	0x0168 (size: 0x38)	DSGame.hpp:910
+added	FCustomEditor_RoadGatewayData	property	OffsetExitChamferLimit	—	—	—	double OffsetExitChamferLimit;	0x0028 (size: 0x8)	DSGame.hpp:896
+added	FCustomEditor_RoadGatewayData	property	OffsetPileLength	—	—	—	double OffsetPileLength;	0x0010 (size: 0x8)	DSGame.hpp:893
+removed	FCustomEditor_RoadGatewayData	property	OffsetPileNumber	double OffsetPileNumber;	0x0010 (size: 0x8)	DSGame.hpp:818	—	—	—
+added	FCustomEditor_RoadGatewayData	property	OffsetStopLength	—	—	—	double OffsetStopLength;	0x0020 (size: 0x8)	DSGame.hpp:895
+layout changed	FCustomEditor_RoadGatewayData	property	OutChamferData	FCustomEditor_OutChamferData OutChamferData;	0x0070 (size: 0x28)	DSGame.hpp:827	FCustomEditor_OutChamferData OutChamferData;	0x0098 (size: 0x28)	DSGame.hpp:907
+layout changed	FCustomEditor_RoadGatewayData	property	RightTurnIntersectionPoint	FVector RightTurnIntersectionPoint;	0x0040 (size: 0x18)	DSGame.hpp:825	FVector RightTurnIntersectionPoint;	0x0068 (size: 0x18)	DSGame.hpp:905
+added	FCustomEditor_RoadGatewayData	property	StopSpanInnerT	—	—	—	double StopSpanInnerT;	0x0038 (size: 0x8)	DSGame.hpp:898
+added	FCustomEditor_RoadGatewayData	property	StopSpanOuterT	—	—	—	double StopSpanOuterT;	0x0040 (size: 0x8)	DSGame.hpp:899
+added	FCustomEditor_RoadGatewayData	property	StopSpanRoadID	—	—	—	int32 StopSpanRoadID;	0x0030 (size: 0x4)	DSGame.hpp:897
+layout changed	FCustomEditor_RoadGatewayData	property	ZebraCrossingData	FCustomEditor_ZebraCrossingData ZebraCrossingData;	0x0178 (size: 0x40)	DSGame.hpp:831	FCustomEditor_ZebraCrossingData ZebraCrossingData;	0x01A0 (size: 0x40)	DSGame.hpp:911
+layout changed	FCustomEditor_RoadGatewayData	property	vecActorPostion	FVector vecActorPostion;	0x0058 (size: 0x18)	DSGame.hpp:826	FVector vecActorPostion;	0x0080 (size: 0x18)	DSGame.hpp:906
+layout changed	FCustomEditor_RoadGatewayData	struct	—	struct FCustomEditor_RoadGatewayData	0x1B8	DSGame.hpp:814	struct FCustomEditor_RoadGatewayData	0x1E0	DSGame.hpp:889
+added	FDSDynamicEdgeIgnore	property	Range	—	—	—	FVector2D Range;	0x0008 (size: 0x10)	DSGame.hpp:998
+added	FDSDynamicEdgeIgnore	property	RoadId	—	—	—	int32 RoadId;	0x0000 (size: 0x4)	DSGame.hpp:996
+added	FDSDynamicEdgeIgnore	property	bRight	—	—	—	bool bRight;	0x0004 (size: 0x1)	DSGame.hpp:997
+added	FDSDynamicEdgeIgnore	struct	—	—	—	—	struct FDSDynamicEdgeIgnore	0x18	DSGame.hpp:994
+added	FDSDynamicNosePath	property	Points	—	—	—	TArray<FVector> Points;	0x0000 (size: 0x10)	DSGame.hpp:1004
+added	FDSDynamicNosePath	struct	—	—	—	—	struct FDSDynamicNosePath	0x10	DSGame.hpp:1002
+added	FDSGameMapTableRow	property	SlopeData	—	—	—	TSoftObjectPtr<class USlopeBaseAsset> SlopeData;	0x0190 (size: 0x28)	DSGame.hpp:1067
+layout changed	FDSGameMapTableRow	struct	—	struct FDSGameMapTableRow : public FTableRowBase	0x190	DSGame.hpp:953	struct FDSGameMapTableRow : public FTableRowBase	0x1B8	DSGame.hpp:1047
+added	FDSProceduralMeshSectionData	property	SlopeLevel	—	—	—	int32 SlopeLevel;	0x0074 (size: 0x4)	DSGame.hpp:1208
+added	FDSRampMainLaneWidth	property	Type	—	—	—	int32 Type;	0x0000 (size: 0x4)	DSGame.hpp:1214
+added	FDSRampMainLaneWidth	property	Width	—	—	—	double Width;	0x0008 (size: 0x8)	DSGame.hpp:1215
+added	FDSRampMainLaneWidth	struct	—	—	—	—	struct FDSRampMainLaneWidth	0x10	DSGame.hpp:1212
+added	FDSSecondarySlopeTableRow	property	Description	—	—	—	FText Description;	0x0020 (size: 0x10)	DSGame.hpp:1301
+added	FDSSecondarySlopeTableRow	property	HeightRatio	—	—	—	double HeightRatio;	0x0038 (size: 0x8)	DSGame.hpp:1303
+added	FDSSecondarySlopeTableRow	property	Material	—	—	—	class UMaterialInterface* Material;	0x0040 (size: 0x8)	DSGame.hpp:1304
+added	FDSSecondarySlopeTableRow	property	Name	—	—	—	FText Name;	0x0010 (size: 0x10)	DSGame.hpp:1300
+added	FDSSecondarySlopeTableRow	property	SlopeRatio	—	—	—	double SlopeRatio;	0x0030 (size: 0x8)	DSGame.hpp:1302
+added	FDSSecondarySlopeTableRow	property	Texture	—	—	—	class UTexture2D* Texture;	0x0008 (size: 0x8)	DSGame.hpp:1299
+added	FDSSecondarySlopeTableRow	struct	—	—	—	—	struct FDSSecondarySlopeTableRow : public FTableRowBase	0x48	DSGame.hpp:1297
+layout changed	FDragGeoCache	struct	—	struct FDragGeoCache	0x3D0	DSGame.hpp:1383	struct FDragGeoCache	0x2B8	DSGame.hpp:1497
+layout changed	FDriveFeelPreset	property	RuntimeSteerLimit	TArray<FDriveSteerLimitPoint> RuntimeSteerLimit;	0x0020 (size: 0x10)	DSGame.hpp:1404	TArray<FDriveSteerLimitPoint> RuntimeSteerLimit;	0x0028 (size: 0x10)	DSGame.hpp:1519
+added	FDriveFeelPreset	property	steerSpeedCurve	—	—	—	class UCurveFloat* steerSpeedCurve;	0x0020 (size: 0x8)	DSGame.hpp:1518
+layout changed	FDriveFeelPreset	struct	—	struct FDriveFeelPreset	0x30	DSGame.hpp:1395	struct FDriveFeelPreset	0x38	DSGame.hpp:1509
+added	FIERoadIgnoreSec	property	LeftBegin	—	—	—	double LeftBegin;	0x0030 (size: 0x8)	DSGame.hpp:1741
+added	FIERoadIgnoreSec	property	LeftEnd	—	—	—	double LeftEnd;	0x0038 (size: 0x8)	DSGame.hpp:1742
+added	FIERoadIgnoreSec	property	RightBegin	—	—	—	double RightBegin;	0x0040 (size: 0x8)	DSGame.hpp:1743
+added	FIERoadIgnoreSec	property	RightEnd	—	—	—	double RightEnd;	0x0048 (size: 0x8)	DSGame.hpp:1744
+layout changed	FIERoadIgnoreSec	struct	—	struct FIERoadIgnoreSec	0x30	DSGame.hpp:1617	struct FIERoadIgnoreSec	0x50	DSGame.hpp:1732
+added	FIERoadShapeBaseline	property	BackCapStation	—	—	—	double BackCapStation;	0x00F8 (size: 0x8)	DSGame.hpp:1754
+added	FIERoadShapeBaseline	property	FrontCapStation	—	—	—	double FrontCapStation;	0x00F0 (size: 0x8)	DSGame.hpp:1753
+added	FIERoadShapeBaseline	property	LeftStations	—	—	—	TArray<double> LeftStations;	0x00D0 (size: 0x10)	DSGame.hpp:1751
+added	FIERoadShapeBaseline	property	RightStations	—	—	—	TArray<double> RightStations;	0x00E0 (size: 0x10)	DSGame.hpp:1752
+added	FIERoadShapeBaseline	property	Shape	—	—	—	FCustomEditorRoadInfo Shape;	0x0000 (size: 0xD0)	DSGame.hpp:1750
+added	FIERoadShapeBaseline	struct	—	—	—	—	struct FIERoadShapeBaseline	0x100	DSGame.hpp:1748
+added	FIE_DynamicSeparateConnect	property	MainDualID	—	—	—	int32 MainDualID;	0x0000 (size: 0x4)	DSGame.hpp:1760
+added	FIE_DynamicSeparateConnect	property	MainHead	—	—	—	bool MainHead;	0x0004 (size: 0x1)	DSGame.hpp:1761
+added	FIE_DynamicSeparateConnect	property	SubSeparateConnect	—	—	—	TArray<FIE_SubSeparateConnect> SubSeparateConnect;	0x0008 (size: 0x10)	DSGame.hpp:1762
+added	FIE_DynamicSeparateConnect	struct	—	—	—	—	struct FIE_DynamicSeparateConnect	0x18	DSGame.hpp:1758
+added	FIE_SubSeparateConnect	property	FirstDriveLaneID	—	—	—	int32 FirstDriveLaneID;	0x0020 (size: 0x4)	DSGame.hpp:1809
+added	FIE_SubSeparateConnect	property	FirstDriveLaneID_L	—	—	—	int32 FirstDriveLaneID_L;	0x0028 (size: 0x4)	DSGame.hpp:1811
+added	FIE_SubSeparateConnect	property	LastDriveLaneID	—	—	—	int32 LastDriveLaneID;	0x0024 (size: 0x4)	DSGame.hpp:1810
+added	FIE_SubSeparateConnect	property	LastDriveLaneID_L	—	—	—	int32 LastDriveLaneID_L;	0x002C (size: 0x4)	DSGame.hpp:1812
+added	FIE_SubSeparateConnect	property	MainSideInLaneID	—	—	—	int32 MainSideInLaneID;	0x000C (size: 0x4)	DSGame.hpp:1806
+added	FIE_SubSeparateConnect	property	MaxOffsetBorderLen	—	—	—	double MaxOffsetBorderLen;	0x0058 (size: 0x8)	DSGame.hpp:1818
+added	FIE_SubSeparateConnect	property	MaxOffsetMarkerLen	—	—	—	double MaxOffsetMarkerLen;	0x0040 (size: 0x8)	DSGame.hpp:1815
+added	FIE_SubSeparateConnect	property	OffsetBorderLen_L	—	—	—	double OffsetBorderLen_L;	0x0048 (size: 0x8)	DSGame.hpp:1816
+added	FIE_SubSeparateConnect	property	OffsetBorderLen_R	—	—	—	double OffsetBorderLen_R;	0x0050 (size: 0x8)	DSGame.hpp:1817
+added	FIE_SubSeparateConnect	property	OffsetLocalLane	—	—	—	int32 OffsetLocalLane;	0x0008 (size: 0x4)	DSGame.hpp:1805
+added	FIE_SubSeparateConnect	property	OffsetMarkerLen_L	—	—	—	double OffsetMarkerLen_L;	0x0030 (size: 0x8)	DSGame.hpp:1813
+added	FIE_SubSeparateConnect	property	OffsetMarkerLen_R	—	—	—	double OffsetMarkerLen_R;	0x0038 (size: 0x8)	DSGame.hpp:1814
+added	FIE_SubSeparateConnect	property	RoadLength	—	—	—	double RoadLength;	0x0018 (size: 0x8)	DSGame.hpp:1808
+added	FIE_SubSeparateConnect	property	SubDualID	—	—	—	int32 SubDualID;	0x0000 (size: 0x4)	DSGame.hpp:1803
+added	FIE_SubSeparateConnect	property	SubRoadID_L	—	—	—	int32 SubRoadID_L;	0x0004 (size: 0x4)	DSGame.hpp:1804
+added	FIE_SubSeparateConnect	property	bSubHead	—	—	—	bool bSubHead;	0x0010 (size: 0x1)	DSGame.hpp:1807
+added	FIE_SubSeparateConnect	struct	—	—	—	—	struct FIE_SubSeparateConnect	0x60	DSGame.hpp:1801
+added	FRSDLElementData	property	IsHideUI	—	—	—	bool IsHideUI;	0x00F8 (size: 0x1)	DSGame.hpp:2106
+layout changed	FRSDLElementData	struct	—	struct FRSDLElementData : public FTableRowBase	0xF8	DSGame.hpp:1925	struct FRSDLElementData : public FTableRowBase	0x100	DSGame.hpp:2083
+added	FRSSUndoRedoData	struct	—	—	—	—	struct FRSSUndoRedoData	0xA0	DSGame.hpp:2117
+removed	FRoadBuilding_CreateParams	property	FirstHitRoadCache	FFindRoadRampResult FirstHitRoadCache;	0x0078 (size: 0x80)	DSGame.hpp:2027	—	—	—
+layout changed	FRoadBuilding_CreateParams	property	LockRadius	double LockRadius;	0x0100 (size: 0x8)	DSGame.hpp:2031	double LockRadius;	0x00E0 (size: 0x8)	DSGame.hpp:2190
+removed	FRoadBuilding_CreateParams	property	MainRoadId	int32 MainRoadId;	0x0070 (size: 0x4)	DSGame.hpp:2026	—	—	—
+removed	FRoadBuilding_CreateParams	property	bCreateRampIn	bool bCreateRampIn;	0x00F9 (size: 0x1)	DSGame.hpp:2029	—	—	—
+removed	FRoadBuilding_CreateParams	property	bCreateRampOut	bool bCreateRampOut;	0x00F8 (size: 0x1)	DSGame.hpp:2028	—	—	—
+layout changed	FRoadBuilding_CreateParams	property	bUseLockR	bool bUseLockR;	0x00FA (size: 0x1)	DSGame.hpp:2030	bool bUseLockR;	0x00D8 (size: 0x1)	DSGame.hpp:2189
+layout changed	FRoadBuilding_CreateParams	struct	—	struct FRoadBuilding_CreateParams	0x108	DSGame.hpp:2012	struct FRoadBuilding_CreateParams	0xE8	DSGame.hpp:2175
+removed	FSeparateConnectTipData	struct	—	struct FSeparateConnectTipData	0x58	DSGame.hpp:2406	—	—	—
+added	FSpeedChangeLanePresetRow	property	DesignSpeedKmh	—	—	—	double DesignSpeedKmh;	0x0020 (size: 0x8)	DSGame.hpp:2673
+added	FSpeedChangeLanePresetRow	property	LaneLengthM	—	—	—	double LaneLengthM;	0x0030 (size: 0x8)	DSGame.hpp:2675
+added	FSpeedChangeLanePresetRow	property	NoseRadiusM	—	—	—	double NoseRadiusM;	0x0050 (size: 0x8)	DSGame.hpp:2679
+added	FSpeedChangeLanePresetRow	property	PresetName	—	—	—	FString PresetName;	0x0008 (size: 0x10)	DSGame.hpp:2671
+added	FSpeedChangeLanePresetRow	property	TaperRate	—	—	—	double TaperRate;	0x0028 (size: 0x8)	DSGame.hpp:2674
+added	FSpeedChangeLanePresetRow	property	W2	—	—	—	double W2;	0x0038 (size: 0x8)	DSGame.hpp:2676
+added	FSpeedChangeLanePresetRow	property	W3	—	—	—	double W3;	0x0040 (size: 0x8)	DSGame.hpp:2677
+added	FSpeedChangeLanePresetRow	property	W4	—	—	—	double W4;	0x0048 (size: 0x8)	DSGame.hpp:2678
+added	FSpeedChangeLanePresetRow	property	bIsEntry	—	—	—	bool bIsEntry;	0x0018 (size: 0x1)	DSGame.hpp:2672
+added	FSpeedChangeLanePresetRow	struct	—	—	—	—	struct FSpeedChangeLanePresetRow : public FTableRowBase	0x58	DSGame.hpp:2669
+added	UAlignmentLabRoadEditComponent	class	—	—	—	—	class UAlignmentLabRoadEditComponent : public USceneComponent	0x548	DSGame.hpp:4540
+added	UAlignmentLabRoadEditComponent	property	DefaultDesignSpeedKmh	—	—	—	double DefaultDesignSpeedKmh;	0x0250 (size: 0x8)	DSGame.hpp:4542
+added	UAlignmentLabRoadEditComponent	property	DefaultMinRadiusM	—	—	—	double DefaultMinRadiusM;	0x0258 (size: 0x8)	DSGame.hpp:4543
+added	UAssetsSettings	class	—	—	—	—	class UAssetsSettings : public UDeveloperSettings	0x60	DSGame.hpp:4547
+added	UAssetsSettings	property	DataAssets	—	—	—	TSoftObjectPtr<class UDataAssets> DataAssets;	0x0038 (size: 0x28)	DSGame.hpp:4549
+declaration changed	UBridgePageWidget	function	ApplyNewBridge	void ApplyNewBridge(bool IsState);	—	DSGame.hpp:4276	void ApplyNewBridge(bool IsState, FName PresetKey);	—	DSGame.hpp:4585
+added	UBridgeTunnelBaseWidget	function	SyncPresetSelection	—	—	—	void SyncPresetSelection(FName TypeKey, FName PresetKey, bool bHasSelection);	—	DSGame.hpp:4592
+layout changed	UDSGameLevelSubsystem	class	—	class UDSGameLevelSubsystem : public UWorldSubsystem	0x410	DSGame.hpp:4623	class UDSGameLevelSubsystem : public UWorldSubsystem	0x408	DSGame.hpp:4933
+removed	UDSGameLevelSubsystem	function	GetGameLevelDataAsset	void GetGameLevelDataAsset();	—	DSGame.hpp:4683	—	—	—
+layout changed	UDSGameLevelSubsystem	property	OnLoadGameFinishBP	FDSGameLevelSubsystemOnLoadGameFinishBP OnLoadGameFinishBP;	0x0400 (size: 0x10)	DSGame.hpp:4647	FDSGameLevelSubsystemOnLoadGameFinishBP OnLoadGameFinishBP;	0x03F8 (size: 0x10)	DSGame.hpp:4956
+layout changed	UDSGameLevelSubsystem	property	OnLoadGamePreBP	FDSGameLevelSubsystemOnLoadGamePreBP OnLoadGamePreBP;	0x03F0 (size: 0x10)	DSGame.hpp:4645	FDSGameLevelSubsystemOnLoadGamePreBP OnLoadGamePreBP;	0x03E8 (size: 0x10)	DSGame.hpp:4954
+layout changed	UDSGameLevelSubsystem	property	OnSaveGameFinishBP	FDSGameLevelSubsystemOnSaveGameFinishBP OnSaveGameFinishBP;	0x03E0 (size: 0x10)	DSGame.hpp:4643	FDSGameLevelSubsystemOnSaveGameFinishBP OnSaveGameFinishBP;	0x03D8 (size: 0x10)	DSGame.hpp:4952
+layout changed	UDSGameLevelSubsystem	property	OnSaveGamePreBP	FDSGameLevelSubsystemOnSaveGamePreBP OnSaveGamePreBP;	0x03D0 (size: 0x10)	DSGame.hpp:4641	FDSGameLevelSubsystemOnSaveGamePreBP OnSaveGamePreBP;	0x03C8 (size: 0x10)	DSGame.hpp:4950
+layout changed	UDSGameLevelSubsystem	property	OnSwitchOperationTypeFirstBP	FDSGameLevelSubsystemOnSwitchOperationTypeFirstBP OnSwitchOperationTypeFirstBP;	0x03A0 (size: 0x10)	DSGame.hpp:4635	FDSGameLevelSubsystemOnSwitchOperationTypeFirstBP OnSwitchOperationTypeFirstBP;	0x0398 (size: 0x10)	DSGame.hpp:4944
+layout changed	UDSGameLevelSubsystem	property	OnSwitchOperationTypeSecondBP	FDSGameLevelSubsystemOnSwitchOperationTypeSecondBP OnSwitchOperationTypeSecondBP;	0x03B0 (size: 0x10)	DSGame.hpp:4637	FDSGameLevelSubsystemOnSwitchOperationTypeSecondBP OnSwitchOperationTypeSecondBP;	0x03A8 (size: 0x10)	DSGame.hpp:4946
+layout changed	UDSGameLevelSubsystem	property	OnSwitchOperationTypeThirdBP	FDSGameLevelSubsystemOnSwitchOperationTypeThirdBP OnSwitchOperationTypeThirdBP;	0x03C0 (size: 0x10)	DSGame.hpp:4639	FDSGameLevelSubsystemOnSwitchOperationTypeThirdBP OnSwitchOperationTypeThirdBP;	0x03B8 (size: 0x10)	DSGame.hpp:4948
+layout changed	UDSGameLevelSubsystem	property	m_FileVersions	TArray<FString> m_FileVersions;	0x0388 (size: 0x10)	DSGame.hpp:4633	TArray<FString> m_FileVersions;	0x0380 (size: 0x10)	DSGame.hpp:4942
+removed	UDSGameLevelSubsystem	property	m_GameLevelDataAsset	class UDSGameLevelDataAsset* m_GameLevelDataAsset;	0x00D8 (size: 0x8)	DSGame.hpp:4625	—	—	—
+layout changed	UDSGameLevelSubsystem	property	m_GameWidgets	TArray<TWeakObjectPtr<class UUserWidget>> m_GameWidgets;	0x00E0 (size: 0x10)	DSGame.hpp:4626	TArray<TWeakObjectPtr<class UUserWidget>> m_GameWidgets;	0x00D8 (size: 0x10)	DSGame.hpp:4935
+layout changed	UDSGameLevelSubsystem	property	m_LoadedGame	class UDSSaveGame* m_LoadedGame;	0x00F0 (size: 0x8)	DSGame.hpp:4627	class UDSSaveGame* m_LoadedGame;	0x00E8 (size: 0x8)	DSGame.hpp:4936
+layout changed	UDSGameLevelSubsystem	property	m_OperationTypeFirst	EGameLevelOperation m_OperationTypeFirst;	0x00F8 (size: 0x1)	DSGame.hpp:4628	EGameLevelOperation m_OperationTypeFirst;	0x00F0 (size: 0x1)	DSGame.hpp:4937
+layout changed	UDSGameLevelSubsystem	property	m_OperationTypeSecond	FName m_OperationTypeSecond;	0x00FC (size: 0x8)	DSGame.hpp:4629	FName m_OperationTypeSecond;	0x00F4 (size: 0x8)	DSGame.hpp:4938
+layout changed	UDSGameLevelSubsystem	property	m_OperationTypeThird	FName m_OperationTypeThird;	0x0104 (size: 0x8)	DSGame.hpp:4630	FName m_OperationTypeThird;	0x00FC (size: 0x8)	DSGame.hpp:4939
+layout changed	UDSGameLevelSubsystem	property	m_SceneVersion	TMap<FName, FString> m_SceneVersion;	0x0338 (size: 0x50)	DSGame.hpp:4632	TMap<FName, FString> m_SceneVersion;	0x0330 (size: 0x50)	DSGame.hpp:4941
+layout changed	UDSGameLevelSubsystem	property	m_SecondaryPageControl	class UDSSecondaryPageControl* m_SecondaryPageControl;	0x0398 (size: 0x8)	DSGame.hpp:4634	class UDSSecondaryPageControl* m_SecondaryPageControl;	0x0390 (size: 0x8)	DSGame.hpp:4943
+layout changed	UDSGameLevelSubsystem	property	m_SelectedBaseUI	class UDSActorBaseUI* m_SelectedBaseUI;	0x0330 (size: 0x8)	DSGame.hpp:4631	class UDSActorBaseUI* m_SelectedBaseUI;	0x0328 (size: 0x8)	DSGame.hpp:4940
+added	UDSGameViewportClient	class	—	—	—	—	class UDSGameViewportClient : public UCommonGameViewportClient	0x458	DSGame.hpp:5042
+layout changed	UDSSecondaryItem	class	—	class UDSSecondaryItem : public UObject	0x98	DSGame.hpp:5018	class UDSSecondaryItem : public UObject	0xA0	DSGame.hpp:5330
+added	UDSSecondaryItem	function	GetShowAsterisk	—	—	—	void GetShowAsterisk();	—	DSGame.hpp:5357
+added	UDSSecondaryItem	function	SetAsterisk	—	—	—	void SetAsterisk(const bool& InShow);	—	DSGame.hpp:5351
+added	UDSSecondaryItem	property	ShowAsterisk	—	—	—	bool ShowAsterisk;	0x0098 (size: 0x1)	DSGame.hpp:5347
+layout changed	UDSTrafficIntegration	class	—	class UDSTrafficIntegration : public UWorldSubsystem	0x2E8	DSGame.hpp:5149	class UDSTrafficIntegration : public UWorldSubsystem	0x140	DSGame.hpp:5464
+added	UDataAssets	class	—	—	—	—	class UDataAssets : public UDataAsset	0x38	DSGame.hpp:5563
+added	UDataAssets	function	Get	—	—	—	void Get();	—	DSGame.hpp:5568
+added	UDataAssets	property	GameLevelDataAsset	—	—	—	class UDSGameLevelDataAsset* GameLevelDataAsset;	0x0030 (size: 0x8)	DSGame.hpp:5566
+added	UDataAssets	property	SecondarySlope	—	—	—	class UDataTable* SecondarySlope;	0x0028 (size: 0x8)	DSGame.hpp:5565
+added	UIntersectPageWidget	class	—	—	—	—	class UIntersectPageWidget : public UBridgeTunnelBaseWidget	0x328	DSGame.hpp:5655
+added	UIntersectPageWidget	function	ApplyIgnoreLength	—	—	—	void ApplyIgnoreLength(int32 HandleIndex, double LengthMeters, bool bMouseCaptureEnd);	—	DSGame.hpp:5661
+added	UIntersectPageWidget	function	ApplyRadius	—	—	—	void ApplyRadius(double RadiusMeters, bool bMouseCaptureEnd);	—	DSGame.hpp:5660
+added	UIntersectPageWidget	function	Get	—	—	—	void Get();	—	DSGame.hpp:5659
+added	UIntersectPageWidget	function	OnZoneChanged	—	—	—	void OnZoneChanged(double RadiusMeters, double AngleDeg, const TArray<double>& LengthMeters, bool bHasZone);	—	DSGame.hpp:5658
+added	URSSUndoRedo	class	—	—	—	—	class URSSUndoRedo : public UObject	0x170	DSGame.hpp:5808
+added	UResourceManage	function	GetBridgeElementDataByType	—	—	—	void GetBridgeElementDataByType(EBridgeBeamType BridgeBeamType, EBridgePierType MinBridgePierType);	—	DSGame.hpp:5830
+layout changed	URoadBuildingDataAsset	class	—	class URoadBuildingDataAsset : public UDataAsset	0x148	DSGame.hpp:5508	class URoadBuildingDataAsset : public UDataAsset	0x178	DSGame.hpp:5845
+layout changed	URoadBuildingDataAsset	property	Class_JunctionDebug	TSubclassOf<class UUserWidget> Class_JunctionDebug;	0x0138 (size: 0x8)	DSGame.hpp:5544	TSubclassOf<class UUserWidget> Class_JunctionDebug;	0x0168 (size: 0x8)	DSGame.hpp:5887
+layout changed	URoadBuildingDataAsset	property	Class_RoadAnimationActor	TSubclassOf<class AActor> Class_RoadAnimationActor;	0x0140 (size: 0x8)	DSGame.hpp:5545	TSubclassOf<class AActor> Class_RoadAnimationActor;	0x0170 (size: 0x8)	DSGame.hpp:5888
+layout changed	URoadBuildingDataAsset	property	MFC_ContourLine	class UMaterialParameterCollection* MFC_ContourLine;	0x0110 (size: 0x8)	DSGame.hpp:5539	class UMaterialParameterCollection* MFC_ContourLine;	0x0128 (size: 0x8)	DSGame.hpp:5879
+layout changed	URoadBuildingDataAsset	property	MFC_DecalSlope	class UMaterialParameterCollection* MFC_DecalSlope;	0x0108 (size: 0x8)	DSGame.hpp:5538	class UMaterialParameterCollection* MFC_DecalSlope;	0x0110 (size: 0x8)	DSGame.hpp:5876
+added	URoadBuildingDataAsset	property	MI_DecalSlope_Arc	—	—	—	class UMaterialInterface* MI_DecalSlope_Arc;	0x0120 (size: 0x8)	DSGame.hpp:5878
+added	URoadBuildingDataAsset	property	MI_DecalSlope_Line	—	—	—	class UMaterialInterface* MI_DecalSlope_Line;	0x0118 (size: 0x8)	DSGame.hpp:5877
+added	URoadBuildingDataAsset	property	MI_GeoTip0	—	—	—	class UMaterialInterface* MI_GeoTip0;	0x0100 (size: 0x8)	DSGame.hpp:5874
+added	URoadBuildingDataAsset	property	MI_LaneOffset_Ramp	—	—	—	class UMaterialInterface* MI_LaneOffset_Ramp;	0x0130 (size: 0x8)	DSGame.hpp:5880
+added	URoadBuildingDataAsset	property	MI_LaneOffset_Ramp1	—	—	—	class UMaterialInterface* MI_LaneOffset_Ramp1;	0x0138 (size: 0x8)	DSGame.hpp:5881
+added	URoadBuildingDataAsset	property	MI_LaneOffset_Ramp2	—	—	—	class UMaterialInterface* MI_LaneOffset_Ramp2;	0x0140 (size: 0x8)	DSGame.hpp:5882
+added	URoadBuildingDataAsset	property	MI_LaneOffset_Separate	—	—	—	class UMaterialInterface* MI_LaneOffset_Separate;	0x0148 (size: 0x8)	DSGame.hpp:5883
+added	URoadBuildingDataAsset	property	MI_LaneOffset_SeparateFail	—	—	—	class UMaterialInterface* MI_LaneOffset_SeparateFail;	0x0158 (size: 0x8)	DSGame.hpp:5885
+added	URoadBuildingDataAsset	property	MI_LaneOffset_SeparateOk	—	—	—	class UMaterialInterface* MI_LaneOffset_SeparateOk;	0x0150 (size: 0x8)	DSGame.hpp:5884
+layout changed	URoadBuildingDataAsset	property	MI_NotValidGeo	class UMaterialInterface* MI_NotValidGeo;	0x0100 (size: 0x8)	DSGame.hpp:5537	class UMaterialInterface* MI_NotValidGeo;	0x0108 (size: 0x8)	DSGame.hpp:5875
+removed	URoadBuildingDataAsset	property	MI_PreviewLane	class UMaterialInterface* MI_PreviewLane;	0x0118 (size: 0x8)	DSGame.hpp:5540	—	—	—
+removed	URoadBuildingDataAsset	property	MI_PreviewSelectedLane	class UMaterialInterface* MI_PreviewSelectedLane;	0x0120 (size: 0x8)	DSGame.hpp:5541	—	—	—
+removed	URoadBuildingDataAsset	property	MI_PreviewSeparate	class UMaterialInterface* MI_PreviewSeparate;	0x0128 (size: 0x8)	DSGame.hpp:5542	—	—	—
+layout changed	URoadBuildingDataAsset	property	MI_PreviewSlope	class UMaterialInterface* MI_PreviewSlope;	0x0130 (size: 0x8)	DSGame.hpp:5543	class UMaterialInterface* MI_PreviewSlope;	0x0160 (size: 0x8)	DSGame.hpp:5886
+layout changed	URoadElevationEditComponent	class	—	class URoadElevationEditComponent : public USceneComponent	0x2F8	DSGame.hpp:5549	class URoadElevationEditComponent : public USceneComponent	0x300	DSGame.hpp:5892
+layout changed	URoadElevationEditComponent	property	m_DLC_ClosetS	class UDebugLineComponent* m_DLC_ClosetS;	0x02C0 (size: 0x8)	DSGame.hpp:5560	class UDebugLineComponent* m_DLC_ClosetS;	0x02C8 (size: 0x8)	DSGame.hpp:5904
+added	URoadElevationEditComponent	property	m_DLC_SnapTipLine	—	—	—	class UDebugLineComponent* m_DLC_SnapTipLine;	0x02C0 (size: 0x8)	DSGame.hpp:5903
+layout changed	URoadElevationEditComponent	property	m_MI_Color1	class UMaterialInterface* m_MI_Color1;	0x02D8 (size: 0x8)	DSGame.hpp:5563	class UMaterialInterface* m_MI_Color1;	0x02E0 (size: 0x8)	DSGame.hpp:5907
+layout changed	URoadElevationEditComponent	property	m_MI_Color2	class UMaterialInterface* m_MI_Color2;	0x02E0 (size: 0x8)	DSGame.hpp:5564	class UMaterialInterface* m_MI_Color2;	0x02E8 (size: 0x8)	DSGame.hpp:5908
+layout changed	URoadElevationEditComponent	property	m_MI_Color3	class UMaterialInterface* m_MI_Color3;	0x02E8 (size: 0x8)	DSGame.hpp:5565	class UMaterialInterface* m_MI_Color3;	0x02F0 (size: 0x8)	DSGame.hpp:5909
+layout changed	URoadElevationEditComponent	property	m_UIClass_Add	TSubclassOf<class UUserWidget> m_UIClass_Add;	0x02C8 (size: 0x8)	DSGame.hpp:5561	TSubclassOf<class UUserWidget> m_UIClass_Add;	0x02D0 (size: 0x8)	DSGame.hpp:5905
+layout changed	URoadElevationEditComponent	property	m_UIClass_Elevation	TSubclassOf<class UUserWidget> m_UIClass_Elevation;	0x02D0 (size: 0x8)	DSGame.hpp:5562	TSubclassOf<class UUserWidget> m_UIClass_Elevation;	0x02D8 (size: 0x8)	DSGame.hpp:5906
+layout changed	URoadGeoEditComponent	class	—	class URoadGeoEditComponent : public USceneComponent	0x388	DSGame.hpp:5569	class URoadGeoEditComponent : public USceneComponent	0x320	DSGame.hpp:5913
+removed	URoadGeoEditComponent	property	m_SelectedSeparateConnectTip	FSeparateConnectTipData m_SelectedSeparateConnectTip;	0x0330 (size: 0x58)	DSGame.hpp:5590	—	—	—
+removed	URoadGeoEditComponent	property	m_SeparateConnectTips	TArray<FSeparateConnectTipData> m_SeparateConnectTips;	0x0320 (size: 0x10)	DSGame.hpp:5589	—	—	—
+layout changed	URoadGeomDataAsset	class	—	class URoadGeomDataAsset : public UDataAsset	0x98	DSGame.hpp:5597	class URoadGeomDataAsset : public UDataAsset	0xA0	DSGame.hpp:5939
+layout changed	URoadGeomDataAsset	property	MI_ExpansionJoint	class UMaterialInterface* MI_ExpansionJoint;	0x0088 (size: 0x8)	DSGame.hpp:5611	class UMaterialInterface* MI_ExpansionJoint;	0x0090 (size: 0x8)	DSGame.hpp:5954
+added	URoadGeomDataAsset	property	MI_IntersectEdge	—	—	—	class UMaterialInterface* MI_IntersectEdge;	0x0070 (size: 0x8)	DSGame.hpp:5950
+layout changed	URoadGeomDataAsset	property	MI_MarkerWhite	class UMaterialInterface* MI_MarkerWhite;	0x0078 (size: 0x8)	DSGame.hpp:5609	class UMaterialInterface* MI_MarkerWhite;	0x0080 (size: 0x8)	DSGame.hpp:5952
+layout changed	URoadGeomDataAsset	property	MI_MarkerYellow	class UMaterialInterface* MI_MarkerYellow;	0x0080 (size: 0x8)	DSGame.hpp:5610	class UMaterialInterface* MI_MarkerYellow;	0x0088 (size: 0x8)	DSGame.hpp:5953
+layout changed	URoadGeomDataAsset	property	MI_RampNose	class UMaterialInterface* MI_RampNose;	0x0070 (size: 0x8)	DSGame.hpp:5608	class UMaterialInterface* MI_RampNose;	0x0078 (size: 0x8)	DSGame.hpp:5951
+layout changed	URoadGeomDataAsset	property	MI_TestUV	class UMaterialInterface* MI_TestUV;	0x0090 (size: 0x8)	DSGame.hpp:5612	class UMaterialInterface* MI_TestUV;	0x0098 (size: 0x8)	DSGame.hpp:5955
+added	URoadSlopeScopeMeshComponent	function	GetSlopeType	—	—	—	void GetSlopeType();	—	DSGame.hpp:6027
+layout changed	URoadSlopeSegmentMeshComponent	class	—	class URoadSlopeSegmentMeshComponent : public UDSProceduralMeshComponent	0x8D8	DSGame.hpp:5702	class URoadSlopeSegmentMeshComponent : public UDSProceduralMeshComponent	0x928	DSGame.hpp:6046
+added	URoadSlopeSegmentMeshComponent	function	GetHorsePathWidth	—	—	—	void GetHorsePathWidth();	—	DSGame.hpp:6068
+added	URoadSlopeSegmentMeshComponent	function	GetSlopeHeight	—	—	—	void GetSlopeHeight();	—	DSGame.hpp:6067
+added	URoadSlopeSegmentMeshComponent	function	GetSlopeRatio	—	—	—	void GetSlopeRatio();	—	DSGame.hpp:6066
+added	URoadSlopeSegmentMeshComponent	function	GetSlopeType	—	—	—	void GetSlopeType();	—	DSGame.hpp:6065
+added	URoadSlopeSegmentMeshComponent	function	IsHorsePath	—	—	—	void IsHorsePath();	—	DSGame.hpp:6064
+added	USlopeBaseAsset	class	—	—	—	—	class USlopeBaseAsset : public UDataAsset	0x68	DSGame.hpp:6123
+added	USlopeBaseAsset	property	MI_Arched	—	—	—	class UMaterialInterface* MI_Arched;	0x0040 (size: 0x8)	DSGame.hpp:6128
+added	USlopeBaseAsset	property	MI_Bolted_Concrete_Wall	—	—	—	class UMaterialInterface* MI_Bolted_Concrete_Wall;	0x0030 (size: 0x8)	DSGame.hpp:6126
+added	USlopeBaseAsset	property	MI_Chamfer	—	—	—	class UMaterialInterface* MI_Chamfer;	0x0058 (size: 0x8)	DSGame.hpp:6131
+added	USlopeBaseAsset	property	MI_EdgeSkirt	—	—	—	class UMaterialInterface* MI_EdgeSkirt;	0x0060 (size: 0x8)	DSGame.hpp:6132
+added	USlopeBaseAsset	property	MI_Grass	—	—	—	class UMaterialInterface* MI_Grass;	0x0028 (size: 0x8)	DSGame.hpp:6125
+added	USlopeBaseAsset	property	MI_MD	—	—	—	class UMaterialInterface* MI_MD;	0x0048 (size: 0x8)	DSGame.hpp:6129
+added	USlopeBaseAsset	property	MI_ShuiGou	—	—	—	class UMaterialInterface* MI_ShuiGou;	0x0050 (size: 0x8)	DSGame.hpp:6130
+added	USlopeBaseAsset	property	MI_Square	—	—	—	class UMaterialInterface* MI_Square;	0x0038 (size: 0x8)	DSGame.hpp:6127
+layout changed	USlopeDataAsset	class	—	class USlopeDataAsset : public UDataAsset	0xC8	DSGame.hpp:5774	class USlopeDataAsset : public UDataAsset	0x90	DSGame.hpp:6136
+layout changed	USlopeDataAsset	property	EdgeSkirtBlend	float EdgeSkirtBlend;	0x0070 (size: 0x4)	DSGame.hpp:5785	float EdgeSkirtBlend;	0x0038 (size: 0x4)	DSGame.hpp:6140
+layout changed	USlopeDataAsset	property	EdgeSkirtWidth	double EdgeSkirtWidth;	0x0068 (size: 0x8)	DSGame.hpp:5784	double EdgeSkirtWidth;	0x0030 (size: 0x8)	DSGame.hpp:6139
+removed	USlopeDataAsset	property	MI_Arched	class UMaterialInterface* MI_Arched;	0x0040 (size: 0x8)	DSGame.hpp:5779	—	—	—
+removed	USlopeDataAsset	property	MI_Bolted_Concrete_Wall	class UMaterialInterface* MI_Bolted_Concrete_Wall;	0x0030 (size: 0x8)	DSGame.hpp:5777	—	—	—
+removed	USlopeDataAsset	property	MI_Chamfer	class UMaterialInterface* MI_Chamfer;	0x0058 (size: 0x8)	DSGame.hpp:5782	—	—	—
+layout changed	USlopeDataAsset	property	MI_Conical	class UMaterialInterface* MI_Conical;	0x0078 (size: 0x8)	DSGame.hpp:5786	class UMaterialInterface* MI_Conical;	0x0040 (size: 0x8)	DSGame.hpp:6141
+layout changed	USlopeDataAsset	property	MI_Conical_MD	class UMaterialInterface* MI_Conical_MD;	0x0080 (size: 0x8)	DSGame.hpp:5787	class UMaterialInterface* MI_Conical_MD;	0x0048 (size: 0x8)	DSGame.hpp:6142
+removed	USlopeDataAsset	property	MI_EdgeSkirt	class UMaterialInterface* MI_EdgeSkirt;	0x0060 (size: 0x8)	DSGame.hpp:5783	—	—	—
+removed	USlopeDataAsset	property	MI_Grass	class UMaterialInterface* MI_Grass;	0x0028 (size: 0x8)	DSGame.hpp:5776	—	—	—
+removed	USlopeDataAsset	property	MI_MD	class UMaterialInterface* MI_MD;	0x0048 (size: 0x8)	DSGame.hpp:5780	—	—	—
+removed	USlopeDataAsset	property	MI_ShuiGou	class UMaterialInterface* MI_ShuiGou;	0x0050 (size: 0x8)	DSGame.hpp:5781	—	—	—
+removed	USlopeDataAsset	property	MI_Square	class UMaterialInterface* MI_Square;	0x0038 (size: 0x8)	DSGame.hpp:5778	—	—	—
+layout changed	USlopeDataAsset	property	SM_4m_CorrugatedGuardrail_L	class UStaticMesh* SM_4m_CorrugatedGuardrail_L;	0x0088 (size: 0x8)	DSGame.hpp:5788	class UStaticMesh* SM_4m_CorrugatedGuardrail_L;	0x0050 (size: 0x8)	DSGame.hpp:6143
+layout changed	USlopeDataAsset	property	SM_4m_CorrugatedGuardrail_R	class UStaticMesh* SM_4m_CorrugatedGuardrail_R;	0x0098 (size: 0x8)	DSGame.hpp:5790	class UStaticMesh* SM_4m_CorrugatedGuardrail_R;	0x0060 (size: 0x8)	DSGame.hpp:6145
+layout changed	USlopeDataAsset	property	SM_4m_SBCG_L	class UStaticMesh* SM_4m_SBCG_L;	0x0090 (size: 0x8)	DSGame.hpp:5789	class UStaticMesh* SM_4m_SBCG_L;	0x0058 (size: 0x8)	DSGame.hpp:6144
+layout changed	USlopeDataAsset	property	SM_4m_SBCG_R	class UStaticMesh* SM_4m_SBCG_R;	0x00A0 (size: 0x8)	DSGame.hpp:5791	class UStaticMesh* SM_4m_SBCG_R;	0x0068 (size: 0x8)	DSGame.hpp:6146
+layout changed	USlopeDataAsset	property	SM_Fangzhuang_LB	class UStaticMesh* SM_Fangzhuang_LB;	0x00B8 (size: 0x8)	DSGame.hpp:5794	class UStaticMesh* SM_Fangzhuang_LB;	0x0080 (size: 0x8)	DSGame.hpp:6149
+layout changed	USlopeDataAsset	property	SM_Fangzhuang_LF	class UStaticMesh* SM_Fangzhuang_LF;	0x00A8 (size: 0x8)	DSGame.hpp:5792	class UStaticMesh* SM_Fangzhuang_LF;	0x0070 (size: 0x8)	DSGame.hpp:6147
+layout changed	USlopeDataAsset	property	SM_Fangzhuang_RB	class UStaticMesh* SM_Fangzhuang_RB;	0x00C0 (size: 0x8)	DSGame.hpp:5795	class UStaticMesh* SM_Fangzhuang_RB;	0x0088 (size: 0x8)	DSGame.hpp:6150
+layout changed	USlopeDataAsset	property	SM_Fangzhuang_RF	class UStaticMesh* SM_Fangzhuang_RF;	0x00B0 (size: 0x8)	DSGame.hpp:5793	class UStaticMesh* SM_Fangzhuang_RF;	0x0078 (size: 0x8)	DSGame.hpp:6148
+added	USlopeDataAsset	property	SlopeBase	—	—	—	class USlopeBaseAsset* SlopeBase;	0x0028 (size: 0x8)	DSGame.hpp:6138
+added	UUserWidget_OperateLog	class	—	—	—	—	class UUserWidget_OperateLog : public UUserWidget	0x338	DSGame.hpp:6300
+added	UUserWidget_OperateLog	function	SetLog	—	—	—	void SetLog(const FText& InText);	—	DSGame.hpp:6304
+added	UUserWidget_OperateLog	property	Text_Log	—	—	—	FText Text_Log;	0x0328 (size: 0x10)	DSGame.hpp:6302

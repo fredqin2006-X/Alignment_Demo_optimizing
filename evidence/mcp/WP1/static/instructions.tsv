@@ -1,0 +1,377 @@
+role	rva	bytes	instruction / literal
+FindPath registration	0x4a11518	488d0591abffff	lea rax, [rip - 0x546f]
+FindPath registration	0x4a1151f	48894718	mov qword ptr [rdi + 0x18], rax
+FindPath registration	0x4a11523	4c8927	mov qword ptr [rdi], r12
+FindPath registration	0x4a11526	4c8d4de0	lea r9, [rbp - 0x20]
+FindPath registration	0x4a1152a	4489742420	mov dword ptr [rsp + 0x20], r14d
+FindPath registration	0x4a1152f	4c8d05aa6db404	lea r8, [rip + 0x4b46daa]
+FindPath registration	0x4a11536	488bcb	mov rcx, rbx
+FindPath registration	0x4a11539	488d15786eb404	lea rdx, [rip + 0x4b46e78]
+FindPath registration	0x4a11540	ffd6	call rsi
+DumpStuck registration	0x59f5795	488d05a48effff	lea rax, [rip - 0x715c]
+DumpStuck registration	0x59f579c	48894718	mov qword ptr [rdi + 0x18], rax
+DumpStuck registration	0x59f57a0	4489742420	mov dword ptr [rsp + 0x20], r14d
+DumpStuck registration	0x59f57a5	4c8d4de8	lea r9, [rbp - 0x18]
+DumpStuck registration	0x59f57a9	4c8d054048f603	lea r8, [rip + 0x3f64840]
+DumpStuck registration	0x59f57b0	488d15c948f603	lea rdx, [rip + 0x3f648c9]
+DumpStuck registration	0x59f57b7	488bcb	mov rcx, rbx
+DumpStuck registration	0x59f57ba	ffd6	call rsi
+DumpXodrNetwork registration	0x59f4737	488d05629fffff	lea rax, [rip - 0x609e]
+DumpXodrNetwork registration	0x59f473e	48894718	mov qword ptr [rdi + 0x18], rax
+DumpXodrNetwork registration	0x59f4742	4489742420	mov dword ptr [rsp + 0x20], r14d
+DumpXodrNetwork registration	0x59f4747	4c8d4de8	lea r9, [rbp - 0x18]
+DumpXodrNetwork registration	0x59f474b	4c8d050e43f603	lea r8, [rip + 0x3f6430e]
+DumpXodrNetwork registration	0x59f4752	488d15a743f603	lea rdx, [rip + 0x3f643a7]
+DumpXodrNetwork registration	0x59f4759	488bcb	mov rcx, rbx
+DumpXodrNetwork registration	0x59f475c	ffd6	call rsi
+FindPath callback	0x4a0c0bf	e8fcc20000	call 0x4a183c0
+FindPath callback	0x4a0c0c4	4885c0	test rax, rax
+FindPath callback	0x4a0c0c7	746b	je 0x4a0c134
+FindPath callback	0x4a0c0c9	488bc8	mov rcx, rax
+FindPath callback	0x4a0c0cc	e8ff16ffff	call 0x49fd7d0
+FindPath callback	0x4a0c0d1	4885c0	test rax, rax
+FindPath callback	0x4a0c0d4	745e	je 0x4a0c134
+FindPath callback	0x4a0c0d6	48897c2458	mov qword ptr [rsp + 0x58], rdi
+FindPath callback	0x4a0c0db	488bb8f8000000	mov rdi, qword ptr [rax + 0xf8]
+FindPath callback	0x4a0c0e2	4885ff	test rdi, rdi
+FindPath callback	0x4a0c0e5	7448	je 0x4a0c12f
+FindPath callback	0x4a0c0e7	488b16	mov rdx, qword ptr [rsi]
+FindPath callback	0x4a0c0ea	488bcf	mov rcx, rdi
+FindPath callback	0x4a0c0ed	48895c2450	mov qword ptr [rsp + 0x50], rbx
+FindPath callback	0x4a0c0f2	e889d90000	call 0x4a19a80
+FindPath callback	0x4a0c0f7	488b16	mov rdx, qword ptr [rsi]
+FindPath callback	0x4a0c0fa	488bcf	mov rcx, rdi
+FindPath callback	0x4a0c0fd	4883c210	add rdx, 0x10
+FindPath callback	0x4a0c101	8bd8	mov ebx, eax
+FindPath callback	0x4a0c103	e878d90000	call 0x4a19a80
+FindPath callback	0x4a0c108	448bc8	mov r9d, eax
+FindPath callback	0x4a0c10b	488d4c2420	lea rcx, [rsp + 0x20]
+FindPath callback	0x4a0c110	448bc3	mov r8d, ebx
+FindPath callback	0x4a0c113	488bd7	mov rdx, rdi
+FindPath callback	0x4a0c116	e8853ce6ff	call 0x486fda0
+FindPath callback	0x4a0c11b	488b4c2430	mov rcx, qword ptr [rsp + 0x30]
+FindPath callback	0x4a0c120	488b5c2450	mov rbx, qword ptr [rsp + 0x50]
+FindPath callback	0x4a0c125	4885c9	test rcx, rcx
+FindPath callback	0x4a0c128	7405	je 0x4a0c12f
+FindPath callback	0x4a0c12a	e8a18e91fc	call 0x1324fd0
+path output ABI	0x486fdcb	33c0	xor eax, eax
+path output ABI	0x486fdcd	458bf0	mov r14d, r8d
+path output ABI	0x486fdd0	8801	mov byte ptr [rcx], al
+path output ABI	0x486fdd2	488d7910	lea rdi, [rcx + 0x10]
+path output ABI	0x486fdd6	48894108	mov qword ptr [rcx + 8], rax
+path output ABI	0x486fdda	488d770c	lea rsi, [rdi + 0xc]
+path output ABI	0x486fdde	4889742478	mov qword ptr [rsp + 0x78], rsi
+path output ABI	0x486fde3	4c8bea	mov r13, rdx
+path output ABI	0x486fde6	8906	mov dword ptr [rsi], eax
+path output ABI	0x486fde8	4c8bf9	mov r15, rcx
+path output ABI	0x486fdeb	448974245c	mov dword ptr [rsp + 0x5c], r14d
+path output ABI	0x486fdf0	48894c2468	mov qword ptr [rsp + 0x68], rcx
+path output ABI	0x486fdf5	48897c2470	mov qword ptr [rsp + 0x70], rdi
+path output ABI	0x486fdfa	488907	mov qword ptr [rdi], rax
+path output ABI	0x486fdfd	894708	mov dword ptr [rdi + 8], eax
+path output ABI	0x486fe00	453bc1	cmp r8d, r9d
+path output ABI	0x486fe03	752f	jne 0x486fe34
+path output ABI	0x486fe05	c60101	mov byte ptr [rcx], 1
+path output ABI	0x486fe08	8b4708	mov eax, dword ptr [rdi + 8]
+path output ABI	0x486fe0b	3b06	cmp eax, dword ptr [rsi]
+path output ABI	0x486fe0d	7510	jne 0x486fe1f
+path output ABI	0x486fe1f	8d4801	lea ecx, [rax + 1]
+path output ABI	0x486fe22	4863d0	movsxd rdx, eax
+path output ABI	0x486fe25	894f08	mov dword ptr [rdi + 8], ecx
+path output ABI	0x486fe28	488b0f	mov rcx, qword ptr [rdi]
+path output ABI	0x486fe2b	44893491	mov dword ptr [rcx + rdx*4], r14d
+path output ABI	0x486fe2f	e946080000	jmp 0x487067a
+path output ABI	0x487067a	498bc7	mov rax, r15
+endpoint hash lookup	0x486fe34	8b82e8000000	mov eax, dword ptr [rdx + 0xe8]
+endpoint hash lookup	0x486fe3a	3b8214010000	cmp eax, dword ptr [rdx + 0x114]
+endpoint hash lookup	0x486fe40	0f8434080000	je 0x487067a
+endpoint hash lookup	0x486fe46	4c8b8220010000	mov r8, qword ptr [rdx + 0x120]
+endpoint hash lookup	0x486fe4d	488d8218010000	lea rax, [rdx + 0x118]
+endpoint hash lookup	0x486fe54	448b9228010000	mov r10d, dword ptr [rdx + 0x128]
+endpoint hash lookup	0x486fe5b	4d85c0	test r8, r8
+endpoint hash lookup	0x486fe5e	498bce	mov rcx, r14
+endpoint hash lookup	0x486fe61	4c0f44c0	cmove r8, rax
+endpoint hash lookup	0x486fe65	41ffca	dec r10d
+endpoint hash lookup	0x486fe68	418bc2	mov eax, r10d
+endpoint hash lookup	0x486fe6b	4823c8	and rcx, rax
+endpoint hash lookup	0x486fe6e	418b0488	mov eax, dword ptr [r8 + rcx*4]
+endpoint hash lookup	0x486fe72	83f8ff	cmp eax, -1
+endpoint hash lookup	0x486fe75	0f84ff070000	je 0x487067a
+endpoint hash lookup	0x486fe7b	488b92e0000000	mov rdx, qword ptr [rdx + 0xe0]
+endpoint hash lookup	0x486fe82	4898	cdqe
+endpoint hash lookup	0x486fe84	486bc070	imul rax, rax, 0x70
+endpoint hash lookup	0x486fe88	44393410	cmp dword ptr [rax + rdx], r14d
+endpoint hash lookup	0x486fe8c	740e	je 0x486fe9c
+endpoint hash lookup	0x486fe8e	8b441068	mov eax, dword ptr [rax + rdx + 0x68]
+endpoint hash lookup	0x486fe92	83f8ff	cmp eax, -1
+endpoint hash lookup	0x486fe95	75eb	jne 0x486fe82
+endpoint hash lookup	0x486fe97	e9de070000	jmp 0x487067a
+endpoint hash lookup	0x486fe9c	418bc2	mov eax, r10d
+endpoint hash lookup	0x486fe9f	418bc9	mov ecx, r9d
+endpoint hash lookup	0x486fea2	4823c8	and rcx, rax
+endpoint hash lookup	0x486fea5	418b0488	mov eax, dword ptr [r8 + rcx*4]
+endpoint hash lookup	0x486fea9	83f8ff	cmp eax, -1
+endpoint hash lookup	0x486feac	0f84c8070000	je 0x487067a
+endpoint hash lookup	0x486feb2	4898	cdqe
+endpoint hash lookup	0x486feb4	486bc070	imul rax, rax, 0x70
+endpoint hash lookup	0x486feb8	44390c10	cmp dword ptr [rax + rdx], r9d
+endpoint hash lookup	0x486febc	740e	je 0x486fecc
+endpoint hash lookup	0x486febe	8b441068	mov eax, dword ptr [rax + rdx + 0x68]
+endpoint hash lookup	0x486fec2	83f8ff	cmp eax, -1
+endpoint hash lookup	0x486fec5	75eb	jne 0x486feb2
+endpoint hash lookup	0x486fec7	e9ae070000	jmp 0x487067a
+label parser	0x4a19a9c	488d1589bce203	lea rdx, [rip + 0x3e2bc89]
+label parser	0x4a19b17	4885f6	test rsi, rsi
+label parser	0x4a19b1a	7413	je 0x4a19b2f
+label parser	0x4a19b1c	488d8ee0000000	lea rcx, [rsi + 0xe0]
+label parser	0x4a19b23	448bc0	mov r8d, eax
+label parser	0x4a19b26	8bd7	mov edx, edi
+label parser	0x4a19b28	e8435ce5ff	call 0x486f770
+label parser	0x4a19b2d	eb26	jmp 0x4a19b55
+resolver fallback bitmap	0x486f7ee	488d5f10	lea rbx, [rdi + 0x10]
+resolver fallback bitmap	0x486f80f	448b7b18	mov r15d, dword ptr [rbx + 0x18]
+resolver fallback bitmap	0x486f813	418bf6	mov esi, r14d
+resolver fallback bitmap	0x486f816	4585ff	test r15d, r15d
+resolver fallback bitmap	0x486f819	0f849c000000	je 0x486f8bb
+resolver fallback bitmap	0x486f81f	4c8b4b10	mov r9, qword ptr [rbx + 0x10]
+resolver fallback bitmap	0x486f823	418d47ff	lea eax, [r15 - 1]
+resolver fallback bitmap	0x486f827	99	cdq
+resolver fallback bitmap	0x486f828	4d85c9	test r9, r9
+resolver fallback bitmap	0x486f82b	4c0f44cb	cmove r9, rbx
+resolver fallback bitmap	0x486f82f	83e21f	and edx, 0x1f
+resolver fallback bitmap	0x486f832	03c2	add eax, edx
+resolver fallback bitmap	0x486f834	c1f805	sar eax, 5
+resolver fallback bitmap	0x486f8be	8b4f28	mov ecx, dword ptr [rdi + 0x28]
+resolver fallback bitmap	0x486f9bf	4963c1	movsxd rax, r9d
+resolver fallback bitmap	0x486f9c2	486bc870	imul rcx, rax, 0x70
+resolver fallback bitmap	0x486f9c6	498b03	mov rax, qword ptr [r11]
+resolver fallback bitmap	0x486f9c9	44396c010c	cmp dword ptr [rcx + rax + 0xc], r13d
+resolver fallback bitmap	0x486f9ce	7520	jne 0x486f9f0
+resolver fallback bitmap	0x486f9d0	4439640110	cmp dword ptr [rcx + rax + 0x10], r12d
+resolver fallback bitmap	0x486f9d5	750a	jne 0x486f9e1
+resolver fallback bitmap	0x486f9d7	4183feff	cmp r14d, -1
+resolver fallback bitmap	0x486f9db	7504	jne 0x486f9e1
+resolver fallback bitmap	0x486f9dd	448b3401	mov r14d, dword ptr [rcx + rax]
+resolver fallback bitmap	0x486f9e1	4439640114	cmp dword ptr [rcx + rax + 0x14], r12d
+resolver fallback bitmap	0x486f9e6	7508	jne 0x486f9f0
+resolver fallback bitmap	0x486f9e8	83feff	cmp esi, -1
+resolver fallback bitmap	0x486f9eb	7503	jne 0x486f9f0
+resolver fallback bitmap	0x486f9ed	8b3401	mov esi, dword ptr [rcx + rax]
+stuck output and cleanup	0x59ee640	4883ec38	sub rsp, 0x38
+stuck output and cleanup	0x59ee644	e8779d02ff	call 0x4a183c0
+stuck output and cleanup	0x59ee649	4885c0	test rax, rax
+stuck output and cleanup	0x59ee64c	7446	je 0x59ee694
+stuck output and cleanup	0x59ee64e	488bc8	mov rcx, rax
+stuck output and cleanup	0x59ee651	e87af100ff	call 0x49fd7d0
+stuck output and cleanup	0x59ee656	4885c0	test rax, rax
+stuck output and cleanup	0x59ee659	7439	je 0x59ee694
+stuck output and cleanup	0x59ee65b	33c9	xor ecx, ecx
+stuck output and cleanup	0x59ee65d	48894c2420	mov qword ptr [rsp + 0x20], rcx
+stuck output and cleanup	0x59ee662	48894c2428	mov qword ptr [rsp + 0x28], rcx
+stuck output and cleanup	0x59ee667	488d542420	lea rdx, [rsp + 0x20]
+stuck output and cleanup	0x59ee66c	488bc8	mov rcx, rax
+stuck output and cleanup	0x59ee66f	e83c7801ff	call 0x4a05eb0
+stuck output and cleanup	0x59ee674	90	nop
+stuck output and cleanup	0x59ee675	8b542428	mov edx, dword ptr [rsp + 0x28]
+stuck output and cleanup	0x59ee679	488b4c2420	mov rcx, qword ptr [rsp + 0x20]
+stuck output and cleanup	0x59ee67e	e81db48cfb	call 0x12b9aa0
+stuck output and cleanup	0x59ee683	90	nop
+stuck output and cleanup	0x59ee684	488b4c2420	mov rcx, qword ptr [rsp + 0x20]
+stuck output and cleanup	0x59ee689	4885c9	test rcx, rcx
+stuck output and cleanup	0x59ee68c	7406	je 0x59ee694
+stuck output and cleanup	0x59ee68e	e83d6993fb	call 0x1324fd0
+stuck output and cleanup	0x59ee693	90	nop
+stuck output and cleanup	0x59ee694	4883c438	add rsp, 0x38
+stuck output and cleanup	0x59ee698	c3	ret
+stuck output and cleanup	0x4a05f4b	8b4f08	mov ecx, dword ptr [rdi + 8]
+stuck output and cleanup	0x4a05f4e	4c8d470c	lea r8, [rdi + 0xc]
+stuck output and cleanup	0x4a05f52	413b08	cmp ecx, dword ptr [r8]
+stuck output and cleanup	0x4a05f66	8d4101	lea eax, [rcx + 1]
+stuck output and cleanup	0x4a05f69	4863d1	movsxd rdx, ecx
+stuck output and cleanup	0x4a05f6c	488b0f	mov rcx, qword ptr [rdi]
+stuck output and cleanup	0x4a05f6f	4803d2	add rdx, rdx
+stuck output and cleanup	0x4a05f72	894708	mov dword ptr [rdi + 8], eax
+stuck output and cleanup	0x4a05f75	4533c0	xor r8d, r8d
+stuck output and cleanup	0x4a05f78	4c8904d1	mov qword ptr [rcx + rdx*8], r8
+stuck output and cleanup	0x4a05f7c	488b442450	mov rax, qword ptr [rsp + 0x50]
+stuck output and cleanup	0x4a05f81	488904d1	mov qword ptr [rcx + rdx*8], rax
+stuck output and cleanup	0x4a05f85	8b442458	mov eax, dword ptr [rsp + 0x58]
+stuck output and cleanup	0x4a05f89	4c89442450	mov qword ptr [rsp + 0x50], r8
+stuck output and cleanup	0x4a05f8e	8944d108	mov dword ptr [rcx + rdx*8 + 8], eax
+stuck output and cleanup	0x4a05f92	8b44245c	mov eax, dword ptr [rsp + 0x5c]
+stuck output and cleanup	0x4a05f96	8944d10c	mov dword ptr [rcx + rdx*8 + 0xc], eax
+stuck output and cleanup	0x4a05fae	4c8b4640	mov r8, qword ptr [rsi + 0x40]
+stuck output and cleanup	0x4a05fb2	488d8b08010000	lea rcx, [rbx + 0x108]
+stuck output and cleanup	0x4a05fb9	488b93f8000000	mov rdx, qword ptr [rbx + 0xf8]
+stuck output and cleanup	0x4a05fc0	4c8bcf	mov r9, rdi
+stuck output and cleanup	0x4a05fc3	e878eaffff	call 0x4a04a40
+stuck output and cleanup	0x4a04fae	488d15eb1ab504	lea rdx, [rip + 0x4b51aeb]
+stuck output and cleanup	0x12b9ab0	488bd9	mov rbx, rcx
+stuck output and cleanup	0x12b9ab3	488b0b	mov rcx, qword ptr [rbx]
+stuck output and cleanup	0x12b9ab6	4885c9	test rcx, rcx
+stuck output and cleanup	0x12b9ab9	7405	je 0x12b9ac0
+stuck output and cleanup	0x12b9abb	e810b50600	call 0x1324fd0
+stuck output and cleanup	0x12b9ac0	4883c310	add rbx, 0x10
+stuck output and cleanup	0x12b9ac4	83ef01	sub edi, 1
+stuck output and cleanup	0x12b9ac7	75ea	jne 0x12b9ab3
+baked roads	0x59ee6f2	e8a9300200	call 0x5a117a0
+baked roads	0x59ee6f7	4c8be8	mov r13, rax
+baked roads	0x59ee6fa	488985f8010000	mov qword ptr [rbp + 0x1f8], rax
+baked roads	0x59ee701	4885c0	test rax, rax
+baked roads	0x59ee704	0f8436040000	je 0x59eeb40
+baked roads	0x59ee70a	488b4810	mov rcx, qword ptr [rax + 0x10]
+baked roads	0x59ee70e	482b4808	sub rcx, qword ptr [rax + 8]
+baked roads	0x59ee725	418bd4	mov edx, r12d
+baked roads	0x59ee728	498bcd	mov rcx, r13
+baked roads	0x59ee72b	e8e03e0200	call 0x5a12610
+baked roads	0x59ee730	488bf0	mov rsi, rax
+baked roads	0x59ee733	4885c0	test rax, rax
+baked roads	0x59ee736	0f8499010000	je 0x59ee8d5
+baked roads	0x59ee73c	4533ff	xor r15d, r15d
+baked roads	0x59ee73f	488b88d8000000	mov rcx, qword ptr [rax + 0xd8]
+baked roads	0x59ee746	482b88d0000000	sub rcx, qword ptr [rax + 0xd0]
+baked roads	0x59ee74d	48c1f903	sar rcx, 3
+baked roads	0x59ee760	418bd7	mov edx, r15d
+baked roads	0x59ee763	488bce	mov rcx, rsi
+baked roads	0x59ee766	e8651f0200	call 0x5a106d0
+baked roads	0x59ee76b	488bf8	mov rdi, rax
+baked roads	0x59ee76e	4885c0	test rax, rax
+baked roads	0x59ee771	0f8440010000	je 0x59ee8b7
+baked roads	0x59ee777	33db	xor ebx, ebx
+baked roads	0x59ee779	488b4818	mov rcx, qword ptr [rax + 0x18]
+baked roads	0x59ee77d	482b4810	sub rcx, qword ptr [rax + 0x10]
+baked roads	0x59ee781	48c1f903	sar rcx, 3
+baked roads	0x59ee790	8bd3	mov edx, ebx
+baked roads	0x59ee792	488bcf	mov rcx, rdi
+baked roads	0x59ee795	e806110200	call 0x5a0f8a0
+baked roads	0x59ee79a	4885c0	test rax, rax
+baked roads	0x59ee79d	0f84fe000000	je 0x59ee8a1
+baked roads	0x59ee7a3	83782402	cmp dword ptr [rax + 0x24], 2
+baked roads	0x59ee7a7	0f85f4000000	jne 0x59ee8a1
+baked roads	0x59ee7ad	448b7018	mov r14d, dword ptr [rax + 0x18]
+baked roads	0x59ee7b1	f2440f104e30	movsd xmm9, qword ptr [rsi + 0x30]
+baked roads	0x59ee7cd	8b16	mov edx, dword ptr [rsi]
+baked roads	0x59ee7cf	488d4d80	lea rcx, [rbp - 0x80]
+baked roads	0x59ee7d3	e8c89d0300	call 0x5a285a0
+baked roads	0x59ee8f5	498b4528	mov rax, qword ptr [r13 + 0x28]
+baked roads	0x59ee8f9	492b4520	sub rax, qword ptr [r13 + 0x20]
+baked roads	0x59ee8fd	48c1f803	sar rax, 3
+baked junctions and connections	0x59ee910	8bd1	mov edx, ecx
+baked junctions and connections	0x59ee912	498bcd	mov rcx, r13
+baked junctions and connections	0x59ee915	e8c60d0200	call 0x5a0f6e0
+baked junctions and connections	0x59ee91a	4c8be8	mov r13, rax
+baked junctions and connections	0x59ee91d	4885c0	test rax, rax
+baked junctions and connections	0x59ee920	0f84f1010000	je 0x59eeb17
+baked junctions and connections	0x59ee926	488b10	mov rdx, qword ptr [rax]
+baked junctions and connections	0x59ee929	488b4808	mov rcx, qword ptr [rax + 8]
+baked junctions and connections	0x59ee92d	482bca	sub rcx, rdx
+baked junctions and connections	0x59ee930	48c1f903	sar rcx, 3
+baked junctions and connections	0x59ee934	85c9	test ecx, ecx
+baked junctions and connections	0x59ee936	0f8edb010000	jle 0x59eeb17
+baked junctions and connections	0x59ee93c	8b5848	mov ebx, dword ptr [rax + 0x48]
+baked junctions and connections	0x59ee93f	899df0010000	mov dword ptr [rbp + 0x1f0], ebx
+baked junctions and connections	0x59ee950	4963c4	movsxd rax, r12d
+baked junctions and connections	0x59ee953	488b34c2	mov rsi, qword ptr [rdx + rax*8]
+baked junctions and connections	0x59ee957	4885f6	test rsi, rsi
+baked junctions and connections	0x59ee95a	0f849c010000	je 0x59eeafc
+baked junctions and connections	0x59ee960	4c8b36	mov r14, qword ptr [rsi]
+baked junctions and connections	0x59ee963	4d85f6	test r14, r14
+baked junctions and connections	0x59ee966	0f8490010000	je 0x59eeafc
+baked junctions and connections	0x59ee96c	4c8b7e08	mov r15, qword ptr [rsi + 8]
+baked junctions and connections	0x59ee970	4d85ff	test r15, r15
+baked junctions and connections	0x59ee973	0f8483010000	je 0x59eeafc
+baked junctions and connections	0x59ee979	baffffffff	mov edx, 0xffffffff
+baked junctions and connections	0x59ee97e	498bce	mov rcx, r14
+baked junctions and connections	0x59ee981	e80a220200	call 0x5a10b90
+baked junctions and connections	0x59ee986	ba01000000	mov edx, 1
+baked junctions and connections	0x59ee98b	498bce	mov rcx, r14
+baked junctions and connections	0x59ee98e	e8fd210200	call 0x5a10b90
+baked junctions and connections	0x59ee993	4885c0	test rax, rax
+baked junctions and connections	0x59ee996	7413	je 0x59ee9ab
+baked junctions and connections	0x59ee998	83780802	cmp dword ptr [rax + 8], 2
+baked junctions and connections	0x59ee99c	750d	jne 0x59ee9ab
+baked junctions and connections	0x59ee99e	395804	cmp dword ptr [rax + 4], ebx
+baked junctions and connections	0x59ee9a1	7508	jne 0x59ee9ab
+baked junctions and connections	0x59ee9a3	f2450f104e30	movsd xmm9, qword ptr [r14 + 0x30]
+baked junctions and connections	0x59ee9c1	488b4e18	mov rcx, qword ptr [rsi + 0x18]
+baked junctions and connections	0x59ee9c5	488b4620	mov rax, qword ptr [rsi + 0x20]
+baked junctions and connections	0x59ee9c9	482bc1	sub rax, rcx
+baked junctions and connections	0x59ee9cc	48c1f803	sar rax, 3
+baked junctions and connections	0x59ee9d0	85c0	test eax, eax
+baked junctions and connections	0x59ee9e0	4863c7	movsxd rax, edi
+baked junctions and connections	0x59ee9e3	488b1cc1	mov rbx, qword ptr [rcx + rax*8]
+baked junctions and connections	0x59ee9e7	4885db	test rbx, rbx
+baked junctions and connections	0x59ee9ea	0f84ed000000	je 0x59eeadd
+baked junctions and connections	0x59eea03	448b03	mov r8d, dword ptr [rbx]
+baked junctions and connections	0x59eea06	418b16	mov edx, dword ptr [r14]
+baked junctions and connections	0x59eea87	448b4304	mov r8d, dword ptr [rbx + 4]
+baked junctions and connections	0x59eea8b	418b17	mov edx, dword ptr [r15]
+link sides and record	0x5a10bea	488b08	mov rcx, qword ptr [rax]
+link sides and record	0x5a10bed	e8fe0a51fb	call 0xf216f0
+link sides and record	0x5a10bf2	3b442458	cmp eax, dword ptr [rsp + 0x58]
+link sides and record	0xf216f0	8b01	mov eax, dword ptr [rcx]
+link sides and record	0xf216f2	c3	ret
+link sides and record	0x5a173f5	4c8d05ace8f203	lea r8, [rip + 0x3f2e8ac]
+link sides and record	0x5a17449	ba01000000	mov edx, 1
+link sides and record	0x5a1744e	488b8c2448040000	mov rcx, qword ptr [rsp + 0x448]
+link sides and record	0x5a17456	e8d53afeff	call 0x59faf30
+link sides and record	0x5a17497	4c8d05fae7f203	lea r8, [rip + 0x3f2e7fa]
+link sides and record	0x5a174eb	baffffffff	mov edx, 0xffffffff
+link sides and record	0x5a174f0	488b8c2458040000	mov rcx, qword ptr [rsp + 0x458]
+link sides and record	0x5a174f8	e8333afeff	call 0x59faf30
+link sides and record	0x59faf9a	4c8d0517adf403	lea r8, [rip + 0x3f4ad17]
+link sides and record	0x59faff3	8908	mov dword ptr [rax], ecx
+link sides and record	0x59faff5	4c8d05ccacf403	lea r8, [rip + 0x3f4accc]
+link sides and record	0x59fb05f	894104	mov dword ptr [rcx + 4], eax
+link sides and record	0x59fb07e	4c8d05e3abf403	lea r8, [rip + 0x3f4abe3]
+link sides and record	0x59fb0dc	488d15a5aaf403	lea rdx, [rip + 0x3f4aaa5]
+link sides and record	0x59fb103	c7400801000000	mov dword ptr [rax + 8], 1
+link sides and record	0x59fb10a	488d154babf403	lea rdx, [rip + 0x3f4ab4b]
+link sides and record	0x59fb12d	c7400c01000000	mov dword ptr [rax + 0xc], 1
+link sides and record	0x59fb139	488d1524abf403	lea rdx, [rip + 0x3f4ab24]
+link sides and record	0x59fb15c	c7400c02000000	mov dword ptr [rax + 0xc], 2
+link sides and record	0x59fb2ac	488d15dda8f403	lea rdx, [rip + 0x3f4a8dd]
+link sides and record	0x59fb2cf	c7400802000000	mov dword ptr [rax + 8], 2
+link sides and record	0x59fb2d6	488b842450010000	mov rax, qword ptr [rsp + 0x150]
+link sides and record	0x59fb2de	c7400c03000000	mov dword ptr [rax + 0xc], 3
+singleton and guard	0x5a117c1	3905c1e58605	cmp dword ptr [rip + 0x586e5c1], eax
+singleton and guard	0x5a117c7	7e3b	jle 0x5a11804
+singleton and guard	0x5a117c9	488d0db8e58605	lea rcx, [rip + 0x586e5b8]
+singleton and guard	0x5a117d0	e88700bf02	call 0x860185c
+singleton and guard	0x5a117d5	833dace58605ff	cmp dword ptr [rip + 0x586e5ac], -1
+singleton and guard	0x5a117dc	7526	jne 0x5a11804
+singleton and guard	0x5a117de	488d0d8be38605	lea rcx, [rip + 0x586e38b]
+singleton and guard	0x5a117e5	e8368ffeff	call 0x59fa720
+singleton and guard	0x5a117ea	488d0d1fc2d802	lea rcx, [rip + 0x2d8c21f]
+singleton and guard	0x5a117f1	e82effbe02	call 0x8601724
+singleton and guard	0x5a117f6	90	nop
+singleton and guard	0x5a117f7	488d0d8ae58605	lea rcx, [rip + 0x586e58a]
+singleton and guard	0x5a117fe	e8edffbe02	call 0x86017f0
+singleton and guard	0x5a11803	90	nop
+singleton and guard	0x5a11804	488d0565e38605	lea rax, [rip + 0x586e365]
+singleton and guard	0x5a1180b	4883c428	add rsp, 0x28
+singleton and guard	0x5a1180f	c3	ret
+singleton and guard	0x8601872	833b00	cmp dword ptr [rbx], 0
+singleton and guard	0x8601875	7525	jne 0x860189c
+singleton and guard	0x8601877	c703ffffffff	mov dword ptr [rbx], 0xffffffff
+singleton and guard	0x860187d	eb45	jmp 0x86018c4
+singleton and guard	0x860189c	833bff	cmp dword ptr [rbx], -1
+singleton and guard	0x860189f	74de	je 0x860187f
+singleton and guard	0x8601819	ffc0	inc eax
+singleton and guard	0x860181b	8905afc69102	mov dword ptr [rip + 0x291c6af], eax
+singleton and guard	0x8601821	8903	mov dword ptr [rbx], eax
+literal utf-16-le	0x95583b8	54007200610066006600690063002e00460069006e00640050006100740068000000	Traffic.FindPath
+literal utf-16-le	0x95582e0	41002a0020006f006e0020006c0061006e006500200073007500630063006500730073006f0072002000670072006100700068002e002000550073006100670065003a00200054007200610066006600690063002e00460069006e006400500061007400680020003c00530074006100720074004c0061006e0065003e0020003c0047006f0061006c004c0061006e0065003e0020002800470072006100700068004c0061006e0065004900640020006f007200200052006f0061006400490064003a004f0044004c0061006e0065004900640029000000	A* on lane successor graph. Usage: Traffic.FindPath <StartLane> <GoalLane> (GraphLaneId or RoadId:ODLaneId)
+literal utf-16-le	0x995a080	54007200610066006600690063002e00440075006d00700053007400750063006b000000	Traffic.DumpStuck
+literal utf-16-le	0x9958b00	54007200610066006600690063002e00440075006d00700058006f00640072004e006500740077006f0072006b000000	Traffic.DumpXodrNetwork
+literal utf-16-le	0x9556aa0	54007200610066006600690063002e00440075006d00700053007400750063006b003a002000700065006e00640069006e0067003d0025006400200073007400750063006b003e003d00330073003d0025006400200072006500610073006f006e00730020006e006f006e0065003d0025006400200065007800690074003d00250064002000630072006f007300730069006e0067003d0025006400200068006f006c0064004c0069006d00690074003d002500640020006d0065007200670065003d00250064002000710075006500750065003d0025006400200068006f006c00640073003d002500640020006d0065007200670065004f0077006e006500720073003d00250064000000	Traffic.DumpStuck: pending=%d stuck>=3s=%d reasons none=%d exit=%d crossing=%d holdLimit=%d merge=%d queue=%d holds=%d mergeOwners=%d
+literal utf-16-le	0x884572c	3a000000	:
+literal ascii	0x9945cb8	656c656d656e745479706500	elementType
+literal ascii	0x9945cc8	656c656d656e74496400	elementId
+literal ascii	0x9945b88	726f616400	road
+literal ascii	0x9945b90	6a756e6374696f6e00	junction
+literal ascii	0x9945c68	636f6e74616374506f696e7400	contactPoint
+literal ascii	0x9945c5c	737461727400	start
+literal ascii	0x9945c64	656e6400	end
+literal ascii	0x9945ca8	737563636573736f7200	successor
+literal ascii	0x9945c98	7072656465636573736f7200	predecessor
