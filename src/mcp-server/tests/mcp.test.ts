@@ -53,7 +53,7 @@ async function setup(start: boolean, flags: string[] = [], mockEnv: Record<strin
     if (start) await startMock();
     await client.connect(transport);
   } catch (error) { await close(); throw error; }
-  return { client, close, startMock, stopMock };
+  return { client, close, startMock, stopMock, env };
 }
 
 const create = {
@@ -149,7 +149,7 @@ test("MCP SDK client invokes every legacy-contract capability over the mock pipe
     expect((await call("edit_undo")).structuredContent?.operation).toBe("road_delete");
     expect((await call("cross_section_get", { road_id })).structuredContent).toEqual(section);
     expect([...called].sort()).toEqual((status?.capabilities as string[]).sort());
-    expect(listing.tools).toHaveLength(23);
+    expect(listing.tools).toHaveLength(25);
   } finally { await close(); }
 }, 15_000);
 
@@ -305,3 +305,62 @@ test("lost write reply times out, then MCP queries the committed road without re
     expect((await client.callTool({ name: "operation_get", arguments: { operation_id: "missing" } })).structuredContent?.code).toBe("E_NOT_FOUND");
   } finally { await close(); }
 }, 45_000);
+
+test("partial undo preserves changed parent, original receipt, text and pending feedback", async () => {
+  const {client, close} = await setup(true, ["--allow-write"], {...selectionBuild,
+    ALIGNMENT_MOCK_PARTIAL_RAMP_UNDO: "1", ALIGNMENT_MOCK_FEEDBACK_METHOD: "road.diverge"});
+  const call = (name: string, args: Record<string, unknown> = {}) =>
+    client.callTool({name, arguments: args}, CallToolResultSchema);
+  try {
+    const road_id = (await call("road_create", create)).structuredContent!.road_id;
+    const original = (await call("road_get", {road_id})).structuredContent!;
+    const ramp = (await call("road_diverge", {road_id, s_nose_m: 600, n_before: 3, n_main_after: 2,
+      n_ramp: 1, ramp_design_speed_kmh: 60, ramp_control_points: [{x:600,y:10,z:0},{x:810,y:80,z:0}]})).structuredContent!;
+    const changed = (await call("road_get", {road_id})).structuredContent!;
+    expect(changed.control_points).not.toEqual(original.control_points);
+    const undo = await call("edit_undo");
+    expect(undo.isError).not.toBe(true);
+    expect(undo.structuredContent).toMatchObject({effect:"partial", main_road_id:road_id, ramp_road_id:ramp.ramp_road_id,
+      restoration:{ramp_removed:true,geometry:false}, evaluation:{coverage:expect.arrayContaining([
+        expect.objectContaining({road_id,status:"read"}),expect.objectContaining({road_id:ramp.ramp_road_id,status:"removed"})])}});
+    expect(undo.content[0]).toMatchObject({text:expect.stringContaining("effect=partial")});
+    const query = await call("operation_get", {operation_id:undo.structuredContent!.operation_id});
+    expect((query.structuredContent!.receipt as {result:unknown}).result).toEqual(undo.structuredContent);
+    expect(query.content[0]).toMatchObject({text:expect.stringContaining('"effect":"partial"')});
+    const after = (await call("road_get", {road_id})).structuredContent!;
+    expect(after.control_points).toEqual(changed.control_points);
+    expect(after.ramp_connections).toEqual([]);
+    expect((await call("design_review", {road_ids:[road_id]})).structuredContent).toMatchObject({
+      code:"E_DESIGN_REVIEW_PENDING",data:{issues:[{message:"匝道长度不足",current_road_versions:{
+        [String(road_id)]:undo.structuredContent!.operation_id}}]}});
+  } finally { await close(); }
+});
+
+test("pending write, issues verdict, reconnect, scoped acknowledgement and confirmed retirement", async () => {
+  const {client,close,env}=await setup(true,["--allow-write"],{...selectionBuild, ALIGNMENT_MOCK_FEEDBACK_METHOD:"road.create"});
+  const reader=new Client({name:"wp3-reconnect",version:"1"});
+  try {
+    const write=await client.callTool({name:"road_create",arguments:create},CallToolResultSchema);
+    expect(write.isError).not.toBe(true);
+    expect(write.structuredContent).toMatchObject({effect:"applied",review_state:"pending",
+      feedback:[{message:"匝道长度不足",native_severity:null}]});
+    expect(write.content[0]).toMatchObject({type:"text", text:expect.stringMatching(/^游戏反馈（已生效，待处理）：\n/)});
+    const id=String(write.structuredContent!.road_id);
+    await client.close();
+    await reader.connect(new StdioClientTransport({command:process.execPath,args:["dist/index.js"],env}));
+    const call=(name:string,args:Record<string,unknown>={})=>reader.callTool({name,arguments:args},CallToolResultSchema);
+    const review=await call("design_review",{road_ids:[id]});
+    expect(review.isError).toBe(true);
+    expect(review.structuredContent).toMatchObject({code:"E_DESIGN_REVIEW_PENDING",data:{verdict:"issues",
+      issues:[{message:"匝道长度不足"}],coverage:{native_reads:[{road_id:id,status:"read",design_standard_logs:[]}]}}});
+    const item=(write.structuredContent!.feedback as {feedback_id:string}[])[0];
+    const ack={feedback_id:item.feedback_id,reason:"原文已核阅"};
+    expect((await call("feedback_ack",ack)).structuredContent).toMatchObject(ack);
+    expect((await call("feedback_ack",ack)).structuredContent).toMatchObject(ack);
+    expect((await call("design_review")).structuredContent).toMatchObject({verdict:"not_evaluated",
+      issues:[],accepted_by_caller:[{reason:ack.reason,native_severity:null}]});
+    await call("road_delete",{road_id:id});
+    expect((await call("design_review")).structuredContent).toMatchObject({verdict:"not_evaluated",issues:[],accepted_by_caller:[]});
+    expect((await call("feedback_ack",ack)).structuredContent).toMatchObject({code:"E_NOT_FOUND"});
+  } finally {await reader.close();await close();}
+});

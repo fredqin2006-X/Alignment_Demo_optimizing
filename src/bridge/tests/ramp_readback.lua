@@ -86,6 +86,39 @@ for mode, status in pairs({stale = "missing", wrong_side = "side_unverified", co
     absent_flag = "direction_unverified", ambiguous = "ambiguous", other_parent = "different_parent"}) do
     trial("road.merge", "entry", mode, status)
 end
+-- Both core and actor have lost the ramp. Independently compare the parent.
+local main = actor(0)
+main.m_strOpenDRIVE_Right = {ToString = function() return "<laneSection s='0'>" end}
+objects.DualRoadGeom, objects.BaseRampObject = {main}, {}
+builder.HasRoad = function(_, id) return id == 0 end
+builder.m_Core.Map_Road = array({{RoadId = 0, CrossSectionKey = key, Geometries = array({}),
+    Elevations = {ControlPoints = array({}), Curves = array({})}}})
+local function undo_readback(geometry, sections, expected)
+    local baseline = {geometry = geometry, lanes = "ramp", sections = sections, connections = ""}
+    local state = {phase = "delete_readback", method = "edit.undo", current_pawn = function() return pawn end,
+        world = world, pawn = pawn, level = level, builder = builder, before = {[0] = main}, stamps = {},
+        params = {parent = 2}, undo = {id = 2, main = 0, parent_before = baseline, operation = "road.diverge"}}
+    local clock, api = 0, {}
+    api.clock = function() return clock end
+    assert(not edit.advance(state, api) and state.phase == "ramp_readback")
+    assert(state.ramp_receipt.effect == "partial" and state.ramp_receipt.restoration.ramp_removed)
+    clock = 5500
+    local r = edit.advance(state, api)
+    assert(r.effect == expected and r.restoration.ramp_removed and r.restoration.connections and r.restoration.lanes)
+    assert(r.restoration.geometry == (geometry == "ramp") and r.restoration.sections == (sections == 1))
+    assert(r.ramp_road_id == "2" and r.main_road_id == "0")
+end
+undo_readback("original geometry", 1, "partial")
+undo_readback("ramp", 0, "partial")
+undo_readback("ramp", 1, "applied")
+builder.HasRoad = function() return true end
+local stale = {phase = "ramp_readback", method = "edit.undo", current_pawn = function() return pawn end,
+    world = world, pawn = pawn, level = level, builder = builder, stamps = {}, ready = 0,
+    ramp_receipt = {effect = "partial", restoration = {ramp_removed = true}},
+    undo = {id = 2, main = 0, parent_before = {geometry = "ramp", lanes = "ramp", sections = 1, connections = ""}}}
+local ok, failure = pcall(edit.advance, stale, {clock = function() return 1 end})
+assert(not ok and failure.code == "E_GAME_STATE" and failure.data.core_present and not failure.data.actor_present)
+assert(not stale.ramp_receipt)
 local function edge(tuple)
     return {MainRoadId = tuple[1], RampRoadId = tuple[2], bAsOut = tuple[3]}
 end

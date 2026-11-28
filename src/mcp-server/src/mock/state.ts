@@ -1,6 +1,7 @@
+import type { z } from "zod";
 import { randomUUID } from "node:crypto";
 import { RpcError, gameBuild } from "../rpc.js";
-import { toolEntries } from "../tools.js";
+import { feedbackItem, toolEntries } from "../tools.js";
 
 type Point = { x: number; y: number; z: number };
 type Lane = { id: string; type: string; width_m: number };
@@ -48,9 +49,11 @@ type Options = {
   contract?: { features: string[]; levels: string[] };
   inLevel: boolean;
   editorBusy: boolean;
+  feedbackMethod?: string;
   rejectMethod?: string;
   notAppliedMethod?: string;
   rampObservation?: "entry" | "exit" | "missing" | "unknown";
+  partialRampUndo?: boolean;
 };
 
 export class MockGame {
@@ -60,6 +63,7 @@ export class MockGame {
   capabilities(checkLevel = true) {
     const contract = this.options.contract;
     return toolEntries.filter(([name, tool]) => {
+      if (["design.review","feedback.ack"].includes(tool.method)) return contract?.features.includes(name);
       if (tool.method === "traffic.verify") return contract?.features.includes(name);
       if (!tool.write) return true;
       return this.allowWrite && contract?.features.includes(name) && contract.levels.length > 0 &&
@@ -74,6 +78,60 @@ export class MockGame {
   private selectedKey = "";
   private slots: string[] = [];
   private operations = new Map<string, { method: string; includeSlots: boolean; receipt: Request }>();
+
+  private versions: Record<string,string> = {};
+  private issues = new Map<string,{item:z.infer<typeof feedbackItem>; owner?:string; reason?:string; scope:Record<string,string>}>();
+
+  private review(roads?: string[]) {
+    const relevant = [...this.issues.values()].filter(i => !roads || !Object.keys(i.scope).length || roads.some(id=>id in i.scope));
+    const issues = relevant.filter(i=>!i.reason).map(i=>({...i.item,current_road_versions:i.scope}));
+    const accepted = relevant.filter(i=>i.reason).map(i=>({...i.item,current_road_versions:i.scope,reason:i.reason}));
+    const coverage = {context:"mock",roads:Object.entries(this.versions).filter(([id])=>!roads || roads.includes(id))
+      .map(([road_id,road_version])=>({road_id,road_version})),requested_road_ids:roads??[],evaluator:"FCloRoad.Logs_DesignStandard",
+      phase:"evaluation",positive_evidence:false,vehicle_passes:[],native_reads:(roads??Object.keys(this.versions)).map(road_id=>({
+        road_id,road_version:this.versions[road_id]??null,status:this.roads.has(road_id)?"read":"unavailable",
+        design_standard_logs:this.roads.has(road_id)?[]:null})),truncated:false,unattributed:[]};
+    const result={verdict:issues.length?"issues":"not_evaluated",issues,accepted_by_caller:accepted,coverage};
+    if(issues.length)throw new RpcError("E_DESIGN_REVIEW_PENDING","仍有待处理的游戏反馈",result);
+    return result;
+  }
+  private recordFeedback(method:string, op:string, result:Request, before:Map<string,Road>) {
+    const ids=[...new Set([...before.keys(),...this.roads.keys()])].filter(id=>before.get(id)!==this.roads.get(id));
+    for(const id of [...ids]){
+      const parent=(this.roads.get(id)??before.get(id))?.parent;
+      if(parent && !ids.includes(parent))ids.push(parent);
+    }
+    const scope=Object.fromEntries(ids.map(id=>[id,op]));
+    for(const id of ids){
+      if(this.roads.has(id))this.versions[id]=op;else delete this.versions[id];
+      for(const [key,issue] of this.issues){
+        if(result.effect !== "partial" && issue.owner===id && (!this.roads.has(id)||!before.has(id)))this.issues.delete(key);
+        else if(id in issue.scope){issue.scope[id]=op;delete issue.reason;}
+      }
+    }
+    if (result.effect === "partial") {
+      let index = 0;
+      for (const [key, issue] of [...this.issues]) {
+        if (!ids.some(id => id in issue.scope)) continue;
+        const feedback_id = op + "/carry/" + ++index;
+        this.issues.delete(key);
+        this.issues.set(feedback_id, { ...issue, item: { ...issue.item, feedback_id } });
+      }
+    }
+    const feedback:z.infer<typeof feedbackItem>[]=[];
+    if(method===this.options.feedbackMethod){
+      const raw={source:"show_tip",message:"匝道长度不足",phase:"submit"};
+      result.game_messages=[raw];
+      const item=feedbackItem.parse({...raw,feedback_id:op+"/1",operation_id:op,native_severity:null,native_type:null,
+        road_id:null,road_versions:scope,attribution:"operation",station_start_m:null,station_end_m:null,value:null,raw,actionable:true});
+      this.issues.set(item.feedback_id,{item,scope:{...scope},owner:result.ramp_road_id as string??ids[0]});
+      feedback.push(item);
+    }
+    return {...result,affected_road_ids:ids,feedback,review_state:feedback.length?"pending":"not_evaluated",
+      evaluation:{design_standard_logs:Object.fromEntries(ids.filter(id=>this.roads.has(id)).map(id=>[id,[]])),
+        coverage:ids.map(road_id=>({road_id,road_version:op,phase:"evaluation",evaluator:"FCloRoad.Logs_DesignStandard",
+          status:this.roads.has(road_id)?"read":"removed"}))}};
+  }
 
   constructor(readonly allowWrite: boolean, readonly screenshot: string, private readonly options: Options) {}
 
@@ -188,6 +246,10 @@ export class MockGame {
         const connection = { native_station_m: p.s_nose_m as number, direction: actual,
           ...(actual !== "unknown" && { m_RoadOut: actual === "exit", outIsSubHead: actual === "exit" }) };
         Object.assign(this.get(ramp_road_id), { parent: main.road_id, connection });
+        if (this.options.partialRampUndo) {
+          const control_points = main.control_points.map((point, i) => i === 0 ? { ...point, z: point.z + 1 } : point);
+          this.roads.set(main.road_id, { ...main, control_points });
+        }
         return { ...common, main_road_id: main.road_id, native_station_m: connection.native_station_m,
           effect: actual === requested ? "applied" : "partial", affected_road_ids: [ramp_road_id, main.road_id],
           connection_status: actual === requested ? "verified" : actual === "unknown" ? "direction_unverified" : "opposite_direction",
@@ -199,7 +261,15 @@ export class MockGame {
         return { ok: true, backup, game_messages: [] };
       case "edit.undo": {
         const previous = this.history.pop()!;
+        const removed = [...this.roads.values()].find(road => road.parent && !previous.roads.has(road.road_id));
+        const changedParent = removed?.parent && this.options.partialRampUndo ? this.get(removed.parent) : undefined;
         this.roads = previous.roads;
+        if (removed && changedParent) {
+          this.roads.set(changedParent.road_id, changedParent);
+          return { operation: previous.operation.replace("_", "."), effect: "partial", backup, game_messages: [],
+            ramp_road_id: removed.road_id, main_road_id: changedParent.road_id,
+            restoration: { ramp_removed: true, lanes: true, sections: true, geometry: false, connections: true } };
+        }
         return { operation: previous.operation, backup, game_messages: [] };
       }
       case "game.save": {
@@ -212,6 +282,17 @@ export class MockGame {
   }
 
   dispatch(method: string, p: Request, operationId?: string): unknown {
+    if (method==="design.review" || method==="feedback.ack") {
+      if(!this.options.contract?.features.includes(method.replace(".","_")) || !this.levelSupported)
+        throw new RpcError("E_GAME_STATE","当前构建或关卡没有可用台账");
+      if(method==="design.review")return this.review(p.road_ids as string[]|undefined);
+      const entry=this.issues.get(String(p.feedback_id));
+      if(!entry)throw new RpcError("E_NOT_FOUND","当前版本没有该待处理反馈");
+      if(typeof p.reason!=="string" || !p.reason.trim() || entry.reason && entry.reason!==p.reason)
+        throw new RpcError("E_BAD_PARAMS","确认理由无效或与原理由不一致");
+      entry.reason=p.reason;
+      return {feedback_id:p.feedback_id,reason:p.reason,road_versions:{...entry.scope}};
+    }
     if (method === "operation.get") {
       const op = this.operations.get(p.operation_id as string);
       if (!op) throw new RpcError("E_NOT_FOUND", "本次游戏会话中没有此操作回执");
@@ -233,7 +314,9 @@ export class MockGame {
       this.operations.set(operation_id, { method, receipt, includeSlots: method === "game.save" || p.backup === "slot" });
       if (this.operations.size > 64) this.operations.delete(this.operations.keys().next().value!);
       try {
-        receipt.result = { effect: "applied", ...this.write(method, p), operation_id };
+        const before = new Map(this.roads);
+        const result = { effect: "applied", ...this.write(method, p), operation_id };
+        receipt.result = method === "game.save" ? result : this.recordFeedback(method, operation_id, result, before);
         return receipt.result;
       } catch (err) {
         if (!(err instanceof RpcError)) throw err;

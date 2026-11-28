@@ -1223,10 +1223,24 @@ function M.begin(job, pawn, api)
         index = 1}
 end
 
+local function ramp_removal_observed(state, actors)
+    local undo = state.undo
+    if not undo or not undo.main then return end
+    if live(actors[undo.id]) or state.builder:HasRoad(undo.id) then
+        state.ramp_receipt = nil
+    elseif not state.ramp_receipt then
+        state.ramp_receipt = {effect = "partial", operation = undo.operation, backup = state.backup_name,
+            main_road_id = tostring(undo.main), ramp_road_id = tostring(undo.id), restoration = {ramp_removed = true}}
+    end
+    return state.ramp_receipt ~= nil
+end
+
 local function verify_removal(state, api)
     local b, id, map = state.builder, state.params.parent, state.map
     local after = actor_index(map, state.world)
-    check_scope(state, after, id, state.undo and state.undo.main)
+    local undo = state.undo
+    ramp_removal_observed(state, after)
+    check_scope(state, after, id, undo and undo.main)
     if b:HasRoad(id) or live(after[id]) then
         if api.clock() < state.ready then return end
         fail("E_GAME_STATE", "删除后仍能读到原生道路", {road_id = tostring(id), present_after = true})
@@ -1236,7 +1250,6 @@ local function verify_removal(state, api)
             fail("E_GAME_STATE", "删除后缺少未请求的道路")
         end
     end
-    local undo = state.undo
     if undo and undo.main then
         state.phase = "ramp_readback"
         state.ready = api.clock() + 5500
@@ -1270,7 +1283,9 @@ local function remove_road(state, api)
         end
         state.did_submit = true
         api.remove_element(b, id, dialog_in_view)
-        check_scope(state, actor_index(map, state.world), id, state.undo and state.undo.main)
+        local actors = actor_index(map, state.world)
+        ramp_removal_observed(state, actors)
+        check_scope(state, actors, id, state.undo and state.undo.main)
         for other in pairs(state.before) do
             if other >= 0 and other ~= id and not b:HasRoad(other) then
                 fail("E_GAME_STATE", "删除过程中出现意外的道路变动")
@@ -1610,23 +1625,26 @@ function M.advance(state, api)
         local actors = actor_index(state.map, state.world)
         local main = actors[state.undo.main]
         local baseline = state.undo.parent_before
+        local absent = ramp_removal_observed(state, actors)
         check_scope(state, actors, state.undo.id, state.undo.main)
-        local absent = not actors[state.undo.id] and not state.builder:HasRoad(state.undo.id)
         local restoration = {
             ramp_removed = absent, lanes = live(main) == true and section_stamp(main) == baseline.lanes,
-            sections = live(main) == true and (baseline.sections == 0 or lane_section_count(main) == baseline.sections),
-            geometry = live(main) == true and road_stamp(state.builder, main, state.undo.main, true) == baseline.geometry,
+            sections = live(main) == true and baseline.sections > 0 and lane_section_count(main) == baseline.sections,
+            geometry = live(main) == true and baseline.geometry ~= nil and
+                road_stamp(state.builder, main, state.undo.main, true) == baseline.geometry,
             connections = live(main) == true and connection_stamp(state.map, state.undo.main, state.world, state.builder) == baseline.connections,
         }
+        if absent and state.ramp_receipt then state.ramp_receipt.restoration = restoration end
         if absent and restoration.lanes and restoration.sections and restoration.geometry and restoration.connections then
-            return {operation = state.undo.operation, backup = state.backup_name}
+            state.ramp_receipt.effect = "applied"
+            return state.ramp_receipt
         end
         if api.clock() >= state.ready then
             if absent then
-                return {operation = state.undo.operation, effect = "partial", backup = state.backup_name,
-                    main_road_id = tostring(state.undo.main), ramp_road_id = tostring(state.undo.id), restoration = restoration}
+                return state.ramp_receipt
             end
-            fail("E_GAME_STATE", "匝道已删除，主线连接或车道段尚未恢复", {ramp_present = actors[state.undo.id] ~= nil})
+            fail("E_GAME_STATE", "再次读到匝道，无法核对撤销结果", {ramp_present = true,
+                actor_present = live(actors[state.undo.id]) == true, core_present = state.builder:HasRoad(state.undo.id)})
         end
         return
     end

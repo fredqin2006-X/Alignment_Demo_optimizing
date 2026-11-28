@@ -81,7 +81,7 @@ const roadDetail = summary.extend({
 const actorSection = road.extend({ template_key: z.string(), lanes: z.array(actorLane) });
 const ready = z.strictObject({ dry_run: z.literal(true), ready: z.literal(true) });
 const gameMessages = z.array(z.looseObject({ source: z.string(), message: z.string() })).optional();
-const receipt = z.strictObject({
+const writeBase = z.strictObject({
   operation_id: id, effect: z.enum(["applied", "partial", "unknown"]),
   game_messages: gameMessages,
   data: z.strictObject({
@@ -91,6 +91,24 @@ const receipt = z.strictObject({
       text_readback: z.literal("unavailable"),
     })).optional(),
   }).optional(),
+});
+const versions = z.record(z.string(), id);
+export const feedbackItem = z.strictObject({
+  feedback_id: id, operation_id: id.nullable(),
+  source: z.enum(["show_tip","message_box","tools_warning","tools_error","geo_metric","design_standard_log","fail_info"]),
+  phase: z.enum(["preview","submit","post_apply","evaluation"]).nullable(), message: z.string(),
+  native_severity: z.string().nullable(), native_type: z.union([z.string(),num]).nullable(), road_id: id.nullable(),
+  attribution: z.enum(["operation","road","unattributed"]), road_versions: versions,
+  station_start_m: num.nullable(), station_end_m: num.nullable(), value: z.union([num,z.string()]).nullable(),
+  raw: z.record(z.string(),z.unknown()), actionable: z.boolean(),
+});
+const reviewItem = feedbackItem.extend({current_road_versions: versions});
+const coverageRow = z.strictObject({road_id:id, road_version:id, phase:z.literal("evaluation"),
+  evaluator:id, status:z.enum(["read","unavailable","removed"])});
+const receipt = writeBase.extend({ affected_road_ids:z.array(id), feedback:z.array(feedbackItem),
+  review_state:z.enum(["pending","not_evaluated","clear"]), evaluation:z.strictObject({
+    design_standard_logs:z.record(z.string(),z.array(z.string())), coverage:z.array(coverageRow)
+  })
 });
 const backedUp = receipt.extend({ backup: id.nullable() });
 const rampReceipt = backedUp.extend({
@@ -133,6 +151,18 @@ const laneRouteEndpoint = z.strictObject({
 const laneRoute = z.strictObject({ from: laneRouteEndpoint, to: laneRouteEndpoint });
 
 export const tools = {
+  design_review: define("design.review", "交付前必须审查当前道路版本的游戏反馈", z.strictObject({road_ids:z.array(id).max(1000).optional()}),
+    z.strictObject({verdict:z.enum(["issues","not_evaluated","passed"]), issues:z.array(reviewItem),
+      accepted_by_caller:z.array(reviewItem.extend({reason:z.string()})), coverage:z.strictObject({
+        context:id, roads:z.array(z.strictObject({road_id:id,road_version:id})), requested_road_ids:z.array(id),
+        evaluator:id, phase:z.literal("evaluation"), positive_evidence:z.boolean(),
+        native_reads:z.array(z.strictObject({road_id:id,road_version:id.nullable(),status:z.enum(["read","unavailable"]),
+          design_standard_logs:z.array(z.string()).nullable()})), vehicle_passes:z.array(z.strictObject({
+          road_id:id,road_version:id,run_id:id,route_id:id,route_version:id,evaluator:id,phase:id,native_result:z.literal("Passed")})), truncated:z.boolean(), unattributed:z.array(reviewItem)
+      })})),
+  feedback_ack: define("feedback.ack", "按道路版本记录调用方接受理由，保留游戏原判",
+    z.strictObject({feedback_id:id,reason:z.string().min(1).max(4096).regex(/\S/)}),
+    z.strictObject({feedback_id:id,reason:z.string(),road_versions:versions})),
   operation_get: define("operation.get", "按操作 ID 查询原写入回执和当前关卡读回。写入超时或断线后使用此查询", z.strictObject({ operation_id: id }),
     z.strictObject({ operation_id: id, method: id,
       receipt: z.union([z.strictObject({ result: z.record(z.string(), z.unknown()) }),
@@ -212,10 +242,11 @@ export const tools = {
     z.union([ready, backedUp.extend({ ok: z.literal(true) })]), true),
   edit_undo: define("edit.undo", "撤销最近的道路编辑", z.strictObject({ backup, dry_run }),
     z.union([ready, backedUp.extend({ operation: id, restored_from: id.optional(), main_road_id: id.optional(),
-      ramp_road_id: id.optional(), restoration: z.strictObject({ ramp_removed: z.boolean(), lanes: z.boolean(),
-        sections: z.boolean(), geometry: z.boolean(), connections: z.boolean() }).optional() })]), true),
+      ramp_road_id: id.optional(), restoration: z.strictObject({ ramp_removed: z.boolean(), lanes: z.boolean().optional(),
+        sections: z.boolean().optional(), geometry: z.boolean().optional(), connections: z.boolean().optional() }).optional(),
+      readback_error: z.looseObject({ message: z.string() }).optional() })]), true),
   game_save: define("game.save", "创建原生存档", z.strictObject({ name: id.optional(), dry_run }),
-    z.union([ready, receipt.extend({ name: id, slot: z.int().positive().optional() })]), true),
+    z.union([ready, writeBase.extend({ name: id, slot: z.int().positive().optional() })]), true),
 };
 
 export const toolEntries = Object.entries(tools);

@@ -1,0 +1,11 @@
+> alignment-mcp@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.12 E:/Codex-bulid/Alignment_Demo_optimizing/build/phase3-wp5/src/mcp-server
+
+
+ Test Files  5 passed (5)
+      Tests  49 passed (49)
+   Start at  19:20:19
+   Duration  37.88s (transform 168ms, setup 0ms, import 914ms, tests 48.43s, environment 0ms)
