@@ -10167,6 +10167,13 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 128
+              },
+              "verification": {
+                "type": "string",
+                "enum": [
+                  "native_records",
+                  "native_lane_paths"
+                ]
               }
             },
             "required": [
@@ -10178,7 +10185,8 @@
               "evaluation",
               "road_id",
               "from_road_id",
-              "to_road_id"
+              "to_road_id",
+              "verification"
             ],
             "additionalProperties": false
           }

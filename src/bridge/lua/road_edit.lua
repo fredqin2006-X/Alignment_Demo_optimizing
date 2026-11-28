@@ -2411,7 +2411,7 @@ local function connection_record_matches(info, state, connector)
         and info.SuccessorIsHead == state.target_head
 end
 
-local function has_connector_records(state, id)
+local function has_connector_records(state, id, manager)
     local from, to, head, tail, evidence = nil, nil, nil, nil, {}
     local function observe(owner, side, info)
         evidence[#evidence + 1] = {road_id = tostring(owner), side = side, connector = info.ConnectRoadId,
@@ -2419,7 +2419,7 @@ local function has_connector_records(state, id)
             successor = info.SuccessorDualId, successor_head = info.SuccessorIsHead}
         return connection_record_matches(info, state, id)
     end
-    state.builder.m_Core.ConnectRoadManager.Map_ConnectRoads:ForEach(function(key, entry)
+    manager.Map_ConnectRoads:ForEach(function(key, entry)
         local row = entry:get()
         if key == state.source then
             from = observe(key, state.source_head and "head" or "tail", state.source_head and row.HeadConnect or row.TailConnect)
@@ -2431,6 +2431,23 @@ local function has_connector_records(state, id)
         end
     end)
     return from and to and head and tail, evidence
+end
+
+local function connector_paths(state, connector, api)
+    -- The alternative readback is confined to the tested single-lane ramp
+    -- flow. The native candidate already proved the two physical end labels.
+    if state.source_head or not state.target_head then return end
+    local lane = function(id) return {road_id = tostring(id), od_lane_id = -1} end
+    local result = api.connector_paths({{from = lane(state.source), to = lane(connector)},
+        {from = lane(connector), to = lane(state.target)}})
+    local paths = result and result.lane_routes
+    if not paths or #paths ~= 2 then return nil, paths end
+    for _, route in ipairs(paths) do
+        if route.reachable ~= true or not route.graph_path or #route.graph_path ~= 2 or
+            route.graph_path[1] ~= route.from_graph_lane or route.graph_path[2] ~= route.to_graph_lane or
+            route.from_graph_lane == route.to_graph_lane then return nil, paths end
+    end
+    return paths[1].to_graph_lane == paths[2].from_graph_lane, paths
 end
 
 local function preview_connector(state)
@@ -2506,15 +2523,25 @@ local function advance_connect(state, api)
     end
     local actors = actor_index(state.map, state.world)
     local connector = state.preview_id
-    local verified, evidence = has_connector_records(state, connector)
-    if live(actors[connector]) and verified then
+    local verified, evidence = has_connector_records(state, connector, b.m_Core.ConnectRoadManager)
+    local live_verified, live_evidence = has_connector_records(state, connector, b.m_ConnectRoadManager)
+    local method, paths
+    if verified or live_verified then method = "native_records" end
+    if not method and live(actors[connector]) and M.class_name(actors[state.source].m_eRoadCustomType) == "Ramp"
+        and M.class_name(actors[state.target].m_eRoadCustomType) == "Ramp"
+        and M.class_name(actors[connector].m_eRoadCustomType) == "Ramp" then
+        local reachable
+        reachable, paths = connector_paths(state, connector, api)
+        if reachable then method = "native_lane_paths" end
+    end
+    if live(actors[connector]) and method then
         check_scope(state, actors, connector, state.source, state.target)
         return {road_id = tostring(connector), from_road_id = tostring(state.source), to_road_id = tostring(state.target),
-            affected_road_ids = {tostring(state.source), tostring(state.target), tostring(connector)}}
+            affected_road_ids = {tostring(state.source), tostring(state.target), tostring(connector)}, verification = method}
     end
     if api.clock() >= state.ready then fail("E_GAME_STATE", "未读到原生端点连接的双向记录", {
         submitted = true, connector_road_id = tostring(connector), road_visible = live(actors[connector]) == true,
-        observed_connections = evidence}) end
+        observed_connections = evidence, observed_live_connections = live_evidence, observed_lane_paths = paths}) end
 end
 
 function M.advance(state, api)

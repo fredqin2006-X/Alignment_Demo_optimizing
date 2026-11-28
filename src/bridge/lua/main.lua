@@ -18,7 +18,11 @@ local trial, poll_trial = assert(loadfile(scripts .. "vehicle_trial.lua"))()(clo
 local pending_edit
 local edit_api = {clock = clock_ms, cm = to_cm, metres = to_m, foreground = is_foreground,
     level_supported = bind("level_supported"), remove_element = messages.remove_element,
-    scoped_operation = messages.scoped_operation, direct_connect_candidate = direct_connect_candidate}
+    scoped_operation = messages.scoped_operation, direct_connect_candidate = direct_connect_candidate,
+    connector_paths = function(routes)
+        local captured = traffic_runtime(json.encode(routes))
+        return captured and json.decode(captured) or nil
+    end}
 local pending_shot
 local pending_camera
 local shot_count = 0

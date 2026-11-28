@@ -277,6 +277,7 @@ export const tools = {
     from_road_id: id, to_road_id: id, from_end: z.enum(["head", "tail"]), to_end: z.enum(["head", "tail"]), dry_run,
   }), z.union([ready, receipt.extend({
     road_id: id, from_road_id: id, to_road_id: id, affected_road_ids: z.array(id),
+    verification: z.enum(["native_records", "native_lane_paths"]),
   })]), true),
   road_delete: define("road.delete", "删除道路", road.extend({ backup, dry_run }),
     z.union([ready, backedUp.extend({ ok: z.literal(true) })]), true),
