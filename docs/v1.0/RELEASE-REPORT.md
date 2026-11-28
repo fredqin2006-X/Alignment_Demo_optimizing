@@ -35,4 +35,6 @@
 
 ## 发布门禁
 
-发布决定待实机验收。正式结论以绑定同一冻结清单的证据为准。用户追加的四向涡轮立交安排在 v1.0 验收完成后，使用百里坦途隔离档和公开 MCP 验证。
+G2 冻结 RC3，源码提交为 `2b28b159ccbbdb1903035a40800ea180ef63dbc3`，制品清单 SHA-256 为 `54c22b888639181ff5edbd2aa81a73bc9f31cdd5fb45c9e1a8ec5c6f139302d7`。同次干净构建通过桥接 15/15、RoadKit 1/1、MCP 63/63。发布决定待冻结制品的实机验收。[制品清单](../../evidence/v1.0/G2/rc3/manifest.json) · [离线构建](../../evidence/v1.0/G2/rc3/offline-build.txt) · [能力声明核验](../../evidence/v1.0/G2/rc3/verification.json)
+
+用户追加的四向涡轮立交安排在 v1.0 验收完成后，使用百里坦途隔离档和公开 MCP 验证。

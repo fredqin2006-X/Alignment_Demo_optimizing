@@ -256,8 +256,10 @@
 | WP2 | 完成开发验收，入口、出口、短出口和 66 笔跨边界回归已取证 | `v1.0/wp2` / `680ec7c` | [检查点与拓扑报告](../../evidence/v1.0/WP2/REPORT.md) |
 | WP3 | 完成开发验收，短匝道修正与逐路界面对照已取证 | `v1.0/wp3` / `d65c0c1` 及集成补充 | [逐路评估](../../evidence/v1.0/WP3/REPORT.md) |
 | WP4 | 完成开发验收，撤销预检、建路完整撤销和原生拒绝均有实机记录 | `v1.0/wp4` / `85ed4aa` | [撤销与拒绝](../../evidence/v1.0/WP4/REPORT.md) |
-| WP5 | 离线实施完成，制品实机安装待验收 | `v1.0/wp5` / `93b9c23` | [安装器与清单](../../evidence/v1.0/WP5/REPORT.md) |
-| WP6–WP7、G2–G3 | 待完成 | — | [开发与验收报告](RELEASE-REPORT.md) |
+| WP5 | 完成，已核对制品安装、握手及卸载资产完整性 | `v1.0/wp5` / `93b9c23` 与 RC3 | [安装器与清单](../../evidence/v1.0/WP5/REPORT.md) |
+| G2 | 冻结 RC3，离线桥接 15/15、RoadKit 1/1、MCP 63/63，28 项声明一致 | `2b28b15` | [制品清单与校验](../../evidence/v1.0/G2/rc3/verification.json) |
+| WP6 | 冻结制品实机验收进行中 | RC3 | [开发与验收报告](RELEASE-REPORT.md) |
+| WP7、G3 | 待完成 | — | [开发与验收报告](RELEASE-REPORT.md) |
 
 ## 8. 参考资料
 

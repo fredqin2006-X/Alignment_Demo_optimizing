@@ -99,10 +99,14 @@ try {
     await run.call("camera_focus", {point: {x: 0, y: 0, z: 14}});
     await run.call("camera_set", {location: {x: 0, y: 0, z: 14}, arm_length_m: 800, pitch: -80, yaw: 0});
     await run.call("cross_section_select", {template_key: four});
-    const changed = await run.call("cross_section_apply", {road_id: parent, template_key: four});
+    const changed = await run.call("cross_section_apply", await run.selectApplyTarget(parent, four));
     assert.equal(changed.template_key, four);
-    assert((await run.raw("edit_undo")).isError);
-    await run.call("cross_section_apply", {road_id: parent, template_key: six});
+    await window("release-road");
+    const refusedUndo = await run.raw("edit_undo");
+    assert(refusedUndo.isError && refusedUndo.structuredContent.code === "E_GAME_STATE");
+    assert.match(refusedUndo.structuredContent.message, /检查点/u);
+    await run.call("cross_section_apply", await run.selectApplyTarget(parent, six));
+    await window("release-road");
     await run.call("cross_section_select", {template_key: six});
     const ephemeral = await run.call("road_create", spare);
     await run.call("edit_undo");
@@ -143,7 +147,7 @@ try {
     const writes = new Set();
     for (let round = 0; round < 40; ++round) {
       let temp;
-      if (round === 12) {
+      if (round === 0) {
         deliveryArmed = true;
         const timed = await run.raw("road_create", spare);
         assert(timed.isError && timed.structuredContent.code === "E_TIMEOUT" && withheld === 1);
