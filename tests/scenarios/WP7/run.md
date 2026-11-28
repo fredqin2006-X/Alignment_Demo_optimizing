@@ -44,6 +44,8 @@ node dist/write-scenario.js --write --cases C:\path\to\additional-cases.json
 
 进入新地图或载入存档后，脚本分别等 3 秒、4 秒才开始读取。转场超时导致 MCP 断开时，中继关闭这对管道，下一次连接重新核对游戏 PID 并建立独立的数据流。转场期间仅轮询读取，写入请求不会重放。
 
+主菜单状态可早于按钮动画结束。进入选图页前再等 4 秒，随后从这次游戏窗口的截图核对百里坦途的黄色选中行和蓝色自由建造按钮。画面不匹配时停止，不点击主菜单同一位置的退出按钮。
+
 `--cases` 的 JSON 对象可提供 `rejections` 数组，每项为工具名 `tool` 和参数对象 `args`。允许的额外工具为 `road_create`、`road_diverge`、`cross_section_select`。道路目标写作 `"$road"`，绑定 `extras-user` 内创建的道路。一项可选试验失败会保留其错误。
 
 ### 结果与退出码

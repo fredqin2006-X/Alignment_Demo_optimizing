@@ -1,0 +1,37 @@
+{
+  "status": "incomplete",
+  "fullScenarioVerified": false,
+  "rampRejectionVerified": true,
+  "rampTipFrames": [
+    "tip-8327eb1b-a165-4654-8ec3-8748c29663c6-frame-639314506714567068.jpg",
+    "tip-8327eb1b-a165-4654-8ec3-8748c29663c6-frame-639314506716894827.jpg"
+  ],
+  "tools": {
+    "game_status": "successful MCP call",
+    "camera_get": "successful MCP call",
+    "camera_set": "successful MCP call",
+    "camera_move": "successful MCP call",
+    "camera_orbit": "successful MCP call",
+    "camera_zoom": "successful MCP call",
+    "camera_focus": "successful MCP call",
+    "view_screenshot": "successful MCP call",
+    "road_list": "successful MCP call",
+    "road_get": "successful MCP call",
+    "cross_section_templates": "successful MCP call",
+    "cross_section_get": "successful MCP call",
+    "cross_section_select": "successful MCP call",
+    "cross_section_apply": "successful MCP call",
+    "terrain_sample": "successful MCP call",
+    "traffic_verify": "successful MCP call",
+    "road_create": "successful MCP call",
+    "road_diverge": "successful MCP call",
+    "road_delete": "not exercised",
+    "edit_undo": "not exercised",
+    "game_save": "successful MCP call"
+  },
+  "skipped": {},
+  "errors": [
+    "Fresh edits or four-lane reload: Error: Timed out waiting for level",
+    "Error: Timed out waiting for level"
+  ]
+}

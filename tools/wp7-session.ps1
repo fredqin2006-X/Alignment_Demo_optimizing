@@ -38,6 +38,9 @@ public static class WP7Window {
     [DllImport("user32")] public static extern bool SetCursorPos(int x, int y);
     [DllImport("user32")] public static extern IntPtr GetForegroundWindow();
     [DllImport("user32")] public static extern bool SetForegroundWindow(IntPtr h);
+    [DllImport("user32")] public static extern void SwitchToThisWindow(IntPtr h, bool altTab);
+    [DllImport("user32")] public static extern bool IsIconic(IntPtr h);
+    [DllImport("user32")] public static extern bool ShowWindowAsync(IntPtr h, int command);
     [DllImport("user32")] public static extern bool PostMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
     [DllImport("user32")] public static extern bool SetProcessDPIAware();
 }
@@ -54,8 +57,19 @@ $h = $game.MainWindowHandle
 $r = [WP7Window+Rect]::new()
 if (!$h -or ![WP7Window]::GetClientRect($h,[ref]$r) -or $r.r -le 0 -or $r.b -le 0) {throw 'No game window'}
 function Click-Game([double]$X,[double]$Y,[switch]$Right) {
-    [void][WP7Window]::SetForegroundWindow($h)
-    Start-Sleep -Milliseconds 250
+    if ([WP7Window]::GetForegroundWindow() -ne $h) {
+        [uint32]$owner = 0
+        if ($game.HasExited -or ![WP7Window]::GetWindowThreadProcessId($h,[ref]$owner) -or $owner -ne $GamePid) {
+            throw 'Game window changed owner'
+        }
+        if ([WP7Window]::IsIconic($h)) { [void][WP7Window]::ShowWindowAsync($h,9) }
+        [void][WP7Window]::SetForegroundWindow($h)
+        if ([WP7Window]::GetForegroundWindow() -ne $h) { [WP7Window]::SwitchToThisWindow($h,$true) }
+        $activation = [Diagnostics.Stopwatch]::StartNew()
+        while (!$game.HasExited -and [WP7Window]::GetForegroundWindow() -ne $h -and $activation.ElapsedMilliseconds -lt 3000) {
+            Start-Sleep -Milliseconds 100
+        }
+    }
     if ($game.HasExited -or [WP7Window]::GetForegroundWindow() -ne $h) {throw 'Game window is not in foreground'}
     $p = [WP7Window+Point]::new()
     $p.x = [int]($X*$r.r)
@@ -71,7 +85,7 @@ function Click-Game([double]$X,[double]$Y,[switch]$Right) {
         Start-Sleep -Milliseconds 120
     }
 }
-function Save-Window([string]$label,[string]$folder=$session) {
+function Save-Window([string]$label,[string]$folder=$session,[switch]$CheckFreeBuild) {
     [uint32]$owner = 0
     if ($game.HasExited -or ![WP7Window]::GetWindowThreadProcessId($h,[ref]$owner) -or $owner -ne $GamePid) {throw 'Capture window changed owner'}
     Add-Type -AssemblyName System.Drawing
@@ -82,16 +96,26 @@ function Save-Window([string]$label,[string]$folder=$session) {
         try {if (![WP7Window]::PrintWindow($h,$dc,3)) {throw 'PrintWindow failed'}}
         finally {$graphics.ReleaseHdc($dc); $graphics.Dispose()}
         $bitmap.Save((Join-Path $folder "$label-$([DateTime]::UtcNow.Ticks).jpg"),[Drawing.Imaging.ImageFormat]::Jpeg)
+        if ($CheckFreeBuild) {
+            # The tested Map05 UI shows an amber selected map and a blue Free Build button.
+            # On the title screen this button position can exit the game.
+            $mapColor = $bitmap.GetPixel([int]($r.r * .20),[int]($r.b * .652))
+            $buttonColor = $bitmap.GetPixel([int]($r.r * .902),[int]($r.b * .812))
+            return ($mapColor.R -gt 210 -and $mapColor.G -gt 155 -and $mapColor.B -lt 65 -and
+                $buttonColor.B -gt 205 -and $buttonColor.G -gt 145 -and $buttonColor.B -gt ($buttonColor.R + 65))
+        }
     } finally {$bitmap.Dispose()}
 }
 switch ($Action) {
     'new-map' {
+        # Native menu status precedes the end of the title button slide-in animation.
+        Start-Sleep -Seconds 4
         Save-Window 'menu'
         Click-Game .806 .466
         Start-Sleep -Seconds 2
         Click-Game .242 .639
         Start-Sleep -Seconds 1
-        Save-Window 'map-selection'
+        if (!(Save-Window 'map-selection' -CheckFreeBuild)) {throw 'Map05 and its Free Build button are not visible'}
         Click-Game .875 .804
         Start-Sleep -Seconds 3
     }

@@ -139,7 +139,7 @@ export class GameSession {
     return [...shell, "-Action", action, "-GamePid", String(this.game.pid), "-UserDir", this.user];
   }
   window(action: "new-map" | "template" | "close" | "capture" | "pick-road" | "release-road") {
-    return promisify(execFile)("pwsh", this.args(action), { windowsHide: true, timeout: 20000 });
+    return promisify(execFile)("pwsh", this.args(action), { windowsHide: true, timeout: action === "new-map" ? 35000 : 20000 });
   }
   async captureTip<T>(name: string, submit: () => Promise<T>) {
     const proc = spawn("pwsh", [...this.args("capture-tip"), "-BurstName", name], {

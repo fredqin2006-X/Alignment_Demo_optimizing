@@ -1,0 +1,38 @@
+{
+  "status": "incomplete",
+  "fullScenarioVerified": false,
+  "rampRejectionVerified": true,
+  "rampTipFrames": [
+    "tip-001e4583-eead-4b0c-8bc1-5c34e6ce2b2d-frame-639314504646463679.jpg",
+    "tip-001e4583-eead-4b0c-8bc1-5c34e6ce2b2d-frame-639314504648808349.jpg"
+  ],
+  "tools": {
+    "game_status": "successful MCP call",
+    "camera_get": "successful MCP call",
+    "camera_set": "successful MCP call",
+    "camera_move": "successful MCP call",
+    "camera_orbit": "successful MCP call",
+    "camera_zoom": "successful MCP call",
+    "camera_focus": "successful MCP call",
+    "view_screenshot": "successful MCP call",
+    "road_list": "successful MCP call",
+    "road_get": "successful MCP call",
+    "cross_section_templates": "successful MCP call",
+    "cross_section_get": "successful MCP call",
+    "cross_section_select": "not exercised",
+    "cross_section_apply": "dry run only",
+    "terrain_sample": "successful MCP call",
+    "traffic_verify": "successful MCP call",
+    "road_create": "successful MCP call",
+    "road_diverge": "successful MCP call",
+    "road_delete": "not exercised",
+    "edit_undo": "not exercised",
+    "game_save": "successful MCP call"
+  },
+  "skipped": {},
+  "errors": [
+    "Fresh extras profile: Error: Command failed: pwsh -NoLogo -NoProfile -NonInteractive -File E:\\Codex-bulid\\Alignment_Demo_optimizing\\tools\\wp7-session.ps1 -Action template -GamePid 50424 -UserDir E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\wp7-runs\\run-Jz7jLx\\extras-user\nException: E:\\Codex-bulid\\Alignment_Demo_optimizing\\tools\\wp7-session.ps1:59\r\nLine |\r\n  59 |  … ForegroundWindow() -ne $h) {throw 'Game window is not in foreground'}\r\n     |                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n     | Game window is not in foreground\r\n",
+    "Fresh edits or four-lane reload: Error: Command failed: pwsh -NoLogo -NoProfile -NonInteractive -File E:\\Codex-bulid\\Alignment_Demo_optimizing\\tools\\wp7-session.ps1 -Action new-map -GamePid 14184 -UserDir E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\wp7-runs\\run-Jz7jLx\\edits-user\nException: E:\\Codex-bulid\\Alignment_Demo_optimizing\\tools\\wp7-session.ps1:59\r\nLine |\r\n  59 |  … ForegroundWindow() -ne $h) {throw 'Game window is not in foreground'}\r\n     |                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n     | Game window is not in foreground\r\n",
+    "Error: Command failed: pwsh -NoLogo -NoProfile -NonInteractive -File E:\\Codex-bulid\\Alignment_Demo_optimizing\\tools\\wp7-session.ps1 -Action new-map -GamePid 3232 -UserDir E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\wp7-runs\\run-Jz7jLx\\reload-user\nException: E:\\Codex-bulid\\Alignment_Demo_optimizing\\tools\\wp7-session.ps1:59\r\nLine |\r\n  59 |  … ForegroundWindow() -ne $h) {throw 'Game window is not in foreground'}\r\n     |                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n     | Game window is not in foreground\r\n"
+  ]
+}
