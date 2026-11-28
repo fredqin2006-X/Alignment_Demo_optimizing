@@ -504,7 +504,7 @@ extern "C" __declspec(dllexport) int alignment_traffic_runtime(lua_State* state)
             routes = json::parse(data, data + size);
             if (!valid_lane_routes(routes)) return 0;
         }
-        const auto result = read_runtime_traffic(routes);
+        const auto result = read_runtime_traffic(routes, contract().sha256);
         if (result.is_null()) return 0;
         const auto encoded = result.dump();
         lua_pushlstring(state, encoded.data(), encoded.size());
