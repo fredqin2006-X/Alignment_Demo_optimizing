@@ -63,7 +63,7 @@
   "feedback": [                          // 本次写入期间及写后评估中，游戏给出的全部反馈
     {
       "source": "show_tip | message_box | tools_warning | tools_error | geo_metric | design_standard_log | fail_info",
-      "phase": "preview | submit | post_apply | evaluation",
+      "phase": "preview | submit | post_apply | evaluation | null",
       "message": "匝道长度不足",           // 游戏原文，逐字保留
       "native_severity": null,           // 游戏原生等级（枚举名原样，如 "Warning"）；没有则为 null
       "native_type": "…",                // DSTools:Warning/Error 的 Type、MetricId 等原始标识
@@ -81,27 +81,28 @@
 
 **告警反馈（用户要求）**：写入生效但游戏给出警告时，agent 在同一次回执里就能拿到可以用来改进建造路径的信息：哪条道路、哪段里程、哪个原生指标、数值多少、游戏原文是什么，以及游戏给出的建议原文（如有）。MCP 文本块的第一行固定写成 `游戏反馈（已生效，待处理）：` 加上逐条原文和道路 ID，后面再接回执 JSON。这样只读文本的 agent 也不会漏看。`isError` 仍为 `false`，以免 agent 以为写入未生效而在原处重复建路。
 
-### 3.2 新增和变更的工具（以 G2 定稿为准）
+### 3.2 G2 定稿的工具契约（2026-11-28）
 
-| 工具 | 作用 | 工作包 |
-|---|---|---|
-| `design_review` | 交付门禁。参数是可选的 `road_ids`，默认取本会话改动过的全部道路及与之连接的道路。对当前版本的道路调用原生评估，汇总仍未处理的反馈。`verdict` 取 `passed`（存在正向原生证据，并写明覆盖范围）、`issues` 或 `not_evaluated`。`issues` 时返回 `isError:true`，错误码 `E_DESIGN_REVIEW_PENDING`，文本块逐条列出游戏原文，`data` 附操作 ID、道路和里程。 | WP3 |
-| `operation_get` | 按 `operation_id` 重查写入回执和当前读回，用于断线或超时后确认实际效果，防止盲目重试。 | WP2 |
-| `feedback_ack` | 调用方显式确认保留某条反馈（附理由）。`design_review` 把它列为 `accepted_by_caller`，结论不能写成 `passed`。 | WP3 |
-| `road_evaluate` | 只读。对指定道路返回原生设计规范日志、质量评分（`FRoadQualityInfo` 原样）、指标等级，以及覆盖范围。 | WP4 |
-| `vehicle_trial_start` / `vehicle_trial_get` / `vehicle_trial_abort` | 驱动原生 DesignValidation 车辆试验，返回 `RunState`、`EndReason`、`DesignAcceptance`、`ProblemCards`（含 `Summary` 原文）、`WorstIntervals`、`RouteId/RouteVersion`。WP1 实测只能读取玩家发起的试验时，只开放 `vehicle_trial_get`。 | WP4 |
-| 写工具的 `dry_run: "preview"` | 驱动原生预览，收集游戏反馈后用 `CancelOperate()` 取消，并核对清理。`dry_run: true` 保留原来的接入预检语义。 | WP4 |
-| 写工具的 `on_game_feedback: "report" \| "reject_in_preview"` | 默认 `report`。设为 `reject_in_preview` 时，预览阶段出现游戏反馈就不提交，返回 `isError:true`，错误码 `E_GAME_FEEDBACK`，`data.submitted:false`。提交之后才出现的反馈仍按 §3.1 报告。 | WP4 |
-| `road_merge` | 入口匝道合流，参数与 `road_diverge` 对称。只在 WP1 找到原生入口时才实现（§6 U5）。 | WP5 |
-| `road_design_standard_get` | 只读透传 `ResourceManage:GetRoadDesignStandardByTemplate`，供 agent 建路前参考。优先级低。 | WP4（可选） |
+G2 依据 WP1 的两次原生观测以及 WP2 的两份重载验收档定稿。下表是实现与验收的契约，工具须经过各自工作包验证后才能列入该构建的能力表。[WP1 逐项证据](../probe/PHASE3-RECON.md) · [WP2 逐笔验收](../evidence/mcp3/WP2/live/REPORT.md)
 
-### 3.3 反馈分级的协议规则（公开、固定）
+| 工具 | 输入 | 回执与覆盖范围 | 工作包 |
+|---|---|---|---|
+| `operation_get` | `operation_id` | 保留 WP2 实现的 `method`、原始 `receipt` 与 `current_readback`。原回执和当前读回各自保留结果或错误。 | WP2 |
+| `design_review` | 可选 `road_ids: string[]`，缺省覆盖本会话改动的道路及其连接道路 | `verdict, issues, accepted_by_caller, coverage`。每项列出反馈 ID、操作 ID、可归属的道路和版本、阶段、游戏原文、原生等级与可用里程。仍有待处理反馈时返回 `E_DESIGN_REVIEW_PENDING` 和 `isError:true`，错误数据保留整份审查。 | WP3 |
+| `feedback_ack` | `feedback_id, reason`（非空） | 返回原反馈 ID 及确认理由，按原道路版本列入 `accepted_by_caller`，保留游戏原判。 | WP3 |
+| `road_evaluate` | `road_id` | 返回 `road_id, dual_id, design_standard_logs, quality_items, quantity_report, coverage`。各来源标明是否成功读到。质量项保留 Name、Description、Unit、Value、Score。工程量记录实际传入的 DualID，多路共用数据的归属未知。 | WP4 |
+| `vehicle_trial_start/get/abort` | 启动用游戏当前车辆的 NearbyOd 原生设定。查询可传 `run_id`，中止必传 `run_id` | 返回运行身份、原生 RunState、EndReason、DesignAcceptance、ProblemCards、WorstIntervals、RouteId、RouteVersion 和覆盖范围。验证活动世界、车辆与 RunId，对旧运行不能中止新的试验。当前 `NearbyOd/0` 仅能归属该次试验。 | WP4 |
+| `road_merge` | 主路 `road_id`、`s_nose_m`、`n_before`、`n_main_after`、`n_ramp`、`side`、`ramp_design_speed_kmh`、`ramp_control_points`、`backup`、布尔 `dry_run`，沿用分流输入的单位及可选字段语义 | 返回 §3.1 回执及 `main_road_id, ramp_road_id, native_station_m`，须由原生连接对象证实是入口；方向或持久连接不能证实时须呈现实际读回及其边界。纳入 WP5。 | WP5 |
 
-- `review_state = pending` 的条件：本次写入有一条反馈，其 `attribution` 为 `operation` 或 `road`，并且满足以下任一项：`native_severity` 为 `null`；或者原生等级不是该来源的正常值（`ERoadMetricDisplayState::Normal`、`ERouteConstraintSeverity::Pass`、`EDSVehicleTrialDesignAcceptance::Passed`）。`Assist` 等级记为提示，不计入待处理。WP1 报告该等级的实际用途后，由 G2 复核这条规则。
-- `clear`：本次写入覆盖的原生评估都给出了正常结果，并且没有待处理反馈。
-- `not_evaluated`：没有可用的原生评估覆盖这次写入。
-- 下面三种情况之一发生后，待处理反馈在 `design_review` 中标为已解决：同一道路的当前版本重新评估，不再出现该反馈；道路已删除或撤销；调用方用 `feedback_ack` 确认保留（结论注明 `accepted_by_caller`）。对只有界面提示、没有复评入口的反馈，只能记为“同一阶段未再观察到”，不能写成通过。
-- `unattributed`（无法归属到这次操作或道路）的反馈原样列出，但不计入 `pending`。
+**预览覆盖。** 保留布尔 `dry_run: true` 的接入预检。建路和分流在取消后仍有待同步道路，换模板也缺少全量恢复证据。所有写工具均不发布 `dry_run: "preview"`、`reject_in_preview` 或相应能力声明，默认按 §3.1 报告已生效写入的反馈。`E_GAME_FEEDBACK` 为保留码。标准表透传目前仅有静态依据，暂缓公开。[取消前后读回](../probe/PHASE3-RECON.md)
+
+### 3.3 G2 定稿的反馈与交付规则
+
+- 每条反馈有稳定的 `feedback_id`。有道路或操作归属的游戏警告、错误、失败结果或无等级提示进入 `pending`。成功操作中的普通原生确认框作为回执证据保留，其确认动作本身不代表游戏评估。无法归属的提示原样列出，归属标为 `unattributed`。只收到数值、空日志、过期或截断数据时，不能产生通过结论。
+- 只从实际捕获的原生结构填写等级与类型。WP1 没有捕获到指标行的 State、约束枚举的结果生产者或可归属的非空失败组件文本。界面可见的数值与描述可作原始数据，等级未知填 null。`Assist` 目前无运行时映射；将来遇到该枚举原值先保留来源和原值并复核，不能自行解释为通过或拦截。
+- 阶段按调用和读回时序归属。已进入提交链、尚无写入完成证据的事件记为 `submit`，确认生效后的事件记为 `post_apply`。时序无法判定时保留原事件时间并将阶段记为 null。保存连接、确认框和数值记录应与问题提示分别追踪。
+- `clear` 与 `passed` 均需要当前版本、同一道路与对应范围的正向原生证据，`coverage` 记录评估器、道路及版本、阶段。无充分覆盖时取 `not_evaluated`。车辆结果可报告当前 RunId 的 Failed 或 Passed；只有确证覆盖该路版本时才能用于该路审查。
+- 当前版本仍有待处理项时，`design_review` 返回 `issues`。确认删除或撤销后释放所移除版本的反馈，道路 ID 复用时须区分版本。修改后需要对新版本重新评估。仅有界面提示时可报告“同一阶段未再观察到”，空日志不能清除仍适用的告警。调用方显式确认后保留理由，结论不能写为 `passed`。重连应能取回同一游戏会话的台账。
 
 ### 3.4 写前备份（§6 U4：只在请求时备份）
 
@@ -111,7 +112,7 @@
 
 ### 3.5 错误码变更
 
-在 v1.2 的错误码表上新增两个：`E_DESIGN_REVIEW_PENDING`（只由 `design_review` 返回）和 `E_GAME_FEEDBACK`（只在 `on_game_feedback: "reject_in_preview"` 时，在预览阶段返回，且保证 `submitted:false`）。其余错误码不变。
+G2 启用 `E_DESIGN_REVIEW_PENDING`。以下两码为原计划的错误码定义，严格预览关闭期间仅前者可返回：`E_DESIGN_REVIEW_PENDING`（只由 `design_review` 返回）和 `E_GAME_FEEDBACK`（只在 `on_game_feedback: "reject_in_preview"` 时，在预览阶段返回，且保证 `submitted:false`）。其余错误码不变。
 
 ## 4. 工作包
 
@@ -195,6 +196,8 @@ WP2 与 WP3 可以并行开发，WP4 与 WP5 也可以并行开发。但同一�
 ---
 
 ### WP4 原生评估工具、车辆试验与原生预览（需要游戏）
+
+G2 已按下列完成标准的取消恢复条件关闭原生预览，第 3、4 步仅保留 WP1 证据和协议中的覆盖说明。
 
 **步骤**：
 1. 按 G2 定稿实现 `road_evaluate`，可选实现 `road_design_standard_get`。
@@ -308,8 +311,8 @@ WP2 与 WP3 可以并行开发，WP4 与 WP5 也可以并行开发。但同一�
 | WP | 状态 | 分支 / 提交 | 报告 |
 |---|---|---|---|
 | WP1 | 已交付两轮实机侦察。逐路质量、车辆试验、合流方向及重载入口已取证。非空设计日志、界面原生等级及无残留预览未达成 | `mcp3/wp1` · `03cd440`、`1959d29` | [逐项结论与原始证据](../probe/PHASE3-RECON.md) |
-| G2 | WP1 已提交实测边界，待主持方定稿 | — | [工具开放范围建议](../probe/PHASE3-RECON.md) |
-| WP2 | 三项验收场景均达成。22 次连续默认写入零备份，两份新档重载续写正确，建路超时后重查只新增一条路。额外的短匝道样本重载后连接读回为空，原因待查 | `mcp3/wp2` · `c9f4d3d`、`1b175bd` | WP2 分支 `evidence/mcp3/WP2/live/REPORT.md` |
+| G2 | 已定稿，原生评估、车辆试验及有方向读回的合流进入实现，严格预览关闭 | `mcp3/g2` | [原生证据](../probe/PHASE3-RECON.md)；工具契约见 §3.2–3.3 |
+| WP2 | 三项验收场景均达成。22 次连续默认写入零备份，两份新档重载续写正确，建路超时后重查只新增一条路。额外的短匝道样本重载后连接读回为空，原因待查 | `mcp3/wp2` · `c9f4d3d`、`1b175bd` | [实机报告](../evidence/mcp3/WP2/live/REPORT.md) |
 | WP3 | 未开始 | — | — |
 | WP4 | 未开始 | — | — |
 | WP5 | 未开始 | — | — |
