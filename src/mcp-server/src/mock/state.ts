@@ -82,7 +82,7 @@ export class MockGame {
   private trial = new MockTrial();
   private camera: Camera = { location: { x: 0, y: 0, z: 0 }, yaw: 0, pitch: -45, arm_length_m: 100, fov: 75 };
   private roads = new Map<string, Road>();
-  private history: { operation: string; roads: Map<string, Road> }[] = [];
+  private history: ({ operation: string; roads: Map<string, Road> } | { blocked: true })[] = [];
   private nextId = 1;
   private nextSave = 1;
   private selectedKey = "";
@@ -259,7 +259,9 @@ export class MockGame {
     if ((method === "cross_section.select" || method === "cross_section.apply") && !mockTemplates.some(row => row.key === p.template_key)) {
       throw new RpcError("E_NOT_FOUND", "未找到请求的原生横断面模板");
     }
-    if (method === "edit.undo" && !this.history.length) throw new RpcError("E_NOT_FOUND", "没有可撤销的操作");
+    const undo = method === "edit.undo" ? this.history.at(-1) : undefined;
+    if (method === "edit.undo" && !undo) throw new RpcError("E_NOT_FOUND", "没有可撤销的操作");
+    if (undo && "blocked" in undo) throw new RpcError("E_GAME_STATE", "最近的道路编辑无法完整撤销，请载入编辑前的检查点");
     const needsSlot = method === "game.save" || p.backup === "slot";
     const slot = needsSlot ? [1, 2, 3, 4, 5, 6, 7].find(i => !this.slots.has(i)) : undefined;
     if (needsSlot && slot === undefined) throw new RpcError("E_GAME_STATE", "原生写入所需的空存档槽不足",
@@ -272,7 +274,9 @@ export class MockGame {
         throw new RpcError("E_GAME_STATE", "原生已存盘，无法登记可恢复备份", saved);
     }
     if (method === this.options.rejectMethod) {
-      const message = "  道路“出口”无法连接。\n请重新选择位置！  ";
+      const message = method === "road.diverge"
+        ? " \t无法创建分流匝道！\r\n  道路“出口”连接失败。  "
+        : "  道路“出口”无法连接。\n请重新选择位置！  ";
       const messages = [
         { source: "tips_warning", message: "请选择连接点", type: 1, time: 1 },
         { source: "message_box", message, title: "道路编辑", ok_cancel: false, time: 2 },
@@ -296,7 +300,7 @@ export class MockGame {
           if (road.parent || [...this.roads.values()].some(r => r.parent === road.road_id))
             throw new RpcError("E_GAME_STATE", "确认已取消，无法证明变更仅影响目标道路", { backup });
           const xs = this.section(template_key);
-            this.saveUndo("cross_section_apply");
+            this.history.push({ blocked: true });
             this.roads.set(road.road_id, { ...road, template_key, sections: road.sections.map(s => ({ ...s, xs })) });
         }
         return { road_id: road.road_id, template_key, previous_key, backup, game_messages: [],
@@ -315,7 +319,7 @@ export class MockGame {
         const main = this.get(p.road_id);
         const requested = method === "road.merge" ? "entry" : "exit";
         const actual = this.options.rampObservation ?? requested;
-        this.saveUndo(method.replace(".", "_"));
+        this.history.push({ blocked: true });
         const ramp_road_id = this.addRoad(p.ramp_control_points as Point[], "Ramp", p.ramp_design_speed_kmh as number, template);
         const common = { backup, requested_main_road_id: main.road_id, requested_direction: requested, ramp_road_id,
           connection_coverage: "live_native_objects", game_messages: [] };
@@ -339,17 +343,9 @@ export class MockGame {
         this.roads.delete(p.road_id as string);
         return { ok: true, backup, game_messages: [] };
       case "edit.undo": {
-        const previous = this.history.pop()!;
-        const removed = [...this.roads.values()].find(road => road.parent && !previous.roads.has(road.road_id));
-        const changedParent = removed?.parent && this.options.partialRampUndo ? this.get(removed.parent) : undefined;
-        this.roads = previous.roads;
-        if (removed && changedParent) {
-          this.roads.set(changedParent.road_id, changedParent);
-          return { operation: previous.operation.replace("_", "."), effect: "partial", backup, game_messages: [],
-            ramp_road_id: removed.road_id, main_road_id: changedParent.road_id,
-            restoration: { ramp_removed: true, lanes: true, sections: true, geometry: false, connections: true } };
-        }
-        return { operation: previous.operation, backup, game_messages: [] };
+        this.history.pop();
+        this.roads = undo!.roads;
+        return { operation: undo!.operation, backup, game_messages: [] };
       }
       case "game.save": {
         const name = p.name as string ?? "Mock_Save_" + this.nextSave;

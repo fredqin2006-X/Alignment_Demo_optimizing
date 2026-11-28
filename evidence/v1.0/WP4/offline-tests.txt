@@ -1,0 +1,80 @@
+Base: f24d575 Integrate v1.0 checkpoint registry and topology verification
+Runner scope: offline fixtures and in-memory MCP transport
+
+cmake --build build/offline-bridge --parallel 4
+Exit 0. Built alignment_native.dll and all CTest executables.
+
+ctest --test-dir build/offline-bridge --output-on-failure
+Internal ctest changing into directory: E:/Codex-bulid/Alignment_Demo_optimizing/build/v1.0-wp4/build/offline-bridge
+Test project E:/Codex-bulid/Alignment_Demo_optimizing/build/v1.0-wp4/build/offline-bridge
+      Start  1: bridge_feedback_ledger
+ 1/15 Test  #1: bridge_feedback_ledger ...........   Passed    0.01 sec
+      Start  2: bridge_build_contract
+ 2/15 Test  #2: bridge_build_contract ............   Passed    0.01 sec
+      Start  3: bridge_scoped_undo
+ 3/15 Test  #3: bridge_scoped_undo ...............   Passed    0.03 sec
+      Start  4: bridge_profile_readback
+ 4/15 Test  #4: bridge_profile_readback ..........   Passed    0.01 sec
+      Start  5: bridge_preflight
+ 5/15 Test  #5: bridge_preflight .................   Passed    0.01 sec
+      Start  6: bridge_apply_template
+ 6/15 Test  #6: bridge_apply_template ............   Passed    0.06 sec
+      Start  7: bridge_cross_sections
+ 7/15 Test  #7: bridge_cross_sections ............   Passed    0.01 sec
+      Start  8: bridge_select_template
+ 8/15 Test  #8: bridge_select_template ...........   Passed    0.01 sec
+      Start  9: bridge_game_messages
+ 9/15 Test  #9: bridge_game_messages .............   Passed    0.01 sec
+      Start 10: bridge_message_dispatch
+10/15 Test #10: bridge_message_dispatch ..........   Passed    0.01 sec
+      Start 11: bridge_missing_preview
+11/15 Test #11: bridge_missing_preview ...........   Passed    0.01 sec
+      Start 12: bridge_reload_checkpoint
+12/15 Test #12: bridge_reload_checkpoint .........   Passed    0.02 sec
+      Start 13: bridge_assessment
+13/15 Test #13: bridge_assessment ................   Passed    0.03 sec
+      Start 14: bridge_ramp_readback
+14/15 Test #14: bridge_ramp_readback .............   Passed    0.04 sec
+      Start 15: bridge_response_frame
+15/15 Test #15: bridge_response_frame ............   Passed    0.87 sec
+
+100% tests passed, 0 tests failed out of 15
+
+Total Test time (real) =   1.18 sec
+
+From src/mcp-server: npm.cmd run build and the two Vitest invocations below
+> prebuild
+> node scripts/product-version.mjs
+
+
+> build
+> tsc
+
+
+> test
+> vitest run tests/wp4.test.ts tests/ramp.test.ts tests/apply.test.ts tests/checkpoints.test.ts tests/write-scenario.test.ts
+
+
+ RUN  v4.1.12 E:/Codex-bulid/Alignment_Demo_optimizing/build/v1.0-wp4/src/mcp-server
+
+
+ Test Files  5 passed (5)
+      Tests  40 passed (40)
+   Start at  23:14:09
+   Duration  9.96s (transform 189ms, setup 0ms, import 871ms, tests 9.75s, environment 0ms)
+
+
+> test
+> vitest run tests/mcp.test.ts -t write output validation preserves
+
+
+ RUN  v4.1.12 E:/Codex-bulid/Alignment_Demo_optimizing/build/v1.0-wp4/src/mcp-server
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 19 skipped (20)
+   Start at  23:14:19
+   Duration  389ms (transform 48ms, setup 0ms, import 223ms, tests 5ms, environment 0ms)
+
+WP2 handoff: strict game_reload_checkpoint result validation for a simulated native ramp_direction mismatch
+[{"code":"unrecognized_keys","keys":["ramp_road_id","expected","observed"],"path":["topology_differences",0],"message":"Unrecognized keys: \"ramp_road_id\", \"expected\", \"observed\""}]

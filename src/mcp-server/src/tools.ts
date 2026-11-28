@@ -222,7 +222,7 @@ export const tools = {
   }), z.union([ready, receipt.extend({
     selected_key: z.string(), previous_key: z.string(), backup: id.nullable(), game_messages: gameMessages.unwrap(),
   })]), true),
-  cross_section_apply: define("cross_section.apply", "在原生编辑器校验整路模板，仅确认可独立变更的已建道路", road.extend({
+  cross_section_apply: define("cross_section.apply", "在原生编辑器校验整路模板，仅确认可独立变更的已建道路。换模板前先调用 game_save 并确认 checkpoint.available 为 true", road.extend({
     template_key: id, backup, dry_run,
   }), z.union([ready, receipt.extend({
     road_id: id, template_key: id, previous_key: z.string(), backup: id.nullable(), road: roadDetail,
@@ -262,12 +262,12 @@ export const tools = {
   })),
   road_create: define("road.create", "创建或接续道路", create.extend({ backup, dry_run }),
     z.union([ready, backedUp.extend({ road_id: id })]), true),
-  road_diverge: define("road.diverge", "为主线创建出口，按原生连接核对驶出方向", diverge.extend({ backup, dry_run }), rampOutput, true),
-  road_merge: define("road.merge", "为主线创建入口。首点吸附主线，后续控制点向上游布设，提交后核对驶入方向",
+  road_diverge: define("road.diverge", "为主线创建出口，按原生连接核对驶出方向。分流前先调用 game_save 并确认 checkpoint.available 为 true", diverge.extend({ backup, dry_run }), rampOutput, true),
+  road_merge: define("road.merge", "为主线创建入口。首点吸附主线，后续控制点向上游布设，提交后核对驶入方向。合流前先调用 game_save 并确认 checkpoint.available 为 true",
     diverge.omit({ exit_form: true }).extend({ backup, dry_run }), rampOutput, true),
   road_delete: define("road.delete", "删除道路", road.extend({ backup, dry_run }),
     z.union([ready, backedUp.extend({ ok: z.literal(true) })]), true),
-  edit_undo: define("edit.undo", "撤销最近的道路编辑", z.strictObject({ backup, dry_run }),
+  edit_undo: define("edit.undo", "撤销可完整恢复的最近道路编辑。分流、合流和整路换模板请载入编辑前的检查点", z.strictObject({ backup, dry_run }),
     z.union([ready, backedUp.extend({ operation: id, restored_from: id.optional(), main_road_id: id.optional(),
       ramp_road_id: id.optional(), restoration: z.strictObject({ ramp_removed: z.boolean(), lanes: z.boolean().optional(),
         sections: z.boolean().optional(), geometry: z.boolean().optional(), connections: z.boolean().optional() }).optional(),

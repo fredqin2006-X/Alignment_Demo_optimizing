@@ -328,31 +328,6 @@ test("rejects malformed input and checks dry-run targets", async () => {
   } finally { await close(); }
 });
 
-test("preserves the exact game rejection in both MCP representations and all source fields", async () => {
-  const { client, close } = await setup(true, ["--allow-write"], {
-    ALIGNMENT_MOCK_REJECT_METHOD: "road.create", ALIGNMENT_MOCK_NOT_APPLIED_METHOD: "game.save",
-  });
-  try {
-    const dry = await client.callTool({ name: "road_create", arguments: { ...create, dry_run: true } });
-    expect(dry.structuredContent).toEqual({ dry_run: true, ready: true });
-    const result = await client.callTool({ name: "road_create", arguments: create });
-    const message = "  道路“出口”无法连接。\n请重新选择位置！  ";
-    const last = { source: "message_box", message, title: "道路编辑", ok_cancel: false, time: 2 };
-    expect(result.isError).toBe(true);
-    expect(result.content).toEqual([{ type: "text", text: message }]);
-    expect(result.structuredContent).toMatchObject({ code: "E_GAME_REJECTED", message, data: {
-      ...last, messages: [{ source: "tips_warning", message: "请选择连接点", type: 1, time: 1 }, last],
-    } });
-    const noChange = await client.callTool({ name: "game_save" });
-    expect(noChange.isError).toBe(true);
-    expect(noChange.structuredContent).toMatchObject({
-      code: "E_NOT_APPLIED", message: "游戏未执行该操作，也没有给出提示", data: { before: { roads: [] }, after: { roads: [] } },
-    });
-    expect((await client.callTool({ name: "road_list" })).structuredContent).toEqual({ roads: [] });
-  } finally { await close(); }
-});
-
-
 test("lost write reply times out, then MCP queries the committed road without replaying", async () => {
   const { client, close } = await setup(true, ["--allow-write"], { ALIGNMENT_MOCK_LOSE_REPLY: "road.create" });
   try {
@@ -398,36 +373,6 @@ test("WP4 candidate reads per-road sources and scopes trial writes over the mock
     expect(await call("vehicle_trial_get", {run_id: next.run_id})).toMatchObject({snapshot: {RunState: 3}});
   } finally { await close(); }
 }, 15_000);
-
-test("partial undo preserves changed parent, original receipt, text and pending feedback", async () => {
-  const {client, close} = await setup(true, ["--allow-write"], {...selectionBuild,
-    ALIGNMENT_MOCK_PARTIAL_RAMP_UNDO: "1", ALIGNMENT_MOCK_FEEDBACK_METHOD: "road.diverge"});
-  const call = (name: string, args: Record<string, unknown> = {}) =>
-    client.callTool({name, arguments: args}, CallToolResultSchema);
-  try {
-    const road_id = (await call("road_create", create)).structuredContent!.road_id;
-    const original = (await call("road_get", {road_id})).structuredContent!;
-    const ramp = (await call("road_diverge", {road_id, s_nose_m: 600, n_before: 3, n_main_after: 2,
-      n_ramp: 1, ramp_design_speed_kmh: 60, ramp_control_points: [{x:600,y:10,z:0},{x:810,y:80,z:0}]})).structuredContent!;
-    const changed = (await call("road_get", {road_id})).structuredContent!;
-    expect(changed.control_points).not.toEqual(original.control_points);
-    const undo = await call("edit_undo");
-    expect(undo.isError).not.toBe(true);
-    expect(undo.structuredContent).toMatchObject({effect:"partial", main_road_id:road_id, ramp_road_id:ramp.ramp_road_id,
-      restoration:{ramp_removed:true,geometry:false}, evaluation:{coverage:expect.arrayContaining([
-        expect.objectContaining({road_id,status:"read"}),expect.objectContaining({road_id:ramp.ramp_road_id,status:"removed"})])}});
-    expect(undo.content[0]).toMatchObject({text:expect.stringContaining("effect=partial")});
-    const query = await call("operation_get", {operation_id:undo.structuredContent!.operation_id});
-    expect((query.structuredContent!.receipt as {result:unknown}).result).toEqual(undo.structuredContent);
-    expect(query.content[0]).toMatchObject({text:expect.stringContaining('"effect":"partial"')});
-    const after = (await call("road_get", {road_id})).structuredContent!;
-    expect(after.control_points).toEqual(changed.control_points);
-    expect(after.ramp_connections).toEqual([]);
-    expect((await call("design_review", {road_ids:[road_id]})).structuredContent).toMatchObject({
-      code:"E_DESIGN_REVIEW_PENDING",data:{issues:[{message:"匝道长度不足",current_road_versions:{
-        [String(road_id)]:undo.structuredContent!.operation_id}}]}});
-  } finally { await close(); }
-});
 
 test("pending write, issues verdict, reconnect, scoped acknowledgement and confirmed retirement", async () => {
   const {client,close,env}=await setup(true,["--allow-write"],{...selectionBuild, ALIGNMENT_MOCK_FEEDBACK_METHOD:"road.create"});
