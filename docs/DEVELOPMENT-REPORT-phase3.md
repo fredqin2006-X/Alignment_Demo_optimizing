@@ -51,12 +51,18 @@ WP3 生产实现为 `f62601f`，验收证据提交为 `f2be2c9`。三个隔离�
 
 ## WP6 原生拒绝与告警取证
 
-三份独立新档的截图、原生事件及 MCP 回执逐字一致，分别为「匝道长度不足」「封闭式道路禁止设置平面交叉路口」「前方长度不足：110.096 - 98.563」。三次均在提交阶段取得原生 `ShowTip`，写入生效，等级为 `null`。实际 MapLevel05 样本未发现活动禁区或受保护道路，建路和分流的原生拒绝仍未达成。[三份逐字核对与实机普查](../evidence/mcp3/WP6/REPORT.md)
+三份独立新档的截图、原生事件及 MCP 回执逐字一致，分别为「匝道长度不足」「封闭式道路禁止设置平面交叉路口」「前方长度不足：110.096 - 98.563」。三次均在提交阶段取得原生 `ShowTip`，写入生效，等级为 `null`。MapLevel05 样本未发现活动禁区或受保护道路。用户恢复前台后，备用图 MapLevel04 的只读普查发现四个原生禁区，观察到的两条道路均允许创建匝道。[逐字核对与实机普查](../evidence/mcp3/WP6/REPORT.md) · [备用地图探针读回](../evidence/mcp3/WP6/map04-survey/foreground-retry-survey.jsonl)
+
+建路和分流的原生拒绝均未达成。MapLevel04 独立候选测得一处禁区范围和候选落点的地形高度。游戏仍在「找到当前需求点」教学步骤，取消选择前后的建路预检均返回 `E_GAME_STATE`，活动编辑道路为 2，未进入原生提交。前后道路读回均只有已登记道路 0，隔离档没有新存档。已观测道路中缺少禁止创建匝道的目标。[禁区与地形读回](../evidence/mcp3/WP6/map04-survey/candidate-observations.json) · [首次预检](../evidence/mcp3/WP6/map04-survey/candidate-preflight.json) · [重试与前后读回](../evidence/mcp3/WP6/map04-survey/candidate-release-check.json) · [教学画面](../evidence/mcp3/WP6/map04-survey/img_candidate_tutorial.jpg)
 
 ## WP7 公开 MCP 回归与独立 agent
 
-多轮实机先在检查点读档时崩溃。移除检查点对旧编辑器反馈观察和临时存档对象的依赖后，原生重载返回 `reloaded: true`，回执含新编辑器、安全校验过的槽号及保存时的道路集合。回归脚本额外点击道路面板后退出了编辑模式，已移除这次点击。[首轮故障、修复回执与验收状态](../evidence/mcp3/WP7/REPORT.md)
+多轮实机先在检查点读档时崩溃。移除检查点对旧编辑器反馈观察和临时存档对象的依赖后，原生重载能核对新编辑器、原槽及已保存道路集合。最终同一新档成功调用全部 30 个工具，包括保存重载、合流、主动中止车辆试验和返回建造后的历史查询。[完整同轮回归](../evidence/mcp3/WP7/integrated-build/final-regression-run.txt) · [故障、修复与独立验收记录](../evidence/mcp3/WP7/REPORT.md)
+
+独立 Sol 代理全程只用公开 MCP。首笔建路超时后按原 ID 查回成功，无重复提交。代理读到短出口告警和交付审查错误，通过原生检查点回到主线后改建右侧入口和左侧出口，两个匝道均为 `applied / verified`。显式保存、重载、再编辑和撤销后，道路仍为 0、1、2，各出现一次，审查 `issues: []`、`verdict: not_evaluated`。覆盖为该档三条道路及其当前版本的原生设计日志。[独立验收审计](../evidence/mcp3/WP7/test-user-611cb08e-9876-44c5-b4b3-cf4a9681f80c/agent-audit.json) · [对应真实档哈希](../evidence/mcp3/WP7/test-user-611cb08e-9876-44c5-b4b3-cf4a9681f80c/archives.json)
 
 ## WP8 文档、安装与卸载
 
-协议 schema 从 TypeScript 定义导出，计划与用户指南引用同轮证据。首轮崩溃留下的 16 个地形临时缓存不在原始文件清单内，已逐个核对哈希并存档到工作区，随后基线比较为 0 改动、0 缺失、0 新增。[缓存归档清单](../evidence/mcp3/WP7/integrated-build/crash-generated-cache.json) · [复测前基线核验](../evidence/mcp3/WP7/integrated-build/no-probe-before.txt) · [导出 schema](protocol-schemas.json)
+协议 schema 从 TypeScript 定义导出，链接和截图证据哈希均已核对。最终离线测试为桥接 15 项、RoadKit 1 项、MCP 52 项、车辆场景 7 项和负向取证 4 项，共 79 项通过。发布范围限于登记哈希的 MapLevel05 写入，开放检查点重载、逐路评估、入口合流和车辆结果查询。车辆启动和中止保留在候选构建。严格预览及整路模板专用撤销保持关闭。[发布构建与离线验证](../evidence/mcp3/WP8/REPORT.md) · [协议 schema](protocol-schemas.json)
+
+崩溃产生的地形临时缓存已逐个核对哈希并归档到工作区。发布版完成安装、MCP 握手和卸载。备用图候选收尾时再次核对 Steam 基线，结果为 0 改动、0 缺失、0 新增，游戏进程和桥接管道计数均为 0。[首轮缓存清单](../evidence/mcp3/WP7/integrated-build/crash-generated-cache.json) · [发布版卸载核验](../evidence/mcp3/WP8/final-clean.txt) · [最终基线](../evidence/mcp3/WP8/post-map04-clean.txt) · [最终进程、管道及 EXE 哈希](../evidence/mcp3/WP8/post-map04-idle.json)

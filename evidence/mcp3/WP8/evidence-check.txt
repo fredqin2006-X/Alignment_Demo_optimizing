@@ -1,0 +1,5 @@
+short-exit visual capture and all 12 recorded source hashes match
+short-entry visual capture and all 12 recorded source hashes match
+closed-intersection visual capture and all 12 recorded source hashes match
+test-user-8fecf2f6-808a-43c6-a27a-125845e34fc2 persisted graph receipts hash matches
+test-user-95035902-5c77-49ef-b7bf-0b99368532af persisted graph receipts hash matches

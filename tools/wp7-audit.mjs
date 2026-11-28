@@ -42,6 +42,8 @@ const cleanReview = c => c.ok && c.name === "design_review" &&
   ["not_evaluated", "passed"].includes(c.body?.verdict) && c.body?.issues?.length === 0 && c.body?.accepted_by_caller?.length === 0;
 const edits = new Set(["road_create", "road_merge", "road_diverge", "road_delete", "cross_section_apply", "edit_undo"]);
 const edit = c => c.ok && !c.args.dry_run && edits.has(c.name) && c.body?.effect === "applied";
+const changedRoads = c => !c.args.dry_run && edits.has(c.name) &&
+  ["applied", "partial"].includes(c.body?.effect ?? c.body?.data?.effect);
 const returnedToPreviousSave = (c, seen) => c.name === "game_reload_checkpoint" && c.ok && c.body?.reloaded === true &&
   calls.some(save => save.ok && save.name === "game_save" && save.at < seen.short_exit_warning.at &&
     save.body?.operation_id === c.args.save_operation_id);
@@ -99,7 +101,9 @@ if (main && Array.isArray(delivered)) {
   }
   const completeReview = (c, ids) => cleanReview(c) && sameIds(
     c.body.coverage?.roads?.map(row => row.road_id) ?? [], ids);
-  const deliveryReview = calls.findLast(c => c.at < seen.save.at && completeReview(c, delivered));
+  const beforeSave = calls.findLast(c => c.at < seen.save.at && changedRoads(c));
+  const deliveryReview = calls.findLast(c => c.at < seen.save.at && (!beforeSave || c.at > beforeSave.at) &&
+    completeReview(c, delivered));
   if (deliveryReview) seen.review_before_save = deliveryReview;
   else missing.push("review_before_save_scope");
   // Reconcile all successful edits after reload with the independently listed roads.
@@ -119,8 +123,12 @@ if (main && Array.isArray(delivered)) {
     }
   }
   if (!finalIds || !sameIds(finalIds, [...after])) missing.push("final_road_set");
-  if (finalIds && seen.final_review && !completeReview(seen.final_review, finalIds))
-    missing.push("final_review_scope");
+  const lastChange = calls.findLast(changedRoads);
+  if (finalIds && seen.final_review) {
+    const finalReview = calls.findLast(c => c.at > lastChange.at && completeReview(c, finalIds));
+    if (finalReview) seen.final_review = finalReview;
+    else missing.push("final_review_scope");
+  }
 }
 const timedOut = calls.filter(c => c.body?.code === "E_TIMEOUT" || c.error);
 const timeoutRecovery = timedOut.map(c => {

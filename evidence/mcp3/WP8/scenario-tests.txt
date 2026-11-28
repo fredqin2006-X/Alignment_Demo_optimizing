@@ -1,0 +1,19 @@
+✔ finish and recover historical passed (1.5588ms)
+✔ finish and recover historical failed (0.3154ms)
+✔ abort once and validate after building return (0.3648ms)
+✔ natural completion before abort does not claim an operator abort (1.5022ms)
+✔ latched timeout cleans up scoped active run and reports error (0.2439ms)
+✔ post-return native RunId mismatch fails (0.5109ms)
+✔ a new vehicle reusing native RunId after return is independent of history (0.2201ms)
+✔ WP1 raw inputs survive the exit-to-entry API change (5.8465ms)
+✔ unconfirmed area, permissive road, same road and other map cannot bind the refusal requests (3.6983ms)
+✔ commit branch, exact text and unchanged roads are all required for a refusal (1.8653ms)
+✔ applied intersection candidate requires a new road and attributed feedback with a reported phase and severity field (0.6186ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 124.9205

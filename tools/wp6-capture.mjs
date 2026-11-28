@@ -9,13 +9,16 @@ import { createInterface } from "node:readline";
 import { gzipSync } from "node:zlib";
 import { setTimeout as wait } from "node:timers/promises";
 import { promisify } from "node:util";
-import { cases, checkCase, mainArgs, map, request } from "./wp6-cases.mjs";
+import { cases, checkCase, mainArgs, map as defaultMap, request } from "./wp6-cases.mjs";
 
 const [flag, id, targetFile] = process.argv.slice(2);
 if (flag !== "--live" || !(id === "prepare" || Object.hasOwn(cases,id))) {
   console.error("After slot allocation: node tools/wp6-capture.mjs --live prepare|CASE [survey-target.json]");
   process.exit(2);
 }
+const alternate = process.env.WP6_MAP04_CANDIDATE === "1";
+if (alternate) assert.equal(id, "forbidden-crossing", "Map04 is scoped to the forbidden-area scenario");
+const map = alternate ? "/Game/Maps/Levels/MapLevel04" : defaultMap;
 const { Run } = await import("../src/mcp-server/dist/write-scenario.js");
 const { archives, digest, exe, expectedHash, repo } = await import("../src/mcp-server/dist/wp7-session.js");
 const require = createRequire(new URL("../src/mcp-server/package.json", import.meta.url));
@@ -81,8 +84,8 @@ function nativeRows(bytes) {
 async function latestSurvey(offset) {
   const data = nativeRows(await probeSlice(offset,(await stat(probe)).size));
   const last = data.filter(r=>r.event==="wp6_survey" || r.event==="wp6_survey_error").at(-1);
-  assert(last?.event === "wp6_survey" && last.data.map === "MapLevel05",
-    "Missing current MapLevel05 survey; inspect WP6_SURVEY_MAP and probe read errors");
+  assert(last?.event === "wp6_survey" && last.data.map === basename(map),
+    "Missing current map survey; inspect WP6_SURVEY_MAP and probe read errors");
   return last;
 }
 async function startBurst() {
@@ -141,7 +144,7 @@ try {
     await save(join(dir,"survey.json"),survey);
   } else {
     const session = await json(base);
-    assert(session.pid===pid && session.user===user && session.relay===relay);
+    assert(session.pid===pid && session.user===user && session.relay===relay && session.map===map);
     assert(initial.mode==="level" && initial.level===map && initial.executable_verified && initial.allow_write);
     const {tool,rejection} = cases[id];
     assert(initial.capabilities.includes(tool) && run.declared.has(tool),tool+" unavailable");
@@ -168,7 +171,7 @@ try {
     }
     const survey = await latestSurvey(session.offset);
     await save(join(dir,"survey.json"),survey);
-    const args = request(id,parent,survey.data,target);
+    const args = request(id,parent,survey.data,target,alternate);
     const pre = await run.editorPreflight(tool,args);
     assert(!pre.isError && pre.structuredContent?.ready,"Preflight failed, see receipt");
     const before = await snapshot();

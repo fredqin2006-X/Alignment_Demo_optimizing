@@ -37,7 +37,14 @@ local function inspect(pawn, map)
     for _,actor in ipairs(FindAllOf("ForbidAreaActor") or {}) do
         if valid(actor) and valid(actor:GetWorld()) and actor:GetWorld():GetAddress() == world:GetAddress() then
             local pos = actor:K2_GetActorLocation()
-            data.actors[guid(actor.m_Guid)] = {name = actor:GetFullName(), origin_cm = {pos.X,pos.Y,pos.Z}}
+            local row = {name = actor:GetFullName(), origin_cm = {pos.X,pos.Y,pos.Z}}
+            local center, extent = {}, {}
+            local ok = pcall(function() actor:GetActorBounds(false, center, extent, false) end)
+            if ok and type(center.X) == "number" and type(extent.X) == "number" then
+                row.bounds_center_cm = {center.X, center.Y, center.Z}
+                row.bounds_extent_cm = {extent.X, extent.Y, extent.Z}
+            end
+            data.actors[guid(actor.m_Guid)] = row
         end
     end
     return data

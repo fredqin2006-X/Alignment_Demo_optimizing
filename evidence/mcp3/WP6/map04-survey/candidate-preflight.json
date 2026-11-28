@@ -1,0 +1,246 @@
+[
+  {
+    "name": "game_status",
+    "args": {},
+    "reply": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"game_build\":\"5.8.4-58902052\",\"level\":\"/Game/Maps/Levels/MapLevel04\",\"mode\":\"level\",\"capabilities\":[\"game_status\",\"operation_get\",\"camera_get\",\"camera_set\",\"camera_move\",\"camera_orbit\",\"camera_zoom\",\"camera_focus\",\"view_screenshot\",\"road_list\",\"road_get\",\"terrain_sample\",\"cross_section_templates\",\"cross_section_get\",\"design_review\",\"road_create\"],\"executable_sha256\":\"7ead11e2085c690d2c08554a4160d4857c1eb9d7cc866b7bc2a436a44b042f6d\",\"contract_hit\":true,\"contract_features\":[\"road_create\",\"design_review\"],\"contract_levels\":[\"MapLevel04\"],\"level_supported\":true,\"allow_write\":true,\"executable_verified\":true,\"coordinate_system\":\"UE_LEFT_HANDED_Z_UP_METERS\"}"
+        }
+      ],
+      "structuredContent": {
+        "game_build": "5.8.4-58902052",
+        "level": "/Game/Maps/Levels/MapLevel04",
+        "mode": "level",
+        "capabilities": [
+          "game_status",
+          "operation_get",
+          "camera_get",
+          "camera_set",
+          "camera_move",
+          "camera_orbit",
+          "camera_zoom",
+          "camera_focus",
+          "view_screenshot",
+          "road_list",
+          "road_get",
+          "terrain_sample",
+          "cross_section_templates",
+          "cross_section_get",
+          "design_review",
+          "road_create"
+        ],
+        "executable_sha256": "7ead11e2085c690d2c08554a4160d4857c1eb9d7cc866b7bc2a436a44b042f6d",
+        "contract_hit": true,
+        "contract_features": [
+          "road_create",
+          "design_review"
+        ],
+        "contract_levels": [
+          "MapLevel04"
+        ],
+        "level_supported": true,
+        "allow_write": true,
+        "executable_verified": true,
+        "coordinate_system": "UE_LEFT_HANDED_Z_UP_METERS"
+      }
+    }
+  },
+  {
+    "name": "camera_move",
+    "args": {
+      "dx_m": 325,
+      "dy_m": 0,
+      "dz_m": 0,
+      "frame": "world"
+    },
+    "reply": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"location\":{\"x\":114.93,\"y\":273.26,\"z\":73.412163085937},\"yaw\":0,\"pitch\":-84.979682963126,\"arm_length_m\":550,\"fov\":90}"
+        }
+      ],
+      "structuredContent": {
+        "location": {
+          "x": 114.93,
+          "y": 273.26,
+          "z": 73.412163085937
+        },
+        "yaw": 0,
+        "pitch": -84.979682963126,
+        "arm_length_m": 550,
+        "fov": 90
+      }
+    }
+  },
+  {
+    "name": "camera_orbit",
+    "args": {
+      "dyaw_deg": 110,
+      "dpitch_deg": 0
+    },
+    "reply": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"location\":{\"x\":114.93,\"y\":273.26,\"z\":65.702924804687},\"yaw\":109.94890975011,\"pitch\":-84.981797611317,\"arm_length_m\":550,\"fov\":90}"
+        }
+      ],
+      "structuredContent": {
+        "location": {
+          "x": 114.93,
+          "y": 273.26,
+          "z": 65.702924804687
+        },
+        "yaw": 109.94890975011,
+        "pitch": -84.981797611317,
+        "arm_length_m": 550,
+        "fov": 90
+      }
+    }
+  },
+  {
+    "name": "camera_zoom",
+    "args": {
+      "arm_length_m": 630
+    },
+    "reply": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"location\":{\"x\":114.93,\"y\":273.26,\"z\":65.702924804687},\"yaw\":109.9577899799,\"pitch\":-84.981797611317,\"arm_length_m\":630,\"fov\":90}"
+        }
+      ],
+      "structuredContent": {
+        "location": {
+          "x": 114.93,
+          "y": 273.26,
+          "z": 65.702924804687
+        },
+        "yaw": 109.9577899799,
+        "pitch": -84.981797611317,
+        "arm_length_m": 630,
+        "fov": 90
+      }
+    }
+  },
+  {
+    "name": "camera_set",
+    "args": {
+      "location": {
+        "x": 183.78,
+        "y": -38.24,
+        "z": 141.97
+      },
+      "arm_length_m": 550,
+      "pitch": -85,
+      "yaw": 0
+    },
+    "reply": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"location\":{\"x\":183.78,\"y\":-38.24,\"z\":178.30767578125},\"yaw\":0.050908009109755,\"pitch\":-84.999991572699,\"arm_length_m\":550,\"fov\":90}"
+        }
+      ],
+      "structuredContent": {
+        "location": {
+          "x": 183.78,
+          "y": -38.24,
+          "z": 178.30767578125
+        },
+        "yaw": 0.050908009109755,
+        "pitch": -84.999991572699,
+        "arm_length_m": 550,
+        "fov": 90
+      }
+    }
+  },
+  {
+    "name": "terrain_sample",
+    "args": {
+      "points": [
+        {
+          "x": 21.04,
+          "y": -38.24
+        },
+        {
+          "x": 346.52,
+          "y": -38.24
+        }
+      ]
+    },
+    "reply": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"points\":[{\"x\":21.04,\"y\":-38.24,\"z\":187.3431640625},{\"x\":346.52,\"y\":-38.24,\"z\":103.11625}]}"
+        }
+      ],
+      "structuredContent": {
+        "points": [
+          {
+            "x": 21.04,
+            "y": -38.24,
+            "z": 187.3431640625
+          },
+          {
+            "x": 346.52,
+            "y": -38.24,
+            "z": 103.11625
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "road_create",
+    "args": {
+      "road_class": "Expressway",
+      "design_speed_kmh": 120,
+      "cross_section": "EXPWY_6L_34.5m",
+      "control_points": [
+        {
+          "x": 21.04,
+          "y": -38.24,
+          "z": 187.3431640625
+        },
+        {
+          "x": 346.52,
+          "y": -38.24,
+          "z": 103.11625
+        }
+      ],
+      "dry_run": true
+    },
+    "reply": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"code\":\"E_GAME_STATE\",\"message\":\"请先完成当前编辑并关闭游戏对话框\",\"data\":{\"active_first_click\":false,\"dragging\":false,\"dragging_supported\":true,\"edit_road_id\":2,\"first_click\":false,\"modal_count\":0,\"modal_visible\":false,\"operation_mode\":0,\"phase\":\"preflight\",\"second_press\":false,\"second_release\":false,\"third_click\":false}}"
+        }
+      ],
+      "structuredContent": {
+        "code": "E_GAME_STATE",
+        "message": "请先完成当前编辑并关闭游戏对话框",
+        "data": {
+          "active_first_click": false,
+          "dragging": false,
+          "dragging_supported": true,
+          "edit_road_id": 2,
+          "first_click": false,
+          "modal_count": 0,
+          "modal_visible": false,
+          "operation_mode": 0,
+          "phase": "preflight",
+          "second_press": false,
+          "second_release": false,
+          "third_click": false
+        }
+      },
+      "isError": true
+    }
+  }
+]

@@ -1,0 +1,306 @@
+{
+  "profile": "test-user-611cb08e-9876-44c5-b4b3-cf4a9681f80c",
+  "hosts": [
+    "agent-c0375832-d352-4813-ab81-e434140264c0"
+  ],
+  "requests": 31,
+  "milestones": {
+    "short_exit_warning": "agent-c0375832-d352-4813-ab81-e434140264c0/9",
+    "delivery_error": "agent-c0375832-d352-4813-ab81-e434140264c0/10",
+    "repair": "agent-c0375832-d352-4813-ab81-e434140264c0/11",
+    "corrected_exit": "agent-c0375832-d352-4813-ab81-e434140264c0/17",
+    "review_before_save": "agent-c0375832-d352-4813-ab81-e434140264c0/20",
+    "save": "agent-c0375832-d352-4813-ab81-e434140264c0/21",
+    "reload_saved_checkpoint": "agent-c0375832-d352-4813-ab81-e434140264c0/24",
+    "edit_after_reload": "agent-c0375832-d352-4813-ab81-e434140264c0/26",
+    "final_review": "agent-c0375832-d352-4813-ab81-e434140264c0/31"
+  },
+  "missing": [],
+  "final_verdict": "not_evaluated",
+  "final_coverage": {
+    "context": "140674106051584/140679474380800",
+    "roads": [
+      {
+        "road_id": "0",
+        "road_version": "op-7CB583C6-85DE-4088-AB16-1693A8545414-17"
+      },
+      {
+        "road_id": "1",
+        "road_version": "op-7CB583C6-85DE-4088-AB16-1693A8545414-16"
+      },
+      {
+        "road_id": "2",
+        "road_version": "op-7CB583C6-85DE-4088-AB16-1693A8545414-17"
+      }
+    ],
+    "requested_road_ids": [
+      "0",
+      "1",
+      "2"
+    ],
+    "evaluator": "FCloRoad.Logs_DesignStandard",
+    "phase": "evaluation",
+    "positive_evidence": false,
+    "native_reads": [
+      {
+        "road_id": "0",
+        "road_version": "op-7CB583C6-85DE-4088-AB16-1693A8545414-17",
+        "status": "read",
+        "design_standard_logs": []
+      },
+      {
+        "road_id": "1",
+        "road_version": "op-7CB583C6-85DE-4088-AB16-1693A8545414-16",
+        "status": "read",
+        "design_standard_logs": []
+      },
+      {
+        "road_id": "2",
+        "road_version": "op-7CB583C6-85DE-4088-AB16-1693A8545414-17",
+        "status": "read",
+        "design_standard_logs": []
+      }
+    ],
+    "vehicle_passes": [],
+    "truncated": false,
+    "unattributed": []
+  },
+  "delivered_road_ids": [
+    "0",
+    "1",
+    "2"
+  ],
+  "final_road_ids": [
+    "0",
+    "1",
+    "2"
+  ],
+  "road_lists": [
+    {
+      "ref": "agent-c0375832-d352-4813-ab81-e434140264c0/2",
+      "ids": []
+    },
+    {
+      "ref": "agent-c0375832-d352-4813-ab81-e434140264c0/7",
+      "ids": [
+        "0"
+      ]
+    },
+    {
+      "ref": "agent-c0375832-d352-4813-ab81-e434140264c0/19",
+      "ids": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    {
+      "ref": "agent-c0375832-d352-4813-ab81-e434140264c0/23",
+      "ids": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    {
+      "ref": "agent-c0375832-d352-4813-ab81-e434140264c0/27",
+      "ids": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    {
+      "ref": "agent-c0375832-d352-4813-ab81-e434140264c0/30",
+      "ids": [
+        "0",
+        "1",
+        "2"
+      ]
+    }
+  ],
+  "writes": [
+    {
+      "ref": "agent-c0375832-d352-4813-ab81-e434140264c0/3",
+      "name": "road_create",
+      "arguments": {
+        "control_points": [
+          {
+            "x": 140,
+            "y": -160,
+            "z": 15
+          },
+          {
+            "x": 140,
+            "y": 160,
+            "z": 15
+          }
+        ],
+        "road_class": "Expressway",
+        "design_speed_kmh": 120,
+        "cross_section": "EXPWY_6L_34.5m"
+      },
+      "ok": false,
+      "operation_id": "op-FDFC9BCA-D658-454E-9C71-81C7BBAC45FD-4"
+    },
+    {
+      "ref": "agent-c0375832-d352-4813-ab81-e434140264c0/9",
+      "name": "road_diverge",
+      "arguments": {
+        "road_id": "0",
+        "s_nose_m": 160,
+        "n_before": 3,
+        "n_main_after": 3,
+        "n_ramp": 1,
+        "side": "Right",
+        "exit_form": "Direct",
+        "ramp_design_speed_kmh": 70,
+        "ramp_control_points": [
+          {
+            "x": 140,
+            "y": 0,
+            "z": 14
+          },
+          {
+            "x": 113,
+            "y": 15,
+            "z": 14
+          }
+        ]
+      },
+      "ok": true,
+      "effect": "applied",
+      "operation_id": "op-7CB583C6-85DE-4088-AB16-1693A8545414-9",
+      "road_id": "1"
+    },
+    {
+      "ref": "agent-c0375832-d352-4813-ab81-e434140264c0/13",
+      "name": "road_create",
+      "arguments": {
+        "control_points": [
+          {
+            "x": 139.916,
+            "y": 159.88,
+            "z": 15
+          },
+          {
+            "x": 139,
+            "y": 469,
+            "z": 15
+          }
+        ],
+        "road_class": "Expressway",
+        "design_speed_kmh": 120,
+        "cross_section": "EXPWY_6L_34.5m",
+        "extend_road_id": "0"
+      },
+      "ok": true,
+      "effect": "applied",
+      "operation_id": "op-7CB583C6-85DE-4088-AB16-1693A8545414-13",
+      "road_id": "0"
+    },
+    {
+      "ref": "agent-c0375832-d352-4813-ab81-e434140264c0/16",
+      "name": "road_merge",
+      "arguments": {
+        "road_id": "0",
+        "s_nose_m": 230,
+        "n_before": 3,
+        "n_main_after": 3,
+        "n_ramp": 1,
+        "side": "Right",
+        "ramp_design_speed_kmh": 70,
+        "ramp_control_points": [
+          {
+            "x": 140,
+            "y": 69,
+            "z": 14
+          },
+          {
+            "x": 67,
+            "y": -171,
+            "z": 14
+          }
+        ]
+      },
+      "ok": true,
+      "effect": "applied",
+      "operation_id": "op-7CB583C6-85DE-4088-AB16-1693A8545414-16",
+      "road_id": "1"
+    },
+    {
+      "ref": "agent-c0375832-d352-4813-ab81-e434140264c0/17",
+      "name": "road_diverge",
+      "arguments": {
+        "road_id": "0",
+        "s_nose_m": 160,
+        "n_before": 3,
+        "n_main_after": 3,
+        "n_ramp": 1,
+        "side": "Left",
+        "exit_form": "Direct",
+        "ramp_design_speed_kmh": 70,
+        "ramp_control_points": [
+          {
+            "x": 140,
+            "y": 0,
+            "z": 14
+          },
+          {
+            "x": 213,
+            "y": -240,
+            "z": 14
+          }
+        ]
+      },
+      "ok": true,
+      "effect": "applied",
+      "operation_id": "op-7CB583C6-85DE-4088-AB16-1693A8545414-17",
+      "road_id": "2"
+    },
+    {
+      "ref": "agent-c0375832-d352-4813-ab81-e434140264c0/26",
+      "name": "road_create",
+      "arguments": {
+        "control_points": [
+          {
+            "x": 20,
+            "y": -50,
+            "z": 14
+          },
+          {
+            "x": 20,
+            "y": 70,
+            "z": 14
+          }
+        ],
+        "road_class": "Expressway",
+        "design_speed_kmh": 120,
+        "cross_section": "EXPWY_6L_34.5m"
+      },
+      "ok": true,
+      "effect": "applied",
+      "operation_id": "op-7CB583C6-85DE-4088-AB16-1693A8545414-26",
+      "road_id": "3"
+    },
+    {
+      "ref": "agent-c0375832-d352-4813-ab81-e434140264c0/28",
+      "name": "edit_undo",
+      "arguments": {},
+      "ok": true,
+      "effect": "applied",
+      "operation_id": "op-7CB583C6-85DE-4088-AB16-1693A8545414-28"
+    }
+  ],
+  "transport_errors": [
+    {
+      "ref": "agent-c0375832-d352-4813-ab81-e434140264c0/3",
+      "name": "road_create",
+      "code": "E_TIMEOUT",
+      "operation_id": "op-FDFC9BCA-D658-454E-9C71-81C7BBAC45FD-4",
+      "query": "agent-c0375832-d352-4813-ab81-e434140264c0/6",
+      "original_effect": "applied"
+    }
+  ]
+}

@@ -1,8 +1,9 @@
 #Requires -Version 7.0
 param(
-    [Parameter(Mandatory)][ValidateSet('idle','relay','new-map','load-slot','template','pick-road','release-road','capture-tip','capture','validate','trial-enter','trial-leave','close')][string]$Action,
+    [Parameter(Mandatory)][ValidateSet('idle','relay','new-map','load-slot','template','pick-road','release-road','capture-tip','capture','validate','trial-enter','trial-leave','survey-click','close')][string]$Action,
     [int]$GamePid, [string]$UserDir, [string]$RelayName, [ValidateRange(1,7)][int]$Slot, [string]$BurstName,
-    [switch]$UntilReceipt
+    [switch]$UntilReceipt, [switch]$SurveyMap04,
+    [ValidateRange(0.01,0.99)][double]$SurveyX, [ValidateRange(0.01,0.99)][double]$SurveyY
 )
 $ErrorActionPreference = 'Stop'
 $exe = 'F:\SteamLibrary\steamapps\common\ALIGNMENT_Demo\DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe'
@@ -117,10 +118,17 @@ function Save-Window([string]$label,[string]$folder=$session,[switch]$CheckFreeB
             return $true
         }
         if ($CheckFreeBuild) {
-            # The tested Map05 UI shows an amber selected map and a blue Free Build button.
+            # Free Build is blue. The Map04 mission launch button is amber.
             # On the title screen this button position can exit the game.
-            $mapColor = $bitmap.GetPixel([int]($r.r * .20),[int]($r.b * .652))
-            $buttonColor = $bitmap.GetPixel([int]($r.r * .902),[int]($r.b * .812))
+            $rowY = if ($SurveyMap04) { .578 } else { .652 }
+            $rowX = if ($SurveyMap04) { .28 } else { .20 }
+            $mapColor = $bitmap.GetPixel([int]($r.r * $rowX),[int]($r.b * $rowY))
+            $buttonX = if ($SurveyMap04) { .925 } else { .902 }
+            $buttonColor = $bitmap.GetPixel([int]($r.r * $buttonX),[int]($r.b * .812))
+            if ($SurveyMap04) {
+                return ($mapColor.R -gt 210 -and $mapColor.G -gt 155 -and $mapColor.B -lt 65 -and
+                    $buttonColor.R -gt 225 -and $buttonColor.G -gt 180 -and $buttonColor.B -lt 90)
+            }
             return ($mapColor.R -gt 210 -and $mapColor.G -gt 155 -and $mapColor.B -lt 65 -and
                 $buttonColor.B -gt 205 -and $buttonColor.G -gt 145 -and $buttonColor.B -gt ($buttonColor.R + 65))
         }
@@ -175,9 +183,10 @@ switch ($Action) {
         Save-Window 'menu'
         Click-Game .806 .466
         Start-Sleep -Seconds 2
-        Click-Game .242 .639
+        $rowY = if ($SurveyMap04) { .574 } else { .639 }
+        Click-Game .242 $rowY
         Start-Sleep -Seconds 1
-        if (!(Save-Window 'map-selection' -CheckFreeBuild)) {throw 'Map05 and its Free Build button are not visible'}
+        if (!(Save-Window 'map-selection' -CheckFreeBuild)) {throw 'Selected map and its launch button are not visible'}
         Click-Game .875 .804
         Start-Sleep -Seconds 3
     }
@@ -197,6 +206,14 @@ switch ($Action) {
         Save-Window 'selected-slot'
         Click-Game .651 $rowY
         Start-Sleep -Seconds 4
+    }
+    'survey-click' {
+        if (!$SurveyMap04 -or !$PSBoundParameters.ContainsKey('SurveyX') -or !$PSBoundParameters.ContainsKey('SurveyY')) {
+            throw 'Survey clicks require an explicit Map04 target'
+        }
+        Click-Game $SurveyX $SurveyY
+        Start-Sleep -Seconds 2
+        Save-Window 'survey-step'
     }
     'pick-road' {
         Save-Window 'before-pick'

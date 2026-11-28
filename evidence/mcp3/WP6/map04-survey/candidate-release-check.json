@@ -1,0 +1,102 @@
+{
+  "pid": 12388,
+  "calls": [
+    {
+      "name": "road_list",
+      "args": {},
+      "reply": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"roads\":[{\"road_id\":\"0\",\"road_class\":\"Class3\",\"design_speed_kmh\":40,\"length_m\":134.66376078760734,\"min_lane_count\":2,\"max_lane_count\":2}]}"
+          }
+        ],
+        "structuredContent": {
+          "roads": [
+            {
+              "road_id": "0",
+              "road_class": "Class3",
+              "design_speed_kmh": 40,
+              "length_m": 134.66376078760734,
+              "min_lane_count": 2,
+              "max_lane_count": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "road_create",
+      "args": {
+        "road_class": "Expressway",
+        "design_speed_kmh": 120,
+        "cross_section": "EXPWY_6L_34.5m",
+        "control_points": [
+          {
+            "x": 21.04,
+            "y": -38.24,
+            "z": 187.3431640625
+          },
+          {
+            "x": 346.52,
+            "y": -38.24,
+            "z": 103.11625
+          }
+        ],
+        "dry_run": true
+      },
+      "reply": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"code\":\"E_GAME_STATE\",\"message\":\"请先完成当前编辑并关闭游戏对话框\",\"data\":{\"active_first_click\":false,\"dragging\":false,\"dragging_supported\":true,\"edit_road_id\":2,\"first_click\":false,\"modal_count\":0,\"modal_visible\":false,\"operation_mode\":0,\"phase\":\"preflight\",\"second_press\":false,\"second_release\":false,\"third_click\":false}}"
+          }
+        ],
+        "structuredContent": {
+          "code": "E_GAME_STATE",
+          "message": "请先完成当前编辑并关闭游戏对话框",
+          "data": {
+            "active_first_click": false,
+            "dragging": false,
+            "dragging_supported": true,
+            "edit_road_id": 2,
+            "first_click": false,
+            "modal_count": 0,
+            "modal_visible": false,
+            "operation_mode": 0,
+            "phase": "preflight",
+            "second_press": false,
+            "second_release": false,
+            "third_click": false
+          }
+        },
+        "isError": true
+      }
+    },
+    {
+      "name": "road_list",
+      "args": {},
+      "reply": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"roads\":[{\"road_id\":\"0\",\"road_class\":\"Class3\",\"design_speed_kmh\":40,\"length_m\":134.66376078760734,\"min_lane_count\":2,\"max_lane_count\":2}]}"
+          }
+        ],
+        "structuredContent": {
+          "roads": [
+            {
+              "road_id": "0",
+              "road_class": "Class3",
+              "design_speed_kmh": 40,
+              "length_m": 134.66376078760734,
+              "min_lane_count": 2,
+              "max_lane_count": 2
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "archives": []
+}

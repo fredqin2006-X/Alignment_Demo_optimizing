@@ -1,0 +1,11 @@
+{
+  "7ead11e2085c690d2c08554a4160d4857c1eb9d7cc866b7bc2a436a44b042f6d": {
+    "levels": [
+      "MapLevel04"
+    ],
+    "features": [
+      "road_create",
+      "design_review"
+    ]
+  }
+}

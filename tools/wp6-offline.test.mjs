@@ -24,6 +24,10 @@ test("unconfirmed area, permissive road, same road and other map cannot bind the
   assert.throws(()=>request("forbidden-crossing",null,survey,target));
   survey.actors.x={name:"test"};
   assert.deepEqual(request("forbidden-crossing",null,survey,target).control_points,points);
+  const alternate = {...survey,map:"MapLevel04"};
+  assert.throws(()=>request("forbidden-crossing",null,alternate,target));
+  assert.deepEqual(request("forbidden-crossing",null,alternate,target,true).control_points,points);
+  assert.throws(()=>request("protected-endpoint","0",alternate,target,true));
   assert.throws(()=>request("protected-endpoint","0",survey,target));
   survey.roads[0].bAllowCreateRamp=false;
   assert.throws(()=>request("protected-endpoint","9",survey,target));

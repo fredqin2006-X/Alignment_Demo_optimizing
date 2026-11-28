@@ -1,0 +1,60 @@
+{
+  "status": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"game_build\":\"5.8.4-58902052\",\"level\":\"\",\"mode\":\"menu\",\"capabilities\":[\"game_status\",\"operation_get\",\"camera_get\",\"camera_set\",\"camera_move\",\"camera_orbit\",\"camera_zoom\",\"camera_focus\",\"view_screenshot\",\"road_list\",\"road_get\",\"terrain_sample\",\"cross_section_templates\",\"cross_section_get\",\"design_review\",\"feedback_ack\",\"traffic_verify\"],\"executable_sha256\":\"7ead11e2085c690d2c08554a4160d4857c1eb9d7cc866b7bc2a436a44b042f6d\",\"contract_hit\":true,\"contract_features\":[\"traffic_verify\",\"road_create\",\"road_diverge\",\"road_delete\",\"edit_undo\",\"game_save\",\"cross_section_select\",\"cross_section_apply\",\"game_reload_checkpoint\",\"design_review\",\"feedback_ack\",\"road_evaluate\",\"vehicle_trial_get\",\"road_merge\"],\"contract_levels\":[\"MapLevel05\"],\"level_supported\":false,\"allow_write\":false,\"executable_verified\":true,\"coordinate_system\":\"UE_LEFT_HANDED_Z_UP_METERS\"}"
+      }
+    ],
+    "structuredContent": {
+      "game_build": "5.8.4-58902052",
+      "level": "",
+      "mode": "menu",
+      "capabilities": [
+        "game_status",
+        "operation_get",
+        "camera_get",
+        "camera_set",
+        "camera_move",
+        "camera_orbit",
+        "camera_zoom",
+        "camera_focus",
+        "view_screenshot",
+        "road_list",
+        "road_get",
+        "terrain_sample",
+        "cross_section_templates",
+        "cross_section_get",
+        "design_review",
+        "feedback_ack",
+        "traffic_verify"
+      ],
+      "executable_sha256": "7ead11e2085c690d2c08554a4160d4857c1eb9d7cc866b7bc2a436a44b042f6d",
+      "contract_hit": true,
+      "contract_features": [
+        "traffic_verify",
+        "road_create",
+        "road_diverge",
+        "road_delete",
+        "edit_undo",
+        "game_save",
+        "cross_section_select",
+        "cross_section_apply",
+        "game_reload_checkpoint",
+        "design_review",
+        "feedback_ack",
+        "road_evaluate",
+        "vehicle_trial_get",
+        "road_merge"
+      ],
+      "contract_levels": [
+        "MapLevel05"
+      ],
+      "level_supported": false,
+      "allow_write": false,
+      "executable_verified": true,
+      "coordinate_system": "UE_LEFT_HANDED_Z_UP_METERS"
+    }
+  },
+  "archives": []
+}

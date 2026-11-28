@@ -318,9 +318,9 @@ G2 已按下列完成标准的取消恢复条件关闭原生预览，第 3、4 �
 | WP3 | 已验收合入。四次短匝道写入为 `applied / pending`，重连审查保留原文并返回 `issues`。原生拒绝逐字返回，调用方确认按版本留痕。部分撤销后经检查点恢复，审查为 `not_evaluated`。同一编辑器完整撤销尚未达成 | `mcp3/wp3` · `f62601f`、`f2be2c9`，合入 `11b9034` | [同轮回执](../evidence/mcp3/WP3/integrated-snapshot.json) · [实机及离线验收](../evidence/mcp3/WP3/REPORT.md) |
 | WP4 | 逐路数值与游戏界面对照完成，车辆故障、主动中止及旧运行查询已复核。原生 `Passed`、实机超时和严格预览未达成 | `mcp3/wp4` · `3a74027` | [同档实机记录](../evidence/mcp3/WP4/REPORT.md) |
 | WP5 | 出口和入口修正、保存与重载均已达成。完整匝道撤销与整路模板撤销未达成 | `mcp3/wp5` · `102a644`，集成验收 `35e9ff7` | [验收记录](../evidence/mcp3/WP5/REPORT.md) |
-| WP6 | 三类已生效告警的回执与截图已逐字核对。建路和分流的原生拒绝仍未达成 | `mcp3/wp6` · `3b8cd92`，集成验收 `35e9ff7` | [同档告警与地图普查](../evidence/mcp3/WP6/REPORT.md) |
-| WP7 | 原生检查点已在新档读回，记录原保存操作、槽号、新编辑器与道路。完整同轮回归及独立 agent 正在核对 | `mcp3/wp7` · `6e56ac3` | [同轮回归与修复](../evidence/mcp3/WP7/REPORT.md) |
-| WP8 | 已更新文档和 schema，已验证诊断安装可完整卸载，发布构建安装复验待完成 | `mcp3/wp8` · `82d4d1f` | [第三阶段开发与验收报告](DEVELOPMENT-REPORT-phase3.md) |
+| WP6 | 三类已生效告警的回执与截图已逐字核对。备用图查到四个原生禁区，教学期间的建路预检仍被拦截。建路和分流的原生拒绝均未达成 | `mcp3/wp6` · `3b8cd92`，集成验收 `35e9ff7` | [同档告警、地图普查及预检](../evidence/mcp3/WP6/REPORT.md) |
+| WP7 | 30 个工具完成同轮回归。独立 agent 修正告警并保存、重载、续写，最终只剩三条交付道路，审查 `issues: []`。首笔超时按原 ID 恢复，无重复写入 | `mcp3/wp7` · `6e56ac3`、`ea4b9bc` | [同轮回归与独立验收](../evidence/mcp3/WP7/REPORT.md) |
+| WP8 | 文档和 schema 已核验，发布构建安装、MCP 握手和卸载均已复验，最终游戏目录与基线一致 | `mcp3/wp8` · `82d4d1f` | [第三阶段开发与验收报告](DEVELOPMENT-REPORT-phase3.md) · [发布及卸载证据](../evidence/mcp3/WP8/REPORT.md) |
 
 ## 8. 参考资料
 

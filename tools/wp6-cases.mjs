@@ -24,10 +24,11 @@ function points(value) {
 
 // Only materialize the two rejection requests after a survey of this session.
 // Actor origins describe placement, not polygon boundaries or pointer hits.
-export function request(id, parent, survey, target) {
+export function request(id, parent, survey, target, allowMap04 = false) {
   switch (id) {
     case "forbidden-crossing":
-      assert(survey?.map === "MapLevel05" && survey.bEnforceForbidArea === true);
+      assert((survey?.map === "MapLevel05" || (allowMap04 && survey?.map === "MapLevel04")) &&
+        survey.bEnforceForbidArea === true);
       assert(typeof target?.area_guid === "string" && Object.hasOwn(survey.actors, target.area_guid),
         "Expected a forbidden-area actor in the active world");
       return mainArgs(points(target.control_points));

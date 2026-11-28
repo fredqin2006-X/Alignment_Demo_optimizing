@@ -1,0 +1,45 @@
+{
+  "mode": "roads",
+  "pid": 51496,
+  "profile": "test-user-eaf071d9-6902-4137-af58-af3cfa12e949",
+  "seen": [
+    "game_status",
+    "terrain_sample",
+    "road_list",
+    "camera_set",
+    "cross_section_templates",
+    "camera_get",
+    "traffic_verify",
+    "view_screenshot",
+    "camera_move",
+    "camera_zoom",
+    "camera_orbit",
+    "camera_focus",
+    "road_create",
+    "road_get",
+    "cross_section_get",
+    "cross_section_select",
+    "cross_section_apply",
+    "edit_undo",
+    "road_delete",
+    "game_save",
+    "operation_get",
+    "road_diverge",
+    "road_evaluate",
+    "feedback_ack",
+    "design_review",
+    "game_reload_checkpoint",
+    "road_merge",
+    "vehicle_trial_start",
+    "vehicle_trial_get",
+    "vehicle_trial_abort"
+  ],
+  "errors": [],
+  "archives": [
+    {
+      "path": "Saved/DSRecord/Archive/Level_5/Manual_1.dsarchive",
+      "bytes": 1442789,
+      "sha256": "59B7AC3E2645C1D34AE8322220079DFEED50931FF13BBD82FA473C4D3267A4DE"
+    }
+  ]
+}

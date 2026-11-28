@@ -1,0 +1,26 @@
+{
+  "revision": "ea4b9bcdd81d270e1369829e4341d1a19c1ff08f",
+  "exe_sha256": "7EAD11E2085C690D2C08554A4160D4857C1EB9D7CC866B7BC2A436A44B042F6D",
+  "files": [
+    {
+      "sha256": "95D60563C81236FA665CF7A251B486CEB70291FB92AA98D6C1ED6D0E607C8CE8",
+      "path": "build\\bridge\\alignment_native.dll"
+    },
+    {
+      "sha256": "6ADD0C93227C6DEB51ADED9AE0A41F0C68C60398EBB5F92077E7557C372D10D7",
+      "path": "src\\bridge\\build-contracts.json"
+    },
+    {
+      "sha256": "4CC1C49C0E916828E5B12D5094A122B7D855FC434D6D11394E4D53E6ABC5344C",
+      "path": "src\\bridge\\lua\\main.lua"
+    },
+    {
+      "sha256": "3A1E950D91A6CC13A3937A31BCE5841BF7C170165F9C82EC269041AA61EE1E2D",
+      "path": "src\\bridge\\lua\\road_edit.lua"
+    },
+    {
+      "sha256": "39FFE0976FB4900638CA23E85767F55E7B3D22ED33B44967C1AEAC3FCB017D31",
+      "path": "docs\\protocol-schemas.json"
+    }
+  ]
+}
