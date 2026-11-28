@@ -2,7 +2,8 @@ param(
     [Parameter(Mandatory)][string]$Root,
     [Parameter(Mandatory)][string]$UE4SS,
     [Parameter(Mandatory)][string]$NativeDll,
-    [switch]$Probe
+    [switch]$Probe,
+    [switch]$AllowWrite
 )
 $ErrorActionPreference = 'Stop'
 $win64 = Join-Path (Resolve-Path -LiteralPath $Root).ProviderPath 'DSGame/Binaries/Win64'
@@ -54,8 +55,10 @@ try {
     $null = New-Item -ItemType Directory -Path $scripts
     $null = New-Item -ItemType Directory -Path (Join-Path $mod 'screenshots')
     Copy-Item -LiteralPath $dll -Destination (Join-Path $mod 'alignment_native.dll')
-    Copy-Item -LiteralPath (Join-Path $repo 'src/bridge/config.json'), (Join-Path $repo 'standards/cn-road-standards.json') -Destination $mod
-    Copy-Item -LiteralPath (Join-Path $repo 'src/bridge/lua/main.lua'), (Join-Path $repo 'src/bridge/lua/json.lua'), (Join-Path $repo 'src/bridge/lua/road_edit.lua') -Destination $scripts
+    $config = Get-Content -LiteralPath (Join-Path $repo 'src/bridge/config.json') -Raw | ConvertFrom-Json
+    $config.allow_write = [bool]$AllowWrite
+    $config | ConvertTo-Json | Set-Content -Encoding utf8NoBOM -LiteralPath (Join-Path $mod 'config.json')
+    Get-ChildItem -LiteralPath (Join-Path $repo 'src/bridge/lua') -File -Filter '*.lua' | Copy-Item -Destination $scripts
     Set-Content -LiteralPath (Join-Path $stageMods 'mods.txt') -Encoding ascii -Value 'AlignmentBridge : 1'
     if ($Probe) {
         $probeDir = Join-Path $repo 'probe/lua/Phase2Probe'

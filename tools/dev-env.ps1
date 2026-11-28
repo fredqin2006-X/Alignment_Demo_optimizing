@@ -9,11 +9,21 @@ network access. Portable dependencies and native outputs stay under build/.
 #>
 param(
     [ValidateRange(1, 128)]
-    [int]$Jobs = [Math]::Min([Environment]::ProcessorCount, 8)
+    [int]$Jobs = [Math]::Min([Environment]::ProcessorCount, 8),
+    [switch]$StartGame,
+    [string]$GameRoot = 'F:\SteamLibrary\steamapps\common\ALIGNMENT_Demo'
 )
 
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
+if ($StartGame) {
+    if (Get-Process DSGame-Win64-Shipping -ErrorAction SilentlyContinue) { throw 'Another game instance is running.' }
+    $game = Get-Item -LiteralPath (Join-Path $GameRoot 'DSGame/Binaries/Win64/DSGame-Win64-Shipping.exe')
+    $testUser = [IO.Directory]::CreateDirectory((Join-Path $repo ('build/test-user-' + [guid]::NewGuid()))).FullName
+    Start-Process -FilePath $game.FullName -WorkingDirectory $GameRoot -ArgumentList "-UserDir=`"$testUser`" -windowed -ResX=1280 -ResY=720 -NOINI"
+    Write-Output "Fresh test user directory: $testUser"
+    return
+}
 $downloads = Join-Path $repo 'build/downloads'
 $toolchain = Join-Path $repo 'build/toolchain'
 $source = Join-Path $repo 'build/ue4ss-source'
@@ -52,7 +62,10 @@ function Expand-Dependency(
     }
     Write-Output "Verified $Name SHA-256 $Digest"
     New-Item -ItemType Directory -Force -Path $Destination | Out-Null
+    $marker = Join-Path $Destination (".extracted-" + $Digest)
+    if (Test-Path -LiteralPath $marker -PathType Leaf) { return }
     Invoke-Checked tar.exe (@('-xf', $archive, '-C', $Destination) + $TarOptions)
+    [IO.File]::WriteAllText($marker, $Name)
 }
 
 New-Item -ItemType Directory -Force -Path $downloads | Out-Null
@@ -84,8 +97,9 @@ try {
     $config = @('-G', 'MinGW Makefiles', '-DCMAKE_BUILD_TYPE=Release',
         "-DCMAKE_CXX_COMPILER=$toolchain/mingw64/bin/g++.exe")
     Invoke-Checked cmake.exe (@('-S', 'src/bridge', '-B', 'build/bridge') + $config +
-        @("-DCMAKE_C_COMPILER=$toolchain/mingw64/bin/gcc.exe", "-DUE4SS_LUA_RAW=$source/LuaRaw"))
+        @('-DBUILD_TESTING=ON', "-DCMAKE_C_COMPILER=$toolchain/mingw64/bin/gcc.exe", "-DUE4SS_LUA_RAW=$source/LuaRaw"))
     Invoke-Checked cmake.exe @('--build', 'build/bridge', '--parallel', $Jobs)
+    Invoke-Checked ctest.exe @('--test-dir', 'build/bridge', '--no-tests=error', '--output-on-failure')
 
     Invoke-Checked cmake.exe (@('-S', 'src/roadkit', '-B', 'build/roadkit') + $config +
         @('-DBUILD_TESTING=ON', '-DCMAKE_REQUIRE_FIND_PACKAGE_Python3=TRUE'))

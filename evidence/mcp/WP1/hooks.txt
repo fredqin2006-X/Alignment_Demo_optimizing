@@ -1,0 +1,8 @@
+[2026-11-28 14:24:51.6531144] [Lua] [Phase2Probe] hook /Script/DSGame.RoadBuildingActor:OnCrossSectionKeyChanged true 1
+[2026-11-28 14:24:51.6531692] [Lua] [Phase2Probe] hook /Script/DSGame.RoadBuildingActor:OnCrossSectionTypeChanged true 3
+[2026-11-28 14:24:51.6532241] [Lua] [Phase2Probe] hook /Script/DSGame.RoadBuildingActor:SubmitDualRoads true 5
+[2026-11-28 14:24:51.6533099] [Lua] [Phase2Probe] hook /Script/DSGame.RoadBuildingActor:Undo true 7
+[2026-11-28 14:24:51.6587602] [Lua] [Phase2Probe] hook /Script/DSGame.DSTipsWidget:Warning false Tried to register a hook with Lua function 'RegisterHook' but no UFunction with the specified name was found.
+[2026-11-28 14:24:51.6588731] [Lua] [Phase2Probe] hook /Script/DSGame.DSGameInstanceSubsystem:SaveGameArchive true 9
+[2026-11-28 14:24:51.6589249] [Lua] [Phase2Probe] hook /Script/DSGame.DSGameInstanceSubsystem:LoadGameArchive true 11
+[2026-11-28 14:24:51.6589633] [Lua] [Phase2Probe] hook /Script/DSGame.DSMessageWidget:ShowMessageBox true 13

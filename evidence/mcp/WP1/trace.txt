@@ -1,0 +1,19 @@
+[2026-11-28 14:24:51.6531144] [Lua] [Phase2Probe] hook /Script/DSGame.RoadBuildingActor:OnCrossSectionKeyChanged true 1
+[2026-11-28 14:24:51.6531692] [Lua] [Phase2Probe] hook /Script/DSGame.RoadBuildingActor:OnCrossSectionTypeChanged true 3
+[2026-11-28 14:24:51.6532241] [Lua] [Phase2Probe] hook /Script/DSGame.RoadBuildingActor:SubmitDualRoads true 5
+[2026-11-28 14:24:51.6533099] [Lua] [Phase2Probe] hook /Script/DSGame.RoadBuildingActor:Undo true 7
+[2026-11-28 14:24:51.6587602] [Lua] [Phase2Probe] hook /Script/DSGame.DSTipsWidget:Warning false Tried to register a hook with Lua function 'RegisterHook' but no UFunction with the specified name was found.
+[2026-11-28 14:24:51.6588731] [Lua] [Phase2Probe] hook /Script/DSGame.DSGameInstanceSubsystem:SaveGameArchive true 9
+[2026-11-28 14:24:51.6589249] [Lua] [Phase2Probe] hook /Script/DSGame.DSGameInstanceSubsystem:LoadGameArchive true 11
+[2026-11-28 14:24:51.6589633] [Lua] [Phase2Probe] hook /Script/DSGame.DSMessageWidget:ShowMessageBox true 13
+[2026-11-28 14:24:57.5142550] [Lua] [Phase2Probe] dumps complete
+[2026-11-28 14:26:37.1927783] [Lua] [Phase2Probe] /Script/DSGame.RoadBuildingActor:OnCrossSectionTypeChanged | TypeExpressway
+[2026-11-28 14:27:18.0696321] [Lua] [Phase2Probe] /Script/DSGame.RoadBuildingActor:OnCrossSectionKeyChanged | EXPWY_6L_34.5m
+[2026-11-28 14:29:29.8914465] [Lua] [Phase2Probe] /Script/DSGame.DSGameInstanceSubsystem:SaveGameArchive | false | true | 0 | table: 0000029F974ADD80
+[2026-11-28 14:30:01.8233210] [Lua] [Phase2Probe] /Script/DSGame.RoadBuildingActor:OnCrossSectionTypeChanged | TypeExpressway
+[2026-11-28 14:30:15.5992188] [Lua] [Phase2Probe] /Script/DSGame.RoadBuildingActor:OnCrossSectionTypeChanged | TypeExpressway
+[2026-11-28 14:30:28.6121912] [Lua] [Phase2Probe] /Script/DSGame.RoadBuildingActor:OnCrossSectionTypeChanged | TypeExpressway
+[2026-11-28 14:30:29.3816584] [Lua] [Phase2Probe] /Script/DSGame.RoadBuildingActor:SubmitDualRoads | <object>
+[2026-11-28 14:30:59.6977586] [Lua] [Phase2Probe] /Script/DSGame.RoadBuildingActor:OnCrossSectionKeyChanged | EXPWY_4L_26m_100
+[2026-11-28 14:35:38.0090258] [Lua] [Phase2Probe] /Script/DSGame.DSGameInstanceSubsystem:SaveGameArchive | false | true | 1 | table: 0000029F780B6240
+[2026-11-28 14:36:24.5342212] [Lua] [Phase2Probe] /Script/DSGame.DSGameInstanceSubsystem:LoadGameArchive | <object>

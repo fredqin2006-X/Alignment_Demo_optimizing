@@ -16,10 +16,14 @@ end
 local hooks = {
     RoadBuildingActor = {"OnCrossSectionKeyChanged", "OnCrossSectionTypeChanged", "SubmitDualRoads", "Undo"},
     DSMessageWidget = {"ShowMessageBox"},
-    DSTipsWidget = {"Warning"},
+    DSTools = {"Warning"},
     DSGameInstanceSubsystem = {"SaveGameArchive","LoadGameArchive"}
 }
 ExecuteInGameThreadWithDelay(6000, function()
+    GenerateSDK()
+    DumpAllObjects()
+    DumpJMAP()
+    report("dumps complete")
     for class, names in pairs(hooks) do
         for _, name in ipairs(names) do
             local path = "/Script/DSGame." .. class .. ":" .. name
@@ -31,8 +35,4 @@ ExecuteInGameThreadWithDelay(6000, function()
             report("hook " .. path .. " " .. tostring(ok) .. " " .. tostring(detail))
         end
     end
-    GenerateSDK()
-    DumpAllObjects()
-    DumpJMAP()
-    report("dumps complete")
 end)
