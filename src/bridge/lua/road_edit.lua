@@ -226,13 +226,24 @@ local function include_core_connections(result, canonical, builder)
                 direction = listed and "exit" or "entry"
             end
             local sub_id = tostring(canonical[sub].id)
-            local found = false
+            local found, alias, alias_count = false, nil, 0
             for _, link in ipairs(result[id]) do
                 if link.native_main_id == main and link.native_ramp_id == sub then
                     link.core_evidence, link.core_direction = evidence, direction
                     if link.direction ~= direction then link.direction = "unknown" end
                     found = true
+                elseif link.native_ramp_id == sub and direction ~= "unknown" and link.direction == direction then
+                    local physical_main = canonical[link.native_main_id]
+                    if physical_main and physical_main.id == canonical[main].id then
+                        alias, alias_count = link, alias_count + 1
+                    end
                 end
+            end
+            -- Left-side connection objects use the main road's left native ID.
+            -- The editor's reciprocal index can name that same road by its right ID.
+            if not found and alias_count == 1 then
+                alias.core_evidence, alias.core_direction = evidence, direction
+                found = true
             end
             if not found then
                 table.insert(result[id], {ramp_road_id = sub_id, native_main_id = main, native_ramp_id = sub,

@@ -49,6 +49,16 @@ local function trial(method, sample, mode, expected)
     if mode == "conflict" then data.outIsSubHead = not native.m_RoadOut end
     if mode == "absent_flag" then native.m_RoadOut = nil end
     if mode == "other_parent" then data.MainRoadId.RoadId = 17 end
+    builder.m_Core.RampManager.Map_Ramps = array({})
+    if mode == "left_alias" then
+        main.m_LeftRoadID, data.MainRoadId.RoadId = 100000, 100000
+        local exit = {MainRoadId = 0, RampRoadId = id, bAsOut = true}
+        local none = {MainRoadId = -1, RampRoadId = -1}
+        builder.m_Core.RampManager.Map_Ramps = {ForEach = function(_, visit)
+            visit(0, {get = function() return {Ramps = array({exit}), RampIn = none, RampOut = none} end})
+            visit(id, {get = function() return {Ramps = array({}), RampIn = none, RampOut = exit} end})
+        end}
+    end
     local core = {}
     for _, road_id in ipairs({0, id}) do
         core[#core+1] = {RoadId = road_id, CrossSectionKey = key, Geometries = array({}),
@@ -59,7 +69,7 @@ local function trial(method, sample, mode, expected)
     local state = {phase = "created_readback", did_submit = true, current_pawn = function() return pawn end,
         world = world, pawn = pawn, level = level, builder = builder, method = method, branch = true,
         before = {[0] = main}, stamps = {}, ready = 5500, preview_id = id, profile = {key = "ramp"},
-        params = {parent = 0, side = mode == "wrong_side" and "Left" or "Right"}}
+        params = {parent = 0, side = (mode == "wrong_side" or mode == "left_alias") and "Left" or "Right"}}
     local api = {clock = function() return clock end}
     local r = edit.advance(state, api)
     if expected ~= "verified" then
@@ -69,7 +79,12 @@ local function trial(method, sample, mode, expected)
     end
     assert(r.connection_status == expected and r.effect == (expected == "verified" and "applied" or "partial"))
     assert(r.ramp_road_id == tostring(id) and r.requested_main_road_id == "0")
-    if mode == "stale" or mode == "ambiguous" then
+    if mode == "left_alias" then
+        assert(r.native_station_m == data.outMainRoadS and r.main_road_id == "0")
+        local link = r.observed_connections[1]
+        assert(#r.observed_connections == 1 and link.native_main_id == 100000 and link.side == "Left")
+        assert(link.core_direction == "exit" and #link.core_evidence == 2)
+    elseif mode == "stale" or mode == "ambiguous" then
         assert(not r.native_station_m and not r.main_road_id)
     else
         assert(r.native_station_m == data.outMainRoadS and r.main_road_id == tostring(data.MainRoadId.RoadId))
@@ -80,6 +95,7 @@ local function trial(method, sample, mode, expected)
 end
 trial("road.merge", "entry", nil, "verified")
 trial("road.diverge", "exit", nil, "verified")
+trial("road.diverge", "exit", "left_alias", "verified")
 trial("road.merge", "exit", nil, "opposite_direction")
 trial("road.diverge", "entry", nil, "opposite_direction")
 for mode, status in pairs({stale = "missing", wrong_side = "side_unverified", conflict = "direction_unverified",

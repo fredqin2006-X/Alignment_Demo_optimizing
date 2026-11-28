@@ -38,7 +38,7 @@ for (const host of hosts) {
     calls.push({ ref: host.name + "/" + id, at: row.time, name: row.name, args: row.arguments, ok: false, error: "missing response" });
 }
 calls.sort((a, b) => a.at.localeCompare(b.at));
-const cleanReview = c => c.ok && c.name === "design_review" && !("road_ids" in c.args) &&
+const cleanReview = c => c.ok && c.name === "design_review" &&
   ["not_evaluated", "passed"].includes(c.body?.verdict) && c.body?.issues?.length === 0 && c.body?.accepted_by_caller?.length === 0;
 const edits = new Set(["road_create", "road_merge", "road_diverge", "road_delete", "cross_section_apply", "edit_undo"]);
 const edit = c => c.ok && !c.args.dry_run && edits.has(c.name) && c.body?.effect === "applied";
@@ -69,21 +69,39 @@ for (const [step, matches] of sequence) {
 }
 const missing = sequence.map(([step]) => step).filter(step => !(step in seen));
 const listReads = calls.filter(c => c.ok && c.name === "road_list" && Array.isArray(c.body?.roads));
-const exit = seen.corrected_exit?.body;
-const entry = exit && seen.save && calls.findLast(c => c.at < seen.save.at && edit(c) &&
-  c.name === "road_merge" && c.body.main_road_id === exit.main_road_id);
-if (mergeAdvertised && seen.save && !entry) missing.push("entry_ramp_before_delivery");
+const main = seen.corrected_exit?.body.main_road_id;
+const savedMain = seen.save && calls.findLast(c => c.at < seen.save.at && c.ok &&
+  c.name === "road_get" && c.body?.road_id === main);
+const linkedIds = direction => [...new Set(savedMain?.body.ramp_connections
+  ?.filter(row => row.direction === direction).map(row => row.ramp_road_id))];
+const exits = linkedIds("exit"), entries = linkedIds("entry");
 const delivered = seen.reload_saved_checkpoint?.body.road_ids;
 const finalRead = listReads.findLast(c => seen.edit_after_reload && c.at > seen.edit_after_reload.at &&
   !c.args.bbox && c.body.roads.length < (c.args.limit ?? 100));
 const finalIds = finalRead?.body.roads.map(r => r.road_id);
 if (seen.reload_saved_checkpoint && !Array.isArray(delivered)) missing.push("saved_road_set");
-if (exit && Array.isArray(delivered)) {
-  const expected = [exit.main_road_id, exit.ramp_road_id];
-  if (entry) expected.push(entry.body.ramp_road_id);
+if (main && Array.isArray(delivered)) {
   const sameIds = (actual, wanted) => actual.length === wanted.length &&
-    new Set(actual).size === actual.length && wanted.every(id => actual.includes(id));
+    new Set(actual).size === actual.length && new Set(wanted).size === wanted.length &&
+    wanted.every(id => actual.includes(id));
+  if (exits.length !== 1 || entries.length !== (mergeAdvertised ? 1 : 0)) missing.push("saved_ramp_topology");
+  const expected = [main, ...exits, ...entries];
   if (!sameIds(delivered, expected)) missing.push("saved_road_set");
+  const lastLoadBeforeSave = calls.findLast(c => c.at < seen.save.at && c.ok &&
+    c.name === "game_reload_checkpoint" && c.body?.reloaded === true);
+  for (const [kind, ids] of [["road_diverge", exits], ["road_merge", entries]]) {
+    for (const id of ids) {
+      const write = calls.findLast(c => c.at < seen.save.at && (!lastLoadBeforeSave || c.at > lastLoadBeforeSave.at) &&
+        c.ok && c.name === kind && c.body?.ramp_road_id === id);
+      if (!write || !edit(write) || write.body.connection_status !== "verified")
+        missing.push("saved_ramp_write:" + id);
+    }
+  }
+  const completeReview = (c, ids) => cleanReview(c) && sameIds(
+    c.body.coverage?.roads?.map(row => row.road_id) ?? [], ids);
+  const deliveryReview = calls.findLast(c => c.at < seen.save.at && completeReview(c, delivered));
+  if (deliveryReview) seen.review_before_save = deliveryReview;
+  else missing.push("review_before_save_scope");
   // Reconcile all successful edits after reload with the independently listed roads.
   // A duplicate write or a missing object cannot pass through matching counts alone.
   const after = new Set(delivered);
@@ -101,6 +119,8 @@ if (exit && Array.isArray(delivered)) {
     }
   }
   if (!finalIds || !sameIds(finalIds, [...after])) missing.push("final_road_set");
+  if (finalIds && seen.final_review && !completeReview(seen.final_review, finalIds))
+    missing.push("final_review_scope");
 }
 const timedOut = calls.filter(c => c.body?.code === "E_TIMEOUT" || c.error);
 const timeoutRecovery = timedOut.map(c => {
@@ -108,7 +128,7 @@ const timeoutRecovery = timedOut.map(c => {
   const query = operationId && calls.find(q => q.at > c.at && q.ok && q.name === "operation_get" &&
     q.args.operation_id === operationId);
   return { ref: c.ref, name: c.name, code: c.body?.code, error: c.error, operation_id: operationId,
-    query: query?.ref, original_effect: query?.body.receipt?.result?.effect };
+    query: query?.ref, original_effect: query?.body?.receipt?.result?.effect };
 });
 const outcome = {
   profile: basename(root), hosts: hosts.map(e => e.name), requests: calls.length,

@@ -1,0 +1,4 @@
+WP5/test-user-*/receipts.jsonl text eol=lf
+WP6/test-user-*/**/*.json text eol=lf
+WP6/test-user-*/**/receipts.jsonl text eol=lf
+WP7/test-user-*/**/*.jsonl text eol=lf
