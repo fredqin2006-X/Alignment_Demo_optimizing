@@ -1109,7 +1109,9 @@ function M.advance(state, api)
     if state.phase == "extend_click" then return commit_extension(state, api) end
     local first_before = builder.m_CreateParams.bFirst_Click
     state.has_started = true
-    builder:CreateGeo(true)
+    -- Steam's creation gesture runs through the pawn's press and release handlers.
+    state.pawn:BroadcastMouseLeftPressed({})
+    state.pawn:BroadcastMouseLeftReleased({})
     if state.index == 1 then
         local hit = builder.m_CreateParams
         if first_before == false and hit.bFirst_Click == false then

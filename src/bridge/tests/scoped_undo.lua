@@ -49,13 +49,6 @@ local function trial(mode)
         GetEditRoadId = function(b) return b.m_Core.EditRoadId end,
         GetEditGeoIndex = function(b) return b.m_Core.EditGeoIndex end, IsCanPushRoads = yes,
         OnCrossSectionKeyChanged = function(b) b.op = 2 end,
-        CreateGeo = function(b)
-            if b.m_CreateParams.bFirst_Click then
-                b.m_Core = created
-                b.m_Snapshots[2], b.m_SnapshotCursor = created, 1
-            end
-            b.m_CreateParams.bFirst_Click = true
-        end,
         GetRoadsNeedSync = function(_, id, out) out[1] = {get = function() return {X = id, Y = 1} end} end,
         SubmitDualRoads = function(b) roads = {actor}; b.m_CreateParams.bFirst_Click = false end,
         IsCanUndo = function() return mode ~= "fallback" end,
@@ -65,6 +58,14 @@ local function trial(mode)
             b.m_Core, b.m_SnapshotCursor = empty, 0
             if mode ~= "stale_actor" then roads = {} end
         end})
+    pawn.BroadcastMouseLeftPressed = noop
+    function pawn:BroadcastMouseLeftReleased()
+        if builder.m_CreateParams.bFirst_Click then
+            builder.m_Core = created
+            builder.m_Snapshots[2], builder.m_SnapshotCursor = created, 1
+        end
+        builder.m_CreateParams.bFirst_Click = true
+    end
     local resource = object(5, {GetCrossSections = function()
         return {{TypeCode = key, SectionExpr = str("(T3.5)"), RoadClass = 0, DesignSpeed = 120}}
     end})
