@@ -4,6 +4,8 @@
 
 ## 可复核的候选
 
+离线准备提交为 `cad4333`。独立分支已在 `8e84dfc` 合入指定的 WP3 `2cdf44c`。集成后的 Win64 桥接 12 项、RoadKit 1 项、MCP 44 项测试全部通过，另有 4 项 WP6 用例检查通过。用编译得到的 `protocol-schema.js` 重新导出公开 schema，与 WP3 的 Git blob 完全一致，SHA-256 为 `3f3a938e0526017a49719a992648158d94cc4b786a715ed11ed5a7e0e5c0251e`（UTF-8/LF）。两项拒绝和两项非合流告警的候选输入通过该版本公开输入 schema；合流仍待 WP5。历史索引复核覆盖 22 份文件和 7 组提交至提示的时间差。[实际集成构建及测试日志](integrated-build.txt)
+
 下表中的时间和截图均来自既有运行。物理行引用 O 属于 WP1 原始观察日志，A 属于其 actions.jsonl。索引固定到 G2 提交，按 Git 原始 blob 字节计算 SHA-256，可在不同换行设置的检出中复算。[来源、原文与时间索引](historical-sources.json)
 
 | 用例 ID | 触发条件与历史证据 | 本轮需要核实 |
