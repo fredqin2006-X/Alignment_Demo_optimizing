@@ -76,7 +76,9 @@ if ($LASTEXITCODE) { throw '游戏目录与基线不符，请核对上面的差�
 | --- | --- |
 | WP3 读取 | 在 MapLevel05 成功调用六个镜头工具、截图、地形采样、道路列表和交通读取。模板目录返回 86 项。[调用回执](../evidence/mcp/WP3/live-reads.jsonl) · [视口 PNG](../evidence/mcp/WP3/img_view.png) |
 | WP6 道路与保存 | 保存到手动槽 1，创建并读回道路 0。分流回执给出主线 0、匝道 1、原生连接里程约 100.27 m。另一轮创建道路 2 后撤销，再次列出道路只剩 0。删除测试也返回成功。[保存与建路](../evidence/mcp/WP6/trial-writes.jsonl) · [分流](../evidence/mcp/WP6/trial-ramp.jsonl) · [建路撤销](../evidence/mcp/WP6/trial-create-undo.jsonl) · [删除](../evidence/mcp/WP6/trial-delete.jsonl) |
-| WP5 横断面工具 | 三个工具已有离线测试。WP1 的原生界面操作和 WP3 的目录查询各有回执。整套 G1 MCP 工具仍待完整实机验收。[WP5 交付记录](../evidence/mcp/WP5/REPORT.md)。 |
+| WP5 横断面工具 | 已验证目录、道路车道明细、新建模板选择及独立整路换模板。原生拒绝的同次截图和回执见[Phase 2 报告](DEVELOPMENT-REPORT-phase2.md)。[WP5 交付记录](../evidence/mcp/WP5/REPORT.md)。 |
+
+**给已有道路换模板。** 从 `cross_section_templates` 获取游戏键，从 `road_list` 获取目标 ID。对整条独立道路调用 `cross_section_apply`，例如 `{"road_id":"0","template_key":"EXPWY_4L_26m_100","dry_run":true}`。预检就绪后移除 `dry_run` 提交。成功时可从 `cross_section.lanes`、`road`、`previous_key` 和 `backup` 核对变更。关联道路可能一同变化时，桥接取消确认并报告原因。针对里程区间的局部套用仍未适配。[实际换模板回执](../evidence/mcp/WP5/run-KwE6Gv/receipts.jsonl)
 
 ## 排查与卸载
 

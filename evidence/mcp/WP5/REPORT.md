@@ -26,3 +26,5 @@ Win64 Release bridge 已构建，CTest 8/8 通过。Lua 调度测试覆盖预检
 `35cf6b6` 在确认和同步前区分引用目标。对唯一已提交且唯一可见的道路，可接受本路 ID、同一 Actor 的车行方向、空管理器条目及指回本路的默认连接。另一条已提交道路、显式范围外 ID、活动匝道、非空关联或待处理队列会限制确认。新错误数据包含原生字段、actor/core ID 列表及可用的引用或条目数。游戏先行校验并显示的拒绝继续由 WP4 关联至同一请求。成功需得到目标道路的原生键、actor 车道和道路详情，并核对范围外的道路。[Lua 回归](../../../src/bridge/tests/apply_template.lua) · [WP4 捕获](../WP4/REPORT.md)
 
 正式 `src/bridge/build-contracts.json` 保持验收前配置。测试构建使用 `-DALIGNMENT_BUILD_CONTRACTS=<临时 JSON 绝对路径>`，从正式表复制后仅向本构建的 `features` 增加 `cross_section_apply`。候选 DLL 位于本工作树 `build/apply-candidate/alignment_native.dll`，配套 Lua 位于 `src/bridge/lua`。默认及候选构建各通过 11 项 CTest，MCP 的 30 项测试通过。整路应用成功、拒绝原文和保存重载的实机验收由主线负责。[产物与来源 SHA-256](apply-hashes.txt) · [默认 CTest](apply-default-ctest.txt) · [候选 CTest](apply-candidate-ctest.txt) · [MCP 测试](apply-mcp-test.txt)
+
+主线实机随后证实独立道路的六车道改四车道及单向匝道拒绝，正式构建契约在 `134d16c` 登记整路应用。[实际确认与结果](run-KwE6Gv/receipts.jsonl) · [拒绝原文](../WP4/run-rq3bXc/receipts.jsonl)

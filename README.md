@@ -31,7 +31,7 @@ $manifest = './tools/baseline/game-manifest.txt'
 
 本次 Steam 构建的逐工具实测、存档重载、拒绝提示和安装完整性记录见[第二阶段开发与验收报告](docs/DEVELOPMENT-REPORT-phase2.md)。
 
-`game_status.capabilities` 给出此刻可用的工具。桥接根据游戏 EXE 的实际 SHA-256、已适配能力、安装时的写入开关和当前关卡决定能否写入。选择活动横断面模板会影响随后新建的道路。读取已建道路的车道、护栏、标线和绿化带参数使用 `cross_section_get`。[使用手册与实测回执](docs/USER-GUIDE.md) · [构建契约](src/bridge/build-contracts.json)
+`game_status.capabilities` 给出此刻可用的工具。桥接根据游戏 EXE 的实际 SHA-256、已适配能力、安装时的写入开关和当前关卡决定能否写入。选择活动横断面模板会影响随后新建的道路。对独立的已建整路换模板使用 `cross_section_apply`。读取已建道路的车道、护栏、标线和绿化带参数使用 `cross_section_get`。[使用手册与实测回执](docs/USER-GUIDE.md) · [构建契约](src/bridge/build-contracts.json)
 
 - 开发者构建、离线调试和协议导出见[桥接开发说明](src/bridge/README.md)。独占游戏、从新存档复验的场景见[开发者实机场景](tests/scenarios/WP7/run.md)。
 - 工具参数、结果、错误和单位见[接口协议](docs/PROTOCOL.md)及[机器可读 schema](docs/protocol-schemas.json)。工作包和验收进度见[项目开发计划](docs/MCP-PLAN.md)。

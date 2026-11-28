@@ -1,8 +1,8 @@
-# ALIGNMENT Demo 第二阶段开发与验收报告（草案）
+# ALIGNMENT Demo 第二阶段开发与验收报告
 
-2026-11-28，Steam 构建的 Shipping EXE SHA-256 为 `7ead11e2085c690d2c08554a4160d4857c1eb9d7cc866b7bc2a436a44b042f6d`。在「百里坦途」自由建造关卡 `MapLevel05`，五项原生操作均有成功提交回执，覆盖保存到空槽、创建道路、生成匝道、删除道路、撤销一次建路。原生模板选择也有独立的提交和读回。不同轮次合计覆盖当前协议的 20 个工具。最终集成版本的连续场景由 WP7 单独验收。[EXE 指纹](../evidence/mcp/WP6/exe.txt) · [构建与关卡](../evidence/mcp/WP3/live-reads.jsonl#L1) · [工具定义](protocol-schemas.json)
+2026-11-28，Steam 构建的 Shipping EXE SHA-256 为 `7ead11e2085c690d2c08554a4160d4857c1eb9d7cc866b7bc2a436a44b042f6d`。在「百里坦途」自由建造关卡 `MapLevel05`，五项原生操作均有成功提交回执，覆盖保存到空槽、创建道路、生成匝道、删除道路、撤销一次建路。模板目录、车道明细、活动模板选择及既有整路换模板均有实机回执。不同轮次合计覆盖当前协议的 21 个工具。最终集成版本的连续场景由 WP7 单独验收。[EXE 指纹](../evidence/mcp/WP6/exe.txt) · [构建与关卡](../evidence/mcp/WP3/live-reads.jsonl#L1) · [工具定义](protocol-schemas.json)
 
-**三种真实游戏拒绝的验收未达成，已证实 0/3。** 短道路与回折道路均被游戏接受，回头匝道返回桥接状态错误。三次试验均未取得可与画面逐字核对的游戏拒绝原文。[短道路](../evidence/mcp/WP4/live-short.jsonl) · [回折道路](../evidence/mcp/WP4/live-folded.jsonl) · [回头匝道](../evidence/mcp/WP4/live-return.jsonl)
+**计划要求三种真实游戏拒绝，目前有一种完成画面与 MCP 双重核对。** 对新建的单向匝道申请双向六车道模板，游戏提示“匝道不能单向切换双向”。MCP 返回 `E_GAME_REJECTED`，唯一文本块和结构化消息逐字相同，来源为 `show_tip`。原车道读回保持一致，随后保存至“百里坦途_05_04”。[原始回执](../evidence/mcp/WP4/run-rq3bXc/receipts.jsonl) · [同次游戏窗口](../evidence/mcp/WP4/run-rq3bXc/img_ramp_refusal.jpg)
 
 ## 交付范围
 
@@ -29,6 +29,7 @@
 | `cross_section_templates` | 通过。WP5 接口返回 86 条原生模板行，含 `TypeCode`、`SectionExpr`、`TotalWidth` 等字段。 | [完整目录](../evidence/mcp/WP5/live.jsonl#L1) |
 | `cross_section_get` | 通过。道路 0 的模板为 `EXPWY_6L_34.5m`，返回 17 条原生车道记录，附护栏、标线和绿化带参数。 | [车道数组](../evidence/mcp/WP5/live.jsonl#L2) |
 | `cross_section_select` | 通过。预检就绪后实际提交，从 `EXPWY_6L_34.5m` 切换至 `EXPWY_4L_26m_100`，返回旧键、新键及备份。随后读取已建道路 0，仍为旧键。 | [提交与道路读回](../evidence/mcp/WP5/live-select.jsonl) |
+| `cross_section_apply` | 通过。对独立道路 0 发起整路换模板。原生确认框“是否切换横断面”被确认，模板从六车道切换到四车道，车道元素从 17 条变为 15 条，路长前后均为 320.3825 m，成功回执含道路与横断面双重读回。 | [确认、车道和存档](../evidence/mcp/WP5/run-KwE6Gv/receipts.jsonl) · [提交后视口](../evidence/mcp/WP5/run-KwE6Gv/001-view_screenshot.png) |
 | `terrain_sample` | 通过。平面点 (0, 0) 的高程约为 12.257 m。 | [地形采样](../evidence/mcp/WP3/live-reads.jsonl#L9) |
 | `traffic_verify` | 通过。空地图读到运行中世界的卡住车辆数 0。分流后，烘焙路网包含匝道 1，同次返回的 `unavailable_road_ids` 也列有 1，表明其道路快照仍有缺项。 | [空地图](../evidence/mcp/WP3/live-reads.jsonl#L11) · [分流后交通](../evidence/mcp/WP6/trial-ramp.jsonl#L3) |
 | `road_create` | 通过。实际提交返回道路 0 和备份「百里坦途_05_02」，随后列表与详情均读到新路。 | [提交及读回](../evidence/mcp/WP6/trial-writes.jsonl#L4) |
@@ -47,12 +48,18 @@ WP6 探针在上述试验中记录到 `SubmitDualRoads` 与 `SaveGameArchive`。
 | 折返线形建路 | 创建道路 2，随后列表含道路 2，`game_messages=[]`。[回执](../evidence/mcp/WP4/live-folded.jsonl) | 游戏接受。 |
 | 匝道折回主线 | 返回 `E_GAME_STATE`，消息为“原生工具未生成道路预览”，`submitted=false`、`messages=[]`。[回执](../evidence/mcp/WP4/live-return.jsonl#L1) | 桥接在提交前停止。 |
 
-已定位 `DSMessageWidget:ShowMessageBox` 和 `DSTools:Warning`，模拟测试覆盖消息原文、来源与 MCP 结构化错误。真实拒绝的验收还缺同一请求的游戏提示画面、原文、来源及 `E_GAME_REJECTED` 回执。真实 `E_NOT_APPLIED` 以及自动处理拒绝弹窗后下一次写入成功也待实证。[反射入口](../evidence/mcp/WP4/hook-evidence.txt) · [离线验收范围](../evidence/mcp/WP4/REPORT.md)
+另一次短匝道试验中，游戏显示“匝道长度不足”，仍创建匝道 1 并读回主线连接。MCP 将该原文放在成功回执的 `game_messages` 中。这次只计入成功操作带提示的验证。[原始回执](../evidence/mcp/WP4/run-9ppre9/receipts.jsonl) · [游戏画面](../evidence/mcp/WP4/run-9ppre9/img_short_ramp_warning.jpg)
 
-## WP7 / WP8 最终记录（主持方补录）
+一次直接调用原生 `CreateGeo(true)` 没有生成预览。桥接返回 `E_NOT_APPLIED`，消息为“游戏未执行该操作，也没有给出提示”，回执含前后读回、空提示列表和写前备份。建路和分流随后恢复使用能产生完整游戏输入事件的前台 Pawn 点击，再由原生编辑器提交；删除、保存和整路换模板直接调用原生入口。[静默结果](../evidence/mcp/WP7/run-xpUMyU/receipts.jsonl) · [修正后的建路与分流](../evidence/mcp/WP7/run-etBjFv/receipts.jsonl)
 
-| 项目 | 已有记录 | 待补 |
-| --- | --- | --- |
-| 最终测试 | WP7 首轮在首次写入前遇到“地形未就绪”和截图超时，场景摘要为 `incomplete`。[该轮摘要](../evidence/mcp/WP7/run-mtVfvm/summary.json) | 最终集成提交、离线测试计数、完整场景退出码、保存重载对照和剩余缺项。 |
-| 测试存档 | WP1、WP5、WP6 分会话记录了手动槽文件和哈希。[WP1](../evidence/mcp/WP1/saves.json) · [WP5](../evidence/mcp/WP5/saves.json) · [WP6](../evidence/mcp/WP6/trial-saves.json) | WP7/8 本轮新建存档名、用户目录、槽号和 SHA-256。 |
-| 安装与收尾 | WP3 安装核验为 `CHANGED 0 MISSING 0 ADDED 26`，该轮卸载后为 `CHANGED 0 MISSING 0 ADDED 0`。[安装回执](../evidence/mcp/WP3/install.txt) · [卸载回执](../evidence/mcp/WP3/uninstall.txt) | WP8 最终核验回执、游戏目录最终安装状态及工作包结论。 |
+在同一构建中可定位受保护道路、禁区及匝道长度条件。Map05 自由建造测试起点为空，在新建路网的样本中未找到受保护目标或禁区。左匝道相关字面量还有继续执行的分支。静态常量、成功操作中的普通提示和桥接取消的确认框均未计入三例。建路、分流分别返回真实原文的负向验收仍未达成。[原生建路与分流分支及存档证据](../evidence/mcp/WP6/showtip-reachability.md) · [整路切换条件](../evidence/mcp/WP8/map05-template-refusals.md) · [自动取消的真实确认框](../evidence/mcp/WP5/run-MaIzBN/receipts.jsonl)
+
+## 环境、基线与存档
+
+- 游戏本体共有 25,717 个基线文件。新版清单的 SHA-256 为 `2594817F90851CC62092E6D93CB8C5B2BC9A844167EF1894037C5F69C3648E20`，上版清单的历史摘要为 `6ADD7B6CEF531F50FA557820CCAEE50555E41FD8978A528A381C98EDB9C6DAB0`。[当前清单](../tools/baseline/game-manifest.txt)
+- 构建使用便携 CMake 3.31.12、GCC 16.2.0、UE4SS v4.0.0 及发布提交对应的 LuaRaw。开发脚本临时设置 PATH。每份上游归档的下载地址、版本和 SHA-256 已入库。[工具链与依赖](../evidence/mcp/WP0/build-inputs.json) · [干净克隆实测](../evidence/mcp/WP0/clean-clone-build.txt)
+- 首次安装前备份了玩家原有 `Saved` 目录的 458 个文件，本机路径为 `build/saves-backup-20261128/`。清单的 SHA-256 为 `2D1B44F7FD54FDBD438A0DF990C916FD7846BE0B5555455C61563838AF6BCF7C`。实机测试直接启动游戏本体的 Shipping EXE，每次指定隔离的 `-UserDir`。新建档案的界面名称直接取自文件内元数据，清单包含用户目录、槽位文件、大小和 SHA-256。[玩家原始清单](../evidence/mcp/WP0/saved-backup.tsv) · [开发期档案索引](../evidence/mcp/WP8/test-archives.json)
+
+## 最终验收
+
+建路与分流的负向验收还缺可重复的原生拒绝场景。测试另在地形外选点，镜头可设置，但控制点未投影进可用视口，桥接返回 `E_GAME_STATE`，游戏没有收到建路点击。[越界采样与视口回执](../evidence/mcp/WP4/run-aodMVB/receipts.jsonl)
