@@ -2,6 +2,12 @@
 
 **当前实机验收未达成。** 本轮调用游戏 0 次，新建存档 0 份。建路拒绝和分流拒绝各缺 1 例，新反馈协议下三类已生效告警均待取证。入场时 Shipping EXE 的 SHA-256 与计划完全一致。独立工作树为 `build/phase3-wp6`，分支为 `mcp3/wp6`。[入场记录](start.json) · [WP6 完成标准](../../../docs/MCP-PLAN.md#wp6-负向取证补齐需要游戏)
 
+## 已验收 WP3 的离线集成
+
+WP6 在 `9bfc9b0` 合入 WP3 最终提交 `f2be2c9`（含 `f62601f`）。与合并前的 `fd7dca0` 比对，WP6 取证工具、探针和窗口截帧脚本逐文件一致。重编译后，桥接 12 项、RoadKit 1 项、MCP 44 项及 WP6 专项 4 项测试全部通过。重新导出的协议 schema 与已验收 WP3 的 Git blob 相同。[离线验证记录](final-wp3-offline.txt)
+
+离线读取 WP3 最终档的两次短出口回执，均与 WP6 的 `short-exit` 输入一致（省略的 backup 使用默认 none）。两次都在 submit 阶段记录「匝道长度不足」，原生等级为 null，原生连接里程为 159.32676148685 m。该证据来自 WP3；WP6 本轮实机验收仍待排期。[WP3 最终档快照](../WP3/test-user-45f194dd-0b33-4f34-9b9f-a35f00e82558/snapshot.json)
+
 ## 可复核的候选
 
 离线准备提交为 `cad4333`。独立分支已在 `8e84dfc` 合入指定的 WP3 `2cdf44c`。集成后的 Win64 桥接 12 项、RoadKit 1 项、MCP 44 项测试全部通过，另有 4 项 WP6 用例检查通过。用编译得到的 `protocol-schema.js` 重新导出公开 schema，与 WP3 的 Git blob 完全一致，SHA-256 为 `3f3a938e0526017a49719a992648158d94cc4b786a715ed11ed5a7e0e5c0251e`（UTF-8/LF）。两项拒绝和两项非合流告警的候选输入通过该版本公开输入 schema；合流仍待 WP5。历史索引复核覆盖 22 份文件和 7 组提交至提示的时间差。[实际集成构建及测试日志](integrated-build.txt)
