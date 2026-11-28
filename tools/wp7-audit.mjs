@@ -54,7 +54,7 @@ const sequence = [
   ["corrected_exit", c => edit(c) && c.name === "road_diverge" && c.body.review_state !== "pending"],
   ["review_before_save", cleanReview],
   ["save", c => c.ok && c.name === "game_save" && !c.args.dry_run && typeof c.body?.operation_id === "string"],
-  ["reload_saved_checkpoint", (c, seen) => c.ok && c.name === "game_reload_checkpoint" &&
+  ["reload_saved_checkpoint", (c, seen) => c.ok && c.name === "game_reload_checkpoint" && c.body?.reloaded === true &&
     c.args.save_operation_id === seen.save.body.operation_id],
   ["edit_after_reload", edit],
   ["final_review", cleanReview],
@@ -68,15 +68,47 @@ for (const [step, matches] of sequence) {
   cursor = index + 1;
 }
 const missing = sequence.map(([step]) => step).filter(step => !(step in seen));
-if (mergeAdvertised && seen.save && !calls.some(c => c.at < seen.save.at && edit(c) && c.name === "road_merge"))
-  missing.push("entry_ramp_before_delivery");
 const listReads = calls.filter(c => c.ok && c.name === "road_list" && Array.isArray(c.body?.roads));
+const exit = seen.corrected_exit?.body;
+const entry = exit && seen.save && calls.findLast(c => c.at < seen.save.at && edit(c) &&
+  c.name === "road_merge" && c.body.main_road_id === exit.main_road_id);
+if (mergeAdvertised && seen.save && !entry) missing.push("entry_ramp_before_delivery");
+const delivered = seen.reload_saved_checkpoint?.body.road_ids;
+const finalRead = listReads.findLast(c => seen.edit_after_reload && c.at > seen.edit_after_reload.at &&
+  !c.args.bbox && c.body.roads.length < (c.args.limit ?? 100));
+const finalIds = finalRead?.body.roads.map(r => r.road_id);
+if (seen.reload_saved_checkpoint && !Array.isArray(delivered)) missing.push("saved_road_set");
+if (exit && Array.isArray(delivered)) {
+  const expected = [exit.main_road_id, exit.ramp_road_id];
+  if (entry) expected.push(entry.body.ramp_road_id);
+  const sameIds = (actual, wanted) => actual.length === wanted.length &&
+    new Set(actual).size === actual.length && wanted.every(id => actual.includes(id));
+  if (!sameIds(delivered, expected)) missing.push("saved_road_set");
+  // Reconcile all successful edits after reload with the independently listed roads.
+  // A duplicate write or a missing object cannot pass through matching counts alone.
+  const after = new Set(delivered);
+  for (const c of calls.filter(c => c.at > seen.reload_saved_checkpoint.at && edit(c))) {
+    const added = c.name === "road_create" && !c.args.extend_road_id ? c.body.road_id :
+      c.name === "road_diverge" || c.name === "road_merge" ? c.body.ramp_road_id : null;
+    if (added) {
+      if (after.has(added)) missing.push("repeated_road_id:" + c.ref);
+      after.add(added);
+    }
+    if (c.name === "road_delete") after.delete(c.args.road_id);
+    if (c.name === "edit_undo") {
+      const removed = c.body.evaluation?.coverage?.filter(row => row.status === "removed") ?? [];
+      for (const row of removed) after.delete(row.road_id);
+    }
+  }
+  if (!finalIds || !sameIds(finalIds, [...after])) missing.push("final_road_set");
+}
 const timedOut = calls.filter(c => c.body?.code === "E_TIMEOUT" || c.error);
 const outcome = {
   profile: basename(root), hosts: hosts.map(e => e.name), requests: calls.length,
   milestones: Object.fromEntries(Object.entries(seen).map(([step, c]) => [step, c.ref])),
   missing, final_verdict: seen.final_review?.body.verdict ?? null,
   final_coverage: seen.final_review?.body.coverage ?? null,
+  delivered_road_ids: delivered ?? null, final_road_ids: finalIds ?? null,
   road_lists: listReads.map(c => ({ ref: c.ref, ids: c.body.roads.map(r => r.road_id) })),
   writes: calls.filter(c => edits.has(c.name) && !c.args.dry_run).map(c => ({
     ref: c.ref, name: c.name, arguments: c.args, ok: c.ok, effect: c.body?.effect,
