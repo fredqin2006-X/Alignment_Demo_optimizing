@@ -5,7 +5,7 @@
 ## 从源码运行
 
 1. 在 Windows x64 安装 PowerShell 7、Node.js 20.19 或更高版本（含 npm）和 Python 3，确保 Windows 自带的 `curl.exe`、`tar.exe` 可用。
-2. 正式发布后检出本地标签 `v1.0.0`。候选验收期间使用报告中记录的提交。在干净的仓库根目录生成清单。脚本校验原生依赖的 SHA-256，构建 Win64 桥接与 TypeScript 服务，并运行离线测试。
+2. 检出本地标签 `v1.0.0`，在干净的仓库根目录生成清单。脚本校验原生依赖的 SHA-256，构建 Win64 桥接与 TypeScript 服务，并运行离线测试。[发布报告](docs/v1.0/RELEASE-REPORT.md)
 
 ```powershell
 Set-Location E:/Codex-bulid/Alignment_Demo_optimizing
