@@ -1,7 +1,8 @@
 param(
     [Parameter(Mandatory)][string]$Root,
     [Parameter(Mandatory)][string]$UE4SS,
-    [Parameter(Mandatory)][string]$NativeDll
+    [Parameter(Mandatory)][string]$NativeDll,
+    [switch]$Probe
 )
 $ErrorActionPreference = 'Stop'
 $win64 = Join-Path (Resolve-Path -LiteralPath $Root).ProviderPath 'DSGame/Binaries/Win64'
@@ -10,13 +11,10 @@ if (!(Test-Path -LiteralPath $game -PathType Leaf)) { throw 'ALIGNMENT Shipping 
 if (Get-Process DSGame-Win64-Shipping -ErrorAction SilentlyContinue | Where-Object Path -eq $game) {
     throw 'Close the selected game instance before installing.'
 }
-if ((Get-Item -LiteralPath $game).VersionInfo.FileVersion -notmatch 'CL-58902052$') {
-    throw 'This bridge package is pinned to the verified 5.8.4-58902052 build.'
-}
-$verifiedHash = '88F4B97770FDDA3AA11859EB2D37FA1B301C2902A153ED147DAE527C3B797402'
-if ((Get-FileHash -LiteralPath $game -Algorithm SHA256).Hash -ne $verifiedHash) {
-    throw 'Shipping executable SHA-256 differs from the verified build. Use the pinned acceptance copy.'
-}
+$repo = Split-Path $PSScriptRoot -Parent
+$contracts = Get-Content -LiteralPath (Join-Path $repo 'src/bridge/build-contracts.json') -Raw | ConvertFrom-Json -AsHashtable
+$checksum = (Get-FileHash -LiteralPath $game -Algorithm SHA256).Hash.ToLowerInvariant()
+if (!$contracts.Contains($checksum)) { Write-Output "Unknown executable $checksum. Bridge will operate read-only." }
 
 $loader = Join-Path $win64 'dwmapi.dll'
 $hostDir = Join-Path $win64 'ue4ss'
@@ -37,7 +35,6 @@ if (!(Test-Path -LiteralPath (Join-Path $source 'dwmapi.dll') -PathType Leaf) -o
     !(Test-Path -LiteralPath (Join-Path $source 'ue4ss/UE4SS.dll') -PathType Leaf)) {
     throw 'Expected the extracted UE4SS v4.0.0 release directory.'
 }
-$repo = Split-Path $PSScriptRoot -Parent
 $staging = Join-Path $win64 ('.alignment-bridge-stage-' + [guid]::NewGuid().ToString('N'))
 if ((Split-Path -Parent ([IO.Path]::GetFullPath($staging))) -ne (Resolve-Path -LiteralPath $win64).ProviderPath) {
     throw 'Unexpected staging path.'
@@ -48,6 +45,9 @@ $loaderPublished = $false
 try {
     Copy-Item -LiteralPath (Join-Path $source 'ue4ss') -Destination $staging -Recurse
     $stageHost = Join-Path $staging 'ue4ss'
+    $settings = Join-Path $stageHost 'UE4SS-settings.ini'
+    $ini = [IO.File]::ReadAllText($settings) -replace '(?m)^(GuiConsoleEnabled|ConsoleEnabled)\s*=\s*1\b', '$1 = 0'
+    [IO.File]::WriteAllText($settings, $ini)
     $stageMods = Join-Path $stageHost 'Mods'
     $mod = Join-Path $stageMods 'AlignmentBridge'
     $scripts = Join-Path $mod 'scripts'
@@ -57,6 +57,14 @@ try {
     Copy-Item -LiteralPath (Join-Path $repo 'src/bridge/config.json'), (Join-Path $repo 'standards/cn-road-standards.json') -Destination $mod
     Copy-Item -LiteralPath (Join-Path $repo 'src/bridge/lua/main.lua'), (Join-Path $repo 'src/bridge/lua/json.lua'), (Join-Path $repo 'src/bridge/lua/road_edit.lua') -Destination $scripts
     Set-Content -LiteralPath (Join-Path $stageMods 'mods.txt') -Encoding ascii -Value 'AlignmentBridge : 1'
+    if ($Probe) {
+        $probeDir = Join-Path $repo 'probe/lua/Phase2Probe'
+        Copy-Item -LiteralPath $probeDir -Destination $stageMods -Recurse
+        Add-Content -LiteralPath (Join-Path $stageMods 'mods.txt') -Encoding ascii -Value 'Phase2Probe : 1'
+        $dumpDir = [IO.Directory]::CreateDirectory((Join-Path $repo 'probe/dumps/7ead11e2')).FullName
+        $ini = $ini -replace '(?m)^OutputPath\s*=[^\r\n]*', "OutputPath = $dumpDir"
+        [IO.File]::WriteAllText($settings, $ini)
+    }
     Set-Content -LiteralPath (Join-Path $stageHost '.alignment-bridge-owned') -Encoding ascii -Value 'AlignmentBridge 0.1.0'
     Copy-Item -LiteralPath (Join-Path $source 'dwmapi.dll') -Destination $staging
     Move-Item -LiteralPath $stageHost -Destination $hostDir
