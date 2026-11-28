@@ -108,8 +108,9 @@ export async function verifyStagedSlot(user: string, save: Save) {
 export async function stageReload(user: string, dest: string, save: Save) {
   manualSlot(save);
   assert.equal(dirname(dest), dirname(user));
-  assert(["user","network-user"].includes(basename(user)), "Unexpected checkpoint source");
-  assert(["network-user","extras-user","reload-user"].includes(basename(dest)) && dest !== user, "Unexpected reload profile");
+  const from = basename(user), to = basename(dest);
+  assert((from === "user" && ["extras-user","edits-user","reload-user"].includes(to)) ||
+    (from === "extras-user" && to === "edits-user"), "Unexpected checkpoint route");
   const latest = await archives(user);
   assert.deepEqual(latest.find(s => s.path === save.path), save, "Final slot changed since game_save");
   await mkdir(dest); // exclusive: no imported or previously used profile
@@ -159,7 +160,7 @@ export class GameSession {
     }
   }
   async loadSlot(save: Save) {
-    assert(["network-user","extras-user","reload-user"].includes(basename(this.user)));
+    assert(["edits-user","extras-user","reload-user"].includes(basename(this.user)));
     const slot = await verifyStagedSlot(this.user, save);
     await promisify(execFile)("pwsh", [...this.args("load-slot"), "-Slot", String(slot)], { windowsHide: true, timeout: 30000 });
   }
