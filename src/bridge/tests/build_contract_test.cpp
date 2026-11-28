@@ -65,6 +65,8 @@ int main(int argc, char** argv) {
         }
     }
     candidate.features = {"traffic_verify"};
+    check(!contains(candidate.status(true, map, false).at("capabilities"), "traffic_verify"),
+        "failed traffic ABI check");
     candidate.levels.clear();
     check(contains(candidate.capabilities(false, ""), "traffic_verify") &&
         candidate.status(true, map).at("allow_write") == false, "traffic read independent");

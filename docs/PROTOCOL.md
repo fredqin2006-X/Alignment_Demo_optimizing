@@ -2,7 +2,7 @@
 
 `alignment-mcp` 使用 MCP stdio。桥接端监听 `\\.\pipe\alignment-bridge-v1`，UTF-8 NDJSON，单行 JSON 最大 4 MiB（换行符不计）。真实管道拒绝远端客户端，DACL 只授权启动游戏的 Windows 用户。桥接每次服务一个连接。断线重连使用 200 ms 起步的指数退避，上限 10 s，已发送的命令不会自动重放。
 
-每帧为 JSON-RPC 2.0 形状。请求使用整数 `id`、`method`、对象 `params` 和 `jsonrpc: "2.0"`。响应保留相同 `id`，附 `result` 或项目定义的字符串错误码对象 `error`。首帧是 `bridge.hello`，请求 `protocol_version: 1`，返回协议版本、桥接版本、游戏构建、可用 MCP 工具名数组 `capabilities`。按此数组判断真实服务支持的操作。
+每帧为 JSON-RPC 2.0 形状。请求使用整数 `id`、`method`、对象 `params` 和 `jsonrpc: "2.0"`。响应保留相同 `id`，附 `result` 或项目定义的字符串错误码对象 `error`。首帧是 `bridge.hello`，请求 `protocol_version: 1`，返回协议版本、桥接版本、游戏构建、可用 MCP 工具名数组 `capabilities`。握手能力反映构建与配置。进入关卡后可由 `game_status.capabilities` 获取当前可用操作。
 
 所有方法的 params 和 result 见 [protocol-schemas.json](protocol-schemas.json)。定义与程序共用，运行 `node src/mcp-server/dist/protocol-schema.js` 可重新导出。MCP 工具输入由同一 schema 校验。`tools/list` 列出 MCP 能处理的 20 个工具。某项操作在当前游戏构建上是否可用，以桥接的能力列表和调用回执为准。
 
@@ -10,7 +10,7 @@
 
 - 三维坐标使用 `{x,y,z}`，单位 m，`UE_LEFT_HANDED_Z_UP_METERS`。水平范围用 `{min_x,min_y,max_x,max_y}`。桥接的坐标和航向换算在 `roadkit/coords.hpp`。
 - `camera_get`、`camera_set` 读取和设置位姿，`camera_move`、`camera_orbit`、`camera_zoom`、`camera_focus` 分别移动、旋转、缩放和聚焦。镜头位姿给出支点位置、yaw、pitch、臂长和 FOV。俯视 pitch 为负。视角坐标移动以当前 yaw/pitch 为基准。真实游戏可能在后续帧按地表调整支点高度。
-- `game_status` 返回游戏构建、当前关卡、模式、能力和写入开关。`road_list` 支持按平面范围和条数读取道路摘要。
+- `game_status` 返回当前关卡、模式、构建字符串和可执行文件 SHA-256（`executable_sha256`，读取失败时为 null）。`contract_hit` 表示哈希命中，`executable_verified` 保留同一含义。`contract_features` 和 `contract_levels` 是该构建登记的扩展能力及可写关卡。`level_supported` 表示当前关卡命中。`allow_write` 表示当前配置和关卡至少开放一项写入，具体写入以 `capabilities` 为准。`road_list` 支持按平面范围和条数读取道路摘要。
 - `road_get` 返回原生 `template_key` 和 `ramp_connections`。匝道记录来自关卡连接对象，含匝道 ID 和连接里程。 `link_coverage: "lane_section_successors"` 表示原生 OpenDRIVE 车道段后继关系。两幅使用相同全长但不同分段时，在共有里程上合并。
 - 原生 OpenDRIVE 等待刷新时，`link_coverage: "editor_geometry"` 采用编辑器几何与游戏道路对象的横断面。此时宽度多项式和后继关系返回空数组。`road_get.width_polys` 表示从原生道路读取的宽度多项式。
 - `traffic_verify` 在 `coverage: "native_lane_sections"` 下核对原生 OpenDRIVE 中相邻车道段行车道的前驱和后继。可传入主线、一级公路和匝道的道路 ID。 `local_link_gaps` 表示核对范围内的冲突与缺项，`unavailable_road_ids` 标识无可用快照的请求。

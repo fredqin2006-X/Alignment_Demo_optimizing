@@ -71,7 +71,7 @@ test("published schemas match every advertised MCP tool", async () => {
   } finally { await close(); }
 });
 
-test("MCP SDK client invokes every advertised tool over the mock pipe", async () => {
+test("MCP SDK client invokes every legacy-contract capability over the mock pipe", async () => {
   const { client, close } = await setup(true, ["--allow-write"]);
   try {
     const listing = await client.listTools();
@@ -85,7 +85,8 @@ test("MCP SDK client invokes every advertised tool over the mock pipe", async ()
       expect(new Ajv({ strict: false }).validate(spec!.outputSchema!, response.structuredContent)).toBe(true);
       return response;
     };
-    expect((await call("game_status")).structuredContent?.mode).toBe("mock");
+    const status = (await call("game_status")).structuredContent;
+    expect(status?.mode).toBe("mock");
     await call("camera_get");
     expect((await call("camera_set", { arm_length_m: 245 })).structuredContent?.arm_length_m).toBe(245);
     await call("camera_move", { dx_m: 1, dy_m: 2, dz_m: 3, frame: "view" });
@@ -116,13 +117,7 @@ test("MCP SDK client invokes every advertised tool over the mock pipe", async ()
       id, type: 1, width: 3.75, height: 0, GuardrailParam: { Index: -1 },
       LaneMarkParam: { MarkerType: 0 }, GreenBeltParam: { Key: "None" },
     })) });
-    await dry("cross_section_select", { template_key: "MOCK_3L" });
-    expect((await call("cross_section_select", { template_key: "MOCK_3L" })).structuredContent).toEqual({
-      previous_key: "", selected_key: "MOCK_3L", backup: "Mock_Backup_1", game_messages: [],
-    });
-    expect((await call("cross_section_select", { template_key: "" })).structuredContent).toMatchObject({
-      previous_key: "MOCK_3L", selected_key: "",
-    });
+    expect((await client.callTool({ name: "cross_section_select", arguments: { template_key: "MOCK_3L" } })).structuredContent?.code).toBe("E_GAME_STATE");
     expect((await call("cross_section_get", { road_id })).structuredContent).toEqual(section);
     const diverge = {
       road_id, s_nose_m: 600, n_before: 8, n_main_after: 2, n_ramp: 1, ramp_design_speed_kmh: 60,
@@ -141,10 +136,29 @@ test("MCP SDK client invokes every advertised tool over the mock pipe", async ()
     expect((await client.callTool({ name: "cross_section_get", arguments: { road_id } })).structuredContent?.code).toBe("E_NOT_FOUND");
     expect((await call("edit_undo")).structuredContent?.operation).toBe("road_delete");
     expect((await call("cross_section_get", { road_id })).structuredContent).toEqual(section);
-    expect([...called].sort()).toEqual(listing.tools.map(t => t.name).sort());
+    expect([...called].sort()).toEqual((status?.capabilities as string[]).sort());
     expect(listing.tools).toHaveLength(20);
   } finally { await close(); }
 }, 15_000);
+
+const selectionBuild = { ALIGNMENT_MOCK_EXE_SHA256: "7ead11e2085c690d2c08554a4160d4857c1eb9d7cc866b7bc2a436a44b042f6d" };
+test("selects only the active template on the new contract", async () => {
+  const { client, close } = await setup(true, ["--allow-write"], selectionBuild);
+  try {
+    await client.listTools();
+    const select = async (args: Record<string, unknown>) =>
+      (await client.callTool({ name: "cross_section_select", arguments: args })).structuredContent;
+    expect((await client.callTool({ name: "game_status" })).structuredContent?.capabilities).toContain("cross_section_select");
+    expect(await select({ template_key: "absent" })).toMatchObject({ code: "E_NOT_FOUND" });
+    expect(await select({ template_key: "MOCK_3L", road_id: "0" })).toMatchObject({ code: "E_BAD_PARAMS" });
+    expect(await select({ template_key: "MOCK_3L", dry_run: true })).toEqual({ dry_run: true, ready: true });
+    expect(await select({ template_key: "MOCK_3L" })).toEqual({
+      previous_key: "", selected_key: "MOCK_3L", backup: "Mock_Backup_1", game_messages: [],
+    });
+    expect(await select({ template_key: "" })).toMatchObject({ previous_key: "MOCK_3L", selected_key: "" });
+    expect((await client.callTool({ name: "road_list" })).structuredContent).toEqual({ roads: [] });
+  } finally { await close(); }
+});
 
 test("cross-section reads use distinct engine and world scopes with writes disabled", async () => {
   const { client, close } = await setup(true, ["--outside-level"]);
@@ -182,10 +196,42 @@ test.each([
       const result = await client.callTool({ name: "road_create", arguments: { ...create, dry_run } });
       expect(result.isError).toBe(true);
       expect(result.structuredContent?.code).toBe(code);
-      const selection = await client.callTool({ name: "cross_section_select", arguments: { template_key: "MOCK_3L", dry_run } });
-      expect(selection.structuredContent?.code).toBe(code);
     }
     expect((await client.callTool({ name: "road_list" })).structuredContent).toEqual({ roads: [] });
+  } finally { await close(); }
+});
+
+test.each([
+  "7ead11e2085c690d2c08554a4160d4857c1eb9d7cc866b7bc2a436a44b042f6d",
+  "88f4b97770fdda3aa11859eb2d37fa1b301c2902a153ed147dae527c3b797402",
+  "a".repeat(64),
+])("reports and enforces the selected build contract with writing off (%s)", async digest => {
+  const contracts: Record<string, { levels: string[]; features: string[] }> = JSON.parse(
+    await readFile(new URL("../../bridge/build-contracts.json", import.meta.url), "utf8"),
+  );
+  const entry = contracts[digest];
+  const { client, close } = await setup(true, [], { ALIGNMENT_MOCK_EXE_SHA256: digest });
+  try {
+    const status = (await client.callTool({ name: "game_status" })).structuredContent;
+    expect(status).toMatchObject({
+      executable_sha256: digest, contract_hit: !!entry, executable_verified: !!entry,
+      contract_features: entry?.features ?? [], contract_levels: entry?.levels ?? [],
+      level_supported: !!entry?.levels.includes("MapLevel05"), allow_write: false,
+    });
+    const caps = status?.capabilities as string[];
+    expect(caps).toEqual(expect.arrayContaining(["road_get", "camera_move", "view_screenshot"]));
+    expect(caps).not.toContain("game_save");
+    const traffic = await client.callTool({ name: "traffic_verify", arguments: {} });
+    if (entry?.features.includes("traffic_verify")) {
+      expect(caps).toContain("traffic_verify");
+      expect(traffic.isError).not.toBe(true);
+    } else {
+      expect(caps).not.toContain("traffic_verify");
+      expect(traffic.structuredContent?.code).toBe("E_GAME_STATE");
+    }
+    const save = await client.callTool({ name: "game_save", arguments: { dry_run: true } });
+    const denial = !entry ? "E_VERSION_MISMATCH" : entry.features.includes("game_save") ? "E_WRITE_DISABLED" : "E_GAME_STATE";
+    expect(save.structuredContent?.code).toBe(denial);
   } finally { await close(); }
 });
 
@@ -200,8 +246,6 @@ test("rejects malformed input and checks dry-run targets", async () => {
     await check("road_create", { ...create, design_speed_kmh: "97" }, "E_BAD_PARAMS");
     await check("road_create", { ...create, extend_road_id: "absent" }, "E_NOT_FOUND");
     await check("road_create", { ...create, cross_section: "absent" }, "E_NOT_FOUND");
-    await check("cross_section_select", { template_key: "absent" }, "E_NOT_FOUND");
-    await check("cross_section_select", { template_key: "MOCK_3L", road_id: "0" }, "E_BAD_PARAMS");
     await check("road_delete", { road_id: "absent" }, "E_NOT_FOUND");
     await check("edit_undo", {}, "E_NOT_FOUND");
   } finally { await close(); }

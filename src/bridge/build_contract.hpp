@@ -15,8 +15,8 @@ struct BuildContract {
     bool supports(const std::string& feature) const;
     bool supports_level(const std::string& map_path) const;
     // A missing level is used only for hello, before querying the game thread.
-    json capabilities(bool allow_write, std::optional<std::string> level = std::nullopt) const;
-    json status(bool allow_write, const std::string& level) const;
+    json capabilities(bool allow_write, std::optional<std::string> level = std::nullopt, bool traffic_abi_ok = true) const;
+    json status(bool allow_write, const std::string& level, bool traffic_abi_ok = true) const;
     json write_error(const std::string& feature, bool allow_write) const;
 };
 

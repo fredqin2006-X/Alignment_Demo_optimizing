@@ -442,8 +442,3 @@ nlohmann::json read_runtime_traffic(const nlohmann::json& routes, std::string_vi
     result["scope"] = "loaded_world";
     return result;
 }
-
-nlohmann::json read_runtime_traffic(const nlohmann::json& routes) {
-    // Phase 1 dispatcher verifies this exact digest before reaching the legacy entry.
-    return read_runtime_traffic(routes, legacy_hash);
-}

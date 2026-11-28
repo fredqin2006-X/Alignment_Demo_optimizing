@@ -39,7 +39,8 @@ const driveCount = (xs: CrossSection) => [...xs.left, ...xs.right].filter(l => [
 const segment = (a: Point, b: Point) => Math.hypot(b.x - a.x, b.y - a.y);
 const writes = new Set(toolEntries.filter(([, tool]) => tool.write).map(([, tool]) => tool.method));
 type Options = {
-  verified: boolean;
+  digest: string;
+  contract?: { features: string[]; levels: string[] };
   inLevel: boolean;
   editorBusy: boolean;
   rejectMethod?: string;
@@ -47,8 +48,17 @@ type Options = {
 };
 
 export class MockGame {
-  get capabilities() {
-    return toolEntries.filter(([, tool]) => this.options.verified || !tool.write).map(([name]) => name);
+  private get levelSupported() {
+    return this.options.inLevel && !!this.options.contract?.levels.includes("MapLevel05");
+  }
+  capabilities(checkLevel = true) {
+    const contract = this.options.contract;
+    return toolEntries.filter(([name, tool]) => {
+      if (tool.method === "traffic.verify") return contract?.features.includes(name);
+      if (!tool.write) return true;
+      return this.allowWrite && contract?.features.includes(name) && contract.levels.length > 0 &&
+        (!checkLevel || this.levelSupported);
+    }).map(([name]) => name);
   }
   private camera: Camera = { location: { x: 0, y: 0, z: 0 }, yaw: 0, pitch: -45, arm_length_m: 100, fov: 75 };
   private roads = new Map<string, Road>();
@@ -100,9 +110,11 @@ export class MockGame {
   }
 
   private write(method: string, p: Request) {
-    if (!this.options.verified) throw new RpcError("E_VERSION_MISMATCH", "模拟构建未适配写入");
+    if (!this.options.contract) throw new RpcError("E_VERSION_MISMATCH", "模拟构建未适配写入");
+    if (!this.options.contract.features.includes(method.replace(".", "_")))
+      throw new RpcError("E_GAME_STATE", "桥接未适配此构建的写入操作");
     if (!this.allowWrite) throw new RpcError("E_WRITE_DISABLED", "道路写入未开启");
-    if (!this.options.inLevel || this.options.editorBusy) throw new RpcError("E_GAME_STATE", "关卡或编辑器未就绪");
+    if (!this.levelSupported || this.options.editorBusy) throw new RpcError("E_GAME_STATE", "关卡或编辑器未就绪");
     if (p.road_id !== undefined) this.get(p.road_id);
     if (p.extend_road_id !== undefined) this.get(p.extend_road_id);
     if (method === "road.create") this.section(p.cross_section);
@@ -161,8 +173,17 @@ export class MockGame {
     if (writes.has(method)) return this.write(method, p);
     const cam = this.camera;
     switch (method) {
-      case "game.status":
-        return { game_build: gameBuild, mode: "mock", level: this.options.inLevel ? "mock-level" : "", executable_verified: this.options.verified, coordinate_system: "UE_LEFT_HANDED_Z_UP_METERS", capabilities: this.capabilities, allow_write: this.allowWrite };
+      case "game.status": {
+        const caps = this.capabilities();
+        return {
+          game_build: gameBuild, mode: "mock", level: this.options.inLevel ? "/Game/Maps/Levels/MapLevel05" : "",
+          executable_sha256: this.options.digest, executable_verified: !!this.options.contract,
+          contract_hit: !!this.options.contract, contract_features: this.options.contract?.features ?? [],
+          contract_levels: this.options.contract?.levels ?? [], level_supported: this.levelSupported,
+          coordinate_system: "UE_LEFT_HANDED_Z_UP_METERS", capabilities: caps,
+          allow_write: toolEntries.some(([name, tool]) => tool.write && caps.includes(name)),
+        };
+      }
       case "camera.set": this.camera = { ...cam, ...p }; return this.camera;
       case "camera.get": return cam;
       case "camera.move": {
@@ -199,7 +220,11 @@ export class MockGame {
         ] };
       }
       case "terrain.sample": return { points: (p.points as Point[]).map(p => ({ ...p, z: 0 })) };
-      case "traffic.verify": (p.road_ids as string[] | undefined)?.forEach(id => this.get(id)); return { broken_lanes: 0, lane_link_gaps: 0, stuck_vehicles: 0 };
+      case "traffic.verify":
+        if (!this.options.contract?.features.includes("traffic_verify"))
+          throw new RpcError("E_GAME_STATE", "桥接未适配此构建的原生交通读取");
+        (p.road_ids as string[] | undefined)?.forEach(id => this.get(id));
+        return { broken_lanes: 0, lane_link_gaps: 0, stuck_vehicles: 0 };
       default: throw new RpcError("E_BAD_PARAMS", "未知方法");
     }
   }

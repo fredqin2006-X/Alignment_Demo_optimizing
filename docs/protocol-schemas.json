@@ -84,6 +84,39 @@
               "maxLength": 128
             }
           },
+          "executable_sha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "contract_hit": {
+            "type": "boolean"
+          },
+          "contract_features": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "contract_levels": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "level_supported": {
+            "type": "boolean"
+          },
           "allow_write": {
             "type": "boolean"
           },

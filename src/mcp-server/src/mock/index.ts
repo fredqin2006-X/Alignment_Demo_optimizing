@@ -1,5 +1,5 @@
 import { createServer, type Socket } from "node:net";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve, join } from "node:path";
 import { LineReader, RpcError, pipeName, line, gameBuild } from "../rpc.js";
@@ -11,10 +11,16 @@ const path = (pipeArg >= 0 ? process.argv[pipeArg + 1] : process.env.ALIGNMENT_P
 const screenshotRoot = process.env.ALIGNMENT_SCREENSHOT_ROOT ? resolve(process.env.ALIGNMENT_SCREENSHOT_ROOT) : mkdtempSync(join(tmpdir(), "alignment-mock-"));
 const screenshot = join(screenshotRoot, "alignment-mock.png");
 writeFileSync(screenshot, Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0WQAAAAASUVORK5CYII=", "base64"));
+const contracts: Record<string, { levels: string[]; features: string[] }> = JSON.parse(
+  readFileSync(new URL("../../../bridge/build-contracts.json", import.meta.url), "utf8"),
+);
+const legacyFixture = "88f4b97770fdda3aa11859eb2d37fa1b301c2902a153ed147dae527c3b797402";
+const digest = process.argv.includes("--unverified-build") ? "0".repeat(64) :
+  process.env.ALIGNMENT_MOCK_EXE_SHA256 ?? legacyFixture;
 const game = new MockGame(
   process.argv.includes("--allow-write"), screenshot,
   {
-    verified: !process.argv.includes("--unverified-build"),
+    digest, contract: Object.hasOwn(contracts, digest) ? contracts[digest] : undefined,
     inLevel: !process.argv.includes("--outside-level"),
     editorBusy: process.argv.includes("--editor-busy"),
     rejectMethod: process.env.ALIGNMENT_MOCK_REJECT_METHOD,
@@ -41,7 +47,7 @@ const server = createServer(socket => {
             if (!helloInput.safeParse(params).success) throw new RpcError("E_BAD_PARAMS", "握手参数无效");
             ready = true;
             socket.write(line({ ...reply, result: {
-              protocol_version: 1, bridge_version: "0.1.0-mock", game_build: gameBuild, capabilities: game.capabilities,
+              protocol_version: 1, bridge_version: "0.1.0-mock", game_build: gameBuild, capabilities: game.capabilities(false),
             } }));
             return;
           }
