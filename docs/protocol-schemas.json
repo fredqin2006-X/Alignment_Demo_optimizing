@@ -1456,6 +1456,19 @@
                   "additionalProperties": {}
                 }
               },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "truncated": {
+                    "type": "boolean",
+                    "const": true
+                  }
+                },
+                "required": [
+                  "truncated"
+                ],
+                "additionalProperties": false
+              },
               "selected_key": {
                 "type": "string"
               },

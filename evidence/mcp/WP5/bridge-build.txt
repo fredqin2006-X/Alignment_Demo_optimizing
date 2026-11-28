@@ -1,53 +1,16 @@
-[  4%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/ue4ss-source/LuaRaw/src/lapi.c.obj
-[  4%] Building CXX object CMakeFiles/build_contract.dir/build_contract.cpp.obj
-[  6%] Building CXX object roadkit/CMakeFiles/roadkit.dir/src/opendrive.cpp.obj
-[  8%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/ue4ss-source/LuaRaw/src/lauxlib.c.obj
-[ 10%] Building CXX object roadkit/CMakeFiles/roadkit.dir/third_party/tinyxml2.cpp.obj
-[ 12%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/ue4ss-source/LuaRaw/src/lbaselib.c.obj
-[ 14%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/ue4ss-source/LuaRaw/src/lcode.c.obj
-[ 17%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/ue4ss-source/LuaRaw/src/lcorolib.c.obj
-[ 19%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/ue4ss-source/LuaRaw/src/lctype.c.obj
-[ 21%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/ue4ss-source/LuaRaw/src/ldblib.c.obj
-[ 23%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/ue4ss-source/LuaRaw/src/ldebug.c.obj
-[ 25%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/ue4ss-source/LuaRaw/src/ldo.c.obj
-[ 27%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/ue4ss-source/LuaRaw/src/ldump.c.obj
-[ 29%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/ue4ss-source/LuaRaw/src/lfunc.c.obj
-[ 31%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/ue4ss-source/LuaRaw/src/lgc.c.obj
-[ 34%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/ue4ss-source/LuaRaw/src/linit.c.obj
-[ 36%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/ue4ss-source/LuaRaw/src/liolib.c.obj
-[ 38%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/ue4ss-source/LuaRaw/src/llex.c.obj
-[ 40%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/ue4ss-source/LuaRaw/src/lmathlib.c.obj
-[ 42%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/ue4ss-source/LuaRaw/src/lmem.c.obj
-[ 44%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/ue4ss-source/LuaRaw/src/loadlib.c.obj
-[ 46%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/ue4ss-source/LuaRaw/src/lobject.c.obj
-[ 48%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/ue4ss-source/LuaRaw/src/lopcodes.c.obj
-[ 51%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/ue4ss-source/LuaRaw/src/loslib.c.obj
-[ 53%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/ue4ss-source/LuaRaw/src/lparser.c.obj
-[ 55%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/ue4ss-source/LuaRaw/src/lstate.c.obj
-[ 57%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/ue4ss-source/LuaRaw/src/lstring.c.obj
-[ 59%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/ue4ss-source/LuaRaw/src/lstrlib.c.obj
-[ 61%] Linking CXX static library libroadkit.a
-[ 63%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/ue4ss-source/LuaRaw/src/ltable.c.obj
-[ 65%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/ue4ss-source/LuaRaw/src/ltablib.c.obj
-[ 68%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/ue4ss-source/LuaRaw/src/ltm.c.obj
-[ 70%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/ue4ss-source/LuaRaw/src/luauser.c.obj
-[ 72%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/ue4ss-source/LuaRaw/src/lundump.c.obj
-[ 72%] Built target roadkit
-[ 74%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/ue4ss-source/LuaRaw/src/lutf8lib.c.obj
-[ 76%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/ue4ss-source/LuaRaw/src/lvm.c.obj
-[ 78%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/ue4ss-source/LuaRaw/src/lzio.c.obj
-[ 80%] Linking C static library libbridge_lua.a
-[ 80%] Built target bridge_lua
-[ 82%] Linking CXX static library libbuild_contract.a
-[ 85%] Building C object CMakeFiles/bridge_test_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/ue4ss-source/LuaRaw/src/lua.c.obj
+[  2%] Building CXX object CMakeFiles/bridge_response_frame.dir/tests/response_frame.cpp.obj
+[  6%] Building CXX object CMakeFiles/build_contract.dir/build_contract.cpp.obj
+[ 10%] Built target roadkit
+[ 79%] Built target bridge_lua
+[ 83%] Built target bridge_test_lua
+[ 85%] Linking CXX static library libbuild_contract.a
 [ 85%] Built target build_contract
 [ 87%] Building CXX object CMakeFiles/build_contract_test.dir/tests/build_contract_test.cpp.obj
 [ 89%] Building CXX object CMakeFiles/alignment_native.dir/native.cpp.obj
-[ 91%] Building CXX object CMakeFiles/alignment_native.dir/road_read.cpp.obj
-[ 93%] Building CXX object CMakeFiles/alignment_native.dir/traffic_read.cpp.obj
-[ 95%] Linking C executable bridge_test_lua.exe
-[ 95%] Built target bridge_test_lua
-[ 97%] Linking CXX executable build_contract_test.exe
-[ 97%] Built target build_contract_test
-[100%] Linking CXX shared module alignment_native.dll
+[ 91%] Building CXX object CMakeFiles/alignment_native.dir/traffic_read.cpp.obj
+[ 93%] Linking CXX executable bridge_response_frame.exe
+[ 93%] Built target bridge_response_frame
+[ 95%] Linking CXX executable build_contract_test.exe
+[ 95%] Built target build_contract_test
+[ 97%] Linking CXX shared module alignment_native.dll
 [100%] Built target alignment_native
