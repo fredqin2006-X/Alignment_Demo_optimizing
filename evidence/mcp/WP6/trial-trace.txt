@@ -1,0 +1,33 @@
+[2026-11-28 14:46:32.5549790] [Lua] [Phase2Probe] dumps complete
+[2026-11-28 14:46:32.5550912] [Lua] [Phase2Probe] hook /Script/DSGame.DSMessageWidget:ShowMessageBox true 1
+[2026-11-28 14:46:32.5551210] [Lua] [Phase2Probe] hook /Script/DSGame.DSTools:Warning true 3
+[2026-11-28 14:46:32.5551519] [Lua] [Phase2Probe] hook /Script/DSGame.DSGameInstanceSubsystem:SaveGameArchive true 5
+[2026-11-28 14:46:32.5551785] [Lua] [Phase2Probe] hook /Script/DSGame.DSGameInstanceSubsystem:LoadGameArchive true 7
+[2026-11-28 14:46:32.5552039] [Lua] [Phase2Probe] hook /Script/DSGame.RoadBuildingActor:OnCrossSectionKeyChanged true 9
+[2026-11-28 14:46:32.5552264] [Lua] [Phase2Probe] hook /Script/DSGame.RoadBuildingActor:OnCrossSectionTypeChanged true 11
+[2026-11-28 14:46:32.5552482] [Lua] [Phase2Probe] hook /Script/DSGame.RoadBuildingActor:SubmitDualRoads true 13
+[2026-11-28 14:46:32.5552705] [Lua] [Phase2Probe] hook /Script/DSGame.RoadBuildingActor:Undo true 15
+[2026-11-28 14:47:15.6499434] [Lua] [Phase2Probe] /Script/DSGame.RoadBuildingActor:OnCrossSectionTypeChanged | TypeExpressway
+[2026-11-28 14:47:35.0402401] [Lua] [Phase2Probe] /Script/DSGame.RoadBuildingActor:OnCrossSectionKeyChanged | EXPWY_6L_34.5m
+[2026-11-28 14:47:36.6575900] [Lua] [Phase2Probe] /Script/DSGame.DSGameInstanceSubsystem:SaveGameArchive | false | true | 0 | table: 000001B047A93BF0
+[2026-11-28 14:47:37.6442564] [Lua] [Phase2Probe] /Script/DSGame.DSGameInstanceSubsystem:SaveGameArchive | false | true | 1 | table: 000001B027E01080
+[2026-11-28 14:47:38.5228616] [Lua] [Phase2Probe] /Script/DSGame.RoadBuildingActor:OnCrossSectionKeyChanged | EXPWY_6L_34.5m
+[2026-11-28 14:47:39.0833753] [Lua] [Phase2Probe] /Script/DSGame.RoadBuildingActor:OnCrossSectionTypeChanged | TypeExpressway
+[2026-11-28 14:47:39.0842796] [Lua] [Phase2Probe] /Script/DSGame.RoadBuildingActor:OnCrossSectionTypeChanged | TypeExpressway
+[2026-11-28 14:47:39.0847387] [Lua] [Phase2Probe] /Script/DSGame.RoadBuildingActor:SubmitDualRoads | <object>
+[2026-11-28 14:48:15.5679167] [Lua] [Phase2Probe] /Script/DSGame.DSGameInstanceSubsystem:SaveGameArchive | false | true | 2 | table: 000001B04B2BC550
+[2026-11-28 14:48:16.6260834] [Lua] [Phase2Probe] /Script/DSGame.RoadBuildingActor:OnCrossSectionKeyChanged | RAMP_1L_9.25m
+[2026-11-28 14:48:17.1975662] [Lua] [Phase2Probe] /Script/DSGame.RoadBuildingActor:OnCrossSectionTypeChanged | TypeRamp
+[2026-11-28 14:48:17.1980974] [Lua] [Phase2Probe] /Script/DSGame.RoadBuildingActor:SubmitDualRoads | <object>
+[2026-11-28 14:48:44.6916674] [Lua] [Phase2Probe] /Script/DSGame.DSGameInstanceSubsystem:SaveGameArchive | false | true | 3 | table: 000001B046377B80
+[2026-11-28 14:48:45.7733641] [Lua] [Phase2Probe] /Script/DSGame.RoadBuildingActor:OnCrossSectionKeyChanged | EXPWY_6L_34.5m
+[2026-11-28 14:48:46.3325461] [Lua] [Phase2Probe] /Script/DSGame.RoadBuildingActor:OnCrossSectionTypeChanged | TypeExpressway
+[2026-11-28 14:48:46.3330974] [Lua] [Phase2Probe] /Script/DSGame.RoadBuildingActor:OnCrossSectionTypeChanged | TypeExpressway
+[2026-11-28 14:48:46.3335053] [Lua] [Phase2Probe] /Script/DSGame.RoadBuildingActor:SubmitDualRoads | <object>
+[2026-11-28 14:48:46.6293214] [Lua] [Phase2Probe] /Script/DSGame.DSGameInstanceSubsystem:SaveGameArchive | false | true | 4 | table: 000001B04737A3B0
+[2026-11-28 14:49:04.5151514] [Lua] [Phase2Probe] /Script/DSGame.DSGameInstanceSubsystem:SaveGameArchive | false | true | 5 | table: 000001B03F853E40
+[2026-11-28 14:49:05.5621409] [Lua] [Phase2Probe] /Script/DSGame.RoadBuildingActor:OnCrossSectionKeyChanged | EXPWY_6L_34.5m
+[2026-11-28 14:49:06.1207463] [Lua] [Phase2Probe] /Script/DSGame.RoadBuildingActor:OnCrossSectionTypeChanged | TypeExpressway
+[2026-11-28 14:49:06.1213651] [Lua] [Phase2Probe] /Script/DSGame.RoadBuildingActor:OnCrossSectionTypeChanged | TypeExpressway
+[2026-11-28 14:49:06.1220007] [Lua] [Phase2Probe] /Script/DSGame.RoadBuildingActor:SubmitDualRoads | <object>
+[2026-11-28 14:49:07.0800244] [Lua] [Phase2Probe] /Script/DSGame.DSGameInstanceSubsystem:SaveGameArchive | false | true | 6 | table: 000001B0A60E91B0

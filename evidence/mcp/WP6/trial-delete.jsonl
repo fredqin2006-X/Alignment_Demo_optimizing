@@ -1,0 +1,2 @@
+{"name":"road_create","args":{"control_points":[{"x":180,"y":-160,"z":15},{"x":180,"y":160,"z":15}],"road_class":"Expressway","design_speed_kmh":120,"cross_section":"EXPWY_6L_34.5m"},"isError":false,"body":{"backup":"百里坦途_05_06","road_id":"2"}}
+{"name":"road_delete","args":{"road_id":"2"},"isError":false,"body":{"backup":"百里坦途_05_07","ok":true}}
