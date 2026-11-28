@@ -11,7 +11,8 @@ local is_foreground = bind("is_foreground")
 local traffic_runtime = bind("traffic_runtime")
 local road_edit = assert(loadfile(scripts .. "road_edit.lua"))()
 local pending_edit
-local edit_api = {clock = clock_ms, cm = to_cm, metres = to_m, foreground = is_foreground}
+local edit_api = {clock = clock_ms, cm = to_cm, metres = to_m, foreground = is_foreground,
+    level_supported = bind("level_supported")}
 local pending_shot
 local pending_camera
 local shot_count = 0

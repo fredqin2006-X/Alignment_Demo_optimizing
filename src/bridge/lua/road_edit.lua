@@ -313,8 +313,8 @@ end
 function M.begin(job, pawn, api)
     local p, method = job.params, job.method
     local map = pawn:GetFullName():match("/Game/[%w_/%-]+")
-    if map ~= "/Game/Maps/Levels/MapLevel05" then
-        fail("E_GAME_STATE", "原生写入当前支持已验证的百里坦途自由建造关卡")
+    if not api.level_supported(map) then
+        fail("E_GAME_STATE", "桥接未适配当前关卡的写入操作")
     end
     local level = in_world("DSGameLevelSubsystem", map)
     if not level then fail("E_GAME_STATE", "关卡编辑子系统未就绪") end
