@@ -1,7 +1,7 @@
 #Requires -Version 7.0
 param(
-    [Parameter(Mandatory)][ValidateSet('idle','relay','new-map','template','capture','close')][string]$Action,
-    [int]$GamePid, [string]$UserDir, [string]$RelayName
+    [Parameter(Mandatory)][ValidateSet('idle','relay','new-map','load-slot','template','capture','close')][string]$Action,
+    [int]$GamePid, [string]$UserDir, [string]$RelayName, [ValidateRange(1,7)][int]$Slot
 )
 $ErrorActionPreference = 'Stop'
 $exe = 'F:\SteamLibrary\steamapps\common\ALIGNMENT_Demo\DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe'
@@ -95,7 +95,6 @@ function Save-Window([string]$label) {
 }
 switch ($Action) {
     'new-map' {
-        if ((Split-Path -Leaf $UserDir) -ne 'user') {throw 'Expected an empty new-game profile'}
         Save-Window 'menu'
         Click-Game .806 .466
         Start-Sleep -Seconds 2
@@ -103,6 +102,20 @@ switch ($Action) {
         Start-Sleep -Seconds 1
         Save-Window 'map-selection'
         Click-Game .875 .804
+    }
+    'load-slot' {
+        if ((Split-Path -Leaf $UserDir) -ne 'reload-user' -or !$PSBoundParameters.ContainsKey('Slot')) {
+            throw 'Loading requires a staged reload profile and an explicit manual slot'
+        }
+        Click-Game .984 .021
+        Start-Sleep -Seconds 1
+        Click-Game .51 .389
+        Start-Sleep -Seconds 2
+        Save-Window 'load-slots'
+        # Manual_1 is displayed below the three automatic slots.
+        $rowY = .337 + ($Slot - 1) * .0585
+        Click-Game .651 $rowY
+        Start-Sleep -Seconds 2
     }
     'template' {
         Click-Game .444 .98

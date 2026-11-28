@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { setTimeout as wait } from "node:timers/promises";
 import { CallToolResultSchema } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
-import { GameSession, archives, digest, exe, expectedHash, freshSession, repo, savedSlot, stageReload, waitFor, type Save } from "./wp7-session.js";
+import { GameSession, archives, digest, exe, expectedHash, freshSession, repo, savedSlot, stageReload, verifyStagedSlot, waitFor, type Save } from "./wp7-session.js";
 
 type Body = Record<string, unknown>;
 const argsObject = z.record(z.string(), z.unknown());
@@ -54,6 +54,34 @@ function roadIds(body: Body) {
   return z.array(z.looseObject({ road_id: z.string() })).parse(body.roads).map(r => r.road_id).sort();
 }
 
+// Editor handles can become a denser sampled centerline after baking the archive.
+const positions = z.array(z.object({ x: z.number(), y: z.number(), z: z.number() })).min(2);
+type Point = z.infer<typeof positions>[number];
+const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+export function checkRoad(actual: Body, saved: Body) {
+  for (const field of ["road_id","template_key","road_class","design_speed_kmh","min_lane_count","max_lane_count"])
+    assert.deepEqual(actual[field], saved[field], "Road changed: " + field);
+  assert(Math.abs(z.number().parse(actual.length_m) - z.number().parse(saved.length_m)) <= 0.05, "Road length changed");
+  const old = positions.parse(saved.control_points), fresh = positions.parse(actual.control_points);
+  assert(distance(old[0],fresh[0]) <= 0.05 && distance(old.at(-1)!,fresh.at(-1)!) <= 0.05, "Road endpoints changed");
+  if (old.length === fresh.length) {
+    old.forEach((point,i) => assert(distance(point,fresh[i]) <= 0.20, "Road control point changed at " + i));
+  } else {
+    const [anchors, samples] = old.length < fresh.length ? [old,fresh] : [fresh,old];
+    let index = 1;
+    for (const anchor of anchors.slice(1,-1)) {
+      while (index < samples.length - 1 && distance(anchor,samples[index]) > 0.20) index++;
+      assert(index < samples.length - 1, "Resampled road lost an ordered control point");
+      index++;
+    }
+  }
+  const connections = z.array(z.object({ ramp_road_id: z.string(), native_station_m: z.number() }));
+  const sorted = (v: unknown) => connections.parse(v ?? []).sort((a,b) => a.ramp_road_id.localeCompare(b.ramp_road_id));
+  const a = sorted(actual.ramp_connections), b = sorted(saved.ramp_connections);
+  assert.deepEqual(a.map(c => c.ramp_road_id), b.map(c => c.ramp_road_id), "Ramp connections changed");
+  a.forEach((c,i) => assert(Math.abs(c.native_station_m - b[i].native_station_m) <= 0.05, "Ramp station changed"));
+}
+
 export class Run {
   readonly seen = new Set<string>();
   readonly ready = new Set<string>();
@@ -77,6 +105,7 @@ export class Run {
     await this.record({ pid, user, tools: [...this.declared] });
   }
   async raw(name: string, args: Body = {}) {
+    if (name === "view_screenshot") args = { ...args, width: 960, height: 540 };
     const r = CallToolResultSchema.parse(await this.game.client.callTool({ name, arguments: args }, CallToolResultSchema, { timeout: 65000 }));
     const files = [];
     for (const item of r.content) if (item.type === "image") {
@@ -125,10 +154,22 @@ export class Run {
     await this.record({ manualSave: receipt.name, ...file });
     return file;
   }
+  async terrainReady(timeout = 45000) {
+    await waitFor("terrain_sample(0,0)", async () => {
+      const r = await this.raw("terrain_sample", { points: [{ x: 0, y: 0 }] });
+      if (r.isError) {
+        if (r.structuredContent?.code === "E_GAME_STATE" && r.structuredContent.message === "地形未就绪") return;
+        throw Error("terrain_sample: " + JSON.stringify(r.structuredContent ?? r.content));
+      }
+      z.tuple([z.object({ x: z.literal(0), y: z.literal(0), z: z.number() })]).parse(r.structuredContent?.points);
+      this.seen.add("terrain_sample");
+      return true;
+    }, timeout);
+  }
   async reads() {
     const ids: string[] = [];
     const reads: [string, Body][] = [["camera_get", {}], ["road_list", { limit: 1000 }], ["cross_section_templates", {}],
-      ["terrain_sample", { points: [{ x: 140, y: 0 }] }], ["traffic_verify", {}], ["view_screenshot", {}]];
+      ["traffic_verify", {}], ["view_screenshot", {}]];
     for (const [name,args] of reads) {
       if (!this.declared.has(name) || !this.caps.has(name)) { this.skipped.set(name, "Not advertised by this build"); continue; }
       try {
@@ -181,15 +222,11 @@ export class Run {
     assert(alternate, "No second native template to select");
     for (const key of [alternate.key, template]) {
       const receipt = await this.commit(select, { template_key: key });
-      const list = await this.call("cross_section_templates");
-      // Use named active/selected fields when supplied; retain both raw responses for auditing.
-      const active = list.active_template_key ?? list.active_key ?? receipt.active_template_key ??
-        receipt.active_key ?? receipt.selected_template_key ?? receipt.selected_key ?? receipt.template_key;
-      if (typeof active === "string") assert.equal(active,key,"Unexpected editor template");
-      else this.skipped.set("active template readback", "Selection acknowledged; active key absent from MCP readback");
+      const active = receipt.selected_key;
+      assert.equal(active,key,"Unexpected editor template readback");
       if (id !== undefined) {
         assert.deepEqual(await this.call(get, { road_id: id }), before, "Selection changed the existing road section");
-        assert.deepEqual(await this.detail(id), detail, "Selection changed the existing road");
+        checkRoad(await this.detail(id), detail!);
       }
       await this.record({ editorSelection: key, reportedKey: active, committedRoadChecked: id });
     }
@@ -213,10 +250,31 @@ export class Run {
       const afterDetail = await this.detail(id);
       rejection(result);
       assert.deepEqual(after,before);
-      assert.deepEqual(afterDetail,detail);
+      checkRoad(afterDetail,detail);
       await this.record({ verifiedGameRejection: c.tool });
     }
   }
+}
+
+export async function loadSavedRoad(run: Run, final: Save, id: string, timeout = 60000) {
+  await verifyStagedSlot(run.game.user,final);
+  await run.game.window("new-map");
+  await run.status("level");
+  await run.terrainReady();
+  assert(!(await run.list()).includes(id), "Reload target already present before loading");
+  await run.game.loadSlot(final); // One arrow click; only poll reads during the transition.
+  await run.status("level");
+  await run.terrainReady();
+  await waitFor("saved road " + id, async () => {
+    const result = await run.raw("road_list", { limit: 1000 });
+    if (result.isError) {
+      if (["E_GAME_STATE","E_TIMEOUT","E_NOT_CONNECTED"].includes(String(result.structuredContent?.code))) return;
+      throw Error(JSON.stringify(result.structuredContent));
+    }
+    if (result.structuredContent && roadIds(result.structuredContent).includes(id)) return true;
+  }, timeout);
+  await run.status("level");
+  await run.terrainReady();
 }
 
 export async function exercise(run: Run, session: string, write: boolean, cases: Cases) {
@@ -228,6 +286,7 @@ export async function exercise(run: Run, session: string, write: boolean, cases:
   await wait(1000);
   await run.game.window("new-map");
   const status = await run.status("level");
+  await run.terrainReady();
   await run.game.window("capture");
   await run.reads();
   if (!write || !mayWrite(status)) {
@@ -281,13 +340,10 @@ export async function exercise(run: Run, session: string, write: boolean, cases:
   await stageReload(user,reload,final);
   await run.connect(reload,final);
   await run.status("menu");
-  console.log("In the NEW game window choose 继续旅程 and load the only manual save: " + final.path);
-  await run.status("level",180000);
+  await loadSavedRoad(run,final,id);
   assert.deepEqual(await run.list(),ids);
-  const restored = await checkRamp();
-  for (const key of ["template_key","control_points","length_m","min_lane_count","max_lane_count"]) {
-    assert.deepEqual(restored[key],prior[key],"Reload differs: " + key);
-  }
+  checkRoad(await checkRamp(), prior);
+  await verifyStagedSlot(reload,final);
   if (section) assert.deepEqual(await run.call("cross_section_get", { road_id: id }),section);
   await run.call("view_screenshot");
   await run.record({ verifiedReload: final });

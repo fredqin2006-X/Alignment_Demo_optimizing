@@ -85,14 +85,27 @@ export async function waitFor<T>(description: string, read: () => Promise<T | un
 }
 
 export function savedSlot(before: Save[], after: Save[], slot: unknown) {
-  assert(typeof slot === "number" && Number.isSafeInteger(slot) && slot > 0, "Missing manual slot receipt");
+  assert(typeof slot === "number" && Number.isSafeInteger(slot) && slot > 0 && slot <= 7, "Missing manual slot receipt");
   const path = "Saved/DSRecord/Archive/Level_5/Manual_" + slot + ".dsarchive";
   assert(!before.some(s => s.path === path), "Save receipt reused an occupied slot");
   return after.find(s => s.path === path && s.bytes > 0);
 }
 
+export function manualSlot(save: Save) {
+  const match = /^Saved\/DSRecord\/Archive\/Level_5\/Manual_([1-7])\.dsarchive$/.exec(save.path);
+  assert(match, "Expected one of the seven MapLevel05 manual slots");
+  return Number(match[1]);
+}
+
+export async function verifyStagedSlot(user: string, save: Save) {
+  const slot = manualSlot(save);
+  const manual = (await archives(user)).filter(s => !/\/Auto_[^/]+\.dsarchive$/i.test(s.path));
+  assert.deepEqual(manual, [save], "Unexpected or changed staged manual save");
+  return slot;
+}
+
 export async function stageReload(user: string, dest: string, save: Save) {
-  assert.match(save.path, /^Saved\/DSRecord\/Archive\/Level_5\/Manual_[1-9]\d*\.dsarchive$/);
+  manualSlot(save);
   assert.equal(dirname(dest), dirname(user));
   assert.equal(basename(user), "user");
   assert.equal(basename(dest), "reload-user");
@@ -125,6 +138,11 @@ export class GameSession {
   }
   window(action: "new-map" | "template" | "close" | "capture") {
     return promisify(execFile)("pwsh", this.args(action), { windowsHide: true, timeout: 20000 });
+  }
+  async loadSlot(save: Save) {
+    assert.equal(basename(this.user), "reload-user");
+    const slot = await verifyStagedSlot(this.user, save);
+    await promisify(execFile)("pwsh", [...this.args("load-slot"), "-Slot", String(slot)], { windowsHide: true, timeout: 30000 });
   }
   async start(reloadSave?: Save) {
     await idle();
