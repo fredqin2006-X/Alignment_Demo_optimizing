@@ -830,9 +830,9 @@ local function mouse(pawn, points, index, api)
     pawn.Controller:SetMouseLocation(math.floor(viewport.X + 0.5), math.floor(viewport.Y + 0.5))
 end
 
-local function submit(state, id, parent)
+local function submit(state, id, parent, destination)
     local builder, map = state.builder, state.map
-    local destination = state.params.destination_id
+    destination = destination or state.params.destination_id
     if not builder:IsCanPushRoads() then
         fail("E_GAME_STATE", "原生编辑器尚不能提交预览", {road_id = tostring(id), can_push = false})
     end
@@ -2411,15 +2411,7 @@ local function connection_record_matches(info, state, connector)
         and info.SuccessorIsHead == state.target_head
 end
 
-local function live_connector(state, actors)
-    local id
-    for candidate in pairs(actors) do
-        if not state.before[candidate] then
-            if id then fail("E_GAME_STATE", "原生端点连接出现多条新路") end
-            id = candidate
-        end
-    end
-    if not id then return end
+local function has_connector_records(state, id)
     local from, to, head, tail
     state.builder.m_Core.ConnectRoadManager.Map_ConnectRoads:ForEach(function(key, entry)
         local row = entry:get()
@@ -2430,7 +2422,19 @@ local function live_connector(state, actors)
             tail = connection_record_matches(row.TailConnect, state, id)
         end
     end)
-    if from and to and head and tail then return id end
+    return from and to and head and tail
+end
+
+local function preview_connector(state)
+    local id
+    state.builder.m_Core.Map_Road:ForEach(function(_, entry)
+        local candidate = entry:get().RoadId
+        if not state.before[candidate] then
+            if id then fail("E_GAME_STATE", "原生端点连接出现多条新路") end
+            id = candidate
+        end
+    end)
+    return id
 end
 
 local function direct_connect_widget(state, api)
@@ -2474,14 +2478,24 @@ local function advance_connect(state, api)
             if api.clock() < state.ready then return end
             fail("E_GAME_STATE", "原生编辑器没有生成与这两个端点匹配的连接候选")
         end
-        state.did_submit = true
         component:OnDirectConnectPointReleased(widget)
-        state.phase, state.ready = "connect_readback", api.clock() + 5500
+        state.phase, state.ready = "connect_preview", api.clock() + 1500
         return
     end
+    if state.phase == "connect_preview" then
+        local connector = preview_connector(state)
+        if connector then state.preview_id = connector end
+        if connector and has_connector_records(state, connector) then
+            submit(state, connector, state.source, state.target)
+            state.phase, state.ready = "connect_readback", api.clock() + 5500
+            return
+        end
+        if api.clock() < state.ready then return end
+        fail("E_GAME_STATE", "未读到原生端点连接预览的双向记录", {preview_road_id = connector and tostring(connector)})
+    end
     local actors = actor_index(state.map, state.world)
-    local connector = live_connector(state, actors)
-    if connector then
+    local connector = state.preview_id
+    if live(actors[connector]) and has_connector_records(state, connector) then
         check_scope(state, actors, connector, state.source, state.target)
         return {road_id = tostring(connector), from_road_id = tostring(state.source), to_road_id = tostring(state.target),
             affected_road_ids = {tostring(state.source), tostring(state.target), tostring(connector)}}
@@ -2744,7 +2758,8 @@ function M.complete(state, ok, details)
     if state.method == "road.connect" then
         if verified and active and state.selected then
             local b = state.builder
-            if b:GetEditRoadId() == state.source then pcall(function() b:CancelOperate() end) end
+            local id = b:GetEditRoadId()
+            if id == state.source or id == state.preview_id then pcall(function() b:CancelOperate() end) end
         end
         if state.did_submit then
             last_edit = {blocked = true, builder = state.builder, pawn = state.pawn:GetFullName(), operation = state.method}
