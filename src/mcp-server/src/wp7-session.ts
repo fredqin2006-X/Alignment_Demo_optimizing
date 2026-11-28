@@ -138,8 +138,9 @@ export class GameSession {
     assert(this.game?.pid && running(this.game), "Owned game process exited");
     return [...shell, "-Action", action, "-GamePid", String(this.game.pid), "-UserDir", this.user];
   }
-  window(action: "new-map" | "template" | "close" | "capture" | "pick-road" | "release-road") {
-    return promisify(execFile)("pwsh", this.args(action), { windowsHide: true, timeout: action === "new-map" ? 35000 : 20000 });
+  window(action: "new-map" | "template" | "close" | "capture" | "pick-road" | "release-road" | "trial-enter" | "trial-leave") {
+    const timeout = action.startsWith("trial-") ? 50000 : action === "new-map" ? 35000 : 20000;
+    return promisify(execFile)("pwsh", this.args(action), { windowsHide: true, timeout });
   }
   async captureTip<T>(name: string, submit: () => Promise<T>) {
     const proc = spawn("pwsh", [...this.args("capture-tip"), "-BurstName", name], {
