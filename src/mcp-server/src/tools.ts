@@ -112,6 +112,11 @@ export const tools = {
   })),
   cross_section_get: define("cross_section.get", "读取当前关卡道路对象的横断面模板键和原生车道参数", road,
     road.extend({ template_key: z.string(), lanes: z.array(actorLane) })),
+  cross_section_select: define("cross_section.select", "选择后续新建道路使用的活动模板", z.strictObject({
+    template_key: z.string(), dry_run,
+  }), z.union([ready, receipt.extend({
+    selected_key: z.string(), previous_key: z.string(), backup: id, game_messages: gameMessages.unwrap(),
+  })]), true),
   terrain_sample: define("terrain.sample", "读取地表高程", z.strictObject({ points: z.array(point2).min(1).max(4096) }), z.strictObject({ points: z.array(point) })),
   traffic_verify: define("traffic.verify", "检查原生车道段与运行时交通", z.strictObject({
     road_ids: z.array(id).max(1000).optional(), lane_routes: z.array(laneRoute).max(32).optional(),

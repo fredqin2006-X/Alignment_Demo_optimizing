@@ -1,0 +1,85 @@
+-- Dispatch through main.lua. Only the empty-slot save and template setter exist
+-- on these doubles: attempts to synthesize input or commit a road fail the test.
+local scripts = assert(arg[1])
+local json = dofile(scripts .. "/json.lua")
+local function text(value) return {ToString = function() return value end} end
+local function object(fields)
+    fields.IsValid = function() return true end
+    fields.GetFullName = function() return "/Game/Maps/Levels/MapLevel05.Fixture" end
+    return fields
+end
+local world = object({GetAddress = function() return 101 end})
+local function current_world() return world end
+local generation, clock, saves, calls = 0, 0, 0, 0
+local mode, tick, request, reply
+local hooks = {}
+function RegisterHook(path, callback) hooks[path] = callback end
+local params = {SelectedCrossSectionKey = text("A"), UsedCrossSectionKey = text("A")}
+local occupied = object({bValid = true})
+local slot = object({bValid = false, FilePath = text("backup"), ArchiveName = text("saved")})
+local archive = object({
+    GetGameArchive = function(_, _, _, index) return index == 1 and slot or occupied end,
+    SaveGameArchive = function(_, _, _, index)
+        assert(index == 1 and not slot.bValid)
+        saves = saves + 1
+        slot.bValid = true
+        return true
+    end,
+})
+local resources = object({GetCrossSections = function() return {{TypeCode = text("B")}} end})
+local builder = object({GetWorld = current_world, m_CreateParams = params,
+    GetOperateType = function() return 2 end, GetEditRoadId = function() return -1 end,
+    OnCrossSectionKeyChanged = function(_, key)
+        assert(slot.bValid and key == "B")
+        calls = calls + 1
+        if mode == "apply" then params.SelectedCrossSectionKey = text(key) end
+        if mode == "reject" then
+            hooks["/Script/DSGame.DSTools:Warning"](nil, text("  游戏原文！\n"), text("warning"))
+        end
+    end,
+})
+local pawn = object({IsLocallyControlled = function() return true end, GetWorld = current_world})
+local level = object({GetOuter = current_world, IsCanSave = function() return true end, GetGameLevel = function() return 5 end})
+function FindAllOf(class)
+    return ({RoadBuildingActor = {builder}, DSPawnGameLevel = {pawn}, DSGameLevelSubsystem = {level}})[class] or {}
+end
+function FindFirstOf(class) return ({DSGameInstanceSubsystem = archive, ResourceManage = resources})[class] end
+local bindings = {start = function() end, clock_ms = function() return clock end, level_supported = function() return true end,
+    take = function() local next_request = request; request = nil; return next_request end,
+    job_active = function(id) return id == generation end,
+    finish = function(id, json_reply) assert(id == generation and not reply); reply = json.decode(json_reply) end}
+package.loadlib = function(_, name) return bindings[name:sub(11)] or function() error("unexpected " .. name) end end
+function LoopInGameThreadWithDelay(_, callback) tick = callback end
+dofile(scripts .. "/main.lua")
+local function run(action, dry)
+    mode, reply = action, nil
+    generation = generation + 1
+    request = json.encode({generation = generation, method = "cross_section.select", params = {template_key = "B", dry_run = dry}})
+    for _ = 1, 30 do
+        clock = clock + 100
+        tick()
+        if reply then return reply end
+        if action == "busy after backup" and slot.bValid then params.bSecond_Press = true end
+    end
+    error("missing selection reply")
+end
+assert(run("dry", true).result.ready and saves == 0 and calls == 0)
+params.bFirst_Click = true
+assert(run("busy", false).error.code == "E_GAME_STATE" and saves == 0 and calls == 0)
+params.bFirst_Click = false
+slot.bValid = true
+assert(run("full", false).error.code == "E_GAME_STATE" and calls == 0)
+slot.bValid = false
+local busy = run("busy after backup", false).error
+assert(busy.code == "E_GAME_STATE" and busy.data.backup == "saved" and calls == 0)
+params.bSecond_Press, slot.bValid = false, false
+local success = run("apply", false).result
+assert(calls == 1 and success.previous_key == "A" and success.selected_key == "B" and success.backup == "saved")
+assert(#success.game_messages == 0 and params.UsedCrossSectionKey:ToString() == "A")
+params.SelectedCrossSectionKey, slot.bValid = text("A"), false
+local silent = run("ignore", false).error
+assert(calls == 2 and silent.code == "E_NOT_APPLIED" and silent.data.before.selected_key == "A" and silent.data.after.selected_key == "A")
+slot.bValid = false
+local rejected = run("reject", false).error
+assert(calls == 3 and rejected.code == "E_GAME_REJECTED" and rejected.message == "  游戏原文！\n")
+assert(rejected.data.source == "tips_warning" and #rejected.data.messages == 1 and rejected.data.backup == "saved")

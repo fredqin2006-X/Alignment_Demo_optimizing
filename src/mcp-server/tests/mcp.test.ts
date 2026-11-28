@@ -116,6 +116,14 @@ test("MCP SDK client invokes every advertised tool over the mock pipe", async ()
       id, type: 1, width: 3.75, height: 0, GuardrailParam: { Index: -1 },
       LaneMarkParam: { MarkerType: 0 }, GreenBeltParam: { Key: "None" },
     })) });
+    await dry("cross_section_select", { template_key: "MOCK_3L" });
+    expect((await call("cross_section_select", { template_key: "MOCK_3L" })).structuredContent).toEqual({
+      previous_key: "", selected_key: "MOCK_3L", backup: "Mock_Backup_1", game_messages: [],
+    });
+    expect((await call("cross_section_select", { template_key: "" })).structuredContent).toMatchObject({
+      previous_key: "MOCK_3L", selected_key: "",
+    });
+    expect((await call("cross_section_get", { road_id })).structuredContent).toEqual(section);
     const diverge = {
       road_id, s_nose_m: 600, n_before: 8, n_main_after: 2, n_ramp: 1, ramp_design_speed_kmh: 60,
       ramp_control_points: [{ x: 600, y: 10, z: 0 }, { x: 810, y: 80, z: 0 }],
@@ -134,7 +142,7 @@ test("MCP SDK client invokes every advertised tool over the mock pipe", async ()
     expect((await call("edit_undo")).structuredContent?.operation).toBe("road_delete");
     expect((await call("cross_section_get", { road_id })).structuredContent).toEqual(section);
     expect([...called].sort()).toEqual(listing.tools.map(t => t.name).sort());
-    expect(listing.tools).toHaveLength(19);
+    expect(listing.tools).toHaveLength(20);
   } finally { await close(); }
 }, 15_000);
 
@@ -174,6 +182,8 @@ test.each([
       const result = await client.callTool({ name: "road_create", arguments: { ...create, dry_run } });
       expect(result.isError).toBe(true);
       expect(result.structuredContent?.code).toBe(code);
+      const selection = await client.callTool({ name: "cross_section_select", arguments: { template_key: "MOCK_3L", dry_run } });
+      expect(selection.structuredContent?.code).toBe(code);
     }
     expect((await client.callTool({ name: "road_list" })).structuredContent).toEqual({ roads: [] });
   } finally { await close(); }
@@ -190,6 +200,8 @@ test("rejects malformed input and checks dry-run targets", async () => {
     await check("road_create", { ...create, design_speed_kmh: "97" }, "E_BAD_PARAMS");
     await check("road_create", { ...create, extend_road_id: "absent" }, "E_NOT_FOUND");
     await check("road_create", { ...create, cross_section: "absent" }, "E_NOT_FOUND");
+    await check("cross_section_select", { template_key: "absent" }, "E_NOT_FOUND");
+    await check("cross_section_select", { template_key: "MOCK_3L", road_id: "0" }, "E_BAD_PARAMS");
     await check("road_delete", { road_id: "absent" }, "E_NOT_FOUND");
     await check("edit_undo", {}, "E_NOT_FOUND");
   } finally { await close(); }

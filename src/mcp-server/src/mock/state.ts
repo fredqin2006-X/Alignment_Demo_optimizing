@@ -55,6 +55,8 @@ export class MockGame {
   private history: { operation: string; roads: Map<string, Road> }[] = [];
   private nextId = 1;
   private nextSave = 1;
+  private selectedKey = "";
+  private nextBackup = 1;
 
   constructor(readonly allowWrite: boolean, readonly screenshot: string, private readonly options: Options) {}
 
@@ -104,6 +106,9 @@ export class MockGame {
     if (p.road_id !== undefined) this.get(p.road_id);
     if (p.extend_road_id !== undefined) this.get(p.extend_road_id);
     if (method === "road.create") this.section(p.cross_section);
+    if (method === "cross_section.select" && !mockTemplates.some(row => row.key === p.template_key)) {
+      throw new RpcError("E_NOT_FOUND", "未找到请求的原生横断面模板");
+    }
     if (method === "edit.undo" && !this.history.length) throw new RpcError("E_NOT_FOUND", "没有可撤销的操作");
     if (p.dry_run === true) return { dry_run: true, ready: true };
     if (method === this.options.rejectMethod) {
@@ -119,6 +124,11 @@ export class MockGame {
       throw new RpcError("E_NOT_APPLIED", "游戏未执行该操作，也没有给出提示", { before: { roads }, after: { roads } });
     }
     switch (method) {
+      case "cross_section.select": {
+        const previous_key = this.selectedKey;
+        this.selectedKey = p.template_key as string;
+        return { selected_key: this.selectedKey, previous_key, backup: "Mock_Backup_" + this.nextBackup++, game_messages: [] };
+      }
       case "road.create": {
         const parent = p.extend_road_id === undefined ? undefined : this.get(p.extend_road_id);
         const points = p.control_points as Point[];

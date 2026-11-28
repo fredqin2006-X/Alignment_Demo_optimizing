@@ -191,6 +191,13 @@ json game_request(const std::string& method, const json& params, bool edit = fal
 
 json point_payload(roadkit::Vec3 p) { return {{"x", p.x}, {"y", p.y}, {"z", p.z}}; }
 json native_edit(const std::string& method, const json& params) {
+    if (method == "cross_section.select") {
+        if (!params.contains("template_key") || !params.at("template_key").is_string() ||
+            (params.contains("dry_run") && !params.at("dry_run").is_boolean()) ||
+            params.size() != (params.contains("dry_run") ? 2u : 1u))
+            return {{"error", error("E_BAD_PARAMS", "需要模板键及可选的 dry_run")}};
+        return game_request(method, params, !params.value("dry_run", false));
+    }
     const bool dry_run = params.value("dry_run", false);
     // Preflight reads only the named targets and editor state on the game thread.
     if (dry_run || method == "game.save" || method == "edit.undo" || method == "road.delete")

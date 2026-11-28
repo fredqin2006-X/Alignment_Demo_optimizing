@@ -4,7 +4,7 @@
 
 每帧为 JSON-RPC 2.0 形状。请求使用整数 `id`、`method`、对象 `params` 和 `jsonrpc: "2.0"`。响应保留相同 `id`，附 `result` 或项目定义的字符串错误码对象 `error`。首帧是 `bridge.hello`，请求 `protocol_version: 1`，返回协议版本、桥接版本、游戏构建、可用 MCP 工具名数组 `capabilities`。按此数组判断真实服务支持的操作。
 
-所有方法的 params 和 result 见 [protocol-schemas.json](protocol-schemas.json)。定义与程序共用，运行 `node src/mcp-server/dist/protocol-schema.js` 可重新导出。MCP 工具输入由同一 schema 校验。`tools/list` 列出 MCP 能处理的 19 个工具。某项操作在当前游戏构建上是否可用，以桥接的能力列表和调用回执为准。
+所有方法的 params 和 result 见 [protocol-schemas.json](protocol-schemas.json)。定义与程序共用，运行 `node src/mcp-server/dist/protocol-schema.js` 可重新导出。MCP 工具输入由同一 schema 校验。`tools/list` 列出 MCP 能处理的 20 个工具。某项操作在当前游戏构建上是否可用，以桥接的能力列表和调用回执为准。
 
 ## 单位与参数
 
@@ -23,10 +23,11 @@
 
 ## 写入与接入前提
 
-以下五个工具都支持 `dry_run: true`。桥接检查版本契约、`allow_write`、关卡、编辑器状态及请求引用的目标。检查通过时只返回 `{"dry_run":true,"ready":true}`，不提交道路、建立撤销记录或占用存档槽。实际提交时，游戏仍可拒绝该请求。MCP 服务只校验参数格式，游戏决定操作能否生效。
+以下六个工具都支持 `dry_run: true`。桥接检查版本契约、`allow_write`、关卡、编辑器状态及请求引用的目标。检查通过时只返回 `{"dry_run":true,"ready":true}`，不提交道路、建立撤销记录或占用存档槽。实际提交时，游戏仍可拒绝该请求。MCP 服务只校验参数格式，游戏决定操作能否生效。
 
 | 工具 | 提交请求及回执 |
 |---|---|
+| `cross_section_select` | 传 `template_key` 选择后续新建道路的活动模板。确认空槽备份后，桥接在同一世界的空闲编辑器调用 `OnCrossSectionKeyChanged`。下一帧开始读取 `m_CreateParams.SelectedCrossSectionKey`，读到目标值才返回 `selected_key`、`previous_key`、`backup` 和 `game_messages`。调用期间编辑器变忙会中止提交。 |
 | `road_create` | 传控制点、等级、设计速度、横断面及可选高程模式。用 `extend_road_id` 指定接续目标。成功返回 `road_id`。 |
 | `road_diverge` | 传主线编号、鼻端里程、车道数、匝道设计速度和控制点，可指定侧向与形式。返回主线及匝道编号，桥接读到连接里程时附 `native_station_m`。 |
 | `road_delete` | 按 `road_id` 删除，成功返回 `ok: true`。 |

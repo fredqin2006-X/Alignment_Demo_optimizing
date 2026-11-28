@@ -9,10 +9,20 @@ local function live(object)
     return object and object:IsValid()
 end
 
-local function in_world(class, map)
+local function in_world(class, map, world)
+    local match
     for _, object in ipairs(FindAllOf(class) or {}) do
-        if live(object) and object:GetFullName():find(map .. ".", 1, true) then return object end
+        if live(object) and object:GetFullName():find(map .. ".", 1, true) then
+            if not world then return object end
+            local owner
+            if class == "DSGameLevelSubsystem" then owner = object:GetOuter() else owner = object:GetWorld() end
+            if live(owner) and owner:GetAddress() == world:GetAddress() then
+                if match then fail("E_GAME_STATE", "当前世界的原生编辑对象有歧义") end
+                match = object
+            end
+        end
     end
+    return match
 end
 
 local function parse_lanes(section)
@@ -370,16 +380,48 @@ local function extension_base(b, map, actor, p, profile, api)
     return geometry.ES
 end
 
+local function selection_idle(builder)
+    local params, mode = builder.m_CreateParams, builder:GetOperateType()
+    if (mode ~= 0 and mode ~= 2) or builder:GetEditRoadId() >= 0 or params.bFirst_Click or
+        params.bSecond_Press or params.bSecond_Release or params.bThird_Click or dialog_in_view() then
+        fail("E_GAME_STATE", "请先完成当前编辑并关闭游戏对话框")
+    end
+end
+
+local function selected_keys(builder)
+    local params = builder.m_CreateParams
+    return {selected_key = params.SelectedCrossSectionKey:ToString(), used_key = params.UsedCrossSectionKey:ToString()}
+end
+
 function M.begin(job, pawn, api)
     local p, method = job.params, job.method
     local map = pawn:GetFullName():match("/Game/[%w_/%-]+")
     if not api.level_supported(map) then
         fail("E_GAME_STATE", "桥接未适配当前关卡的写入操作")
     end
-    local level = in_world("DSGameLevelSubsystem", map)
+    local selecting = method == "cross_section.select"
+    local world
+    if selecting then
+        world = pawn:GetWorld()
+        if not live(world) then fail("E_GAME_STATE", "当前没有建造关卡") end
+    end
+    local level = in_world("DSGameLevelSubsystem", map, world)
     if not level then fail("E_GAME_STATE", "关卡编辑子系统未就绪") end
-    local builder = in_world("RoadBuildingActor", map)
+    local builder = in_world("RoadBuildingActor", map, world)
     if not builder then fail("E_GAME_STATE", "原生道路编辑器未就绪") end
+    if selecting then
+        selection_idle(builder)
+        local found = false
+        for _, entry in ipairs(native_templates()) do
+            local row = type(entry) == "userdata" and entry:get() or entry
+            if row.TypeCode:ToString() == p.template_key then found = true; break end
+        end
+        if not found then fail("E_NOT_FOUND", "未找到请求的原生横断面模板") end
+        available_save(level)
+        if p.dry_run then return {dry_run = true, ready = true} end
+        return {phase = "save_ready", method = method, level = level, builder = builder, world = world,
+            key = p.template_key, before = selected_keys(builder), ready = api.clock() + 3000}
+    end
     if dialog_in_view() or builder.m_CreateParams.bFirst_Click or builder:GetEditRoadId() >= 0 then
         fail("E_GAME_STATE", "请先完成当前编辑并关闭游戏对话框")
     end
@@ -657,6 +699,33 @@ local function commit_preview(state, api)
 end
 
 function M.advance(state, api)
+    if state.method == "cross_section.select" then
+        local pawn = api.current_pawn()
+        local world = live(pawn) and pawn:GetWorld()
+        if not live(state.world) or not live(world) or world:GetAddress() ~= state.world:GetAddress() or
+            not live(state.builder) then fail("E_GAME_STATE", "模板选择期间关卡或道路编辑器已切换") end
+        if state.phase == "select_readback" then
+            local after = selected_keys(state.builder)
+            if after.selected_key == state.key then
+                return {selected_key = after.selected_key, previous_key = state.before.selected_key, backup = state.backup.name}
+            end
+            if api.clock() >= state.ready then
+                fail("E_NOT_APPLIED", "游戏未执行该操作，也没有给出提示", {before = state.before, after = after})
+            end
+            return
+        end
+        if state.phase ~= "backup" then
+            selection_idle(state.builder)
+            if selected_keys(state.builder).selected_key ~= state.before.selected_key then
+                fail("E_GAME_STATE", "备份期间活动模板已改变")
+            end
+        end
+        if state.phase == "editor" then
+            state.phase, state.ready = "select_readback", api.clock() + 1000
+            state.builder:OnCrossSectionKeyChanged(state.key)
+            return
+        end
+    end
     if state.phase == "extend_readback" then
         local id = state.params.parent
         local actor = actor_index(state.map)[id]

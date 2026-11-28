@@ -1361,6 +1361,91 @@
         "additionalProperties": false
       }
     },
+    "cross_section.select": {
+      "tool": "cross_section_select",
+      "write": true,
+      "params": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "template_key": {
+            "type": "string"
+          },
+          "dry_run": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "template_key"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "dry_run": {
+                "type": "boolean",
+                "const": true
+              },
+              "ready": {
+                "type": "boolean",
+                "const": true
+              }
+            },
+            "required": [
+              "dry_run",
+              "ready"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "game_messages": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "source": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "source",
+                    "message"
+                  ],
+                  "additionalProperties": {}
+                }
+              },
+              "selected_key": {
+                "type": "string"
+              },
+              "previous_key": {
+                "type": "string"
+              },
+              "backup": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "game_messages",
+              "selected_key",
+              "previous_key",
+              "backup"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
     "terrain.sample": {
       "tool": "terrain_sample",
       "write": false,
