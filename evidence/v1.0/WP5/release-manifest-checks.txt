@@ -1,0 +1,9 @@
+Verified E:\Codex-bulid\Alignment_Demo_optimizing\build\v1.0-wp5\build\wp5-release-fixture\build\release\1.0.0\manifest.json SHA-256 cc1027ebc074304d632f18f8448c287b6cd52f23e75236062b9fb5301307aa8b source ce6a5569705effe40e2c93fe5c7e7dd0abcb667e
+Verified E:\Codex-bulid\Alignment_Demo_optimizing\build\v1.0-wp5\build\wp5-release-fixture\build\release\1.0.0\manifest.json SHA-256 cc1027ebc074304d632f18f8448c287b6cd52f23e75236062b9fb5301307aa8b source ce6a5569705effe40e2c93fe5c7e7dd0abcb667e
+PASS manifest SHA-256 CC1027EBC074304D632F18F8448C287B6CD52F23E75236062B9FB5301307AA8B, source ce6a5569705effe40e2c93fe5c7e7dd0abcb667e and artifact records independently verified
+PASS 21 artifact files, installed files 27 read-only and 27 write, native DLL SHA-256 25c627770691fbe9ae7f5c650259006ba9e393e92641077a0881e3044645dbed
+PASS UE4SS 4.0.0 SHA-256 251ad0d1381a241750e036f5918cbf2b5d7ec58ebc608cb2dd09d459d0c81e45, Node.js >=20.19
+PASS manifest check refuses altered DLL and modified UE4SS extraction
+PASS dirty checkout refused
+PASS different clean source commit refused with identical artifacts
+Verified E:\Codex-bulid\Alignment_Demo_optimizing\build\v1.0-wp5\build\wp5-release-fixture\build\release\1.0.0\manifest.json SHA-256 cc1027ebc074304d632f18f8448c287b6cd52f23e75236062b9fb5301307aa8b source ce6a5569705effe40e2c93fe5c7e7dd0abcb667e
