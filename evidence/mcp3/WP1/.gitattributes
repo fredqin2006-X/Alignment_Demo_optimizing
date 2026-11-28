@@ -1,0 +1,3 @@
+# Some Windows receipts use CRLF and the Node scenario writes LF. Preserve the
+# captured bytes so that both can be checked against the hashes in sources.json.
+**/*.jsonl -text whitespace=cr-at-eol
