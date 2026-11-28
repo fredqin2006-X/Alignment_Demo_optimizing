@@ -1,0 +1,13 @@
+Test project E:/Codex-bulid/Alignment_Demo_optimizing/build/wp5/build/bridge
+    Start 1: bridge_build_contract
+1/4 Test #1: bridge_build_contract ............   Passed    0.02 sec
+    Start 2: bridge_profile_readback
+2/4 Test #2: bridge_profile_readback ..........   Passed    0.01 sec
+    Start 3: bridge_preflight
+3/4 Test #3: bridge_preflight .................   Passed    0.01 sec
+    Start 4: bridge_cross_sections
+4/4 Test #4: bridge_cross_sections ............   Passed    0.01 sec
+
+100% tests passed out of 4
+
+Total Test time (real) =   0.05 sec

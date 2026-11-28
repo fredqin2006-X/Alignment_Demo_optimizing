@@ -1032,40 +1032,7 @@
               "type": "object",
               "properties": {
                 "key": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 128
-                },
-                "lanes": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "id": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 128
-                      },
-                      "type": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 128
-                      },
-                      "width_m": {
-                        "type": "number"
-                      }
-                    },
-                    "required": [
-                      "id",
-                      "type",
-                      "width_m"
-                    ],
-                    "additionalProperties": false
-                  }
-                },
-                "total_width_m": {
-                  "type": "number",
-                  "minimum": 0
+                  "type": "string"
                 },
                 "native_class": {
                   "type": "integer",
@@ -1073,17 +1040,117 @@
                   "maximum": 9007199254740991
                 },
                 "design_speed_kmh": {
-                  "type": "number",
-                  "minimum": 0
+                  "type": "number"
+                },
+                "total_width_m": {
+                  "type": "number"
                 },
                 "section_expr": {
                   "type": "string"
+                },
+                "TemplateName": {
+                  "type": "string"
+                },
+                "Standard": {
+                  "type": "string"
+                },
+                "RoadClass": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "AccessType": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "TypeCode": {
+                  "type": "string"
+                },
+                "DesignSpeed": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "LeftWidth": {
+                  "type": "number"
+                },
+                "RightWidth": {
+                  "type": "number"
+                },
+                "TotalWidth": {
+                  "type": "number"
+                },
+                "WideningType": {
+                  "type": "string"
+                },
+                "SectionExpr": {
+                  "type": "string"
+                },
+                "Price": {
+                  "type": "number"
+                },
+                "Unit": {
+                  "type": "string"
+                },
+                "Description": {
+                  "type": "string"
+                },
+                "IsBridgeSep": {
+                  "type": "boolean"
+                },
+                "BridgeConfig": {
+                  "type": "string"
+                },
+                "LeftGuardrailIndex": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "RightGuardrailIndex": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "CenterGuardrailIndex": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "BridgeElementKey": {
+                  "type": "string"
+                },
+                "IsHideUI": {
+                  "type": "boolean"
                 }
               },
               "required": [
                 "key",
-                "lanes",
-                "total_width_m"
+                "native_class",
+                "design_speed_kmh",
+                "total_width_m",
+                "section_expr",
+                "TemplateName",
+                "Standard",
+                "RoadClass",
+                "AccessType",
+                "TypeCode",
+                "DesignSpeed",
+                "LeftWidth",
+                "RightWidth",
+                "TotalWidth",
+                "WideningType",
+                "SectionExpr",
+                "Price",
+                "Unit",
+                "Description",
+                "IsBridgeSep",
+                "BridgeConfig",
+                "LeftGuardrailIndex",
+                "RightGuardrailIndex",
+                "CenterGuardrailIndex",
+                "BridgeElementKey",
+                "IsHideUI"
               ],
               "additionalProperties": false
             }
@@ -1091,6 +1158,205 @@
         },
         "required": [
           "templates"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "cross_section.get": {
+      "tool": "cross_section_get",
+      "write": false,
+      "params": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "road_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "road_id"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "road_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "template_key": {
+            "type": "string"
+          },
+          "lanes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "type": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "width": {
+                  "type": "number"
+                },
+                "height": {
+                  "type": "number"
+                },
+                "GuardrailParam": {
+                  "type": "object",
+                  "properties": {
+                    "IsLaneGuardrail": {
+                      "type": "boolean"
+                    },
+                    "Type": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "Index": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "Dir": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "OffsetT": {
+                      "type": "number"
+                    },
+                    "SideTag": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "LRTag": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "IsLaneGuardrail",
+                    "Type",
+                    "Index",
+                    "Dir",
+                    "OffsetT",
+                    "SideTag",
+                    "LRTag"
+                  ],
+                  "additionalProperties": false
+                },
+                "LaneMarkParam": {
+                  "type": "object",
+                  "properties": {
+                    "MarkerType": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "MarkerColor": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "MarkerWidth": {
+                      "type": "number"
+                    },
+                    "MarkerOffset": {
+                      "type": "number"
+                    },
+                    "MarkerLength": {
+                      "type": "number"
+                    },
+                    "MarkerSpacing": {
+                      "type": "number"
+                    },
+                    "BoundarySideTag": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "BoundaryLRTag": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "MarkerType",
+                    "MarkerColor",
+                    "MarkerWidth",
+                    "MarkerOffset",
+                    "MarkerLength",
+                    "MarkerSpacing",
+                    "BoundarySideTag",
+                    "BoundaryLRTag"
+                  ],
+                  "additionalProperties": false
+                },
+                "GreenBeltParam": {
+                  "type": "object",
+                  "properties": {
+                    "bIsGreenBelt": {
+                      "type": "boolean"
+                    },
+                    "Key": {
+                      "type": "string"
+                    },
+                    "Spacing": {
+                      "type": "number"
+                    },
+                    "FrontClearance": {
+                      "type": "number"
+                    },
+                    "BackClearance": {
+                      "type": "number"
+                    },
+                    "LateralOffset": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "bIsGreenBelt",
+                    "Key",
+                    "Spacing",
+                    "FrontClearance",
+                    "BackClearance",
+                    "LateralOffset"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "width",
+                "height",
+                "GuardrailParam",
+                "LaneMarkParam",
+                "GreenBeltParam"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "road_id",
+          "template_key",
+          "lanes"
         ],
         "additionalProperties": false
       }

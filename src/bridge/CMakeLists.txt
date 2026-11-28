@@ -47,4 +47,6 @@ if(BUILD_TESTING)
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/profile_readback.lua" "${CMAKE_CURRENT_SOURCE_DIR}/lua")
     add_test(NAME bridge_preflight COMMAND bridge_test_lua
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/preflight.lua" "${CMAKE_CURRENT_SOURCE_DIR}/lua")
+    add_test(NAME bridge_cross_sections COMMAND bridge_test_lua
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cross_sections.lua" "${CMAKE_CURRENT_SOURCE_DIR}/lua")
 endif()

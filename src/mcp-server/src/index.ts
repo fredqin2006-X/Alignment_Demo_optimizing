@@ -3,13 +3,18 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { CallToolRequestSchema, ListToolsRequestSchema, type CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { readFile, stat } from "node:fs/promises";
 import { isAbsolute } from "node:path";
-import { BridgeClient, RpcError, maxBytes, pipeName } from "./rpc.js";
+import { BridgeClient, RpcError, errorCodes, maxBytes, pipeName } from "./rpc.js";
 import { schemas, toolEntries } from "./tools.js";
 
 const screenshotRoot = process.env.ALIGNMENT_SCREENSHOT_ROOT;
 const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 const bridge = new BridgeClient(process.env.ALIGNMENT_PIPE ?? pipeName);
 const server = new Server({ name: "alignment-mcp", version: "0.1.0" }, { capabilities: { tools: {} } });
+// MCP clients validate structuredContent on error replies as well as successes.
+const errorSchema = {
+  type: "object", required: ["code", "message"], additionalProperties: false,
+  properties: { code: { enum: [...errorCodes] }, message: { type: "string" }, data: {} },
+};
 
 function failure(error: RpcError): CallToolResult {
   const details = { code: error.code, message: error.message, data: error.data };
@@ -39,7 +44,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     name,
     description: spec.description + (spec.write ? "。写操作需要 allow_write，dry_run 只检查接入前提。" : "。"),
     inputSchema: { ...schemas(spec.input), type: "object" as const },
-    outputSchema: { ...schemas(spec.output), type: "object" as const },
+    outputSchema: { type: "object" as const, anyOf: [schemas(spec.output), errorSchema] },
     annotations: { readOnlyHint: !spec.write && (!name.startsWith("camera_") || name === "camera_get") },
   })),
 }));

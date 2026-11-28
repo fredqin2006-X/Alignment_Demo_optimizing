@@ -31,11 +31,16 @@ local function parse_lanes(section)
     return lanes
 end
 
-local function templates()
+local function native_templates()
     local resources = FindFirstOf("ResourceManage")
     if not live(resources) then fail("E_GAME_STATE", "原生道路模板尚未加载") end
+    return resources:GetCrossSections()
+end
+
+-- Existing construction operations use a lane preview to select a ramp.
+local function templates()
     local result = {}
-    for _, entry in ipairs(resources:GetCrossSections()) do
+    for _, entry in ipairs(native_templates()) do
         local row = type(entry) == "userdata" and entry:get() or entry
         local expr = row.SectionExpr:ToString()
         local key = row.TypeCode:ToString()
@@ -68,11 +73,19 @@ local function template(key, class, speed)
     fail("E_NOT_FOUND", "未找到请求的原生模板、等级和速度组合")
 end
 
-function M.road_actors(map)
+local function matches_scope(actor, map, world)
+    if world then
+        local owner = actor:GetWorld()
+        return live(owner) and owner:GetAddress() == world:GetAddress()
+    end
+    return actor:GetFullName():find(map .. ".", 1, true)
+end
+
+function M.road_actors(map, world)
     local candidates, seen, duplicates = {}, {}, {}
-    if not map then return candidates end
+    if not map and not world then return candidates end
     for _, actor in ipairs(FindAllOf("DualRoadGeom") or {}) do
-        if live(actor) and actor.m_RightRoadID >= 0 and actor:GetFullName():find(map .. ".", 1, true) then
+        if live(actor) and actor.m_RightRoadID >= 0 and matches_scope(actor, map, world) then
             local id = actor.m_RightRoadID
             if seen[id] then duplicates[id] = true end
             seen[id] = true
@@ -290,7 +303,54 @@ local function submit(state, id, parent, expected_template)
 end
 
 function M.read_templates()
-    return {templates = templates()}
+    local rows = {}
+    for _, entry in ipairs(native_templates()) do
+        local row = type(entry) == "userdata" and entry:get() or entry
+        local key, expr = row.TypeCode:ToString(), row.SectionExpr:ToString()
+        rows[#rows + 1] = {
+            key = key, native_class = row.RoadClass, total_width_m = row.TotalWidth,
+            design_speed_kmh = row.DesignSpeed, section_expr = expr,
+            TemplateName = row.TemplateName:ToString(), Standard = row.Standard:ToString(),
+            RoadClass = row.RoadClass, AccessType = row.AccessType, TypeCode = key, DesignSpeed = row.DesignSpeed,
+            LeftWidth = row.LeftWidth, RightWidth = row.RightWidth, TotalWidth = row.TotalWidth,
+            WideningType = row.WideningType:ToString(), SectionExpr = expr, Price = row.Price,
+            Unit = row.Unit:ToString(), Description = row.Description:ToString(), IsBridgeSep = row.IsBridgeSep,
+            BridgeConfig = row.BridgeConfig:ToString(), LeftGuardrailIndex = row.LeftGuardrailIndex,
+            RightGuardrailIndex = row.RightGuardrailIndex, CenterGuardrailIndex = row.CenterGuardrailIndex,
+            BridgeElementKey = row.BridgeElementKey:ToString(), IsHideUI = row.IsHideUI,
+        }
+    end
+    return {templates = rows}
+end
+
+function M.read_section(pawn, id)
+    if type(id) ~= "string" or id == "" then fail("E_BAD_PARAMS", "需要道路编号") end
+    local world = pawn and pawn:GetWorld()
+    if not live(world) then fail("E_GAME_STATE", "当前没有建造关卡") end
+    local road
+    for _, actor in ipairs(M.road_actors(nil, world)) do
+        if tostring(actor.m_RightRoadID) == id then
+            if road then fail("E_GAME_STATE", "当前世界中存在多个同编号道路对象") end
+            road = actor
+        end
+    end
+    if not road then fail("E_NOT_FOUND", "当前世界中没有此道路") end
+    local lanes = {}
+    road.m_CrossSectionLaneParam:ForEach(function(_, entry)
+        local lane = entry:get()
+        local rail, mark, belt = lane.GuardrailParam, lane.LaneMarkParam, lane.GreenBeltParam
+        lanes[#lanes + 1] = {
+            id = lane.LaneId, type = lane.LaneType, width = lane.LaneWidth, height = lane.LaneHeight,
+            GuardrailParam = {IsLaneGuardrail = rail.IsLaneGuardrail, Type = rail.Type, Index = rail.Index,
+                Dir = rail.Dir, OffsetT = rail.OffsetT, SideTag = rail.SideTag, LRTag = rail.LRTag},
+            LaneMarkParam = {MarkerType = mark.MarkerType, MarkerColor = mark.MarkerColor,
+                MarkerWidth = mark.MarkerWidth, MarkerOffset = mark.MarkerOffset, MarkerLength = mark.MarkerLength,
+                MarkerSpacing = mark.MarkerSpacing, BoundarySideTag = mark.BoundarySideTag, BoundaryLRTag = mark.BoundaryLRTag},
+            GreenBeltParam = {bIsGreenBelt = belt.bIsGreenBelt, Key = belt.Key:ToString(), Spacing = belt.Spacing,
+                FrontClearance = belt.FrontClearance, BackClearance = belt.BackClearance, LateralOffset = belt.LateralOffset},
+        }
+    end)
+    return {road_id = id, template_key = road.m_CrossSectionKey:ToString(), lanes = lanes}
 end
 
 local function within_endpoint(point, native, api)

@@ -7,6 +7,7 @@ type CrossSection = { left: Lane[]; right: Lane[] };
 type Section = { s_start_m: number; s_end_m: number; xs: CrossSection };
 type Link = { from_lane: string; to_lane: string };
 type Road = {
+  template_key: string;
   road_id: string; road_class: string; design_speed_kmh: number; length_m: number;
   control_points: Point[]; sections: Section[]; links: Link[];
 };
@@ -14,6 +15,26 @@ type Request = Record<string, unknown>;
 type Camera = { location: Point; yaw: number; pitch: number; arm_length_m: number; fov: number };
 
 const template = { left: [], right: [1, 2, 3].map(i => ({ id: "L" + i, type: "Driving", width_m: 3.75 })) };
+const mockTemplate = {
+  TemplateName: "模拟三车道", Standard: "", RoadClass: 0, AccessType: 2, TypeCode: "MOCK_3L", DesignSpeed: 97,
+  LeftWidth: 0, RightWidth: 11.25, TotalWidth: 11.25, WideningType: "", SectionExpr: "(T3.75*3)",
+  Price: 0, Unit: "米", Description: "测试模板", IsBridgeSep: false, BridgeConfig: "",
+  LeftGuardrailIndex: -1, RightGuardrailIndex: -1, CenterGuardrailIndex: -1, BridgeElementKey: "", IsHideUI: false,
+};
+const mockTemplates = [mockTemplate, { ...mockTemplate, TypeCode: "", IsHideUI: true, SectionExpr: "" }]
+  .map(row => ({ ...row, key: row.TypeCode, native_class: row.RoadClass, design_speed_kmh: row.DesignSpeed,
+    total_width_m: row.TotalWidth, section_expr: row.SectionExpr }));
+const mockLaneTypes: Record<string, number> = { Driving: 1, HardShoulder: 2, SoftShoulder: 3, Median: 9, Curb: 10, Ramp: 11 };
+function mockActorLane(lane: Lane, fallbackId: number) {
+  return {
+    id: /^-?\d+$/.test(lane.id) ? Number(lane.id) : fallbackId, type: mockLaneTypes[lane.type] ?? 12,
+    width: lane.width_m, height: 0,
+    GuardrailParam: { IsLaneGuardrail: false, Type: 0, Index: -1, Dir: 0, OffsetT: 0, SideTag: 0, LRTag: 0 },
+    LaneMarkParam: { MarkerType: 0, MarkerColor: 0, MarkerWidth: 0, MarkerOffset: 0,
+      MarkerLength: 0, MarkerSpacing: 0, BoundarySideTag: 0, BoundaryLRTag: 0 },
+    GreenBeltParam: { bIsGreenBelt: false, Key: "None", Spacing: 0, FrontClearance: 0, BackClearance: 0, LateralOffset: 0 },
+  };
+}
 const driveCount = (xs: CrossSection) => [...xs.left, ...xs.right].filter(l => ["Driving", "Auxiliary", "Ramp"].includes(l.type)).length;
 const segment = (a: Point, b: Point) => Math.hypot(b.x - a.x, b.y - a.y);
 const writes = new Set(toolEntries.filter(([, tool]) => tool.write).map(([, tool]) => tool.method));
@@ -71,7 +92,7 @@ export class MockGame {
   private addRoad(control_points: Point[], road_class: string, design_speed_kmh: number, xs: CrossSection, id?: string) {
     const road_id = id ?? "mock-" + this.nextId++;
     const length_m = control_points.slice(1).reduce((n, p, i) => n + segment(control_points[i], p), 0);
-    this.roads.set(road_id, { road_id, road_class, design_speed_kmh, length_m, control_points,
+    this.roads.set(road_id, { road_id, road_class, design_speed_kmh, length_m, control_points, template_key: xs === template ? mockTemplate.TypeCode : "",
       sections: [{ s_start_m: 0, s_end_m: length_m, xs }], links: [] });
     return road_id;
   }
@@ -157,7 +178,16 @@ export class MockGame {
         const r = this.get(p.road_id);
         return { ...this.summary(r), sections: r.sections, control_points: r.control_points, links: r.links, width_polys: [] };
       }
-      case "cross_section.templates": return { templates: [{ key: "MOCK_3L", lanes: template.right, total_width_m: template.right.reduce((n, l) => n + l.width_m, 0) }] };
+      case "cross_section.templates": return { templates: mockTemplates };
+      case "cross_section.get": {
+        if (!this.options.inLevel) throw new RpcError("E_GAME_STATE", "当前没有建造关卡");
+        const r = this.get(p.road_id);
+        const xs = r.sections[0].xs;
+        return { road_id: r.road_id, template_key: r.template_key, lanes: [
+          ...xs.left.map((lane, i) => mockActorLane(lane, i + 1)),
+          ...xs.right.map((lane, i) => mockActorLane(lane, -i - 1)),
+        ] };
+      }
       case "terrain.sample": return { points: (p.points as Point[]).map(p => ({ ...p, z: 0 })) };
       case "traffic.verify": (p.road_ids as string[] | undefined)?.forEach(id => this.get(id)); return { broken_lanes: 0, lane_link_gaps: 0, stuck_vehicles: 0 };
       default: throw new RpcError("E_BAD_PARAMS", "未知方法");

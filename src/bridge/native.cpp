@@ -348,7 +348,7 @@ json route(const json& request, bool& hello) {
         catch (const std::invalid_argument& e) { reply["error"] = error("E_BAD_PARAMS", e.what()); }
         catch (const std::runtime_error& e) { reply["error"] = error("E_GAME_STATE", e.what()); }
     } else if (method == "game.status" || method.rfind("camera.", 0) == 0 || method == "view.screenshot" ||
-        method == "terrain.sample" || method == "cross_section.templates") {
+        method == "terrain.sample" || method == "cross_section.templates" || method == "cross_section.get") {
         const auto from_game = game_request(method, params);
         if (from_game.contains("result")) {
             reply["result"] = from_game.at("result");
