@@ -1,0 +1,249 @@
+{
+  "source": "b5772574a058fa94123d9d45eb2ddcc75cf131eb",
+  "roads": 24,
+  "crossing_heights_m_estimated": {
+    "east_west": 13.643136609718344,
+    "north_south": 34.378060302734
+  },
+  "main_lane_checks": [
+    {
+      "road_id": "2",
+      "checked_successors": 63,
+      "local_link_gaps": 0
+    },
+    {
+      "road_id": "3",
+      "checked_successors": 57,
+      "local_link_gaps": 0
+    }
+  ],
+  "straight_directions": [
+    "W→E",
+    "E→W",
+    "N→S",
+    "S→N"
+  ],
+  "turns": [
+    {
+      "from": "W",
+      "to": "N",
+      "turn": "left",
+      "lane_path": [
+        {
+          "road_id": "3",
+          "od_lane_id": -6
+        },
+        {
+          "road_id": "4",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "6",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "0",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "7",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "5",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "100002",
+          "od_lane_id": 6
+        }
+      ],
+      "joins": [
+        "op-18AB6A19-FAF2-439B-ACDC-A6DDE517A241-46",
+        "op-18AB6A19-FAF2-439B-ACDC-A6DDE517A241-48"
+      ]
+    },
+    {
+      "from": "N",
+      "to": "E",
+      "turn": "left",
+      "lane_path": [
+        {
+          "road_id": "2",
+          "od_lane_id": -5
+        },
+        {
+          "road_id": "8",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "10",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "9",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "3",
+          "od_lane_id": -5
+        }
+      ],
+      "joins": [
+        "op-18AB6A19-FAF2-439B-ACDC-A6DDE517A241-63"
+      ]
+    },
+    {
+      "from": "E",
+      "to": "S",
+      "turn": "left",
+      "lane_path": [
+        {
+          "road_id": "100003",
+          "od_lane_id": 5
+        },
+        {
+          "road_id": "11",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "13",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "1",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "14",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "12",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "2",
+          "od_lane_id": -5
+        }
+      ],
+      "joins": [
+        "op-18AB6A19-FAF2-439B-ACDC-A6DDE517A241-79",
+        "op-18AB6A19-FAF2-439B-ACDC-A6DDE517A241-81"
+      ]
+    },
+    {
+      "from": "S",
+      "to": "W",
+      "turn": "left",
+      "lane_path": [
+        {
+          "road_id": "100002",
+          "od_lane_id": 5
+        },
+        {
+          "road_id": "15",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "17",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "16",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "100003",
+          "od_lane_id": 5
+        }
+      ],
+      "joins": [
+        "op-18AB6A19-FAF2-439B-ACDC-A6DDE517A241-100"
+      ]
+    },
+    {
+      "from": "W",
+      "to": "S",
+      "turn": "right",
+      "lane_path": [
+        {
+          "road_id": "3",
+          "od_lane_id": -5
+        },
+        {
+          "road_id": "18",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "20",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "19",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "2",
+          "od_lane_id": -5
+        }
+      ],
+      "joins": [
+        "op-18AB6A19-FAF2-439B-ACDC-A6DDE517A241-116"
+      ]
+    },
+    {
+      "from": "E",
+      "to": "N",
+      "turn": "right",
+      "lane_path": [
+        {
+          "road_id": "100003",
+          "od_lane_id": 5
+        },
+        {
+          "road_id": "21",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "23",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "22",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "100002",
+          "od_lane_id": 5
+        }
+      ],
+      "joins": [
+        "op-18AB6A19-FAF2-439B-ACDC-A6DDE517A241-136"
+      ]
+    }
+  ],
+  "missing_turns": [
+    "NW",
+    "SE"
+  ],
+  "save": {
+    "path": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\test-user-0e8a4e8e-5b1c-4455-bd57-d694f2a80806\\Saved\\DSRecord\\Archive\\Level_5\\Manual_4.dsarchive",
+    "sha256": "07e28933bfacf3bd3d4949ae085c8735a63791460301289a6b032602dfe41e5d",
+    "slot": 4,
+    "reload": "op-18AB6A19-FAF2-439B-ACDC-A6DDE517A241-156"
+  },
+  "review": {
+    "verdict": "issues",
+    "issues": [
+      "缓和曲线构建失败",
+      "缓和曲线构建失败",
+      "缓和曲线构建失败",
+      "缓和曲线构建失败",
+      "缓和曲线构建失败",
+      "缓和曲线构建失败",
+      "缓和曲线构建失败"
+    ]
+  },
+  "asset_baseline": "0/0/0"
+}

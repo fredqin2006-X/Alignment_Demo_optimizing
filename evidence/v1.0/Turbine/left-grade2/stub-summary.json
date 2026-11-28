@@ -1,0 +1,2423 @@
+{
+  "from": "W",
+  "to": "N",
+  "turn": "left",
+  "stubs": [
+    {
+      "tool": "road_diverge",
+      "base": {
+        "road_id": "1",
+        "road_class": "Expressway",
+        "design_speed_kmh": 120,
+        "length_m": 1520.916137866,
+        "min_lane_count": 6,
+        "max_lane_count": 6,
+        "control_points": [
+          {
+            "x": -618.91474367309,
+            "y": 1.2120065365526,
+            "z": 13.984782382506
+          },
+          {
+            "x": 902.00131234866,
+            "y": 1.7109619648283,
+            "z": 13.299793112117
+          }
+        ],
+        "sections": [
+          {
+            "s_start_m": 0,
+            "s_end_m": 1520.916137866,
+            "xs": {
+              "left": [
+                {
+                  "id": "1",
+                  "type": "Median",
+                  "width_m": 1.5
+                },
+                {
+                  "id": "2",
+                  "type": "Curb",
+                  "width_m": 0.75
+                },
+                {
+                  "id": "3",
+                  "type": "Driving",
+                  "width_m": 3.75
+                },
+                {
+                  "id": "4",
+                  "type": "Driving",
+                  "width_m": 3.75
+                },
+                {
+                  "id": "5",
+                  "type": "Driving",
+                  "width_m": 3.75
+                },
+                {
+                  "id": "6",
+                  "type": "Curb",
+                  "width_m": 0.5
+                },
+                {
+                  "id": "7",
+                  "type": "HardShoulder",
+                  "width_m": 2.5
+                },
+                {
+                  "id": "8",
+                  "type": "SoftShoulder",
+                  "width_m": 0.75
+                }
+              ],
+              "right": [
+                {
+                  "id": "-1",
+                  "type": "Median",
+                  "width_m": 1.5
+                },
+                {
+                  "id": "-2",
+                  "type": "Curb",
+                  "width_m": 0.75
+                },
+                {
+                  "id": "-3",
+                  "type": "Driving",
+                  "width_m": 3.75
+                },
+                {
+                  "id": "-4",
+                  "type": "Driving",
+                  "width_m": 3.75
+                },
+                {
+                  "id": "-5",
+                  "type": "Driving",
+                  "width_m": 3.75
+                },
+                {
+                  "id": "-6",
+                  "type": "Curb",
+                  "width_m": 0.5
+                },
+                {
+                  "id": "-7",
+                  "type": "HardShoulder",
+                  "width_m": 2.5
+                },
+                {
+                  "id": "-8",
+                  "type": "SoftShoulder",
+                  "width_m": 0.75
+                }
+              ]
+            }
+          }
+        ],
+        "width_polys": [],
+        "links": [],
+        "link_coverage": "editor_geometry",
+        "template_key": "EXPWY_6L_34.5m",
+        "ramp_connections": []
+      },
+      "inboundDir": "W",
+      "controls": [
+        [
+          -650,
+          0
+        ],
+        [
+          -45,
+          165
+        ]
+      ],
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"operation_id\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-29\",\"effect\":\"applied\",\"game_messages\":[],\"affected_road_ids\":[\"2\",\"1\"],\"feedback\":[],\"review_state\":\"not_evaluated\",\"evaluation\":{\"design_standard_logs\":{\"1\":[],\"2\":[]},\"coverage\":[{\"road_id\":\"2\",\"road_version\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-29\",\"phase\":\"evaluation\",\"evaluator\":\"FCloRoad.Logs_DesignStandard\",\"status\":\"read\"},{\"road_id\":\"1\",\"road_version\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-29\",\"phase\":\"evaluation\",\"evaluator\":\"FCloRoad.Logs_DesignStandard\",\"status\":\"read\"}]},\"backup\":null,\"requested_main_road_id\":\"1\",\"requested_direction\":\"exit\",\"ramp_road_id\":\"2\",\"connection_coverage\":\"live_native_objects\",\"observed_connections\":[{\"ramp_road_id\":\"2\",\"native_station_m\":111.37735219282,\"direction\":\"exit\",\"m_RoadOut\":true,\"outIsSubHead\":true,\"source\":\"BaseRampObject\",\"station_source\":\"outMainRoadS\",\"native_main_id\":1,\"native_ramp_id\":2,\"core_direction\":\"exit\",\"core_evidence\":[{\"owner_road_id\":1,\"field\":\"Ramps\",\"bAsOut\":true},{\"owner_road_id\":2,\"field\":\"RampOut\",\"bAsOut\":true}],\"main_road_id\":\"1\",\"side\":\"Right\"}],\"connection_status\":\"verified\",\"main_road_id\":\"1\",\"native_station_m\":111.37735219282}"
+          }
+        ],
+        "structuredContent": {
+          "operation_id": "op-4B654993-1535-4BE4-B324-5DA7EC097467-29",
+          "effect": "applied",
+          "game_messages": [],
+          "affected_road_ids": [
+            "2",
+            "1"
+          ],
+          "feedback": [],
+          "review_state": "not_evaluated",
+          "evaluation": {
+            "design_standard_logs": {
+              "1": [],
+              "2": []
+            },
+            "coverage": [
+              {
+                "road_id": "2",
+                "road_version": "op-4B654993-1535-4BE4-B324-5DA7EC097467-29",
+                "phase": "evaluation",
+                "evaluator": "FCloRoad.Logs_DesignStandard",
+                "status": "read"
+              },
+              {
+                "road_id": "1",
+                "road_version": "op-4B654993-1535-4BE4-B324-5DA7EC097467-29",
+                "phase": "evaluation",
+                "evaluator": "FCloRoad.Logs_DesignStandard",
+                "status": "read"
+              }
+            ]
+          },
+          "backup": null,
+          "requested_main_road_id": "1",
+          "requested_direction": "exit",
+          "ramp_road_id": "2",
+          "connection_coverage": "live_native_objects",
+          "observed_connections": [
+            {
+              "ramp_road_id": "2",
+              "native_station_m": 111.37735219282,
+              "direction": "exit",
+              "m_RoadOut": true,
+              "outIsSubHead": true,
+              "source": "BaseRampObject",
+              "station_source": "outMainRoadS",
+              "native_main_id": 1,
+              "native_ramp_id": 2,
+              "core_direction": "exit",
+              "core_evidence": [
+                {
+                  "owner_road_id": 1,
+                  "field": "Ramps",
+                  "bAsOut": true
+                },
+                {
+                  "owner_road_id": 2,
+                  "field": "RampOut",
+                  "bAsOut": true
+                }
+              ],
+              "main_road_id": "1",
+              "side": "Right"
+            }
+          ],
+          "connection_status": "verified",
+          "main_road_id": "1",
+          "native_station_m": 111.37735219282
+        }
+      },
+      "receipt": {
+        "operation_id": "op-4B654993-1535-4BE4-B324-5DA7EC097467-29",
+        "effect": "applied",
+        "game_messages": [],
+        "affected_road_ids": [
+          "2",
+          "1"
+        ],
+        "feedback": [],
+        "review_state": "not_evaluated",
+        "evaluation": {
+          "design_standard_logs": {
+            "1": [],
+            "2": []
+          },
+          "coverage": [
+            {
+              "road_id": "2",
+              "road_version": "op-4B654993-1535-4BE4-B324-5DA7EC097467-29",
+              "phase": "evaluation",
+              "evaluator": "FCloRoad.Logs_DesignStandard",
+              "status": "read"
+            },
+            {
+              "road_id": "1",
+              "road_version": "op-4B654993-1535-4BE4-B324-5DA7EC097467-29",
+              "phase": "evaluation",
+              "evaluator": "FCloRoad.Logs_DesignStandard",
+              "status": "read"
+            }
+          ]
+        },
+        "backup": null,
+        "requested_main_road_id": "1",
+        "requested_direction": "exit",
+        "ramp_road_id": "2",
+        "connection_coverage": "live_native_objects",
+        "observed_connections": [
+          {
+            "ramp_road_id": "2",
+            "native_station_m": 111.37735219282,
+            "direction": "exit",
+            "m_RoadOut": true,
+            "outIsSubHead": true,
+            "source": "BaseRampObject",
+            "station_source": "outMainRoadS",
+            "native_main_id": 1,
+            "native_ramp_id": 2,
+            "core_direction": "exit",
+            "core_evidence": [
+              {
+                "owner_road_id": 1,
+                "field": "Ramps",
+                "bAsOut": true
+              },
+              {
+                "owner_road_id": 2,
+                "field": "RampOut",
+                "bAsOut": true
+              }
+            ],
+            "main_road_id": "1",
+            "side": "Right"
+          }
+        ],
+        "connection_status": "verified",
+        "main_road_id": "1",
+        "native_station_m": 111.37735219282
+      },
+      "ramp": {
+        "road_id": "2",
+        "road_class": "Ramp",
+        "design_speed_kmh": 40,
+        "length_m": 635.03543620304,
+        "min_lane_count": 1,
+        "max_lane_count": 1,
+        "control_points": [
+          {
+            "x": -507.5425547557,
+            "y": 14.973544306873,
+            "z": 13.934620614006
+          },
+          {
+            "x": -218.927094055,
+            "y": 32.635104070905,
+            "z": 13.832107057455
+          },
+          {
+            "x": 96.701333527153,
+            "y": 166.216034886,
+            "z": 13.786203182937
+          }
+        ],
+        "sections": [
+          {
+            "s_start_m": 0,
+            "s_end_m": 635.03543620304,
+            "xs": {
+              "left": [
+                {
+                  "id": "1",
+                  "type": "Curb",
+                  "width_m": 0.5
+                },
+                {
+                  "id": "2",
+                  "type": "HardShoulder",
+                  "width_m": 0.5
+                },
+                {
+                  "id": "3",
+                  "type": "SoftShoulder",
+                  "width_m": 0.75
+                }
+              ],
+              "right": [
+                {
+                  "id": "-1",
+                  "type": "Driving",
+                  "width_m": 3.5
+                },
+                {
+                  "id": "-2",
+                  "type": "Curb",
+                  "width_m": 0.5
+                },
+                {
+                  "id": "-3",
+                  "type": "HardShoulder",
+                  "width_m": 2
+                },
+                {
+                  "id": "-4",
+                  "type": "SoftShoulder",
+                  "width_m": 0.75
+                }
+              ]
+            }
+          }
+        ],
+        "width_polys": [],
+        "links": [],
+        "link_coverage": "editor_geometry",
+        "template_key": "URAMP_1L_8.5m_40",
+        "ramp_connections": []
+      }
+    },
+    {
+      "tool": "road_merge",
+      "base": {
+        "road_id": "0",
+        "road_class": "Expressway",
+        "design_speed_kmh": 120,
+        "length_m": 1672.5026317668,
+        "min_lane_count": 6,
+        "max_lane_count": 6,
+        "control_points": [
+          {
+            "x": 141.26247828103,
+            "y": -835.9125544911,
+            "z": 34.378060302734
+          },
+          {
+            "x": 141.59434732475,
+            "y": 836.59004434988,
+            "z": 34.378060302734
+          }
+        ],
+        "sections": [
+          {
+            "s_start_m": 0,
+            "s_end_m": 1672.5026317668,
+            "xs": {
+              "left": [
+                {
+                  "id": "1",
+                  "type": "Median",
+                  "width_m": 1.5
+                },
+                {
+                  "id": "2",
+                  "type": "Curb",
+                  "width_m": 0.75
+                },
+                {
+                  "id": "3",
+                  "type": "Driving",
+                  "width_m": 3.75
+                },
+                {
+                  "id": "4",
+                  "type": "Driving",
+                  "width_m": 3.75
+                },
+                {
+                  "id": "5",
+                  "type": "Driving",
+                  "width_m": 3.75
+                },
+                {
+                  "id": "6",
+                  "type": "Curb",
+                  "width_m": 0.5
+                },
+                {
+                  "id": "7",
+                  "type": "HardShoulder",
+                  "width_m": 2.5
+                },
+                {
+                  "id": "8",
+                  "type": "SoftShoulder",
+                  "width_m": 0.75
+                }
+              ],
+              "right": [
+                {
+                  "id": "-1",
+                  "type": "Median",
+                  "width_m": 1.5
+                },
+                {
+                  "id": "-2",
+                  "type": "Curb",
+                  "width_m": 0.75
+                },
+                {
+                  "id": "-3",
+                  "type": "Driving",
+                  "width_m": 3.75
+                },
+                {
+                  "id": "-4",
+                  "type": "Driving",
+                  "width_m": 3.75
+                },
+                {
+                  "id": "-5",
+                  "type": "Driving",
+                  "width_m": 3.75
+                },
+                {
+                  "id": "-6",
+                  "type": "Curb",
+                  "width_m": 0.5
+                },
+                {
+                  "id": "-7",
+                  "type": "HardShoulder",
+                  "width_m": 2.5
+                },
+                {
+                  "id": "-8",
+                  "type": "SoftShoulder",
+                  "width_m": 0.75
+                }
+              ]
+            }
+          }
+        ],
+        "width_polys": [],
+        "links": [],
+        "link_coverage": "editor_geometry",
+        "template_key": "EXPWY_6L_34.5m",
+        "ramp_connections": []
+      },
+      "inboundDir": "S",
+      "controls": [
+        [
+          0,
+          -575
+        ],
+        [
+          82,
+          -252
+        ]
+      ],
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"operation_id\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-33\",\"effect\":\"applied\",\"game_messages\":[],\"affected_road_ids\":[\"3\",\"0\"],\"feedback\":[],\"review_state\":\"not_evaluated\",\"evaluation\":{\"design_standard_logs\":{\"0\":[],\"3\":[]},\"coverage\":[{\"road_id\":\"3\",\"road_version\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-33\",\"phase\":\"evaluation\",\"evaluator\":\"FCloRoad.Logs_DesignStandard\",\"status\":\"read\"},{\"road_id\":\"0\",\"road_version\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-33\",\"phase\":\"evaluation\",\"evaluator\":\"FCloRoad.Logs_DesignStandard\",\"status\":\"read\"}]},\"backup\":null,\"requested_main_road_id\":\"0\",\"requested_direction\":\"entry\",\"ramp_road_id\":\"3\",\"connection_coverage\":\"live_native_objects\",\"observed_connections\":[{\"ramp_road_id\":\"3\",\"native_station_m\":257.16506668111,\"direction\":\"entry\",\"m_RoadOut\":false,\"outIsSubHead\":false,\"source\":\"BaseRampObject\",\"station_source\":\"outMainRoadS\",\"native_main_id\":100000,\"native_ramp_id\":3,\"core_direction\":\"entry\",\"core_evidence\":[{\"owner_road_id\":0,\"field\":\"Ramps\",\"bAsOut\":false},{\"owner_road_id\":3,\"field\":\"RampIn\",\"bAsOut\":false}],\"main_road_id\":\"0\",\"side\":\"Left\"}],\"connection_status\":\"verified\",\"main_road_id\":\"0\",\"native_station_m\":257.16506668111}"
+          }
+        ],
+        "structuredContent": {
+          "operation_id": "op-4B654993-1535-4BE4-B324-5DA7EC097467-33",
+          "effect": "applied",
+          "game_messages": [],
+          "affected_road_ids": [
+            "3",
+            "0"
+          ],
+          "feedback": [],
+          "review_state": "not_evaluated",
+          "evaluation": {
+            "design_standard_logs": {
+              "0": [],
+              "3": []
+            },
+            "coverage": [
+              {
+                "road_id": "3",
+                "road_version": "op-4B654993-1535-4BE4-B324-5DA7EC097467-33",
+                "phase": "evaluation",
+                "evaluator": "FCloRoad.Logs_DesignStandard",
+                "status": "read"
+              },
+              {
+                "road_id": "0",
+                "road_version": "op-4B654993-1535-4BE4-B324-5DA7EC097467-33",
+                "phase": "evaluation",
+                "evaluator": "FCloRoad.Logs_DesignStandard",
+                "status": "read"
+              }
+            ]
+          },
+          "backup": null,
+          "requested_main_road_id": "0",
+          "requested_direction": "entry",
+          "ramp_road_id": "3",
+          "connection_coverage": "live_native_objects",
+          "observed_connections": [
+            {
+              "ramp_road_id": "3",
+              "native_station_m": 257.16506668111,
+              "direction": "entry",
+              "m_RoadOut": false,
+              "outIsSubHead": false,
+              "source": "BaseRampObject",
+              "station_source": "outMainRoadS",
+              "native_main_id": 100000,
+              "native_ramp_id": 3,
+              "core_direction": "entry",
+              "core_evidence": [
+                {
+                  "owner_road_id": 0,
+                  "field": "Ramps",
+                  "bAsOut": false
+                },
+                {
+                  "owner_road_id": 3,
+                  "field": "RampIn",
+                  "bAsOut": false
+                }
+              ],
+              "main_road_id": "0",
+              "side": "Left"
+            }
+          ],
+          "connection_status": "verified",
+          "main_road_id": "0",
+          "native_station_m": 257.16506668111
+        }
+      },
+      "receipt": {
+        "operation_id": "op-4B654993-1535-4BE4-B324-5DA7EC097467-33",
+        "effect": "applied",
+        "game_messages": [],
+        "affected_road_ids": [
+          "3",
+          "0"
+        ],
+        "feedback": [],
+        "review_state": "not_evaluated",
+        "evaluation": {
+          "design_standard_logs": {
+            "0": [],
+            "3": []
+          },
+          "coverage": [
+            {
+              "road_id": "3",
+              "road_version": "op-4B654993-1535-4BE4-B324-5DA7EC097467-33",
+              "phase": "evaluation",
+              "evaluator": "FCloRoad.Logs_DesignStandard",
+              "status": "read"
+            },
+            {
+              "road_id": "0",
+              "road_version": "op-4B654993-1535-4BE4-B324-5DA7EC097467-33",
+              "phase": "evaluation",
+              "evaluator": "FCloRoad.Logs_DesignStandard",
+              "status": "read"
+            }
+          ]
+        },
+        "backup": null,
+        "requested_main_road_id": "0",
+        "requested_direction": "entry",
+        "ramp_road_id": "3",
+        "connection_coverage": "live_native_objects",
+        "observed_connections": [
+          {
+            "ramp_road_id": "3",
+            "native_station_m": 257.16506668111,
+            "direction": "entry",
+            "m_RoadOut": false,
+            "outIsSubHead": false,
+            "source": "BaseRampObject",
+            "station_source": "outMainRoadS",
+            "native_main_id": 100000,
+            "native_ramp_id": 3,
+            "core_direction": "entry",
+            "core_evidence": [
+              {
+                "owner_road_id": 0,
+                "field": "Ramps",
+                "bAsOut": false
+              },
+              {
+                "owner_road_id": 3,
+                "field": "RampIn",
+                "bAsOut": false
+              }
+            ],
+            "main_road_id": "0",
+            "side": "Left"
+          }
+        ],
+        "connection_status": "verified",
+        "main_road_id": "0",
+        "native_station_m": 257.16506668111
+      },
+      "ramp": {
+        "road_id": "3",
+        "road_class": "Ramp",
+        "design_speed_kmh": 40,
+        "length_m": 338.67214296221,
+        "min_lane_count": 1,
+        "max_lane_count": 1,
+        "control_points": [
+          {
+            "x": 224.54495464666,
+            "y": -252.12647755303,
+            "z": 14.156857007226
+          },
+          {
+            "x": 163.00201338948,
+            "y": -425.30454586778,
+            "z": 33.026231980711
+          },
+          {
+            "x": 155.03850633905,
+            "y": -578.75055227874,
+            "z": 34.378060302734
+          }
+        ],
+        "sections": [
+          {
+            "s_start_m": 0,
+            "s_end_m": 338.67214296221,
+            "xs": {
+              "left": [
+                {
+                  "id": "1",
+                  "type": "Curb",
+                  "width_m": 0.5
+                },
+                {
+                  "id": "2",
+                  "type": "HardShoulder",
+                  "width_m": 0.5
+                },
+                {
+                  "id": "3",
+                  "type": "SoftShoulder",
+                  "width_m": 0.75
+                }
+              ],
+              "right": [
+                {
+                  "id": "-1",
+                  "type": "Driving",
+                  "width_m": 3.5
+                },
+                {
+                  "id": "-2",
+                  "type": "Curb",
+                  "width_m": 0.5
+                },
+                {
+                  "id": "-3",
+                  "type": "HardShoulder",
+                  "width_m": 2
+                },
+                {
+                  "id": "-4",
+                  "type": "SoftShoulder",
+                  "width_m": 0.75
+                }
+              ]
+            }
+          }
+        ],
+        "width_polys": [],
+        "links": [],
+        "link_coverage": "editor_geometry",
+        "template_key": "URAMP_1L_8.5m_40",
+        "ramp_connections": []
+      }
+    }
+  ],
+  "exitTail": {
+    "x": 96.701333527153,
+    "y": 166.216034886,
+    "z": 13.786203182937
+  },
+  "entryHead": {
+    "x": 224.54495464666,
+    "y": -252.12647755303,
+    "z": 14.156857007226
+  },
+  "gap": 437.4407950508823,
+  "deck": {
+    "content": [
+      {
+        "type": "text",
+        "text": "游戏反馈（已生效，待处理）：\n道路 4　封闭式道路禁止设置平面交叉路口\n{\"operation_id\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-37\",\"effect\":\"applied\",\"game_messages\":[{\"source\":\"show_tip\",\"message\":\"封闭式道路禁止设置平面交叉路口\",\"duration\":2.5,\"phase\":\"submit\",\"time\":75822906}],\"affected_road_ids\":[\"4\"],\"feedback\":[{\"feedback_id\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-37/1\",\"operation_id\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-37\",\"source\":\"show_tip\",\"phase\":\"submit\",\"message\":\"封闭式道路禁止设置平面交叉路口\",\"native_severity\":null,\"native_type\":null,\"road_id\":null,\"attribution\":\"operation\",\"road_versions\":{\"4\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-37\"},\"station_start_m\":null,\"station_end_m\":null,\"value\":null,\"raw\":{\"duration\":2.5,\"message\":\"封闭式道路禁止设置平面交叉路口\",\"phase\":\"submit\",\"source\":\"show_tip\",\"time\":75822906},\"actionable\":true}],\"review_state\":\"pending\",\"evaluation\":{\"design_standard_logs\":{\"4\":[]},\"coverage\":[{\"road_id\":\"4\",\"road_version\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-37\",\"phase\":\"evaluation\",\"evaluator\":\"FCloRoad.Logs_DesignStandard\",\"status\":\"read\"}]},\"backup\":null,\"road_id\":\"4\"}"
+      }
+    ],
+    "structuredContent": {
+      "operation_id": "op-4B654993-1535-4BE4-B324-5DA7EC097467-37",
+      "effect": "applied",
+      "game_messages": [
+        {
+          "source": "show_tip",
+          "message": "封闭式道路禁止设置平面交叉路口",
+          "duration": 2.5,
+          "phase": "submit",
+          "time": 75822906
+        }
+      ],
+      "affected_road_ids": [
+        "4"
+      ],
+      "feedback": [
+        {
+          "feedback_id": "op-4B654993-1535-4BE4-B324-5DA7EC097467-37/1",
+          "operation_id": "op-4B654993-1535-4BE4-B324-5DA7EC097467-37",
+          "source": "show_tip",
+          "phase": "submit",
+          "message": "封闭式道路禁止设置平面交叉路口",
+          "native_severity": null,
+          "native_type": null,
+          "road_id": null,
+          "attribution": "operation",
+          "road_versions": {
+            "4": "op-4B654993-1535-4BE4-B324-5DA7EC097467-37"
+          },
+          "station_start_m": null,
+          "station_end_m": null,
+          "value": null,
+          "raw": {
+            "duration": 2.5,
+            "message": "封闭式道路禁止设置平面交叉路口",
+            "phase": "submit",
+            "source": "show_tip",
+            "time": 75822906
+          },
+          "actionable": true
+        }
+      ],
+      "review_state": "pending",
+      "evaluation": {
+        "design_standard_logs": {
+          "4": []
+        },
+        "coverage": [
+          {
+            "road_id": "4",
+            "road_version": "op-4B654993-1535-4BE4-B324-5DA7EC097467-37",
+            "phase": "evaluation",
+            "evaluator": "FCloRoad.Logs_DesignStandard",
+            "status": "read"
+          }
+        ]
+      },
+      "backup": null,
+      "road_id": "4"
+    }
+  },
+  "joins": [
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "游戏反馈（已生效，待处理）：\n道路 2、4、5　交通仿真路网重建失败：未能采样可通行车道\n道路 2、4、5　交通仿真路网重建失败：未能采样可通行车道\n操作部分生效（effect=partial）\n{\"operation_id\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-40\",\"effect\":\"partial\",\"game_messages\":[{\"source\":\"show_tip\",\"message\":\"交通仿真路网重建失败：未能采样可通行车道\",\"duration\":2.5,\"time\":75825468},{\"source\":\"show_tip\",\"message\":\"交通仿真路网重建失败：未能采样可通行车道\",\"duration\":2.5,\"phase\":\"submit\",\"time\":75826187}],\"affected_road_ids\":[\"2\",\"4\",\"5\"],\"feedback\":[{\"feedback_id\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-40/1\",\"operation_id\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-40\",\"source\":\"show_tip\",\"phase\":null,\"message\":\"交通仿真路网重建失败：未能采样可通行车道\",\"native_severity\":null,\"native_type\":null,\"road_id\":null,\"attribution\":\"operation\",\"road_versions\":{\"2\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-40\",\"4\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-40\",\"5\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-40\"},\"station_start_m\":null,\"station_end_m\":null,\"value\":null,\"raw\":{\"duration\":2.5,\"message\":\"交通仿真路网重建失败：未能采样可通行车道\",\"source\":\"show_tip\",\"time\":75825468},\"actionable\":true},{\"feedback_id\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-40/2\",\"operation_id\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-40\",\"source\":\"show_tip\",\"phase\":\"submit\",\"message\":\"交通仿真路网重建失败：未能采样可通行车道\",\"native_severity\":null,\"native_type\":null,\"road_id\":null,\"attribution\":\"operation\",\"road_versions\":{\"2\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-40\",\"4\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-40\",\"5\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-40\"},\"station_start_m\":null,\"station_end_m\":null,\"value\":null,\"raw\":{\"duration\":2.5,\"message\":\"交通仿真路网重建失败：未能采样可通行车道\",\"phase\":\"submit\",\"source\":\"show_tip\",\"time\":75826187},\"actionable\":true}],\"review_state\":\"pending\",\"evaluation\":{\"design_standard_logs\":{\"2\":[],\"4\":[],\"5\":[]},\"coverage\":[{\"road_id\":\"2\",\"road_version\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-40\",\"phase\":\"evaluation\",\"evaluator\":\"FCloRoad.Logs_DesignStandard\",\"status\":\"read\"},{\"road_id\":\"4\",\"road_version\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-40\",\"phase\":\"evaluation\",\"evaluator\":\"FCloRoad.Logs_DesignStandard\",\"status\":\"read\"},{\"road_id\":\"5\",\"road_version\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-40\",\"phase\":\"evaluation\",\"evaluator\":\"FCloRoad.Logs_DesignStandard\",\"status\":\"read\"}]},\"backup\":null,\"road_id\":\"5\",\"from_road_id\":\"2\",\"to_road_id\":\"4\",\"verification\":\"native_road_visible\"}"
+        }
+      ],
+      "structuredContent": {
+        "operation_id": "op-4B654993-1535-4BE4-B324-5DA7EC097467-40",
+        "effect": "partial",
+        "game_messages": [
+          {
+            "source": "show_tip",
+            "message": "交通仿真路网重建失败：未能采样可通行车道",
+            "duration": 2.5,
+            "time": 75825468
+          },
+          {
+            "source": "show_tip",
+            "message": "交通仿真路网重建失败：未能采样可通行车道",
+            "duration": 2.5,
+            "phase": "submit",
+            "time": 75826187
+          }
+        ],
+        "affected_road_ids": [
+          "2",
+          "4",
+          "5"
+        ],
+        "feedback": [
+          {
+            "feedback_id": "op-4B654993-1535-4BE4-B324-5DA7EC097467-40/1",
+            "operation_id": "op-4B654993-1535-4BE4-B324-5DA7EC097467-40",
+            "source": "show_tip",
+            "phase": null,
+            "message": "交通仿真路网重建失败：未能采样可通行车道",
+            "native_severity": null,
+            "native_type": null,
+            "road_id": null,
+            "attribution": "operation",
+            "road_versions": {
+              "2": "op-4B654993-1535-4BE4-B324-5DA7EC097467-40",
+              "4": "op-4B654993-1535-4BE4-B324-5DA7EC097467-40",
+              "5": "op-4B654993-1535-4BE4-B324-5DA7EC097467-40"
+            },
+            "station_start_m": null,
+            "station_end_m": null,
+            "value": null,
+            "raw": {
+              "duration": 2.5,
+              "message": "交通仿真路网重建失败：未能采样可通行车道",
+              "source": "show_tip",
+              "time": 75825468
+            },
+            "actionable": true
+          },
+          {
+            "feedback_id": "op-4B654993-1535-4BE4-B324-5DA7EC097467-40/2",
+            "operation_id": "op-4B654993-1535-4BE4-B324-5DA7EC097467-40",
+            "source": "show_tip",
+            "phase": "submit",
+            "message": "交通仿真路网重建失败：未能采样可通行车道",
+            "native_severity": null,
+            "native_type": null,
+            "road_id": null,
+            "attribution": "operation",
+            "road_versions": {
+              "2": "op-4B654993-1535-4BE4-B324-5DA7EC097467-40",
+              "4": "op-4B654993-1535-4BE4-B324-5DA7EC097467-40",
+              "5": "op-4B654993-1535-4BE4-B324-5DA7EC097467-40"
+            },
+            "station_start_m": null,
+            "station_end_m": null,
+            "value": null,
+            "raw": {
+              "duration": 2.5,
+              "message": "交通仿真路网重建失败：未能采样可通行车道",
+              "phase": "submit",
+              "source": "show_tip",
+              "time": 75826187
+            },
+            "actionable": true
+          }
+        ],
+        "review_state": "pending",
+        "evaluation": {
+          "design_standard_logs": {
+            "2": [],
+            "4": [],
+            "5": []
+          },
+          "coverage": [
+            {
+              "road_id": "2",
+              "road_version": "op-4B654993-1535-4BE4-B324-5DA7EC097467-40",
+              "phase": "evaluation",
+              "evaluator": "FCloRoad.Logs_DesignStandard",
+              "status": "read"
+            },
+            {
+              "road_id": "4",
+              "road_version": "op-4B654993-1535-4BE4-B324-5DA7EC097467-40",
+              "phase": "evaluation",
+              "evaluator": "FCloRoad.Logs_DesignStandard",
+              "status": "read"
+            },
+            {
+              "road_id": "5",
+              "road_version": "op-4B654993-1535-4BE4-B324-5DA7EC097467-40",
+              "phase": "evaluation",
+              "evaluator": "FCloRoad.Logs_DesignStandard",
+              "status": "read"
+            }
+          ]
+        },
+        "backup": null,
+        "road_id": "5",
+        "from_road_id": "2",
+        "to_road_id": "4",
+        "verification": "native_road_visible"
+      }
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "游戏反馈（已生效，待处理）：\n道路 3、4、6　交通仿真路网重建失败：未能采样可通行车道\n操作部分生效（effect=partial）\n{\"operation_id\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-42\",\"effect\":\"partial\",\"game_messages\":[{\"source\":\"show_tip\",\"message\":\"交通仿真路网重建失败：未能采样可通行车道\",\"duration\":2.5,\"phase\":\"submit\",\"time\":75834328}],\"affected_road_ids\":[\"4\",\"3\",\"6\"],\"feedback\":[{\"feedback_id\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-42/1\",\"operation_id\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-42\",\"source\":\"show_tip\",\"phase\":\"submit\",\"message\":\"交通仿真路网重建失败：未能采样可通行车道\",\"native_severity\":null,\"native_type\":null,\"road_id\":null,\"attribution\":\"operation\",\"road_versions\":{\"3\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-42\",\"4\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-42\",\"6\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-42\"},\"station_start_m\":null,\"station_end_m\":null,\"value\":null,\"raw\":{\"duration\":2.5,\"message\":\"交通仿真路网重建失败：未能采样可通行车道\",\"phase\":\"submit\",\"source\":\"show_tip\",\"time\":75834328},\"actionable\":true}],\"review_state\":\"pending\",\"evaluation\":{\"design_standard_logs\":{\"3\":[],\"4\":[],\"6\":[]},\"coverage\":[{\"road_id\":\"4\",\"road_version\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-42\",\"phase\":\"evaluation\",\"evaluator\":\"FCloRoad.Logs_DesignStandard\",\"status\":\"read\"},{\"road_id\":\"3\",\"road_version\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-42\",\"phase\":\"evaluation\",\"evaluator\":\"FCloRoad.Logs_DesignStandard\",\"status\":\"read\"},{\"road_id\":\"6\",\"road_version\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-42\",\"phase\":\"evaluation\",\"evaluator\":\"FCloRoad.Logs_DesignStandard\",\"status\":\"read\"}]},\"backup\":null,\"road_id\":\"6\",\"from_road_id\":\"4\",\"to_road_id\":\"3\",\"verification\":\"native_road_visible\"}"
+        }
+      ],
+      "structuredContent": {
+        "operation_id": "op-4B654993-1535-4BE4-B324-5DA7EC097467-42",
+        "effect": "partial",
+        "game_messages": [
+          {
+            "source": "show_tip",
+            "message": "交通仿真路网重建失败：未能采样可通行车道",
+            "duration": 2.5,
+            "phase": "submit",
+            "time": 75834328
+          }
+        ],
+        "affected_road_ids": [
+          "4",
+          "3",
+          "6"
+        ],
+        "feedback": [
+          {
+            "feedback_id": "op-4B654993-1535-4BE4-B324-5DA7EC097467-42/1",
+            "operation_id": "op-4B654993-1535-4BE4-B324-5DA7EC097467-42",
+            "source": "show_tip",
+            "phase": "submit",
+            "message": "交通仿真路网重建失败：未能采样可通行车道",
+            "native_severity": null,
+            "native_type": null,
+            "road_id": null,
+            "attribution": "operation",
+            "road_versions": {
+              "3": "op-4B654993-1535-4BE4-B324-5DA7EC097467-42",
+              "4": "op-4B654993-1535-4BE4-B324-5DA7EC097467-42",
+              "6": "op-4B654993-1535-4BE4-B324-5DA7EC097467-42"
+            },
+            "station_start_m": null,
+            "station_end_m": null,
+            "value": null,
+            "raw": {
+              "duration": 2.5,
+              "message": "交通仿真路网重建失败：未能采样可通行车道",
+              "phase": "submit",
+              "source": "show_tip",
+              "time": 75834328
+            },
+            "actionable": true
+          }
+        ],
+        "review_state": "pending",
+        "evaluation": {
+          "design_standard_logs": {
+            "3": [],
+            "4": [],
+            "6": []
+          },
+          "coverage": [
+            {
+              "road_id": "4",
+              "road_version": "op-4B654993-1535-4BE4-B324-5DA7EC097467-42",
+              "phase": "evaluation",
+              "evaluator": "FCloRoad.Logs_DesignStandard",
+              "status": "read"
+            },
+            {
+              "road_id": "3",
+              "road_version": "op-4B654993-1535-4BE4-B324-5DA7EC097467-42",
+              "phase": "evaluation",
+              "evaluator": "FCloRoad.Logs_DesignStandard",
+              "status": "read"
+            },
+            {
+              "road_id": "6",
+              "road_version": "op-4B654993-1535-4BE4-B324-5DA7EC097467-42",
+              "phase": "evaluation",
+              "evaluator": "FCloRoad.Logs_DesignStandard",
+              "status": "read"
+            }
+          ]
+        },
+        "backup": null,
+        "road_id": "6",
+        "from_road_id": "4",
+        "to_road_id": "3",
+        "verification": "native_road_visible"
+      }
+    }
+  ],
+  "joined": {
+    "content": [
+      {
+        "type": "text",
+        "text": "游戏反馈（已生效，待处理）：\n道路 3、4、6　交通仿真路网重建失败：未能采样可通行车道\n操作部分生效（effect=partial）\n{\"operation_id\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-42\",\"effect\":\"partial\",\"game_messages\":[{\"source\":\"show_tip\",\"message\":\"交通仿真路网重建失败：未能采样可通行车道\",\"duration\":2.5,\"phase\":\"submit\",\"time\":75834328}],\"affected_road_ids\":[\"4\",\"3\",\"6\"],\"feedback\":[{\"feedback_id\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-42/1\",\"operation_id\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-42\",\"source\":\"show_tip\",\"phase\":\"submit\",\"message\":\"交通仿真路网重建失败：未能采样可通行车道\",\"native_severity\":null,\"native_type\":null,\"road_id\":null,\"attribution\":\"operation\",\"road_versions\":{\"3\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-42\",\"4\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-42\",\"6\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-42\"},\"station_start_m\":null,\"station_end_m\":null,\"value\":null,\"raw\":{\"duration\":2.5,\"message\":\"交通仿真路网重建失败：未能采样可通行车道\",\"phase\":\"submit\",\"source\":\"show_tip\",\"time\":75834328},\"actionable\":true}],\"review_state\":\"pending\",\"evaluation\":{\"design_standard_logs\":{\"3\":[],\"4\":[],\"6\":[]},\"coverage\":[{\"road_id\":\"4\",\"road_version\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-42\",\"phase\":\"evaluation\",\"evaluator\":\"FCloRoad.Logs_DesignStandard\",\"status\":\"read\"},{\"road_id\":\"3\",\"road_version\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-42\",\"phase\":\"evaluation\",\"evaluator\":\"FCloRoad.Logs_DesignStandard\",\"status\":\"read\"},{\"road_id\":\"6\",\"road_version\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-42\",\"phase\":\"evaluation\",\"evaluator\":\"FCloRoad.Logs_DesignStandard\",\"status\":\"read\"}]},\"backup\":null,\"road_id\":\"6\",\"from_road_id\":\"4\",\"to_road_id\":\"3\",\"verification\":\"native_road_visible\"}"
+      }
+    ],
+    "structuredContent": {
+      "operation_id": "op-4B654993-1535-4BE4-B324-5DA7EC097467-42",
+      "effect": "partial",
+      "game_messages": [
+        {
+          "source": "show_tip",
+          "message": "交通仿真路网重建失败：未能采样可通行车道",
+          "duration": 2.5,
+          "phase": "submit",
+          "time": 75834328
+        }
+      ],
+      "affected_road_ids": [
+        "4",
+        "3",
+        "6"
+      ],
+      "feedback": [
+        {
+          "feedback_id": "op-4B654993-1535-4BE4-B324-5DA7EC097467-42/1",
+          "operation_id": "op-4B654993-1535-4BE4-B324-5DA7EC097467-42",
+          "source": "show_tip",
+          "phase": "submit",
+          "message": "交通仿真路网重建失败：未能采样可通行车道",
+          "native_severity": null,
+          "native_type": null,
+          "road_id": null,
+          "attribution": "operation",
+          "road_versions": {
+            "3": "op-4B654993-1535-4BE4-B324-5DA7EC097467-42",
+            "4": "op-4B654993-1535-4BE4-B324-5DA7EC097467-42",
+            "6": "op-4B654993-1535-4BE4-B324-5DA7EC097467-42"
+          },
+          "station_start_m": null,
+          "station_end_m": null,
+          "value": null,
+          "raw": {
+            "duration": 2.5,
+            "message": "交通仿真路网重建失败：未能采样可通行车道",
+            "phase": "submit",
+            "source": "show_tip",
+            "time": 75834328
+          },
+          "actionable": true
+        }
+      ],
+      "review_state": "pending",
+      "evaluation": {
+        "design_standard_logs": {
+          "3": [],
+          "4": [],
+          "6": []
+        },
+        "coverage": [
+          {
+            "road_id": "4",
+            "road_version": "op-4B654993-1535-4BE4-B324-5DA7EC097467-42",
+            "phase": "evaluation",
+            "evaluator": "FCloRoad.Logs_DesignStandard",
+            "status": "read"
+          },
+          {
+            "road_id": "3",
+            "road_version": "op-4B654993-1535-4BE4-B324-5DA7EC097467-42",
+            "phase": "evaluation",
+            "evaluator": "FCloRoad.Logs_DesignStandard",
+            "status": "read"
+          },
+          {
+            "road_id": "6",
+            "road_version": "op-4B654993-1535-4BE4-B324-5DA7EC097467-42",
+            "phase": "evaluation",
+            "evaluator": "FCloRoad.Logs_DesignStandard",
+            "status": "read"
+          }
+        ]
+      },
+      "backup": null,
+      "road_id": "6",
+      "from_road_id": "4",
+      "to_road_id": "3",
+      "verification": "native_road_visible"
+    }
+  },
+  "route": [
+    {
+      "from": {
+        "road_id": "1",
+        "od_lane_id": -6
+      },
+      "to": {
+        "road_id": "100000",
+        "od_lane_id": 6
+      },
+      "from_graph_lane": 32762,
+      "to_graph_lane": null,
+      "reachable": null,
+      "graph_path": []
+    },
+    {
+      "from": {
+        "road_id": "1",
+        "od_lane_id": -6
+      },
+      "to": {
+        "road_id": "2",
+        "od_lane_id": -1
+      },
+      "from_graph_lane": 32762,
+      "to_graph_lane": 49151,
+      "reachable": true,
+      "graph_path": [
+        32762,
+        49151
+      ]
+    },
+    {
+      "from": {
+        "road_id": "2",
+        "od_lane_id": -1
+      },
+      "to": {
+        "road_id": "5",
+        "od_lane_id": -1
+      },
+      "from_graph_lane": 49151,
+      "to_graph_lane": null,
+      "reachable": null,
+      "graph_path": []
+    },
+    {
+      "from": {
+        "road_id": "5",
+        "od_lane_id": -1
+      },
+      "to": {
+        "road_id": "4",
+        "od_lane_id": -1
+      },
+      "from_graph_lane": null,
+      "to_graph_lane": null,
+      "reachable": null,
+      "graph_path": []
+    },
+    {
+      "from": {
+        "road_id": "4",
+        "od_lane_id": -1
+      },
+      "to": {
+        "road_id": "6",
+        "od_lane_id": -1
+      },
+      "from_graph_lane": null,
+      "to_graph_lane": null,
+      "reachable": null,
+      "graph_path": []
+    },
+    {
+      "from": {
+        "road_id": "6",
+        "od_lane_id": -1
+      },
+      "to": {
+        "road_id": "3",
+        "od_lane_id": -1
+      },
+      "from_graph_lane": null,
+      "to_graph_lane": null,
+      "reachable": null,
+      "graph_path": []
+    },
+    {
+      "from": {
+        "road_id": "3",
+        "od_lane_id": -1
+      },
+      "to": {
+        "road_id": "100000",
+        "od_lane_id": 6
+      },
+      "from_graph_lane": null,
+      "to_graph_lane": null,
+      "reachable": null,
+      "graph_path": []
+    }
+  ],
+  "pairResults": [
+    {
+      "from": "W",
+      "to": "N",
+      "turn": "left",
+      "stubs": [
+        {
+          "tool": "road_diverge",
+          "base": {
+            "road_id": "1",
+            "road_class": "Expressway",
+            "design_speed_kmh": 120,
+            "length_m": 1520.916137866,
+            "min_lane_count": 6,
+            "max_lane_count": 6,
+            "control_points": [
+              {
+                "x": -618.91474367309,
+                "y": 1.2120065365526,
+                "z": 13.984782382506
+              },
+              {
+                "x": 902.00131234866,
+                "y": 1.7109619648283,
+                "z": 13.299793112117
+              }
+            ],
+            "sections": [
+              {
+                "s_start_m": 0,
+                "s_end_m": 1520.916137866,
+                "xs": {
+                  "left": [
+                    {
+                      "id": "1",
+                      "type": "Median",
+                      "width_m": 1.5
+                    },
+                    {
+                      "id": "2",
+                      "type": "Curb",
+                      "width_m": 0.75
+                    },
+                    {
+                      "id": "3",
+                      "type": "Driving",
+                      "width_m": 3.75
+                    },
+                    {
+                      "id": "4",
+                      "type": "Driving",
+                      "width_m": 3.75
+                    },
+                    {
+                      "id": "5",
+                      "type": "Driving",
+                      "width_m": 3.75
+                    },
+                    {
+                      "id": "6",
+                      "type": "Curb",
+                      "width_m": 0.5
+                    },
+                    {
+                      "id": "7",
+                      "type": "HardShoulder",
+                      "width_m": 2.5
+                    },
+                    {
+                      "id": "8",
+                      "type": "SoftShoulder",
+                      "width_m": 0.75
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "-1",
+                      "type": "Median",
+                      "width_m": 1.5
+                    },
+                    {
+                      "id": "-2",
+                      "type": "Curb",
+                      "width_m": 0.75
+                    },
+                    {
+                      "id": "-3",
+                      "type": "Driving",
+                      "width_m": 3.75
+                    },
+                    {
+                      "id": "-4",
+                      "type": "Driving",
+                      "width_m": 3.75
+                    },
+                    {
+                      "id": "-5",
+                      "type": "Driving",
+                      "width_m": 3.75
+                    },
+                    {
+                      "id": "-6",
+                      "type": "Curb",
+                      "width_m": 0.5
+                    },
+                    {
+                      "id": "-7",
+                      "type": "HardShoulder",
+                      "width_m": 2.5
+                    },
+                    {
+                      "id": "-8",
+                      "type": "SoftShoulder",
+                      "width_m": 0.75
+                    }
+                  ]
+                }
+              }
+            ],
+            "width_polys": [],
+            "links": [],
+            "link_coverage": "editor_geometry",
+            "template_key": "EXPWY_6L_34.5m",
+            "ramp_connections": []
+          },
+          "inboundDir": "W",
+          "controls": [
+            [
+              -650,
+              0
+            ],
+            [
+              -45,
+              165
+            ]
+          ],
+          "result": {
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"operation_id\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-29\",\"effect\":\"applied\",\"game_messages\":[],\"affected_road_ids\":[\"2\",\"1\"],\"feedback\":[],\"review_state\":\"not_evaluated\",\"evaluation\":{\"design_standard_logs\":{\"1\":[],\"2\":[]},\"coverage\":[{\"road_id\":\"2\",\"road_version\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-29\",\"phase\":\"evaluation\",\"evaluator\":\"FCloRoad.Logs_DesignStandard\",\"status\":\"read\"},{\"road_id\":\"1\",\"road_version\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-29\",\"phase\":\"evaluation\",\"evaluator\":\"FCloRoad.Logs_DesignStandard\",\"status\":\"read\"}]},\"backup\":null,\"requested_main_road_id\":\"1\",\"requested_direction\":\"exit\",\"ramp_road_id\":\"2\",\"connection_coverage\":\"live_native_objects\",\"observed_connections\":[{\"ramp_road_id\":\"2\",\"native_station_m\":111.37735219282,\"direction\":\"exit\",\"m_RoadOut\":true,\"outIsSubHead\":true,\"source\":\"BaseRampObject\",\"station_source\":\"outMainRoadS\",\"native_main_id\":1,\"native_ramp_id\":2,\"core_direction\":\"exit\",\"core_evidence\":[{\"owner_road_id\":1,\"field\":\"Ramps\",\"bAsOut\":true},{\"owner_road_id\":2,\"field\":\"RampOut\",\"bAsOut\":true}],\"main_road_id\":\"1\",\"side\":\"Right\"}],\"connection_status\":\"verified\",\"main_road_id\":\"1\",\"native_station_m\":111.37735219282}"
+              }
+            ],
+            "structuredContent": {
+              "operation_id": "op-4B654993-1535-4BE4-B324-5DA7EC097467-29",
+              "effect": "applied",
+              "game_messages": [],
+              "affected_road_ids": [
+                "2",
+                "1"
+              ],
+              "feedback": [],
+              "review_state": "not_evaluated",
+              "evaluation": {
+                "design_standard_logs": {
+                  "1": [],
+                  "2": []
+                },
+                "coverage": [
+                  {
+                    "road_id": "2",
+                    "road_version": "op-4B654993-1535-4BE4-B324-5DA7EC097467-29",
+                    "phase": "evaluation",
+                    "evaluator": "FCloRoad.Logs_DesignStandard",
+                    "status": "read"
+                  },
+                  {
+                    "road_id": "1",
+                    "road_version": "op-4B654993-1535-4BE4-B324-5DA7EC097467-29",
+                    "phase": "evaluation",
+                    "evaluator": "FCloRoad.Logs_DesignStandard",
+                    "status": "read"
+                  }
+                ]
+              },
+              "backup": null,
+              "requested_main_road_id": "1",
+              "requested_direction": "exit",
+              "ramp_road_id": "2",
+              "connection_coverage": "live_native_objects",
+              "observed_connections": [
+                {
+                  "ramp_road_id": "2",
+                  "native_station_m": 111.37735219282,
+                  "direction": "exit",
+                  "m_RoadOut": true,
+                  "outIsSubHead": true,
+                  "source": "BaseRampObject",
+                  "station_source": "outMainRoadS",
+                  "native_main_id": 1,
+                  "native_ramp_id": 2,
+                  "core_direction": "exit",
+                  "core_evidence": [
+                    {
+                      "owner_road_id": 1,
+                      "field": "Ramps",
+                      "bAsOut": true
+                    },
+                    {
+                      "owner_road_id": 2,
+                      "field": "RampOut",
+                      "bAsOut": true
+                    }
+                  ],
+                  "main_road_id": "1",
+                  "side": "Right"
+                }
+              ],
+              "connection_status": "verified",
+              "main_road_id": "1",
+              "native_station_m": 111.37735219282
+            }
+          },
+          "receipt": {
+            "operation_id": "op-4B654993-1535-4BE4-B324-5DA7EC097467-29",
+            "effect": "applied",
+            "game_messages": [],
+            "affected_road_ids": [
+              "2",
+              "1"
+            ],
+            "feedback": [],
+            "review_state": "not_evaluated",
+            "evaluation": {
+              "design_standard_logs": {
+                "1": [],
+                "2": []
+              },
+              "coverage": [
+                {
+                  "road_id": "2",
+                  "road_version": "op-4B654993-1535-4BE4-B324-5DA7EC097467-29",
+                  "phase": "evaluation",
+                  "evaluator": "FCloRoad.Logs_DesignStandard",
+                  "status": "read"
+                },
+                {
+                  "road_id": "1",
+                  "road_version": "op-4B654993-1535-4BE4-B324-5DA7EC097467-29",
+                  "phase": "evaluation",
+                  "evaluator": "FCloRoad.Logs_DesignStandard",
+                  "status": "read"
+                }
+              ]
+            },
+            "backup": null,
+            "requested_main_road_id": "1",
+            "requested_direction": "exit",
+            "ramp_road_id": "2",
+            "connection_coverage": "live_native_objects",
+            "observed_connections": [
+              {
+                "ramp_road_id": "2",
+                "native_station_m": 111.37735219282,
+                "direction": "exit",
+                "m_RoadOut": true,
+                "outIsSubHead": true,
+                "source": "BaseRampObject",
+                "station_source": "outMainRoadS",
+                "native_main_id": 1,
+                "native_ramp_id": 2,
+                "core_direction": "exit",
+                "core_evidence": [
+                  {
+                    "owner_road_id": 1,
+                    "field": "Ramps",
+                    "bAsOut": true
+                  },
+                  {
+                    "owner_road_id": 2,
+                    "field": "RampOut",
+                    "bAsOut": true
+                  }
+                ],
+                "main_road_id": "1",
+                "side": "Right"
+              }
+            ],
+            "connection_status": "verified",
+            "main_road_id": "1",
+            "native_station_m": 111.37735219282
+          },
+          "ramp": {
+            "road_id": "2",
+            "road_class": "Ramp",
+            "design_speed_kmh": 40,
+            "length_m": 635.03543620304,
+            "min_lane_count": 1,
+            "max_lane_count": 1,
+            "control_points": [
+              {
+                "x": -507.5425547557,
+                "y": 14.973544306873,
+                "z": 13.934620614006
+              },
+              {
+                "x": -218.927094055,
+                "y": 32.635104070905,
+                "z": 13.832107057455
+              },
+              {
+                "x": 96.701333527153,
+                "y": 166.216034886,
+                "z": 13.786203182937
+              }
+            ],
+            "sections": [
+              {
+                "s_start_m": 0,
+                "s_end_m": 635.03543620304,
+                "xs": {
+                  "left": [
+                    {
+                      "id": "1",
+                      "type": "Curb",
+                      "width_m": 0.5
+                    },
+                    {
+                      "id": "2",
+                      "type": "HardShoulder",
+                      "width_m": 0.5
+                    },
+                    {
+                      "id": "3",
+                      "type": "SoftShoulder",
+                      "width_m": 0.75
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "-1",
+                      "type": "Driving",
+                      "width_m": 3.5
+                    },
+                    {
+                      "id": "-2",
+                      "type": "Curb",
+                      "width_m": 0.5
+                    },
+                    {
+                      "id": "-3",
+                      "type": "HardShoulder",
+                      "width_m": 2
+                    },
+                    {
+                      "id": "-4",
+                      "type": "SoftShoulder",
+                      "width_m": 0.75
+                    }
+                  ]
+                }
+              }
+            ],
+            "width_polys": [],
+            "links": [],
+            "link_coverage": "editor_geometry",
+            "template_key": "URAMP_1L_8.5m_40",
+            "ramp_connections": []
+          }
+        },
+        {
+          "tool": "road_merge",
+          "base": {
+            "road_id": "0",
+            "road_class": "Expressway",
+            "design_speed_kmh": 120,
+            "length_m": 1672.5026317668,
+            "min_lane_count": 6,
+            "max_lane_count": 6,
+            "control_points": [
+              {
+                "x": 141.26247828103,
+                "y": -835.9125544911,
+                "z": 34.378060302734
+              },
+              {
+                "x": 141.59434732475,
+                "y": 836.59004434988,
+                "z": 34.378060302734
+              }
+            ],
+            "sections": [
+              {
+                "s_start_m": 0,
+                "s_end_m": 1672.5026317668,
+                "xs": {
+                  "left": [
+                    {
+                      "id": "1",
+                      "type": "Median",
+                      "width_m": 1.5
+                    },
+                    {
+                      "id": "2",
+                      "type": "Curb",
+                      "width_m": 0.75
+                    },
+                    {
+                      "id": "3",
+                      "type": "Driving",
+                      "width_m": 3.75
+                    },
+                    {
+                      "id": "4",
+                      "type": "Driving",
+                      "width_m": 3.75
+                    },
+                    {
+                      "id": "5",
+                      "type": "Driving",
+                      "width_m": 3.75
+                    },
+                    {
+                      "id": "6",
+                      "type": "Curb",
+                      "width_m": 0.5
+                    },
+                    {
+                      "id": "7",
+                      "type": "HardShoulder",
+                      "width_m": 2.5
+                    },
+                    {
+                      "id": "8",
+                      "type": "SoftShoulder",
+                      "width_m": 0.75
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "-1",
+                      "type": "Median",
+                      "width_m": 1.5
+                    },
+                    {
+                      "id": "-2",
+                      "type": "Curb",
+                      "width_m": 0.75
+                    },
+                    {
+                      "id": "-3",
+                      "type": "Driving",
+                      "width_m": 3.75
+                    },
+                    {
+                      "id": "-4",
+                      "type": "Driving",
+                      "width_m": 3.75
+                    },
+                    {
+                      "id": "-5",
+                      "type": "Driving",
+                      "width_m": 3.75
+                    },
+                    {
+                      "id": "-6",
+                      "type": "Curb",
+                      "width_m": 0.5
+                    },
+                    {
+                      "id": "-7",
+                      "type": "HardShoulder",
+                      "width_m": 2.5
+                    },
+                    {
+                      "id": "-8",
+                      "type": "SoftShoulder",
+                      "width_m": 0.75
+                    }
+                  ]
+                }
+              }
+            ],
+            "width_polys": [],
+            "links": [],
+            "link_coverage": "editor_geometry",
+            "template_key": "EXPWY_6L_34.5m",
+            "ramp_connections": []
+          },
+          "inboundDir": "S",
+          "controls": [
+            [
+              0,
+              -575
+            ],
+            [
+              82,
+              -252
+            ]
+          ],
+          "result": {
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"operation_id\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-33\",\"effect\":\"applied\",\"game_messages\":[],\"affected_road_ids\":[\"3\",\"0\"],\"feedback\":[],\"review_state\":\"not_evaluated\",\"evaluation\":{\"design_standard_logs\":{\"0\":[],\"3\":[]},\"coverage\":[{\"road_id\":\"3\",\"road_version\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-33\",\"phase\":\"evaluation\",\"evaluator\":\"FCloRoad.Logs_DesignStandard\",\"status\":\"read\"},{\"road_id\":\"0\",\"road_version\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-33\",\"phase\":\"evaluation\",\"evaluator\":\"FCloRoad.Logs_DesignStandard\",\"status\":\"read\"}]},\"backup\":null,\"requested_main_road_id\":\"0\",\"requested_direction\":\"entry\",\"ramp_road_id\":\"3\",\"connection_coverage\":\"live_native_objects\",\"observed_connections\":[{\"ramp_road_id\":\"3\",\"native_station_m\":257.16506668111,\"direction\":\"entry\",\"m_RoadOut\":false,\"outIsSubHead\":false,\"source\":\"BaseRampObject\",\"station_source\":\"outMainRoadS\",\"native_main_id\":100000,\"native_ramp_id\":3,\"core_direction\":\"entry\",\"core_evidence\":[{\"owner_road_id\":0,\"field\":\"Ramps\",\"bAsOut\":false},{\"owner_road_id\":3,\"field\":\"RampIn\",\"bAsOut\":false}],\"main_road_id\":\"0\",\"side\":\"Left\"}],\"connection_status\":\"verified\",\"main_road_id\":\"0\",\"native_station_m\":257.16506668111}"
+              }
+            ],
+            "structuredContent": {
+              "operation_id": "op-4B654993-1535-4BE4-B324-5DA7EC097467-33",
+              "effect": "applied",
+              "game_messages": [],
+              "affected_road_ids": [
+                "3",
+                "0"
+              ],
+              "feedback": [],
+              "review_state": "not_evaluated",
+              "evaluation": {
+                "design_standard_logs": {
+                  "0": [],
+                  "3": []
+                },
+                "coverage": [
+                  {
+                    "road_id": "3",
+                    "road_version": "op-4B654993-1535-4BE4-B324-5DA7EC097467-33",
+                    "phase": "evaluation",
+                    "evaluator": "FCloRoad.Logs_DesignStandard",
+                    "status": "read"
+                  },
+                  {
+                    "road_id": "0",
+                    "road_version": "op-4B654993-1535-4BE4-B324-5DA7EC097467-33",
+                    "phase": "evaluation",
+                    "evaluator": "FCloRoad.Logs_DesignStandard",
+                    "status": "read"
+                  }
+                ]
+              },
+              "backup": null,
+              "requested_main_road_id": "0",
+              "requested_direction": "entry",
+              "ramp_road_id": "3",
+              "connection_coverage": "live_native_objects",
+              "observed_connections": [
+                {
+                  "ramp_road_id": "3",
+                  "native_station_m": 257.16506668111,
+                  "direction": "entry",
+                  "m_RoadOut": false,
+                  "outIsSubHead": false,
+                  "source": "BaseRampObject",
+                  "station_source": "outMainRoadS",
+                  "native_main_id": 100000,
+                  "native_ramp_id": 3,
+                  "core_direction": "entry",
+                  "core_evidence": [
+                    {
+                      "owner_road_id": 0,
+                      "field": "Ramps",
+                      "bAsOut": false
+                    },
+                    {
+                      "owner_road_id": 3,
+                      "field": "RampIn",
+                      "bAsOut": false
+                    }
+                  ],
+                  "main_road_id": "0",
+                  "side": "Left"
+                }
+              ],
+              "connection_status": "verified",
+              "main_road_id": "0",
+              "native_station_m": 257.16506668111
+            }
+          },
+          "receipt": {
+            "operation_id": "op-4B654993-1535-4BE4-B324-5DA7EC097467-33",
+            "effect": "applied",
+            "game_messages": [],
+            "affected_road_ids": [
+              "3",
+              "0"
+            ],
+            "feedback": [],
+            "review_state": "not_evaluated",
+            "evaluation": {
+              "design_standard_logs": {
+                "0": [],
+                "3": []
+              },
+              "coverage": [
+                {
+                  "road_id": "3",
+                  "road_version": "op-4B654993-1535-4BE4-B324-5DA7EC097467-33",
+                  "phase": "evaluation",
+                  "evaluator": "FCloRoad.Logs_DesignStandard",
+                  "status": "read"
+                },
+                {
+                  "road_id": "0",
+                  "road_version": "op-4B654993-1535-4BE4-B324-5DA7EC097467-33",
+                  "phase": "evaluation",
+                  "evaluator": "FCloRoad.Logs_DesignStandard",
+                  "status": "read"
+                }
+              ]
+            },
+            "backup": null,
+            "requested_main_road_id": "0",
+            "requested_direction": "entry",
+            "ramp_road_id": "3",
+            "connection_coverage": "live_native_objects",
+            "observed_connections": [
+              {
+                "ramp_road_id": "3",
+                "native_station_m": 257.16506668111,
+                "direction": "entry",
+                "m_RoadOut": false,
+                "outIsSubHead": false,
+                "source": "BaseRampObject",
+                "station_source": "outMainRoadS",
+                "native_main_id": 100000,
+                "native_ramp_id": 3,
+                "core_direction": "entry",
+                "core_evidence": [
+                  {
+                    "owner_road_id": 0,
+                    "field": "Ramps",
+                    "bAsOut": false
+                  },
+                  {
+                    "owner_road_id": 3,
+                    "field": "RampIn",
+                    "bAsOut": false
+                  }
+                ],
+                "main_road_id": "0",
+                "side": "Left"
+              }
+            ],
+            "connection_status": "verified",
+            "main_road_id": "0",
+            "native_station_m": 257.16506668111
+          },
+          "ramp": {
+            "road_id": "3",
+            "road_class": "Ramp",
+            "design_speed_kmh": 40,
+            "length_m": 338.67214296221,
+            "min_lane_count": 1,
+            "max_lane_count": 1,
+            "control_points": [
+              {
+                "x": 224.54495464666,
+                "y": -252.12647755303,
+                "z": 14.156857007226
+              },
+              {
+                "x": 163.00201338948,
+                "y": -425.30454586778,
+                "z": 33.026231980711
+              },
+              {
+                "x": 155.03850633905,
+                "y": -578.75055227874,
+                "z": 34.378060302734
+              }
+            ],
+            "sections": [
+              {
+                "s_start_m": 0,
+                "s_end_m": 338.67214296221,
+                "xs": {
+                  "left": [
+                    {
+                      "id": "1",
+                      "type": "Curb",
+                      "width_m": 0.5
+                    },
+                    {
+                      "id": "2",
+                      "type": "HardShoulder",
+                      "width_m": 0.5
+                    },
+                    {
+                      "id": "3",
+                      "type": "SoftShoulder",
+                      "width_m": 0.75
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "-1",
+                      "type": "Driving",
+                      "width_m": 3.5
+                    },
+                    {
+                      "id": "-2",
+                      "type": "Curb",
+                      "width_m": 0.5
+                    },
+                    {
+                      "id": "-3",
+                      "type": "HardShoulder",
+                      "width_m": 2
+                    },
+                    {
+                      "id": "-4",
+                      "type": "SoftShoulder",
+                      "width_m": 0.75
+                    }
+                  ]
+                }
+              }
+            ],
+            "width_polys": [],
+            "links": [],
+            "link_coverage": "editor_geometry",
+            "template_key": "URAMP_1L_8.5m_40",
+            "ramp_connections": []
+          }
+        }
+      ],
+      "exitTail": {
+        "x": 96.701333527153,
+        "y": 166.216034886,
+        "z": 13.786203182937
+      },
+      "entryHead": {
+        "x": 224.54495464666,
+        "y": -252.12647755303,
+        "z": 14.156857007226
+      },
+      "gap": 437.4407950508823,
+      "deck": {
+        "content": [
+          {
+            "type": "text",
+            "text": "游戏反馈（已生效，待处理）：\n道路 4　封闭式道路禁止设置平面交叉路口\n{\"operation_id\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-37\",\"effect\":\"applied\",\"game_messages\":[{\"source\":\"show_tip\",\"message\":\"封闭式道路禁止设置平面交叉路口\",\"duration\":2.5,\"phase\":\"submit\",\"time\":75822906}],\"affected_road_ids\":[\"4\"],\"feedback\":[{\"feedback_id\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-37/1\",\"operation_id\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-37\",\"source\":\"show_tip\",\"phase\":\"submit\",\"message\":\"封闭式道路禁止设置平面交叉路口\",\"native_severity\":null,\"native_type\":null,\"road_id\":null,\"attribution\":\"operation\",\"road_versions\":{\"4\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-37\"},\"station_start_m\":null,\"station_end_m\":null,\"value\":null,\"raw\":{\"duration\":2.5,\"message\":\"封闭式道路禁止设置平面交叉路口\",\"phase\":\"submit\",\"source\":\"show_tip\",\"time\":75822906},\"actionable\":true}],\"review_state\":\"pending\",\"evaluation\":{\"design_standard_logs\":{\"4\":[]},\"coverage\":[{\"road_id\":\"4\",\"road_version\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-37\",\"phase\":\"evaluation\",\"evaluator\":\"FCloRoad.Logs_DesignStandard\",\"status\":\"read\"}]},\"backup\":null,\"road_id\":\"4\"}"
+          }
+        ],
+        "structuredContent": {
+          "operation_id": "op-4B654993-1535-4BE4-B324-5DA7EC097467-37",
+          "effect": "applied",
+          "game_messages": [
+            {
+              "source": "show_tip",
+              "message": "封闭式道路禁止设置平面交叉路口",
+              "duration": 2.5,
+              "phase": "submit",
+              "time": 75822906
+            }
+          ],
+          "affected_road_ids": [
+            "4"
+          ],
+          "feedback": [
+            {
+              "feedback_id": "op-4B654993-1535-4BE4-B324-5DA7EC097467-37/1",
+              "operation_id": "op-4B654993-1535-4BE4-B324-5DA7EC097467-37",
+              "source": "show_tip",
+              "phase": "submit",
+              "message": "封闭式道路禁止设置平面交叉路口",
+              "native_severity": null,
+              "native_type": null,
+              "road_id": null,
+              "attribution": "operation",
+              "road_versions": {
+                "4": "op-4B654993-1535-4BE4-B324-5DA7EC097467-37"
+              },
+              "station_start_m": null,
+              "station_end_m": null,
+              "value": null,
+              "raw": {
+                "duration": 2.5,
+                "message": "封闭式道路禁止设置平面交叉路口",
+                "phase": "submit",
+                "source": "show_tip",
+                "time": 75822906
+              },
+              "actionable": true
+            }
+          ],
+          "review_state": "pending",
+          "evaluation": {
+            "design_standard_logs": {
+              "4": []
+            },
+            "coverage": [
+              {
+                "road_id": "4",
+                "road_version": "op-4B654993-1535-4BE4-B324-5DA7EC097467-37",
+                "phase": "evaluation",
+                "evaluator": "FCloRoad.Logs_DesignStandard",
+                "status": "read"
+              }
+            ]
+          },
+          "backup": null,
+          "road_id": "4"
+        }
+      },
+      "joins": [
+        {
+          "content": [
+            {
+              "type": "text",
+              "text": "游戏反馈（已生效，待处理）：\n道路 2、4、5　交通仿真路网重建失败：未能采样可通行车道\n道路 2、4、5　交通仿真路网重建失败：未能采样可通行车道\n操作部分生效（effect=partial）\n{\"operation_id\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-40\",\"effect\":\"partial\",\"game_messages\":[{\"source\":\"show_tip\",\"message\":\"交通仿真路网重建失败：未能采样可通行车道\",\"duration\":2.5,\"time\":75825468},{\"source\":\"show_tip\",\"message\":\"交通仿真路网重建失败：未能采样可通行车道\",\"duration\":2.5,\"phase\":\"submit\",\"time\":75826187}],\"affected_road_ids\":[\"2\",\"4\",\"5\"],\"feedback\":[{\"feedback_id\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-40/1\",\"operation_id\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-40\",\"source\":\"show_tip\",\"phase\":null,\"message\":\"交通仿真路网重建失败：未能采样可通行车道\",\"native_severity\":null,\"native_type\":null,\"road_id\":null,\"attribution\":\"operation\",\"road_versions\":{\"2\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-40\",\"4\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-40\",\"5\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-40\"},\"station_start_m\":null,\"station_end_m\":null,\"value\":null,\"raw\":{\"duration\":2.5,\"message\":\"交通仿真路网重建失败：未能采样可通行车道\",\"source\":\"show_tip\",\"time\":75825468},\"actionable\":true},{\"feedback_id\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-40/2\",\"operation_id\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-40\",\"source\":\"show_tip\",\"phase\":\"submit\",\"message\":\"交通仿真路网重建失败：未能采样可通行车道\",\"native_severity\":null,\"native_type\":null,\"road_id\":null,\"attribution\":\"operation\",\"road_versions\":{\"2\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-40\",\"4\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-40\",\"5\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-40\"},\"station_start_m\":null,\"station_end_m\":null,\"value\":null,\"raw\":{\"duration\":2.5,\"message\":\"交通仿真路网重建失败：未能采样可通行车道\",\"phase\":\"submit\",\"source\":\"show_tip\",\"time\":75826187},\"actionable\":true}],\"review_state\":\"pending\",\"evaluation\":{\"design_standard_logs\":{\"2\":[],\"4\":[],\"5\":[]},\"coverage\":[{\"road_id\":\"2\",\"road_version\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-40\",\"phase\":\"evaluation\",\"evaluator\":\"FCloRoad.Logs_DesignStandard\",\"status\":\"read\"},{\"road_id\":\"4\",\"road_version\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-40\",\"phase\":\"evaluation\",\"evaluator\":\"FCloRoad.Logs_DesignStandard\",\"status\":\"read\"},{\"road_id\":\"5\",\"road_version\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-40\",\"phase\":\"evaluation\",\"evaluator\":\"FCloRoad.Logs_DesignStandard\",\"status\":\"read\"}]},\"backup\":null,\"road_id\":\"5\",\"from_road_id\":\"2\",\"to_road_id\":\"4\",\"verification\":\"native_road_visible\"}"
+            }
+          ],
+          "structuredContent": {
+            "operation_id": "op-4B654993-1535-4BE4-B324-5DA7EC097467-40",
+            "effect": "partial",
+            "game_messages": [
+              {
+                "source": "show_tip",
+                "message": "交通仿真路网重建失败：未能采样可通行车道",
+                "duration": 2.5,
+                "time": 75825468
+              },
+              {
+                "source": "show_tip",
+                "message": "交通仿真路网重建失败：未能采样可通行车道",
+                "duration": 2.5,
+                "phase": "submit",
+                "time": 75826187
+              }
+            ],
+            "affected_road_ids": [
+              "2",
+              "4",
+              "5"
+            ],
+            "feedback": [
+              {
+                "feedback_id": "op-4B654993-1535-4BE4-B324-5DA7EC097467-40/1",
+                "operation_id": "op-4B654993-1535-4BE4-B324-5DA7EC097467-40",
+                "source": "show_tip",
+                "phase": null,
+                "message": "交通仿真路网重建失败：未能采样可通行车道",
+                "native_severity": null,
+                "native_type": null,
+                "road_id": null,
+                "attribution": "operation",
+                "road_versions": {
+                  "2": "op-4B654993-1535-4BE4-B324-5DA7EC097467-40",
+                  "4": "op-4B654993-1535-4BE4-B324-5DA7EC097467-40",
+                  "5": "op-4B654993-1535-4BE4-B324-5DA7EC097467-40"
+                },
+                "station_start_m": null,
+                "station_end_m": null,
+                "value": null,
+                "raw": {
+                  "duration": 2.5,
+                  "message": "交通仿真路网重建失败：未能采样可通行车道",
+                  "source": "show_tip",
+                  "time": 75825468
+                },
+                "actionable": true
+              },
+              {
+                "feedback_id": "op-4B654993-1535-4BE4-B324-5DA7EC097467-40/2",
+                "operation_id": "op-4B654993-1535-4BE4-B324-5DA7EC097467-40",
+                "source": "show_tip",
+                "phase": "submit",
+                "message": "交通仿真路网重建失败：未能采样可通行车道",
+                "native_severity": null,
+                "native_type": null,
+                "road_id": null,
+                "attribution": "operation",
+                "road_versions": {
+                  "2": "op-4B654993-1535-4BE4-B324-5DA7EC097467-40",
+                  "4": "op-4B654993-1535-4BE4-B324-5DA7EC097467-40",
+                  "5": "op-4B654993-1535-4BE4-B324-5DA7EC097467-40"
+                },
+                "station_start_m": null,
+                "station_end_m": null,
+                "value": null,
+                "raw": {
+                  "duration": 2.5,
+                  "message": "交通仿真路网重建失败：未能采样可通行车道",
+                  "phase": "submit",
+                  "source": "show_tip",
+                  "time": 75826187
+                },
+                "actionable": true
+              }
+            ],
+            "review_state": "pending",
+            "evaluation": {
+              "design_standard_logs": {
+                "2": [],
+                "4": [],
+                "5": []
+              },
+              "coverage": [
+                {
+                  "road_id": "2",
+                  "road_version": "op-4B654993-1535-4BE4-B324-5DA7EC097467-40",
+                  "phase": "evaluation",
+                  "evaluator": "FCloRoad.Logs_DesignStandard",
+                  "status": "read"
+                },
+                {
+                  "road_id": "4",
+                  "road_version": "op-4B654993-1535-4BE4-B324-5DA7EC097467-40",
+                  "phase": "evaluation",
+                  "evaluator": "FCloRoad.Logs_DesignStandard",
+                  "status": "read"
+                },
+                {
+                  "road_id": "5",
+                  "road_version": "op-4B654993-1535-4BE4-B324-5DA7EC097467-40",
+                  "phase": "evaluation",
+                  "evaluator": "FCloRoad.Logs_DesignStandard",
+                  "status": "read"
+                }
+              ]
+            },
+            "backup": null,
+            "road_id": "5",
+            "from_road_id": "2",
+            "to_road_id": "4",
+            "verification": "native_road_visible"
+          }
+        },
+        {
+          "content": [
+            {
+              "type": "text",
+              "text": "游戏反馈（已生效，待处理）：\n道路 3、4、6　交通仿真路网重建失败：未能采样可通行车道\n操作部分生效（effect=partial）\n{\"operation_id\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-42\",\"effect\":\"partial\",\"game_messages\":[{\"source\":\"show_tip\",\"message\":\"交通仿真路网重建失败：未能采样可通行车道\",\"duration\":2.5,\"phase\":\"submit\",\"time\":75834328}],\"affected_road_ids\":[\"4\",\"3\",\"6\"],\"feedback\":[{\"feedback_id\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-42/1\",\"operation_id\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-42\",\"source\":\"show_tip\",\"phase\":\"submit\",\"message\":\"交通仿真路网重建失败：未能采样可通行车道\",\"native_severity\":null,\"native_type\":null,\"road_id\":null,\"attribution\":\"operation\",\"road_versions\":{\"3\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-42\",\"4\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-42\",\"6\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-42\"},\"station_start_m\":null,\"station_end_m\":null,\"value\":null,\"raw\":{\"duration\":2.5,\"message\":\"交通仿真路网重建失败：未能采样可通行车道\",\"phase\":\"submit\",\"source\":\"show_tip\",\"time\":75834328},\"actionable\":true}],\"review_state\":\"pending\",\"evaluation\":{\"design_standard_logs\":{\"3\":[],\"4\":[],\"6\":[]},\"coverage\":[{\"road_id\":\"4\",\"road_version\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-42\",\"phase\":\"evaluation\",\"evaluator\":\"FCloRoad.Logs_DesignStandard\",\"status\":\"read\"},{\"road_id\":\"3\",\"road_version\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-42\",\"phase\":\"evaluation\",\"evaluator\":\"FCloRoad.Logs_DesignStandard\",\"status\":\"read\"},{\"road_id\":\"6\",\"road_version\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-42\",\"phase\":\"evaluation\",\"evaluator\":\"FCloRoad.Logs_DesignStandard\",\"status\":\"read\"}]},\"backup\":null,\"road_id\":\"6\",\"from_road_id\":\"4\",\"to_road_id\":\"3\",\"verification\":\"native_road_visible\"}"
+            }
+          ],
+          "structuredContent": {
+            "operation_id": "op-4B654993-1535-4BE4-B324-5DA7EC097467-42",
+            "effect": "partial",
+            "game_messages": [
+              {
+                "source": "show_tip",
+                "message": "交通仿真路网重建失败：未能采样可通行车道",
+                "duration": 2.5,
+                "phase": "submit",
+                "time": 75834328
+              }
+            ],
+            "affected_road_ids": [
+              "4",
+              "3",
+              "6"
+            ],
+            "feedback": [
+              {
+                "feedback_id": "op-4B654993-1535-4BE4-B324-5DA7EC097467-42/1",
+                "operation_id": "op-4B654993-1535-4BE4-B324-5DA7EC097467-42",
+                "source": "show_tip",
+                "phase": "submit",
+                "message": "交通仿真路网重建失败：未能采样可通行车道",
+                "native_severity": null,
+                "native_type": null,
+                "road_id": null,
+                "attribution": "operation",
+                "road_versions": {
+                  "3": "op-4B654993-1535-4BE4-B324-5DA7EC097467-42",
+                  "4": "op-4B654993-1535-4BE4-B324-5DA7EC097467-42",
+                  "6": "op-4B654993-1535-4BE4-B324-5DA7EC097467-42"
+                },
+                "station_start_m": null,
+                "station_end_m": null,
+                "value": null,
+                "raw": {
+                  "duration": 2.5,
+                  "message": "交通仿真路网重建失败：未能采样可通行车道",
+                  "phase": "submit",
+                  "source": "show_tip",
+                  "time": 75834328
+                },
+                "actionable": true
+              }
+            ],
+            "review_state": "pending",
+            "evaluation": {
+              "design_standard_logs": {
+                "3": [],
+                "4": [],
+                "6": []
+              },
+              "coverage": [
+                {
+                  "road_id": "4",
+                  "road_version": "op-4B654993-1535-4BE4-B324-5DA7EC097467-42",
+                  "phase": "evaluation",
+                  "evaluator": "FCloRoad.Logs_DesignStandard",
+                  "status": "read"
+                },
+                {
+                  "road_id": "3",
+                  "road_version": "op-4B654993-1535-4BE4-B324-5DA7EC097467-42",
+                  "phase": "evaluation",
+                  "evaluator": "FCloRoad.Logs_DesignStandard",
+                  "status": "read"
+                },
+                {
+                  "road_id": "6",
+                  "road_version": "op-4B654993-1535-4BE4-B324-5DA7EC097467-42",
+                  "phase": "evaluation",
+                  "evaluator": "FCloRoad.Logs_DesignStandard",
+                  "status": "read"
+                }
+              ]
+            },
+            "backup": null,
+            "road_id": "6",
+            "from_road_id": "4",
+            "to_road_id": "3",
+            "verification": "native_road_visible"
+          }
+        }
+      ],
+      "joined": {
+        "content": [
+          {
+            "type": "text",
+            "text": "游戏反馈（已生效，待处理）：\n道路 3、4、6　交通仿真路网重建失败：未能采样可通行车道\n操作部分生效（effect=partial）\n{\"operation_id\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-42\",\"effect\":\"partial\",\"game_messages\":[{\"source\":\"show_tip\",\"message\":\"交通仿真路网重建失败：未能采样可通行车道\",\"duration\":2.5,\"phase\":\"submit\",\"time\":75834328}],\"affected_road_ids\":[\"4\",\"3\",\"6\"],\"feedback\":[{\"feedback_id\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-42/1\",\"operation_id\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-42\",\"source\":\"show_tip\",\"phase\":\"submit\",\"message\":\"交通仿真路网重建失败：未能采样可通行车道\",\"native_severity\":null,\"native_type\":null,\"road_id\":null,\"attribution\":\"operation\",\"road_versions\":{\"3\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-42\",\"4\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-42\",\"6\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-42\"},\"station_start_m\":null,\"station_end_m\":null,\"value\":null,\"raw\":{\"duration\":2.5,\"message\":\"交通仿真路网重建失败：未能采样可通行车道\",\"phase\":\"submit\",\"source\":\"show_tip\",\"time\":75834328},\"actionable\":true}],\"review_state\":\"pending\",\"evaluation\":{\"design_standard_logs\":{\"3\":[],\"4\":[],\"6\":[]},\"coverage\":[{\"road_id\":\"4\",\"road_version\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-42\",\"phase\":\"evaluation\",\"evaluator\":\"FCloRoad.Logs_DesignStandard\",\"status\":\"read\"},{\"road_id\":\"3\",\"road_version\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-42\",\"phase\":\"evaluation\",\"evaluator\":\"FCloRoad.Logs_DesignStandard\",\"status\":\"read\"},{\"road_id\":\"6\",\"road_version\":\"op-4B654993-1535-4BE4-B324-5DA7EC097467-42\",\"phase\":\"evaluation\",\"evaluator\":\"FCloRoad.Logs_DesignStandard\",\"status\":\"read\"}]},\"backup\":null,\"road_id\":\"6\",\"from_road_id\":\"4\",\"to_road_id\":\"3\",\"verification\":\"native_road_visible\"}"
+          }
+        ],
+        "structuredContent": {
+          "operation_id": "op-4B654993-1535-4BE4-B324-5DA7EC097467-42",
+          "effect": "partial",
+          "game_messages": [
+            {
+              "source": "show_tip",
+              "message": "交通仿真路网重建失败：未能采样可通行车道",
+              "duration": 2.5,
+              "phase": "submit",
+              "time": 75834328
+            }
+          ],
+          "affected_road_ids": [
+            "4",
+            "3",
+            "6"
+          ],
+          "feedback": [
+            {
+              "feedback_id": "op-4B654993-1535-4BE4-B324-5DA7EC097467-42/1",
+              "operation_id": "op-4B654993-1535-4BE4-B324-5DA7EC097467-42",
+              "source": "show_tip",
+              "phase": "submit",
+              "message": "交通仿真路网重建失败：未能采样可通行车道",
+              "native_severity": null,
+              "native_type": null,
+              "road_id": null,
+              "attribution": "operation",
+              "road_versions": {
+                "3": "op-4B654993-1535-4BE4-B324-5DA7EC097467-42",
+                "4": "op-4B654993-1535-4BE4-B324-5DA7EC097467-42",
+                "6": "op-4B654993-1535-4BE4-B324-5DA7EC097467-42"
+              },
+              "station_start_m": null,
+              "station_end_m": null,
+              "value": null,
+              "raw": {
+                "duration": 2.5,
+                "message": "交通仿真路网重建失败：未能采样可通行车道",
+                "phase": "submit",
+                "source": "show_tip",
+                "time": 75834328
+              },
+              "actionable": true
+            }
+          ],
+          "review_state": "pending",
+          "evaluation": {
+            "design_standard_logs": {
+              "3": [],
+              "4": [],
+              "6": []
+            },
+            "coverage": [
+              {
+                "road_id": "4",
+                "road_version": "op-4B654993-1535-4BE4-B324-5DA7EC097467-42",
+                "phase": "evaluation",
+                "evaluator": "FCloRoad.Logs_DesignStandard",
+                "status": "read"
+              },
+              {
+                "road_id": "3",
+                "road_version": "op-4B654993-1535-4BE4-B324-5DA7EC097467-42",
+                "phase": "evaluation",
+                "evaluator": "FCloRoad.Logs_DesignStandard",
+                "status": "read"
+              },
+              {
+                "road_id": "6",
+                "road_version": "op-4B654993-1535-4BE4-B324-5DA7EC097467-42",
+                "phase": "evaluation",
+                "evaluator": "FCloRoad.Logs_DesignStandard",
+                "status": "read"
+              }
+            ]
+          },
+          "backup": null,
+          "road_id": "6",
+          "from_road_id": "4",
+          "to_road_id": "3",
+          "verification": "native_road_visible"
+        }
+      },
+      "route": [
+        {
+          "from": {
+            "road_id": "1",
+            "od_lane_id": -6
+          },
+          "to": {
+            "road_id": "100000",
+            "od_lane_id": 6
+          },
+          "from_graph_lane": 32762,
+          "to_graph_lane": null,
+          "reachable": null,
+          "graph_path": []
+        },
+        {
+          "from": {
+            "road_id": "1",
+            "od_lane_id": -6
+          },
+          "to": {
+            "road_id": "2",
+            "od_lane_id": -1
+          },
+          "from_graph_lane": 32762,
+          "to_graph_lane": 49151,
+          "reachable": true,
+          "graph_path": [
+            32762,
+            49151
+          ]
+        },
+        {
+          "from": {
+            "road_id": "2",
+            "od_lane_id": -1
+          },
+          "to": {
+            "road_id": "5",
+            "od_lane_id": -1
+          },
+          "from_graph_lane": 49151,
+          "to_graph_lane": null,
+          "reachable": null,
+          "graph_path": []
+        },
+        {
+          "from": {
+            "road_id": "5",
+            "od_lane_id": -1
+          },
+          "to": {
+            "road_id": "4",
+            "od_lane_id": -1
+          },
+          "from_graph_lane": null,
+          "to_graph_lane": null,
+          "reachable": null,
+          "graph_path": []
+        },
+        {
+          "from": {
+            "road_id": "4",
+            "od_lane_id": -1
+          },
+          "to": {
+            "road_id": "6",
+            "od_lane_id": -1
+          },
+          "from_graph_lane": null,
+          "to_graph_lane": null,
+          "reachable": null,
+          "graph_path": []
+        },
+        {
+          "from": {
+            "road_id": "6",
+            "od_lane_id": -1
+          },
+          "to": {
+            "road_id": "3",
+            "od_lane_id": -1
+          },
+          "from_graph_lane": null,
+          "to_graph_lane": null,
+          "reachable": null,
+          "graph_path": []
+        },
+        {
+          "from": {
+            "road_id": "3",
+            "od_lane_id": -1
+          },
+          "to": {
+            "road_id": "100000",
+            "od_lane_id": 6
+          },
+          "from_graph_lane": null,
+          "to_graph_lane": null,
+          "reachable": null,
+          "graph_path": []
+        }
+      ]
+    }
+  ],
+  "saved": {
+    "operation_id": "op-4B654993-1535-4BE4-B324-5DA7EC097467-45",
+    "effect": "applied",
+    "game_messages": [],
+    "checkpoint": {
+      "available": true,
+      "checkpoint_id": "op-4B654993-1535-4BE4-B324-5DA7EC097467-45",
+      "reason": null
+    },
+    "saved": true,
+    "name": "百里坦途_05_02",
+    "slot": 2
+  }
+}
