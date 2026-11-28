@@ -6,6 +6,7 @@ import { copyFile, lstat, mkdir, mkdtemp, readdir, realpath, stat } from "node:f
 import { constants } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { once } from "node:events";
+import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { setTimeout as wait } from "node:timers/promises";
@@ -107,8 +108,8 @@ export async function verifyStagedSlot(user: string, save: Save) {
 export async function stageReload(user: string, dest: string, save: Save) {
   manualSlot(save);
   assert.equal(dirname(dest), dirname(user));
-  assert.equal(basename(user), "user");
-  assert.equal(basename(dest), "reload-user");
+  assert(["user","network-user"].includes(basename(user)), "Unexpected checkpoint source");
+  assert(["network-user","extras-user","reload-user"].includes(basename(dest)) && dest !== user, "Unexpected reload profile");
   const latest = await archives(user);
   assert.deepEqual(latest.find(s => s.path === save.path), save, "Final slot changed since game_save");
   await mkdir(dest); // exclusive: no imported or previously used profile
@@ -136,11 +137,29 @@ export class GameSession {
     assert(this.game?.pid && running(this.game), "Owned game process exited");
     return [...shell, "-Action", action, "-GamePid", String(this.game.pid), "-UserDir", this.user];
   }
-  window(action: "new-map" | "template" | "close" | "capture") {
+  window(action: "new-map" | "template" | "close" | "capture" | "pick-road" | "release-road") {
     return promisify(execFile)("pwsh", this.args(action), { windowsHide: true, timeout: 20000 });
   }
+  async captureTip<T>(name: string, submit: () => Promise<T>) {
+    const proc = spawn("pwsh", [...this.args("capture-tip"), "-BurstName", name], {
+      stdio: ["ignore","pipe","inherit"], windowsHide: true,
+    });
+    const lines = createInterface({ input: proc.stdout });
+    const ready = once(lines,"line");
+    const done = once(proc,"close").then(([code]) => assert.equal(code,0,"Tip capture failed"));
+    // Observe early failure while the single MCP call is in flight.
+    void done.catch(() => undefined);
+    const deadline = setTimeout(() => proc.kill(),20000);
+    try {
+      const [line] = await Promise.race([ready,done.then(() => { throw Error("Capture stopped before READY"); })]);
+      assert.equal(line,"READY " + this.game?.pid);
+      return await submit();
+    } finally {
+      try { await done; } finally { clearTimeout(deadline); lines.close(); }
+    }
+  }
   async loadSlot(save: Save) {
-    assert.equal(basename(this.user), "reload-user");
+    assert(["network-user","extras-user","reload-user"].includes(basename(this.user)));
     const slot = await verifyStagedSlot(this.user, save);
     await promisify(execFile)("pwsh", [...this.args("load-slot"), "-Slot", String(slot)], { windowsHide: true, timeout: 30000 });
   }

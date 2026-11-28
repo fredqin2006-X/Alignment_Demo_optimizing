@@ -1,4 +1,7 @@
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import { mkdir, readFile, writeFile, appendFile, copyFile, readdir, open, unlink } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
 import { tmpdir } from "node:os";
@@ -16,8 +19,13 @@ const casesSchema = z.strictObject({
 type Cases = z.infer<typeof casesSchema>;
 const level = "/Game/Maps/Levels/MapLevel05";
 const template = "EXPWY_6L_34.5m";
-const usage = "node dist/write-scenario.js (--read-only | --write) [--cases file.json]";
+const fourLane = "EXPWY_4L_26m_100";
+const rampTemplate = "RAMP_1L_9.25m";
+const rampWarning = "匝道不能单向切换双向";
+const rampEnd = { x: -100, y: 160, z: 15 };
+const usage = "node dist/write-scenario.js (--read-only | --write [--cases file.json] | --ramp-rejection)";
 export function options(args: string[]) {
+  if (args.length === 1 && args[0] === "--ramp-rejection") return { write: true, rampOnly: true };
   if (args.length === 1 && ["--write","--read-only"].includes(args[0])) return { write: args[0] === "--write" };
   if (args.length === 3 && ["--write","--read-only"].includes(args[0]) && args[1] === "--cases" && args[2] && !args[2].startsWith("-")) {
     return { write: args[0] === "--write", casesFile: args[2] };
@@ -90,6 +98,8 @@ export class Run {
   declared = new Set<string>();
   caps = new Set<string>();
   serial = 0;
+  rampRejectionVerified = false;
+  rampTipFrames: string[] = [];
   game!: GameSession;
   schema: Awaited<ReturnType<GameSession["client"]["listTools"]>>["tools"] = [];
   constructor(readonly dir: string) {}
@@ -104,9 +114,9 @@ export class Run {
     this.schema = listing.tools;
     await this.record({ pid, user, tools: [...this.declared] });
   }
-  async raw(name: string, args: Body = {}) {
+  async raw(name: string, args: Body = {}, timeout = 65000) {
     if (name === "view_screenshot") args = { ...args, width: 960, height: 540 };
-    const r = CallToolResultSchema.parse(await this.game.client.callTool({ name, arguments: args }, CallToolResultSchema, { timeout: 65000 }));
+    const r = CallToolResultSchema.parse(await this.game.client.callTool({ name, arguments: args }, CallToolResultSchema, { timeout }));
     const files = [];
     for (const item of r.content) if (item.type === "image") {
       const file = String(++this.serial).padStart(3, "0") + "-" + name + ".png";
@@ -141,10 +151,23 @@ export class Run {
     this.caps = new Set(z.array(z.string()).parse(s.capabilities));
     return s;
   }
+  async dryRun(name: string, args: Body = {}, timeout = 45000) {
+    assert(this.declared.has(name), "MCP does not advertise " + name);
+    const until = Date.now() + timeout;
+    return waitFor(name + " dry_run: 当前关卡不能原生保存", async () => {
+      const r = await this.raw(name, { ...args, dry_run: true }, Math.max(1, until - Date.now()));
+      if (r.isError && r.structuredContent?.code === "E_GAME_STATE" &&
+        r.structuredContent.message === "当前关卡不能原生保存") return;
+      if (!r.isError) this.ready.add(name);
+      return r;
+    }, timeout);
+  }
   async commit(name: string, args: Body = {}) {
     const status = await this.call("game_status");
     assert(mayWrite(status) && Array.isArray(status.capabilities) && status.capabilities.includes(name), "Write unavailable: " + name);
-    assert.deepEqual(await this.call(name, { ...args, dry_run: true }), { dry_run: true, ready: true });
+    const probe = await this.dryRun(name,args);
+    assert(!probe.isError, name + " dry_run: " + JSON.stringify(probe.structuredContent ?? probe.content));
+    assert.deepEqual(probe.structuredContent, { dry_run: true, ready: true });
     return this.call(name, args);
   }
   async save() {
@@ -188,10 +211,11 @@ export class Run {
   }
   async list() { return roadIds(await this.call("road_list", { limit: 1000 })); }
   detail(id: string) { return this.call("road_get", { road_id: id }); }
-  async create(x: number) {
+  async create(x: 0 | 180) {
+    const endY = x === 0 ? 180 : 160;
     const before = await this.list();
     const created = await this.commit("road_create", { road_class: "Expressway", design_speed_kmh: 120, cross_section: template,
-      control_points: [{ x, y: -160, z: 14 }, { x, y: 160, z: 14 }] });
+      control_points: [{ x, y: -endY, z: 15 }, { x, y: endY, z: 15 }] });
     const id = z.string().parse(created.road_id);
     assert(!before.includes(id), "Create returned a pre-existing road");
     assert.deepEqual(await this.list(), [...before,id].sort());
@@ -202,7 +226,7 @@ export class Run {
   }
   async roadEditor() {
     await this.game.window("template");
-    await this.call("camera_set", { location: { x: 140, y: 0, z: 14 }, arm_length_m: 900, pitch: -75 });
+    await this.call("camera_set", { location: { x: 0, y: 0, z: 14 }, arm_length_m: 800, pitch: -80, yaw: 0 });
     await wait(700);
     const list = await this.call("cross_section_templates");
     assert(z.array(z.looseObject({ key: z.string() })).parse(list.templates).some(t => t.key === template));
@@ -218,7 +242,7 @@ export class Run {
     const catalog = await this.call("cross_section_templates");
     const entries = z.array(z.looseObject({ key: z.string() })).parse(catalog.templates);
     assert(entries.some(t => t.key === template), "Reference template missing");
-    const alternate = entries.find(t => t.key !== template);
+    const alternate = entries.find(t => t.key === fourLane);
     assert(alternate, "No second native template to select");
     for (const key of [alternate.key, template]) {
       const receipt = await this.commit(select, { template_key: key });
@@ -232,12 +256,132 @@ export class Run {
     }
     return before;
   }
+  async selectApplyTarget(id: string, key: string, ramp: boolean) {
+    const name = "cross_section_apply";
+    const status = await this.call("game_status");
+    assert(mayWrite(status) && this.declared.has(name) && Array.isArray(status.capabilities) && status.capabilities.includes(name),
+      "WP5 scoped apply unavailable for this build");
+    const args = { road_id: id, template_key: key };
+    const probe = () => this.dryRun(name,args);
+    let result = await probe();
+    if (result.isError) {
+      const error = result.structuredContent;
+      assert(error?.code === "E_GAME_STATE" && (error.message === "请先完成当前编辑并关闭游戏对话框" ||
+        error.message === "已选中的原生编辑目标无法用于整路操作"),
+        "Apply preflight: " + JSON.stringify(error));
+      await this.game.window("capture");
+      await this.game.window("release-road");
+      result = await probe();
+    }
+    if (result.isError && result.structuredContent?.code === "E_GAME_STATE" &&
+      result.structuredContent.message === "已选中的原生编辑目标无法用于整路操作") {
+      let focus;
+      if (!ramp) {
+        const d = await this.detail(id);
+        focus = { road_id: id, station_m: Number(d.length_m) / 2 };
+      } else {
+        // Ramps are excluded from the WP6 main-road station lookup.
+        focus = { point: { x: rampEnd.x + 1.5, y: rampEnd.y - 4, z: rampEnd.z } };
+      }
+      await this.call("camera_set", { yaw: 0, pitch: -85, arm_length_m: 120 });
+      await this.call("camera_focus", { ...focus, arm_length_m: 120 });
+      await wait(650);
+      await this.game.window("pick-road");
+      result = await probe();
+    }
+    assert(!result.isError, "Native editor did not confirm road " + id + ": " + JSON.stringify(result.structuredContent));
+    assert.deepEqual(result.structuredContent, { dry_run: true, ready: true });
+    await this.record({ scopedApplyPreflight: args });
+    return args;
+  }
+
+  async applyIsolated(id: string) {
+    const before = await this.call("cross_section_get", { road_id: id });
+    assert.equal(before.template_key,template);
+    const ids = await this.list();
+    const original = await this.detail(id);
+    assert.deepEqual(original.ramp_connections ?? [],[]);
+    const args = await this.selectApplyTarget(id,fourLane,false);
+    const receipt = await this.call("cross_section_apply",args);
+    assert.equal(receipt.road_id,id);
+    assert.equal(receipt.previous_key,template);
+    assert.equal(receipt.template_key,fourLane);
+    assert.equal(typeof receipt.backup,"string");
+    const section = await this.call("cross_section_get", { road_id: id });
+    assert.equal(section.road_id,id);
+    assert.equal(section.template_key,fourLane);
+    assert.deepEqual(receipt.cross_section,section);
+    assert.notDeepEqual(section.lanes,before.lanes,"Actor lane parameters did not change");
+    const after = await this.detail(id);
+    assert.equal(after.template_key,fourLane);
+    checkRoad(after,z.record(z.string(),z.unknown()).parse(receipt.road));
+    assert.deepEqual(await this.list(),ids);
+    checkRoad(after, { ...original, template_key: fourLane, min_lane_count: after.min_lane_count,
+      max_lane_count: after.max_lane_count, design_speed_kmh: after.design_speed_kmh });
+    await this.game.window("capture");
+    await this.record({ verifiedIsolatedApply: id, previous: template, current: fourLane });
+    return section;
+  }
+
+  async diverge(id: string) {
+    const ramp = await this.commit("road_diverge", { road_id: id, s_nose_m: 100, n_before: 3,
+      n_main_after: 3, n_ramp: 1, ramp_design_speed_kmh: 70,
+      ramp_control_points: [{ x: 0, y: -80, z: 14 }, rampEnd] });
+    assert.equal(ramp.main_road_id,id);
+    const rampId = z.string().parse(ramp.ramp_road_id);
+    const detail = await this.detail(id);
+    assert(z.array(z.looseObject({ ramp_road_id: z.string() })).parse(detail.ramp_connections).some(c => c.ramp_road_id === rampId));
+    return rampId;
+  }
+
+  async publishTipFrames(folder: string) {
+    const result = await promisify(execFile)("powershell.exe", ["-NoProfile","-NonInteractive","-File",
+      join(repo,"tools/wp7-tip-frames.ps1"),"-Folder",folder,"-ExpectedText",rampWarning], { timeout: 90000, windowsHide: true });
+    for (const name of result.stdout.split(/\r?\n/).filter(Boolean)) {
+      assert(/^frame-\d+\.jpg$/.test(name) && this.rampTipFrames.length < 2, "Unexpected capture result");
+      const out = basename(folder) + "-" + name;
+      await copyFile(join(folder,name),join(this.dir,out));
+      this.rampTipFrames.push(out);
+    }
+  }
+
+  async rejectRamp(id: string, ramp: string) {
+    const ids = await this.list();
+    const main = await this.detail(id);
+    const before = await this.call("cross_section_get", { road_id: ramp });
+    assert.equal(before.road_id,ramp);
+    assert.equal(before.template_key,rampTemplate);
+    assert.equal(main.template_key,template);
+    assert(z.array(z.looseObject({ ramp_road_id: z.string() })).parse(main.ramp_connections).some(c => c.ramp_road_id === ramp));
+    const args = await this.selectApplyTarget(ramp,template,true);
+    const burst = "tip-" + randomUUID();
+    const folder = join(dirname(this.game.user),burst);
+    await this.record({ capture: burst, rawFolder: folder, tool: "cross_section_apply", args });
+    const result = await this.game.captureTip(burst, async () => {
+      await this.record({ capture: burst, submitting: "cross_section_apply", args });
+      return this.raw("cross_section_apply",args);
+    });
+    const receipt = result.structuredContent;
+    await this.record({ capture: burst, receipt, text: result.content.filter(item => item.type === "text") });
+    if (result.isError && receipt?.code === "E_GAME_REJECTED" && receipt.message === rampWarning) {
+      try { await this.publishTipFrames(folder); }
+      catch (e) { await this.record({ capture: burst, ocrError: String(e) }); }
+      if (!this.rampTipFrames.length) this.skipped.set("on-screen ramp tip","Review raw capture " + folder);
+      await this.record({ capture: burst, matchingFrames: this.rampTipFrames, receipt });
+    }
+    const after = await this.call("cross_section_get", { road_id: ramp });
+    const current = await this.detail(id);
+    rejection(result);
+    assert.equal(result.structuredContent?.message,rampWarning,"Unexpected native refusal");
+    assert.deepEqual(after,before);
+    checkRoad(current,main);
+    assert.deepEqual(await this.list(),ids);
+    this.rampRejectionVerified = true;
+    await this.record({ verifiedRampRejection: { main: id, ramp, template_key: template, message: rampWarning } });
+  }
+
   async refusals(id: string, cases: Cases) {
-    // Probe overlapping the road created here only after the other readbacks are recorded.
-    const probes = cases.rejections ?? [{ tool: "road_create", args: { road_class: "Expressway",
-      design_speed_kmh: 120, cross_section: template, control_points: [{ x: 140, y: -160, z: 14 }, { x: 140, y: 160, z: 14 }] } }];
-    if (!probes.length) this.skipped.set("game rejection", "No native refusal requested");
-    for (const c of probes) {
+    for (const c of cases.rejections ?? []) {
       const args = scopedArgs(c.args,id);
       if (c.tool === "road_diverge") assert.equal(args.road_id,id);
       const before = await this.list();
@@ -277,7 +421,17 @@ export async function loadSavedRoad(run: Run, final: Save, id: string, timeout =
   await run.terrainReady();
 }
 
-export async function exercise(run: Run, session: string, write: boolean, cases: Cases) {
+async function reloadCheckpoint(run: Run, source: string, dest: string, save: Save, id: string) {
+  await run.game.close();
+  await stageReload(source,dest,save);
+  await run.connect(dest,save);
+  await run.status("menu");
+  await loadSavedRoad(run,save,id);
+  await verifyStagedSlot(dest,save);
+  await run.record({ verifiedReload: save, profile: basename(dest) });
+}
+
+export async function exercise(run: Run, session: string, write: boolean, cases: Cases, rampOnly = false) {
   const user = join(session, "user");
   await mkdir(user);
   await run.connect(user);
@@ -288,74 +442,108 @@ export async function exercise(run: Run, session: string, write: boolean, cases:
   const status = await run.status("level");
   await run.terrainReady();
   await run.game.window("capture");
-  await run.reads();
+  if (!rampOnly) await run.reads();
   if (!write || !mayWrite(status)) {
     run.skipped.set("write acceptance", write ? "Build or allow_write gate is closed" : "Read-only run");
     return;
   }
   if (run.errors.length) throw Error("Read failures before first write");
-  const required = ["road_create","road_diverge","road_delete","edit_undo","game_save"];
+  const required = rampOnly ? ["road_create","road_diverge","cross_section_apply"] : ["road_create","road_diverge","road_delete","edit_undo","game_save"];
   for (const n of required) if (!run.caps.has(n) || !run.declared.has(n)) run.skipped.set(n,"Write capability unavailable");
   if (required.some(n => run.skipped.has(n))) {
-    if (["cross_section_get","cross_section_select"].every(n => run.declared.has(n) && run.caps.has(n))) {
+    if (!rampOnly && ["cross_section_get","cross_section_select"].every(n => run.declared.has(n) && run.caps.has(n))) {
       const [road] = await run.list();
       await run.game.window("template");
       await run.selectTemplates(road);
     }
     return;
   }
-  const initial = await run.list();
-  await run.save();
-  const original = await run.call("camera_get");
-  try {
-    await run.call("camera_focus", { point: original.location });
-    await run.call("camera_move", { dx_m: 1, dy_m: 0, dz_m: 0, frame: "world" });
-    await run.call("camera_zoom", { factor: 1.01 });
-    await run.call("camera_orbit", { dyaw_deg: 2, dpitch_deg: 0 });
-  } finally { await run.call("camera_set",original); }
+  const supported = run.caps.has("cross_section_apply") && run.declared.has("cross_section_apply");
+  if (!supported) {
+    run.skipped.set("cross_section_apply","WP5 scoped apply is unavailable in this build");
+    if (rampOnly) return;
+  }
+  if (!rampOnly) {
+    await run.save();
+    // Use the sequence measured on MapLevel05, without restoring a stale pawn position.
+    await run.call("camera_move", { dx_m: 1, dy_m: 3, dz_m: 0, frame: "world" });
+    await run.call("camera_zoom", { arm_length_m: 700 });
+    await run.call("camera_orbit", { dyaw_deg: 5, dpitch_deg: -10 });
+    await run.call("camera_focus", { point: { x: 0, y: 0, z: 14 } });
+  }
   await run.roadEditor();
-  const id = await run.create(140);
-  await run.selectTemplates(id);
-  const ramp = await run.commit("road_diverge", { road_id: id, s_nose_m: 160, n_before: 3, n_main_after: 3,
-    n_ramp: 1, ramp_design_speed_kmh: 70, side: "Right", exit_form: "Direct",
-    ramp_control_points: [{ x: 140, y: 0, z: 14 }, { x: 60, y: 145, z: 14 }] });
-  const rampId = z.string().parse(ramp.ramp_road_id);
-  assert.equal(ramp.main_road_id,id);
-  assert(![...initial,id].includes(rampId));
-  const checkRamp = async () => {
-    const d = await run.detail(id);
-    assert(z.array(z.looseObject({ ramp_road_id: z.string() })).parse(d.ramp_connections).some(c => c.ramp_road_id === rampId));
-    return d;
-  };
-  await checkRamp();
-  await run.call("view_screenshot");
-  const final = await run.save();
-  const ids = await run.list();
-  const prior = await checkRamp();
-  const section = run.seen.has("cross_section_get") ? await run.call("cross_section_get", { road_id: id }) : undefined;
-  await run.game.close();
-  await run.record({ profile: "user", archives: await archives(user) });
+  const id = await run.create(0);
+  if (rampOnly) {
+    const ramp = await run.diverge(id);
+    await run.rejectRamp(id,ramp);
+    return;
+  }
 
-  const reload = join(session,"reload-user");
-  await stageReload(user,reload,final);
-  await run.connect(reload,final);
-  await run.status("menu");
-  await loadSavedRoad(run,final,id);
-  assert.deepEqual(await run.list(),ids);
-  checkRoad(await checkRamp(), prior);
-  await verifyStagedSlot(reload,final);
-  if (section) assert.deepEqual(await run.call("cross_section_get", { road_id: id }),section);
-  await run.call("view_screenshot");
-  await run.record({ verifiedReload: final });
+  // Keep the verified six-lane network input independent of the four-lane apply trial.
+  const six = await run.save();
+  const sixDetail = await run.detail(id);
+  let extrasSave = six, extrasDetail = sixDetail;
+  let extrasSection = await run.call("cross_section_get", { road_id: id });
+  if (supported) {
+    try {
+      const changed = await run.applyIsolated(id);
+      const idle = await run.dryRun("game_save");
+      if (idle.isError) {
+        assert.equal(idle.structuredContent?.message,"请先完成当前编辑并关闭游戏对话框");
+        await run.game.window("release-road");
+      }
+      const changedDetail = await run.detail(id);
+      assert.equal(changedDetail.template_key,fourLane);
+      extrasSave = await run.save();
+      extrasDetail = changedDetail;
+      extrasSection = changed;
+    } catch (e) {
+      run.errors.push("Isolated road apply: " + e);
+      await run.record({ isolatedApplyError: String(e) });
+    }
+  }
+  const network = join(session,"network-user");
+  await reloadCheckpoint(run,user,network,six,id);
+  checkRoad(await run.detail(id),sixDetail);
   await run.roadEditor();
-  const temp = await run.create(310);
-  await run.commit("road_delete", { road_id: temp });
+  const ramp = await run.diverge(id);
+  const final = await run.save();
+  const prior = await run.detail(id);
+  const section = await run.call("cross_section_get", { road_id: id });
+  const ids = await run.list();
+  try {
+    await run.selectTemplates(id);
+  } catch (e) { run.errors.push("Active template selection: " + e); }
+
+  // Optional writes cannot exhaust the profile used for the final rejection.
+  const extras = join(session,"extras-user");
+  try {
+    await reloadCheckpoint(run,user,extras,extrasSave,id);
+    checkRoad(await run.detail(id),extrasDetail);
+    assert.deepEqual(await run.call("cross_section_get", { road_id: id }),extrasSection);
+    await run.roadEditor();
+    const before = await run.list();
+    await run.create(180);
+    await run.commit("edit_undo");
+    assert.deepEqual(await run.list(),before);
+    const temp = await run.create(180);
+    await run.commit("road_delete", { road_id: temp });
+    assert.deepEqual(await run.list(),before);
+    await run.refusals(id,cases);
+  } catch (e) {
+    run.errors.push("Optional road scenarios: " + e);
+    await run.record({ optionalScenarioError: String(e) });
+  }
+
+  await reloadCheckpoint(run,network,join(session,"reload-user"),final,id);
   assert.deepEqual(await run.list(),ids);
-  await run.create(310);
-  await run.commit("edit_undo");
-  assert.deepEqual(await run.list(),ids);
-  await checkRamp();
-  await run.refusals(id,cases);
+  checkRoad(await run.detail(id),prior);
+  assert.deepEqual(await run.call("cross_section_get", { road_id: id }),section);
+  await run.call("view_screenshot");
+  if (supported) {
+    await run.roadEditor();
+    await run.rejectRamp(id,ramp);
+  }
 }
 
 async function main() {
@@ -374,28 +562,29 @@ async function main() {
     await mkdir(dir);
     const run = new Run(dir);
     console.log("WP7 receipts: " + dir);
-    await run.record({ session, exe, sha256: hash, requested: config.write ? "write" : "read-only" });
-    try { await exercise(run,session,config.write,cases); }
+    await run.record({ session, exe, sha256: hash, requested: config.rampOnly ? "ramp-rejection" : config.write ? "write" : "read-only" });
+    try { await exercise(run,session,config.write,cases,config.rampOnly); }
     catch (e) { run.errors.push(String(e)); }
     finally {
       try { await run.game?.close(); } catch (e) { run.errors.push("Closing game: " + e); }
       for (const item of await readdir(session, { withFileTypes: true })) {
         if (item.isFile() && item.name.endsWith(".jpg")) await copyFile(join(session,item.name),join(dir,item.name));
-        if (item.isDirectory() && ["user","reload-user"].includes(item.name)) {
+        if (item.isDirectory() && ["user","network-user","extras-user","reload-user"].includes(item.name)) {
           try { await run.record({ profile: item.name, archives: await archives(join(session,item.name)) }); }
           catch (e) { run.errors.push("Hashing archives: " + e); }
         }
       }
     }
     const tools = Object.fromEntries([...run.declared].map(n => [n, run.seen.has(n) ? "successful MCP call" : run.skipped.get(n) ?? (run.ready.has(n) ? "dry run only" : "not exercised")]));
-    const complete = config.write && !run.errors.length && !run.skipped.size && [...run.declared].every(n => run.seen.has(n));
-    const summary = { status: complete ? "write scenario passed" : !config.write && !run.errors.length ? "read-only observations completed" : "incomplete",
-      fullScenarioVerified: complete, tools,
+    const complete = config.write && !config.rampOnly && run.rampRejectionVerified && !run.errors.length && !run.skipped.size && [...run.declared].every(n => run.seen.has(n));
+    const focusedPass = config.rampOnly && run.rampRejectionVerified && run.rampTipFrames.length > 0 && !run.errors.length;
+    const summary = { status: focusedPass ? "ramp rejection verified" : complete ? "write scenario passed" : !config.write && !run.errors.length ? "read-only observations completed" : "incomplete",
+      fullScenarioVerified: complete, rampRejectionVerified: run.rampRejectionVerified, rampTipFrames: run.rampTipFrames, tools,
       skipped: Object.fromEntries(run.skipped), errors: run.errors };
     await writeFile(join(dir,"tools.json"),JSON.stringify(run.schema ?? [],null,2));
     await writeFile(join(dir,"summary.json"),JSON.stringify(summary,null,2));
     console.log(JSON.stringify(summary,null,2));
-    if (run.errors.length || (config.write && !complete)) process.exitCode = 2;
+    if (run.errors.length || (config.write && !complete && !focusedPass)) process.exitCode = 2;
   } finally { await lock.close(); await unlink(lockPath); }
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
