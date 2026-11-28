@@ -30,7 +30,7 @@ constexpr auto pipe_name = LR"(\\.\pipe\alignment-bridge-v1)";
 constexpr auto verified_build = "5.8.4-58902052";
 constexpr auto verified_exe_sha256 = "88f4b97770fdda3aa11859eb2d37fa1b301c2902a153ed147dae527c3b797402";
 constexpr auto features = {"game_status", "camera_get", "camera_set", "camera_move", "camera_orbit",
-    "camera_zoom", "camera_focus", "view_screenshot", "standards_get", "road_list", "road_get", "road_validate",
+    "camera_zoom", "camera_focus", "view_screenshot", "road_list", "road_get",
     "terrain_sample", "cross_section_templates", "traffic_verify"};
 
 HMODULE module_handle;
@@ -39,8 +39,6 @@ std::filesystem::path directory;
 std::string build;
 bool allow_write = false;
 bool executable_verified = false;
-json rule_data;
-std::optional<roadkit::Standards> standards;
 
 bool writable() {
     return allow_write && executable_verified;
@@ -207,158 +205,65 @@ json game_request(const std::string& method, const json& params, bool edit = fal
 }
 
 json point_payload(roadkit::Vec3 p) { return {{"x", p.x}, {"y", p.y}, {"z", p.z}}; }
-json preview(const std::string& method, const json& params, const RoadSnapshot* road);
-
 json native_edit(const std::string& method, const json& params) {
-    using namespace roadkit;
-    if (method == "game.save") return game_request(method, json::object(), true);
-    if (method == "edit.undo") return game_request(method, params, !params.value("dry_run", false));
+    const bool dry_run = params.value("dry_run", false);
+    // Preflight reads only the named targets and editor state on the game thread.
+    if (dry_run || method == "game.save" || method == "edit.undo" || method == "road.delete")
+        return game_request(method, params, !dry_run);
+
     if (method == "road.create") {
-        const auto& profile = params.at("cross_section");
-        if (!profile.is_string()) return {{"error", error("E_BAD_PARAMS", "原生建路需要游戏模板 key")}};
         const auto& points = params.at("control_points");
-        if (points.size() < 2 || points.size() > 12 || polyline_length(read_points(points)) <= 0)
-            return {{"error", error("E_BAD_PARAMS", "原生建路需要 2 至 12 个有效控制点")}};
+        read_points(points);
+        const auto mode = params.value("elevation_mode", "Terrain");
+        if (mode != "Terrain" && mode != "LinearProfile")
+            return {{"error", error("E_BAD_PARAMS", "未知高程模式")}};
         const auto klass = params.at("road_class").get<std::string>();
-        if (klass != "Expressway" && klass != "Class1") return {{"error", error("E_BAD_PARAMS", "不支持该道路等级")}};
-        const auto review = preview(method, params, nullptr);
-        if (review.contains("error")) return review;
-        const auto& violations = review.at("result").at("violations");
-        for (const auto& issue : violations) {
-            if (issue.at("verified") == true && !issue.at("actual").is_null()) {
-                auto rejection = error("E_STANDARD_VIOLATION", "建路控制点违反已核实的规范");
-                rejection["data"] = review.at("result");
-                return {{"error", std::move(rejection)}};
-            }
-        }
-        json native_params = {{"template_key", profile}, {"native_class", klass == "Expressway" ? 0 : 1},
-            {"design_speed_kmh", params.at("design_speed_kmh")}, {"points", points}};
-        const bool extend = params.contains("extend_road_id");
-        if (extend || params.value("elevation_mode", "Terrain") == "LinearProfile") {
-            RoadContext context;
-            context.road_class = klass == "Expressway" ? RoadClass::Expressway : RoadClass::Class1;
-            context.design_speed_kmh = params.at("design_speed_kmh");
-            const auto* rule = standards->find("GRADE-MAX", context);
-            if (!rule || !rule->verified || !rule->limits.contains("max_grade_pct"))
-                return {{"error", error("E_BAD_PARAMS", "直线纵坡或接续需要该等级和设计速度有已核实的纵坡上限")}};
-            native_params["max_grade_pct"] = rule->limits.at("max_grade_pct");
-        }
-        if (extend) native_params["extend_road_id"] = params.at("extend_road_id");
+        if (!params.at("cross_section").is_string() || (klass != "Expressway" && klass != "Class1"))
+            return {{"error", error("E_GAME_STATE", "桥接未适配该道路等级或自定义横断面")}};
+        if (points.size() > 12 || (mode == "LinearProfile" && points.size() != 2) ||
+            (params.contains("extend_road_id") && (points.size() != 2 || mode != "Terrain")))
+            return {{"error", error("E_GAME_STATE", "桥接未适配该控制点数量或接续高程模式")}};
+
+        json native_params = {{"template_key", params.at("cross_section")}, {"native_class", klass == "Expressway" ? 0 : 1},
+            {"design_speed_kmh", params.at("design_speed_kmh")}, {"points", points}, {"elevation_mode", mode}};
+        if (params.contains("extend_road_id")) native_params["extend_road_id"] = params.at("extend_road_id");
         return game_request(method, native_params, true);
     }
+
     const auto capture = game_request("road.capture", {{"road_id", params.at("road_id")}});
     if (capture.contains("error")) return capture;
     const auto& roads = capture.at("result").at("roads");
-    if (roads.size() != 1) return {{"error", error("E_NOT_FOUND", "当前关卡未找到唯一的主线道路")}};
+    if (roads.empty()) return {{"error", error("E_NOT_FOUND", "当前关卡未找到主线道路")}};
+    if (roads.size() != 1) return {{"error", error("E_GAME_STATE", "原生道路编号重复")}};
     const auto road = read_road(roads.at(0));
-    const int id = std::stoi(road.id);
-    if (method == "road.delete") {
-        const bool dry_run = params.value("dry_run", false);
-        return game_request(method, {{"parent", id}, {"dry_run", dry_run}}, !dry_run);
-    }
+    if (params.value("side", "Right") != "Right" || params.value("exit_form", "Direct") != "Direct" ||
+        params.at("n_ramp") != 1 || params.at("n_before") != params.at("n_main_after"))
+        return {{"error", error("E_GAME_STATE", "桥接未适配该出口形式、方向或车道变更")}};
+
     const double s = params.at("s_nose_m");
-    if (!std::isfinite(s) || s < 1 || s > road.context.length_m - 1 ||
-        params.value("side", "Right") != "Right" || params.value("exit_form", "Direct") != "Direct" ||
-        params.at("n_ramp") != 1) return {{"error", error("E_BAD_PARAMS", "支持有效里程上的右侧单车道直接式出口")}};
-    const auto section = std::find_if(road.context.sections.begin(), road.context.sections.end(), [&](const auto& row) {
-        return row.s_start_m <= s && s < row.s_end_m;
-    });
-    int lanes = 0;
-    double offset = 0, lane_center = 0;
-    if (section != road.context.sections.end()) {
-        for (const auto& lane : section->xs.right) {
-            if (is_travel_lane(lane.type)) {
-                ++lanes;
-                lane_center = offset + lane.width_m / 2;
-            }
-            offset += lane.width_m;
-        }
-    }
-    if (params.at("n_before") != lanes || params.at("n_main_after") != lanes)
-        return {{"error", error("E_BAD_PARAMS", "该原生出口保留主线车道数，暂不能在同一鼻端缩减")}};
-    const auto a = road.location(s - 1), b = road.location(s + 1);
     auto start = road.location(s);
+    const auto a = road.location(std::max(0.0, s - 1));
+    const auto b = road.location(std::min(road.context.length_m, s + 1));
+    const auto section = std::find_if(road.context.sections.begin(), road.context.sections.end(), [&](const auto& row) {
+        return row.s_start_m <= s && (s < row.s_end_m || row.s_end_m == road.context.length_m);
+    });
+    if (section == road.context.sections.end())
+        return {{"error", error("E_GAME_STATE", "无法读回鼻端里程的横断面")}};
+    double offset = 0, lane_center = 0;
+    for (const auto& lane : section->xs.right) {
+        if (roadkit::is_travel_lane(lane.type)) lane_center = offset + lane.width_m / 2;
+        offset += lane.width_m;
+    }
     const double length = std::hypot(b.x - a.x, b.y - a.y);
-    if (length <= 0) return {{"error", error("E_NATIVE_REJECTED", "无法确定主线走向")}};
+    if (length <= 0 || lane_center <= 0) return {{"error", error("E_GAME_STATE", "无法定位原生匝道起点")}};
     start.x -= lane_center * (b.y - a.y) / length;
     start.y += lane_center * (b.x - a.x) / length;
     auto points = params.at("ramp_control_points");
-    if (points.size() != 2) return {{"error", error("E_BAD_PARAMS", "原生出口需要鼻端提示点和一个终点")}};
+    read_points(points);
+    if (points.size() != 2) return {{"error", error("E_GAME_STATE", "桥接未适配多段匝道")}};
     points.at(0) = point_payload(start);
-    const auto geometry = read_points(points);
-    const auto& end = geometry.back();
-    if ((b.x - a.x) * (end.y - start.y) - (b.y - a.y) * (end.x - start.x) <= 0 ||
-        (b.x - a.x) * (end.x - start.x) + (b.y - a.y) * (end.y - start.y) <= 0)
-        return {{"error", error("E_BAD_PARAMS", "匝道终点须在出发点的下游右侧")}};
-    return game_request(method, {{"parent", id}, {"points", points}, {"native_class", 5},
+    return game_request(method, {{"road_id", road.id}, {"points", points}, {"native_class", 5},
         {"design_speed_kmh", params.at("ramp_design_speed_kmh")}, {"template_key", ""}}, true);
-}
-
-RoadSnapshot snapshot(const json& record) {
-    auto road = read_road(record);
-    if (record.contains("game_limits"))
-        for (const auto& [name, value] : record.at("game_limits").items())
-            road.context.game_limits.emplace(name, value.get<double>());
-    return road;
-}
-
-json preview(const std::string& method, const json& params, const RoadSnapshot* road) {
-    using namespace roadkit;
-    if (method == "road.create") {
-        RoadPlan plan;
-        const auto points = read_points(params.at("control_points"));
-        const auto elevation_mode = params.value("elevation_mode", "Terrain");
-        if (elevation_mode != "Terrain" && elevation_mode != "LinearProfile")
-            return {{"error", error("E_BAD_PARAMS", "未知高程模式")}};
-        if (elevation_mode == "LinearProfile" && points.size() != 2)
-            return {{"error", error("E_BAD_PARAMS", "指定直线纵坡需要恰好两个控制点")}};
-        if (params.contains("extend_road_id") && (points.size() != 2 || elevation_mode != "Terrain"))
-            return {{"error", error("E_BAD_PARAMS", "既有直路接续需要两个控制点和 Terrain 高程模式")}};
-        RoadContext context;
-        context.design_speed_kmh = params.at("design_speed_kmh");
-        const auto klass = params.at("road_class").get<std::string>();
-        if (klass == "Expressway") context.road_class = RoadClass::Expressway;
-        else if (klass == "Class1") context.road_class = RoadClass::Class1;
-        else return {{"error", error("E_BAD_PARAMS", "道路等级不在当前范围")}};
-        context.length_m = polyline_length(points);
-        if (context.length_m <= 0) return {{"error", error("E_BAD_PARAMS", "控制点连续重合或道路长度无效")}};
-        const auto& profile = params.at("cross_section");
-        if (profile.is_object()) {
-            const auto xs = read_cross_section(profile);
-            context.full_carriageway = true;
-            plan.sections.push_back({0, context.length_m, xs});
-        } else {
-            plan.violations.push_back({"PLAN-TEMPLATE", "", "需要解析原生横断面模板", {}, {}, false});
-        }
-        double grade = 0;
-        for (std::size_t i = 1; i < points.size(); ++i) {
-            const auto& a = points.at(i - 1);
-            const auto& b = points.at(i);
-            const double horizontal = std::hypot(b.x - a.x, b.y - a.y);
-            if (horizontal <= 0)
-                return {{"error", error("E_BAD_PARAMS", "相邻控制点的平面位置必须不同")}};
-            grade = std::max(grade, std::abs(b.z - a.z) * 100 / horizontal);
-        }
-        context.grade_pct = grade;
-        plan.violations.push_back({"PLAN-NATIVE-GEOMETRY", "", "待核对原生平纵线形、视距及提交条件", {}, {}, false});
-        plan.violations = validate(context, plan, *standards);
-        return {{"result", plan_payload(plan)}};
-    }
-    if (!road) return {{"error", error("E_NOT_FOUND", "当前关卡未找到道路")}};
-    RoadPlan plan;
-    if (method == "road.diverge") {
-        DivergeSpec spec;
-        spec.s_nose_m = params.at("s_nose_m");
-        spec.n_before = params.at("n_before");
-        spec.n_main_after = params.at("n_main_after");
-        spec.n_ramp = params.at("n_ramp");
-        spec.side = params.value("side", "Right") == "Right" ? Side::Right : Side::Left;
-        spec.exit_form = params.value("exit_form", "Direct") == "Direct" ? ExitForm::Direct : ExitForm::Parallel;
-        spec.ramp_design_speed_kmh = params.at("ramp_design_speed_kmh");
-        spec.ramp_control_points = read_points(params.at("ramp_control_points"));
-        plan = plan_diverge(road->context, spec, *standards);
-    }
-    return {{"result", plan_payload(plan)}};
 }
 
 json with_roads(const std::string& method, const json& params) {
@@ -371,7 +276,7 @@ json with_roads(const std::string& method, const json& params) {
         const int limit = params.value("limit", 100);
         if (limit < 1 || limit > 1000) return {{"error", error("E_BAD_PARAMS", "道路数量限制无效")}};
         for (const auto& record : roads) {
-            const auto road = snapshot(record);
+            const auto road = read_road(record);
             if (params.contains("bbox")) {
                 const auto& box = params.at("bbox");
                 double xmin = INFINITY, ymin = INFINITY, xmax = -INFINITY, ymax = -INFINITY;
@@ -388,16 +293,13 @@ json with_roads(const std::string& method, const json& params) {
         return {{"result", {{"roads", result}}}};
     }
     if (roads.empty()) return {{"error", error("E_NOT_FOUND", "当前关卡未找到道路")}};
-    if (roads.size() != 1) return {{"error", error("E_NATIVE_REJECTED", "原生道路编号重复")}};
-    const auto road = snapshot(roads.at(0));
+    if (roads.size() != 1) return {{"error", error("E_GAME_STATE", "原生道路编号重复")}};
+    const auto road = read_road(roads.at(0));
     if (method == "road.get") return {{"result", road.detail()}};
-    if (method == "camera.focus") {
-        const auto point = road.location(params.at("station_m"));
-        json focus = {{"point", {{"x", point.x}, {"y", point.y}, {"z", point.z}}}};
-        if (params.contains("arm_length_m")) focus["arm_length_m"] = params.at("arm_length_m");
-        return game_request(method, focus);
-    }
-    return preview(method, params, &road);
+    const auto point = road.location(params.at("station_m"));
+    json focus = {{"point", point_payload(point)}};
+    if (params.contains("arm_length_m")) focus["arm_length_m"] = params.at("arm_length_m");
+    return game_request(method, focus);
 }
 
 json route(const json& request, bool& hello) {
@@ -412,19 +314,6 @@ json route(const json& request, bool& hello) {
         reply["result"] = {{"protocol_version", 1}, {"bridge_version", "0.1.0"}, {"game_build", build}, {"capabilities", capabilities()}};
     } else if (!hello || method == "bridge.hello") {
         reply["error"] = error("E_BAD_PARAMS", "握手无效");
-    } else if (method == "standards.get") {
-        json matches = json::array();
-        const auto klass = params.value("road_class", "");
-        const auto speed = params.value("design_speed_kmh", 0);
-        for (const auto& rule : rule_data.at("rules")) {
-            const auto& scope = rule.at("applies");
-            const auto& classes = scope.at("road_class");
-            const auto& speeds = scope.at("design_speed_kmh");
-            if (std::find(classes.begin(), classes.end(), klass) != classes.end() &&
-                std::find(speeds.begin(), speeds.end(), speed) != speeds.end()) matches.push_back(rule);
-        }
-        if (matches.empty()) reply["error"] = error("E_BAD_PARAMS", "没有适用的道路等级与设计速度");
-        else reply["result"] = {{"rules", std::move(matches)}};
     } else if (method == "traffic.verify") {
         const auto ids = params.value("road_ids", json::array());
         json query = {{"for_traffic", true}};
@@ -460,26 +349,13 @@ json route(const json& request, bool& hello) {
                 }
                 reply["result"] = std::move(result);
             } catch (const std::exception& e) {
-                reply["error"] = error("E_NATIVE_REJECTED", e.what());
+                reply["error"] = error("E_GAME_STATE", e.what());
             }
         }
-    } else if (method == "road.get" || method == "road.list" || (method == "camera.focus" && params.contains("road_id")) ||
-        method == "road.validate" || (params.value("dry_run", false) && (method == "road.create" ||
-            method == "road.diverge"))) {
-        const auto operation = method == "road.validate" ? params.value("operation", "") : method;
-        const auto source = operation == "road_create" ? "road.create" :
-            operation == "road_diverge" ? "road.diverge" : operation;
-        if (method == "road.validate" && source != "road.create" && source != "road.diverge")
-            reply["error"] = error("E_BAD_PARAMS", "未知规划操作");
-        else {
-            try {
-                reply.update(source == "road.create" ? preview(source, params, nullptr) : with_roads(source, params));
-            } catch (const std::invalid_argument& e) {
-                reply["error"] = error("E_BAD_PARAMS", e.what());
-            } catch (const std::runtime_error& e) {
-                reply["error"] = error("E_NATIVE_REJECTED", e.what());
-            }
-        }
+    } else if (method == "road.get" || method == "road.list" || (method == "camera.focus" && params.contains("road_id"))) {
+        try { reply.update(with_roads(method, params)); }
+        catch (const std::invalid_argument& e) { reply["error"] = error("E_BAD_PARAMS", e.what()); }
+        catch (const std::runtime_error& e) { reply["error"] = error("E_GAME_STATE", e.what()); }
     } else if (method == "game.status" || method.rfind("camera.", 0) == 0 || method == "view.screenshot" ||
         method == "terrain.sample" || method == "cross_section.templates") {
         const auto from_game = game_request(method, params);
@@ -498,12 +374,12 @@ json route(const json& request, bool& hello) {
             method == "edit.undo" || method == "game.save";
         if (write && !executable_verified)
             reply["error"] = error("E_VERSION_MISMATCH", "游戏版本或可执行文件 SHA-256 与已验证构建不同");
-        else if (write && !params.value("dry_run", false) && !allow_write)
+        else if (write && !allow_write)
             reply["error"] = error("E_WRITE_DISABLED", "道路写入未开启");
         else if (write) {
             try { reply.update(native_edit(method, params)); }
             catch (const std::invalid_argument& e) { reply["error"] = error("E_BAD_PARAMS", e.what()); }
-            catch (const std::runtime_error& e) { reply["error"] = error("E_NATIVE_REJECTED", e.what()); }
+            catch (const std::runtime_error& e) { reply["error"] = error("E_GAME_STATE", e.what()); }
         }
         else reply["error"] = error("E_GAME_STATE", "当前构建尚未通过此原生操作的验证");
     }
@@ -551,9 +427,6 @@ void run() noexcept {
         const auto config = config_file ? json::parse(config_file) : json::object();
         if (!config.value("enabled", true)) { log("Bridge disabled"); return; }
         allow_write = config.value("allow_write", false);
-        std::ifstream rules(directory / L"cn-road-standards.json");
-        rule_data = json::parse(rules);
-        standards = roadkit::Standards::load(directory / L"cn-road-standards.json");
         build = read_build();
         executable_verified = build == verified_build && matches_verified_executable();
         PSECURITY_DESCRIPTOR descriptor = current_user_descriptor();

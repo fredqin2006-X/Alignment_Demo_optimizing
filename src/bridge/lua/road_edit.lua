@@ -65,7 +65,7 @@ local function template(key, class, speed)
             if count == 1 then return item end
         end
     end
-    fail("E_BAD_PARAMS", "模板的道路等级或设计速度与请求不匹配")
+    fail("E_NOT_FOUND", "未找到请求的原生模板、等级和速度组合")
 end
 
 function M.road_actors(map)
@@ -106,7 +106,7 @@ local function actor_index(map)
     for _, actor in ipairs(M.road_actors(map)) do
         local id = actor.m_RightRoadID
         if roads[id] then
-            fail("E_NATIVE_REJECTED", "原生道路编号重复")
+            fail("E_GAME_STATE", "原生道路编号重复")
         end
         roads[id] = actor
     end
@@ -148,13 +148,13 @@ end
 local function independent(builder, map, actor, id, permitted_main)
     if not live(actor) then fail("E_NOT_FOUND", "道路不存在") end
     if actor.m_PredecessorRoadIds >= 0 or actor.m_SuccessorRoadIds >= 0 then
-        fail("E_NATIVE_REJECTED", "该道路已有前后道路连接")
+        fail("E_GAME_STATE", "该道路已有前后道路连接")
     end
     for main, ramps in pairs(M.connections(map)) do
         for _, ramp in ipairs(ramps) do
             if main == tostring(id) or
                 (ramp.ramp_road_id == tostring(id) and main ~= tostring(permitted_main)) then
-                fail("E_NATIVE_REJECTED", "该道路已有匝道连接")
+                fail("E_GAME_STATE", "该道路已有匝道连接")
             end
         end
     end
@@ -163,7 +163,7 @@ local function independent(builder, map, actor, id, permitted_main)
         local road_id = type(k) == "userdata" and k:get() or k
         if road_id == id and #value:get().PassingJunctionIds > 0 then junction = true end
     end)
-    if junction then fail("E_NATIVE_REJECTED", "该道路接入现有交叉口") end
+    if junction then fail("E_GAME_STATE", "该道路接入现有交叉口") end
     local separated = false
     builder.m_Core.SeparateManager.Map_Separates:ForEach(function(k, value)
         local road_id = type(k) == "userdata" and k:get() or k
@@ -172,7 +172,7 @@ local function independent(builder, map, actor, id, permitted_main)
             separated = true
         end
     end)
-    if separated then fail("E_NATIVE_REJECTED", "该道路已有分幅连接") end
+    if separated then fail("E_GAME_STATE", "该道路已有分幅连接") end
 end
 
 local function road_stamp(builder, actor, id, geometry_only)
@@ -212,13 +212,13 @@ local function delete_target(builder, map, actor, id, permitted_main)
     independent(builder, map, actor, id, permitted_main)
     local road = core_road(builder, id)
     if not road or not road.PrimaryData.bAllowRemoveRoad or #road.Geometries < 1 then
-        fail("E_NATIVE_REJECTED", "该道路不允许原生删除")
+        fail("E_GAME_STATE", "该道路不允许原生删除")
     end
     if dialog_in_view() then fail("E_GAME_STATE", "请先关闭当前游戏对话框") end
     return road
 end
 
-local function begin_save(level, min_slots)
+local function available_save(level, min_slots)
     local archive = FindFirstOf("DSGameInstanceSubsystem")
     if not live(archive) or not level:IsCanSave() then fail("E_GAME_STATE", "当前关卡不能原生保存") end
     local level_id = level:GetGameLevel()
@@ -228,11 +228,15 @@ local function begin_save(level, min_slots)
         if live(item) and not item.bValid then empty[#empty+1] = i end
     end
     if #empty < (min_slots or 1) then fail("E_GAME_STATE", "原生写入所需的空存档槽不足") end
-    local slot = empty[1]
-    if not archive:SaveGameArchive(false, true, slot, nil) then
-        fail("E_NATIVE_REJECTED", "游戏拒绝创建原生存档")
+    return {archive = archive, level_id = level_id, slot = empty[1]}
+end
+
+local function begin_save(level, min_slots)
+    local receipt = available_save(level, min_slots)
+    if not receipt.archive:SaveGameArchive(false, true, receipt.slot, nil) then
+        fail("E_GAME_STATE", "游戏拒绝创建原生存档")
     end
-    return {archive = archive, level_id = level_id, slot = slot}
+    return receipt
 end
 
 local function saved(receipt)
@@ -261,32 +265,49 @@ end
 
 local function submit(state, id, parent, expected_template)
     local builder, before, map = state.builder, state.before, state.map
-    if not builder:IsCanPushRoads() then fail("E_NATIVE_REJECTED", "原生编辑器拒绝提交预览") end
+    if not builder:IsCanPushRoads() then fail("E_GAME_STATE", "原生编辑器拒绝提交预览") end
     local out = {}
     builder:GetRoadsNeedSync(id, out)
     local flags = {}
     for _, item in ipairs(out) do
         local value = item:get()
         if value.X ~= id and value.X ~= parent then
-            fail("E_NATIVE_REJECTED", "提交将影响请求范围外的道路")
+            fail("E_GAME_STATE", "提交将影响请求范围外的道路")
         end
         flags[#flags + 1] = {X = value.X, Y = value.Y}
     end
-    if #flags == 0 then fail("E_NATIVE_REJECTED", "原生预览没有提交标志") end
+    if #flags == 0 then fail("E_GAME_STATE", "原生预览没有提交标志") end
     state.did_submit = true
     builder:SubmitDualRoads(flags)
     local current = actor_index(map)
     if not live(current[id]) or current[id].m_CrossSectionKey:ToString() ~= expected_template then
-        fail("E_NATIVE_REJECTED", "提交后未读回指定道路和横断面")
+        fail("E_GAME_STATE", "提交后未读回指定道路和横断面")
     end
     for road_id in pairs(before) do
-        if not current[road_id] then fail("E_NATIVE_REJECTED", "提交后道路集合意外改变") end
+        if not current[road_id] then fail("E_GAME_STATE", "提交后道路集合意外改变") end
     end
     return current[id]
 end
 
 function M.read_templates()
     return {templates = templates()}
+end
+
+local function within_endpoint(point, native, api)
+    local dx, dy = point.x - api.metres(native.X), point.y - api.metres(native.Y)
+    return dx * dx + dy * dy <= 25
+end
+
+local function extension_base(b, map, actor, p, profile, api)
+    independent(b, map, actor, p.parent)
+    local geometry = single_straight(core_road(b, p.parent))
+    if not geometry or actor.m_CrossSectionKey:ToString() ~= profile.key then
+        fail("E_GAME_STATE", "桥接未适配该接续线形或横断面模板")
+    end
+    if not within_endpoint(p.points[1], geometry.EP.Pos, api) then
+        fail("E_GAME_STATE", "无法将接续起点定位到既有道路末端")
+    end
+    return geometry.ES
 end
 
 function M.begin(job, pawn, api)
@@ -297,22 +318,27 @@ function M.begin(job, pawn, api)
     end
     local level = in_world("DSGameLevelSubsystem", map)
     if not level then fail("E_GAME_STATE", "关卡编辑子系统未就绪") end
-    if job.method == "game.save" then
+    local builder = in_world("RoadBuildingActor", map)
+    if not builder then fail("E_GAME_STATE", "原生道路编辑器未就绪") end
+    if dialog_in_view() or builder.m_CreateParams.bFirst_Click or builder:GetEditRoadId() >= 0 then
+        fail("E_GAME_STATE", "请先完成当前编辑并关闭游戏对话框")
+    end
+    if method == "game.save" then
+        if p.dry_run then
+            available_save(level)
+            return {dry_run = true, ready = true}
+        end
         return {phase = "save_ready", method = method, level = level, ready = api.clock() + 3000}
     end
     if not api.foreground() then fail("E_GAME_STATE", "游戏窗口需要保持前台") end
-    local builder = in_world("RoadBuildingActor", map)
-    if not builder then fail("E_GAME_STATE", "原生道路编辑器未就绪") end
     local before = actor_index(map)
     local undo = method == "edit.undo" and last_edit or nil
     if level.m_OperationTypeFirst ~= 8 or builder:GetOperateType() == 0 then
         fail("E_GAME_STATE", "请先在游戏道路面板选择一个模板，初始化原生编辑器")
     end
-    if builder.m_CreateParams.bFirst_Click or builder:GetEditRoadId() >= 0 then
-        fail("E_GAME_STATE", "已有未完成的道路编辑")
-    end
     if method == "edit.undo" then
-        if not undo or undo.pawn ~= pawn:GetFullName() or
+        if not undo then fail("E_NOT_FOUND", "没有可撤销的桥接操作") end
+        if undo.pawn ~= pawn:GetFullName() or
             road_stamp(builder, before[undo.id], undo.id) ~= undo.stamp then
             fail("E_GAME_STATE", "当前道路状态没有可撤销的桥接操作")
         end
@@ -320,17 +346,31 @@ function M.begin(job, pawn, api)
     end
     local branch = method == "road.diverge"
     local extension = p.extend_road_id ~= nil
-    if extension then
-        if type(p.extend_road_id) ~= "string" or not p.extend_road_id:match("^%d+$") then
-            fail("E_BAD_PARAMS", "既有道路编号无效")
+    if extension or branch or method == "road.delete" then
+        local id = extension and p.extend_road_id or p.road_id
+        if type(id) ~= "string" then fail("E_BAD_PARAMS", "道路编号无效") end
+        p.parent = tonumber(id)
+        if not p.parent or tostring(p.parent) ~= id or not live(before[p.parent]) then
+            fail("E_NOT_FOUND", "道路不存在")
         end
-        p.parent = tonumber(p.extend_road_id)
-        independent(builder, map, before[p.parent], p.parent)
     end
     local deleting = method == "road.delete" or (undo and
         (undo.operation == "road.create" or undo.operation == "road.diverge"))
+    if job.params.dry_run then
+        -- A template key references a game object. Other design parameters are
+        -- interpreted only when performing the edit.
+        if method == "road.create" and type(p.cross_section) == "string" then
+            local found = false
+            for _, item in ipairs(templates()) do
+                if item.key == p.cross_section then found = true; break end
+            end
+            if not found then fail("E_NOT_FOUND", "未找到请求的原生横断面模板") end
+        end
+        available_save(level, (undo and undo.main) and 2 or 1)
+        return {dry_run = true, ready = true}
+    end
     local parent_before, parent_sections
-    if branch and live(before[p.parent]) and #(M.connections(map)[tostring(p.parent)] or {}) == 0 then
+    if branch and #(M.connections(map)[tostring(p.parent)] or {}) == 0 then
         parent_before = road_stamp(builder, before[p.parent], p.parent, true)
         parent_sections = lane_section_count(before[p.parent])
     end
@@ -342,8 +382,8 @@ function M.begin(job, pawn, api)
         delete_target(builder, map, before[p.parent], p.parent, undo and undo.main)
     else
         profile = template(p.template_key, p.native_class, p.design_speed_kmh)
+        if extension then extension_base(builder, map, before[p.parent], p, profile, api) end
     end
-    if job.params.dry_run then return {phase = "preview", method = method, operation = undo and undo.operation} end
     return {phase = "save_ready", ready = api.clock() + 3000,
         method = method, params = p, pawn = pawn, map = map, level = level, builder = builder,
         before = before, branch = branch, extension = extension, profile = profile,
@@ -354,16 +394,18 @@ end
 local function verify_removal(state, api)
     local b, id, map = state.builder, state.params.parent, state.map
     local after = actor_index(map)
-    if b:HasRoad(id) or live(after[id]) then fail("E_NATIVE_REJECTED", "原生道路仍存在") end
+    if b:HasRoad(id) or live(after[id]) then
+        fail("E_GAME_STATE", "删除后仍能读到原生道路", {road_id = tostring(id), present_after = true})
+    end
     for other in pairs(state.before) do
         if other ~= id and not live(after[other]) then
-            fail("E_NATIVE_REJECTED", "删除后缺少未请求的道路")
+            fail("E_GAME_STATE", "删除后缺少未请求的道路")
         end
     end
     local undo = state.undo
     if undo and undo.main then
         if road_stamp(b, after[undo.main], undo.main, true) ~= undo.parent_before then
-            fail("E_NATIVE_REJECTED", "撤销后主线状态与写前不一致")
+            fail("E_GAME_STATE", "撤销后主线状态与写前不一致")
         end
         state.expected_keys = {}
         for road_id, actor in pairs(after) do
@@ -393,30 +435,30 @@ local function remove_road(state, api)
             if b:GetEditRoadId() ~= id or not b:HasRoad(id) then
                 dialog:OnUserConfirmed(false)
                 dialog:OnAnimationCloseFinished()
-                fail("E_NATIVE_REJECTED", "删除确认的目标已变化")
+                fail("E_GAME_STATE", "删除确认的目标已变化")
             end
             dialog:OnUserConfirmed(true)
             dialog:OnAnimationCloseFinished()
         end
         for other in pairs(state.before) do
             if other >= 0 and other ~= id and not b:HasRoad(other) then
-                fail("E_NATIVE_REJECTED", "删除过程中出现意外的道路变动")
+                fail("E_GAME_STATE", "删除过程中出现意外的道路变动")
             end
         end
         target = core_road(b, id)
         local count = target and #target.Geometries or 0
-        if count >= remaining then fail("E_NATIVE_REJECTED", "原生工具未移除目标线形") end
+        if count >= remaining then fail("E_GAME_STATE", "原生工具未移除目标线形") end
         remaining = count
     end
     if state.undo and state.undo.main then
         local main = state.undo.main
         local actor = actor_index(map)[main]
-        if not live(actor) or not b:HasRoad(main) then fail("E_NATIVE_REJECTED", "无法更新匝道主线") end
+        if not live(actor) or not b:HasRoad(main) then fail("E_GAME_STATE", "无法更新匝道主线") end
         local flags = {}
         b:GetRoadsNeedSync(main, flags)
         for _, item in ipairs(flags) do
             if item:get().X ~= main then
-                fail("E_NATIVE_REJECTED", "撤销需要更新请求范围外的道路")
+                fail("E_GAME_STATE", "撤销需要更新请求范围外的道路")
             end
         end
         b:SubmitDualRoads({{X = main, Y = 1}})
@@ -424,19 +466,14 @@ local function remove_road(state, api)
     return verify_removal(state, api)
 end
 
-local function grade_limit(p, api)
-    local game = api.game_limits(p.native_class == 0 and "Expressway" or "Class1", p.design_speed_kmh)
-    return math.min(p.max_grade_pct, game and game["GRADE-MAX"] or p.max_grade_pct)
-end
-
 local function apply_linear_profile(state, id, api)
     local p = state.params
     local road = core_road(state.builder, id)
-    if not road then fail("E_NATIVE_REJECTED", "未找到纵断面所需的原生预览") end
+    if not road then fail("E_GAME_STATE", "未找到纵断面所需的原生预览") end
     local geometry, elevations = single_straight(road), road.Elevations
     if not geometry or elevations.bUseHermite or
         #elevations.ControlPoints ~= 2 or #elevations.Curves ~= 1 then
-        fail("E_NATIVE_REJECTED", "原生预览未形成可设定单一纵坡的独立直线")
+        fail("E_GAME_STATE", "原生预览未形成可设定单一纵坡的独立直线")
     end
     local first, last, curve
     elevations.ControlPoints:ForEach(function(i, entry)
@@ -445,19 +482,16 @@ local function apply_linear_profile(state, id, api)
     elevations.Curves:ForEach(function(_, entry) curve = entry:get() end)
     if not first or not last or first.S ~= 0 or
         last.S <= first.S or curve.S ~= first.S then
-        fail("E_NATIVE_REJECTED", "原生直线的纵断面里程不匹配")
+        fail("E_GAME_STATE", "原生直线的纵断面里程不匹配")
     end
     local start, finish = p.points[1], p.points[2]
     local dx = geometry.EP.Pos.X - geometry.BP.Pos.X
     local dy = geometry.EP.Pos.Y - geometry.BP.Pos.Y
     if dx * (finish.x - start.x) + dy * (finish.y - start.y) <= 0 then
-        fail("E_NATIVE_REJECTED", "原生直线方向与控制点顺序不符")
+        fail("E_GAME_STATE", "原生直线方向与控制点顺序不符")
     end
     local a, z_end = api.cm(start.z), api.cm(finish.z)
     local grade = (z_end - a) / (last.S - first.S)
-    if math.abs(grade) * 100 > grade_limit(p, api) + 1e-8 then
-        fail("E_STANDARD_VIOLATION", "按原生线形长度计算的纵坡超过 GRADE-MAX")
-    end
     first.Z, last.Z = a, z_end
     curve.A, curve.B, curve.C, curve.D = a, grade, 0, 0
     return {start = start.z, finish = finish.z, grade = grade}
@@ -467,7 +501,7 @@ local function linear_profile_applied(actor, profile)
     local xml = actor.m_strOpenDRIVE_Right:ToString()
     -- Newly created roads may have no OpenDRIVE cache until the first save.
     if xml ~= "" then
-        local elevation = xml:match("<elevation%s+([^>]+)>")
+        local elevation = xml:match("<elevation(%s+[^>]+)>")
         if not elevation then return false end
         local function coefficient(key) return tonumber(elevation:match('%s' .. key .. '="([^"]+)"')) end
         local a, b = coefficient("a"), coefficient("b")
@@ -486,51 +520,17 @@ local function linear_profile_applied(actor, profile)
         math.abs(finish_z - profile.finish * 100) <= 1
 end
 
-local function within_endpoint(point, native, api)
-    local dx, dy = point.x - api.metres(native.X), point.y - api.metres(native.Y)
-    return dx * dx + dy * dy <= 25
-end
-
 local function position_extension(state, api)
     local p, b = state.params, state.builder
     local actor = actor_index(state.map)[p.parent]
-    independent(b, state.map, actor, p.parent)
-    local geometry = single_straight(core_road(b, p.parent))
-    if not geometry or actor.m_CrossSectionKey:ToString() ~= state.profile.key then
-        fail("E_NATIVE_REJECTED", "原生接续要求独立直路和相同横断面模板")
-    end
-    if not within_endpoint(p.points[1], geometry.EP.Pos, api) then
-        fail("E_BAD_PARAMS", "接续起点应在既有道路末端的 5 米以内")
-    end
-    state.extension_base = geometry.ES
+    state.extension_base = extension_base(b, state.map, actor, p, state.profile, api)
     b:SetOperateType(1)
     b.m_Core.EditRoadId, b.m_Core.EditGeoIndex = p.parent, 0
     state.has_started = true
-    if not b:CanOperate(5) then fail("E_NATIVE_REJECTED", "原生编辑器禁止该道路末端接续") end
+    if not b:CanOperate(5) then fail("E_GAME_STATE", "原生编辑器禁止该道路末端接续") end
     b:SetOperateType(5)
     mouse(state.pawn, p.points[2], api)
     state.ready, state.phase = api.clock() + 240, "extend_click"
-end
-
-local function verify_extension_grade(road, length, limit)
-    local curves = {}
-    road.Elevations.Curves:ForEach(function(_, entry)
-        local c = entry:get()
-        curves[#curves + 1] = {s = c.S, b = c.B, c = c.C, d = c.D}
-    end)
-    if #curves == 0 then fail("E_NATIVE_REJECTED", "接续线缺少原生纵坡曲线") end
-    for index, curve in ipairs(curves) do
-        local span = (curves[index + 1] and curves[index + 1].s or length) - curve.s
-        local function grade(ds) return math.abs(curve.b + 2 * curve.c * ds + 3 * curve.d * ds * ds) * 100 end
-        local max_grade = math.max(grade(0), grade(span))
-        if curve.d ~= 0 then
-            local inflection = -curve.c / (3 * curve.d)
-            if inflection > 0 and inflection < span then max_grade = math.max(max_grade, grade(inflection)) end
-        end
-        if span < 0 or max_grade > limit + 1e-8 then
-            fail("E_STANDARD_VIOLATION", "原生接续线纵坡超过 GRADE-MAX 或区间无效")
-        end
-    end
 end
 
 local function commit_extension(state, api)
@@ -541,9 +541,8 @@ local function commit_extension(state, api)
     local road = core_road(b, p.parent)
     local geometry = single_straight(road)
     if not geometry or geometry.ES <= state.extension_base or not within_endpoint(p.points[2], geometry.EP.Pos, api) then
-        fail("E_NATIVE_REJECTED", "原生预览未形成到达请求终点的直线接续")
+        fail("E_GAME_STATE", "原生预览未形成到达请求终点的直线接续")
     end
-    verify_extension_grade(road, geometry.ES, grade_limit(p, api))
     local expected = api.metres(geometry.ES)
     state.pawn:BroadcastMouseRightPressed({})
     state.pawn:BroadcastMouseRightReleased({})
@@ -560,21 +559,20 @@ local function commit_preview(state, api)
         builder.m_Core.Map_Road:ForEach(function(_, value)
             local road = value:get()
             if not before[road.RoadId] and road.CrossSectionKey:ToString() == profile.key then
-                if created ~= nil then fail("E_NATIVE_REJECTED", "出现多个非预期道路预览") end
+                if created ~= nil then fail("E_GAME_STATE", "出现多个非预期道路预览") end
                 created = road.RoadId
             end
         end)
-        if created == nil then fail("E_NATIVE_REJECTED", "原生工具未生成道路预览") end
-        local grade = p.max_grade_pct and apply_linear_profile(state, created, api)
+        if created == nil then fail("E_GAME_STATE", "原生工具未生成道路预览") end
+        local grade = p.elevation_mode == "LinearProfile" and apply_linear_profile(state, created, api)
         local actor = submit(state, created, p.parent, profile.key)
-        local info = {violations = {}, standard_reference = "demo_game", backup = state.backup.name}
+        local info = {backup = state.backup.name}
         if state.branch then
             for _, connection in ipairs(M.connections(map)[tostring(p.parent)] or {}) do
                 if connection.ramp_road_id == tostring(created) then
                     info.main_road_id = tostring(p.parent)
                     info.ramp_road_id = connection.ramp_road_id
                     info.native_station_m = connection.native_station_m
-                    info.warnings = {"使用游戏原生单车道出口，主线车道数保持原模板。"}
                     if state.parent_before and state.parent_sections > 0 then
                         local main = actor_index(map)[p.parent]
                         state.record = {id = created, stamp = road_stamp(builder, actor, created),
@@ -585,7 +583,7 @@ local function commit_preview(state, api)
                     return info
                 end
             end
-            fail("E_NATIVE_REJECTED", "匝道已生成，未确认主线连接。可从写前存档恢复。")
+            fail("E_GAME_STATE", "匝道已生成，未确认主线连接。可从写前存档恢复。")
         end
         info.road_id = tostring(created)
         if grade then
@@ -607,9 +605,9 @@ function M.advance(state, api)
             actor.m_RoadGeomDrawPoints_Right.RoadGeomDrawPoints_L:ForEach(function(_, point) length = point:get().S end)
         end
         if length and math.abs(length - state.extension_length) < 0.01 then
-            return {road_id = tostring(id), standard_reference = "demo_game", violations = {}, backup = state.backup.name}
+            return {road_id = tostring(id), backup = state.backup.name}
         end
-        if api.clock() >= state.ready then fail("E_NATIVE_REJECTED", "原生道路未读回接续后的长度") end
+        if api.clock() >= state.ready then fail("E_TIMEOUT", "原生道路未读回接续后的长度") end
         return
     end
     if state.phase == "grade_readback" then
@@ -619,7 +617,7 @@ function M.advance(state, api)
             state.record = {id = id, stamp = road_stamp(state.builder, actor, id)}
             return state.grade_result
         end
-        if api.clock() >= state.ready then fail("E_NATIVE_REJECTED", "原生道路未读回指定纵坡") end
+        if api.clock() >= state.ready then fail("E_TIMEOUT", "原生道路未读回指定纵坡") end
         return
     end
     if state.phase == "ramp_reload" then
@@ -640,7 +638,7 @@ function M.advance(state, api)
     if state.phase == "ramp_saved" then
         state.restored = saved(state.ramp_save)
         if not state.restored then
-            if api.clock() >= state.ready then fail("E_NATIVE_REJECTED", "未收到匝道撤销存档回执") end
+            if api.clock() >= state.ready then fail("E_TIMEOUT", "未收到匝道撤销存档回执") end
             return
         end
         local r = state.ramp_save
@@ -658,10 +656,6 @@ function M.advance(state, api)
         state.ready = api.clock() + 5000
         return
     end
-    if state.phase == "preview" then
-        if state.method == "edit.undo" then return {operation = state.operation, dry_run = true} end
-        return {ok = true, dry_run = true}
-    end
     if state.phase == "save_ready" then
         if not live(state.level) then fail("E_GAME_STATE", "关卡编辑子系统未就绪") end
         if not state.level:IsCanSave() and api.clock() < state.ready then return end
@@ -673,7 +667,7 @@ function M.advance(state, api)
     if state.phase == "backup" then
         state.backup = saved(state.receipt)
         if not state.backup then
-            if api.clock() >= state.ready then fail("E_NATIVE_REJECTED", "未收到原生存档完成回执") end
+            if api.clock() >= state.ready then fail("E_TIMEOUT", "未收到原生存档完成回执") end
             return
         end
         state.receipt.name = state.backup.name
@@ -709,7 +703,7 @@ function M.advance(state, api)
     if state.index == 1 then
         local hit = builder.m_CreateParams
         if not hit.bFirst_Click or hit.bCreateRamp ~= state.branch then
-            fail("E_NATIVE_REJECTED", "原生工具未按请求吸附起点")
+            fail("E_GAME_STATE", "原生工具未按请求吸附起点")
         end
     end
     state.index = state.index + 1
