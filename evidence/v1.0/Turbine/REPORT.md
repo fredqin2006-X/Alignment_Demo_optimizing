@@ -40,6 +40,11 @@
 | `turbine-outer-approach-spans`，原生连接候选 | 为外侧入口增加过渡段，把西到北的接续分为三段。四条长右转加西到北左转在同档槽 3 重载后均通过原生车道核验。北到东左转的出口预览反复返回“缓和曲线构建失败”。[重载及五条路径](turbine-outer-approach-spans/acceptance.json) · [回执](turbine-outer-approach-spans/receipts.jsonl) |
 | `turbine-connect-cleanup`，候选修复初次复验 | 无匹配连接候选时，游戏取消连接仍保留关卡层的选中对象，单独恢复编辑器选区后，原生保存预检仍失败。[回执](turbine-connect-cleanup/receipts.jsonl) |
 | `turbine-connect-cleanup-verified`，候选修复复验 | `466cc6d` 调用原生清除选区，核对关卡和编辑器状态。用相距约 610 m 的两个匝道端点复现无匹配候选，回执为 `submitted: false`、`cleanup_verified: true`，道路清单一致。保存预检通过，重载拓扑为 `verified`，新 MCP 连接随后建成一条道路并写入预期的槽 2。重编后的候选桥接离线回归通过 16/16。[验证摘要](turbine-connect-cleanup-verified/cleanup-check.json) · [原生回执](turbine-connect-cleanup-verified/receipts.jsonl) |
+| `turbine-fitted-outer-exits` 及其重试，原生连接候选 | 首轮原生快照保存暂未就绪，回执 `saved: false`。重试中同档核验四条长右转和西到北、东到南两个左转。北到东的新出口在下层主线北侧终止，下一连接段从约 `(91, -35, 14.1)` 延到 `(175, 142, 21)`，游戏报告平面交叉和路网采样失败。重载此前的槽 4 后六个转向均可达。[首轮回执](turbine-fitted-outer-exits/receipts.jsonl) · [连接回执](turbine-fitted-outer-exits-retry/receipts.jsonl) · [六条路径与存档](turbine-fitted-outer-exits-retry/acceptance.json) |
+| `turbine-across-main-exits`，原生连接候选 | 北到东的出口延过下层主线后，三个匝道间连接均返回 `applied`。两处出口鼻端的原生读回里程相差约 243 m，游戏在写入左转出口时提示“连续分合流位置过近，请调整鼻端间距”。原生交通图能读到左转入口接入东向主线，北侧来车所在主线到左转出口仍不可达。[逐端回执](turbine-across-main-exits/receipts.jsonl) · [道路与拓扑摘要](turbine-across-main-exits/stub-summary.json) |
+| `turbine-separated-noses`，原生连接候选 | 把南、北侧右转出口向中心移动后，两条右转仍可通行。北侧两出口鼻端的原生读回里程相差约 339 m，北到东仍提示“连续分合流位置过近，请调整鼻端间距”，三个主线驾驶车道均未找到该左转出口的路径。重载此前的槽 4 后，四个右转、西到北和东到南均通行。[逐端回执](turbine-separated-noses/receipts.jsonl) · [六条路径与存档](turbine-separated-noses/acceptance.json) |
+| `turbine-wider-noses-100`，原生连接候选 | 使用游戏的 100 km/h 双向六车道模板建南北线，同时再次扩大出口间隔。南到东连接段已生成，原生车道读回仍不足，返回 `partial`。[回执](turbine-wider-noses-100/receipts.jsonl) |
+| `turbine-short-offramps`，原生连接候选 | 加入两组独立跨线匝道，四个右转均通过路径核验。西到北入口写入回执后，游戏进程出现 `EXCEPTION_ACCESS_VIOLATION`，后续道路读取返回 `E_NOT_CONNECTED`。卸载后验收发现崩溃留下 121 个本轮生成的地形缓存，核对生成时间与基线差异后移入工作区隔离目录。再次核验得到 0 变更、0 缺失、0 新增。[回执](turbine-short-offramps/receipts.jsonl) · [原生崩溃摘要](turbine-short-offramps/crash-summary.json) · [缓存收尾](turbine-short-offramps/cache-recovery.json) · [恢复后基线](turbine-short-offramps/clean-after-recovery.txt) |
 
 ## 交付存档与结论
 
@@ -50,5 +55,7 @@
 ## 原生曲线提示
 
 在与验收相同哈希的 Steam EXE 中，只读定位到“缓和曲线构建失败”的原生文本 `RB_Fail_2_2`。注册文本的 RVA 为 `0x46eddb3`，匝道构建过程引用该键的位置为 `0x57d0cf9`。静态引用不能定位某一局首先失配的控制点，具体失败仍以实机会话的预览提示和道路读回为准。RE 工具的全量字符串搜索超时，地址通过读取 PE 字节与局部反汇编验证。[历史匝道流程证据](../../mcp/WP6/showtip-reachability.md#road-divergence) · [实机部分写入记录](dev1/receipts.jsonl)
+
+“连续分合流位置过近，请调整鼻端间距”对应同一 EXE 的键 `Ramp_014`，注册点 RVA 为 `0x46f06ae`。八处匝道分支在返回该提示前调用 RVA `0x5a06a90`，该函数遍历道路分段并比较传入的两个里程端点。试验随后缩短由主线分流工具生成的出口段，把跨线几何交给另建的高架匝道。最终连通状态仍由游戏原生交通图逐段核实。[鼻端间距与原生反馈](turbine-separated-noses/receipts.jsonl)
 
 端点连接候选复用游戏原生连接按钮、预览和提交，要求按钮的源和目标 ID、头尾标记、组件和当前实例精确匹配。提交限于两段匝道与新的连接段。西到南实测后，按实际烘焙车道路径校准了写后核验。连接道路已写入而车道路径缺失时，回执明确保留 `partial`、原生告警及连接段 ID。只读入口的静态证据见 `6b932b0` 中的 `probe/DIRECT-CONNECT-READER.md`。候选分支 `v1.0/turbine-test` 通过桥接 16/16、RoadKit 1/1、MCP 67/67。单次调用直接连接两条主线的双道路范围试验仍留在候选分支，已有样本仅成功生成出口或停在预览。[原生连接写入证据](connect-all3/receipts.jsonl)

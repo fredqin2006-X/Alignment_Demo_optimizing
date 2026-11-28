@@ -1,0 +1,81 @@
+{
+  "game": "UE-DSGame",
+  "crash_type": "Crash",
+  "exception": "EXCEPTION_ACCESS_VIOLATION",
+  "seconds_since_start": 143,
+  "context_sha256": "F4EF55D912473B0900B788338240C21159F58059516C4437FC09A7B2C89EC4B6",
+  "stack": [
+    {
+      "module": "abseil_dll",
+      "rva": "0x6f70"
+    },
+    {
+      "module": "abseil_dll",
+      "rva": "0x7cb9"
+    },
+    {
+      "module": "DSGame-Win64-Shipping",
+      "rva": "0x598c4b9"
+    },
+    {
+      "module": "DSGame-Win64-Shipping",
+      "rva": "0x599956f"
+    },
+    {
+      "module": "DSGame-Win64-Shipping",
+      "rva": "0x58e6cf0"
+    },
+    {
+      "module": "DSGame-Win64-Shipping",
+      "rva": "0x5977c23"
+    },
+    {
+      "module": "DSGame-Win64-Shipping",
+      "rva": "0x5917799"
+    },
+    {
+      "module": "DSGame-Win64-Shipping",
+      "rva": "0x31a2c84"
+    },
+    {
+      "module": "DSGame-Win64-Shipping",
+      "rva": "0x2c3d3ed"
+    },
+    {
+      "module": "DSGame-Win64-Shipping",
+      "rva": "0x2a8b54c"
+    },
+    {
+      "module": "UE4SS",
+      "rva": "0xb513ee"
+    },
+    {
+      "module": "DSGame-Win64-Shipping",
+      "rva": "0x46ebb24"
+    },
+    {
+      "module": "DSGame-Win64-Shipping",
+      "rva": "0x46e3c4c"
+    },
+    {
+      "module": "DSGame-Win64-Shipping",
+      "rva": "0x46e3cba"
+    },
+    {
+      "module": "DSGame-Win64-Shipping",
+      "rva": "0x46e5113"
+    },
+    {
+      "module": "DSGame-Win64-Shipping",
+      "rva": "0x46ec894"
+    },
+    {
+      "module": "DSGame-Win64-Shipping",
+      "rva": "0x8602122"
+    },
+    {
+      "module": "KERNEL32",
+      "rva": "0x2dda7"
+    }
+  ]
+}
