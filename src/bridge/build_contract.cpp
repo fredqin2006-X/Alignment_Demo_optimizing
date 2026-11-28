@@ -50,6 +50,7 @@ BuildContract::json BuildContract::capabilities(bool allow_write, std::optional<
         for (const auto* feature : {"road_evaluate", "vehicle_trial_get"})
             if (supports(feature)) result.push_back(feature);
     }
+    for (auto name : {"design_review","feedback_ack"}) if (supports(name)) result.push_back(name);
     if (traffic_abi_ok && supports("traffic_verify")) result.push_back("traffic_verify");
     if (allow_write && !levels.empty() && (!level || supports_level(*level))) {
         for (const auto& tool : write_tools)

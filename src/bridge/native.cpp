@@ -8,6 +8,7 @@
 #include "lua.hpp"
 #include "json.hpp"
 #include "response_frame.hpp"
+#include "feedback_ledger.hpp"
 #include "roadkit/coords.hpp"
 #include "road_read.hpp"
 #include "traffic_read.hpp"
@@ -36,6 +37,7 @@ std::atomic<bool> started{false};
 std::filesystem::path directory;
 std::string build;
 bool allow_write = false;
+bridge::FeedbackLedger ledger;
 struct Job {
     int generation = 0;
     bool claimed = false;
@@ -225,6 +227,8 @@ json native_edit(const std::string& method, const json& params) {
             receipt["road"] = std::move(detail);
         } catch (const std::exception& ex) {
             json data = receipt.value("data", json::object());
+            data["_observations"] = receipt.at("_observations");
+            data["effect"] = "partial";
             data.update({{"road_id", params.at("road_id")}, {"backup", receipt.value("backup", json(nullptr))},
                 {"messages", receipt.at("game_messages")}, {"cross_section", receipt.at("cross_section")}});
             return {{"error", {{"code", "E_GAME_STATE"}, {"message", ex.what()}, {"data", std::move(data)}}}};
@@ -379,6 +383,34 @@ json route(const json& request, bool& hello, const std::string& prefix, int64_t&
         reply["result"] = {{"protocol_version", 1}, {"operation_prefix", prefix}, {"bridge_version", "0.1.0"}, {"game_build", build}, {"capabilities", contract().capabilities(allow_write, std::nullopt, traffic_available())}};
     } else if (!hello || method == "bridge.hello") {
         reply["error"] = error("E_BAD_PARAMS", "握手无效");
+    } else if (method == "design.review" || method == "feedback.ack") {
+        const bool ack = method == "feedback.ack";
+        if (!contract().supports(ack ? "feedback_ack" : "design_review")) {
+            reply["error"] = error("E_GAME_STATE","当前构建未验证反馈台账");
+            return reply;
+        }
+        const auto ids = params.value("road_ids",json::array());
+        if ((!ack && (params.size() != params.count("road_ids") || !ids.is_array() || ids.size() > 1000 ||
+                !std::all_of(ids.begin(),ids.end(),[](const json& v){return v.is_string() && !v.get_ref<const std::string&>().empty();}))) ||
+            (ack && (params.size() != 2 || !params.value("feedback_id",json(nullptr)).is_string() ||
+                !params.value("reason",json(nullptr)).is_string() || params.at("reason").get<std::string>().find_first_not_of(" \t\r\n") == std::string::npos))) {
+            reply["error"] = error("E_BAD_PARAMS","反馈审查参数无效");
+            return reply;
+        }
+        auto context = game_request("feedback.context",json::object());
+        if (context.contains("error")) {reply.update(context); return reply;}
+        const auto key = context.at("result").at("context").get<std::string>();
+        ledger.collect_late(context.at("result"),prefix + std::to_string(id.get<int64_t>()));
+        if (ack) reply.update(ledger.acknowledge(key,params.at("feedback_id"),params.at("reason")));
+        else {
+            const auto targets = ledger.targets(key,params);
+            auto sample = game_request("feedback.evaluate",{{"context",key},{"road_ids",targets}});
+            if (sample.contains("error")) { reply.update(sample); return reply; }
+            auto review = ledger.review(key,params,sample.at("result").at("roads"),prefix + std::to_string(id.get<int64_t>()));
+            if (!review.at("issues").empty())
+                reply["error"] = {{"code","E_DESIGN_REVIEW_PENDING"},{"message","仍有待处理的游戏反馈"},{"data",review}};
+            else reply["result"] = std::move(review);
+        }
     } else if (method == "operation.get") {
         const auto operation_id = params.at("operation_id").get<std::string>();
         auto it = std::find_if(operations.begin(), operations.end(), [&](const auto& op) {
@@ -487,12 +519,19 @@ json route(const json& request, bool& hello, const std::string& prefix, int64_t&
                 auto& result = receipt.at("result");
                 result["operation_id"] = operation_id;
                 result["effect"] = "applied";
-                if (method != "game.save" && method.rfind("vehicle_trial.", 0) != 0 && !result.contains("backup")) result["backup"] = nullptr;
+                if (method != "game.save" && method.rfind("vehicle_trial.", 0) != 0) {
+                    ledger.record(result,operation_id,method,params);
+                    if (!result.contains("backup")) result["backup"] = nullptr;
+                }
             } else {
                 auto& failure = receipt.at("error");
                 auto& data = failure["data"];
                 data["operation_id"] = operation_id;
-                if (failure.at("code") == "E_TIMEOUT" || failure.at("code") == "E_GAME_STATE" ||
+                if (data.contains("_observations") && data.value("effect","") == "partial") {
+                    data["game_messages"] = data.value("messages",json::array());
+                    ledger.record(data,operation_id,method,params);
+                    data.erase("game_messages");
+                } else if (failure.at("code") == "E_TIMEOUT" || failure.at("code") == "E_GAME_STATE" ||
                     failure.at("code") == "E_INTERNAL" || (data.value("submitted", false) &&
                     failure.at("code") != "E_NOT_APPLIED" && failure.at("code") != "E_GAME_REJECTED"))
                     data["effect"] = "unknown";

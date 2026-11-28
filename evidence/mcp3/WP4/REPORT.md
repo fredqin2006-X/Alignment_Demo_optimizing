@@ -14,6 +14,12 @@
 
 原生锚点来自 [WP1 实录](../WP1/test-user-2ffdfeb8-b336-42f6-a23f-bc7a7f970f13/events.jsonl)。`evaluation` 记录中的工程量、七项质量及日志分别读取；回放还注入独立读取失败。`exercise_start_before` 的 RunId 1 为 VehicleFailed，DesignAcceptance 2，问题卡保留原文。`exercise_start_after` 与 `exercise_abort_after` 记录原生返回的新 RunId 2 和 OperatorAbort。离线 Completed/Passed、超时后晚到的 Passed 和世界/车辆复用 RunId 使用可控变体；均保留其证据类型。[Lua 回归](../../../src/bridge/tests/assessment.lua)
 
+## WP3 固定版本集成
+
+WP4 独立提交 `3c302ac` 后合并 WP3 `2cdf44c`。从最终 TypeScript 源码重新生成公开协议，按方法比较得到 WP3 全部 25 个协议项（含握手）和 WP4 新增 4 项完全一致。试验写入使用操作台账，逐路写入继续经过 WP3 的评审台账。候选构建同时包含 `design_review` 和 `feedback_ack`。WP3 的后续提交 `568d3e2` 涉及同一读回与恢复路径，留给父执行方协调版本。
+
+集成构建生成的本地 DLL SHA-256 为 `50a9d7a81ccd576354f3daf7c7ec39e2a23a4592ddf14285f125d33063986d22`，使用本目录的候选契约。集成离线结果为 bridge 13/13、MCP 45/45、roadkit 1/1、场景 6/6。[bridge](bridge-integrated.txt) · [MCP](mcp-integrated.txt) · [roadkit](roadkit-integrated.txt) · [场景](scenario-integrated.txt)
+
 ## WP7 同会话入口
 
 从含测试道路的 MapLevel05 建造世界运行。CLI 使用当前会话 PID 绑定的 relay，生成独立的 `evidence/mcp3/WP4/run-*/receipts.jsonl`。已持有连接的 WP7 runner 直接导入 `runTrialScenario({call, windowAction, record}, mode, expected)`，复用同一 SDK 客户端。调用者通过 `call(name,args)` 返回 SDK 工具回执，通过 `windowAction(action)` 调用现有 PID/UserDir 绑定助手。[场景代码](../../../probe/phase3-trial.mjs)

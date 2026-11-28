@@ -42,6 +42,21 @@ end
 
 return function(register, clock, job_active, max_bytes)
     local api, active = {}, nil
+    local late, late_bytes, clipped, last_context = {}, 0, false, nil
+    local function outside(source, message, kind)
+        if not last_context then return end
+        local ok, text = pcall(native_string, message)
+        if not ok then return end
+        local size = #text + #(kind or "") + 64
+        if #late >= 256 or late_bytes + size > max_bytes then clipped = true; return end
+        late[#late+1] = {source = source, message = text, type = kind, time = clock(), context = last_context}
+        late_bytes = late_bytes + size
+    end
+    function api.take_late()
+        local rows, truncated = late, clipped
+        late, late_bytes, clipped = {}, 0, false
+        return rows, truncated
+    end
     local function current()
         return active and job_active(active.generation)
     end
@@ -65,6 +80,7 @@ return function(register, clock, job_active, max_bytes)
                 size = size + #value
             end
         end
+        record.phase = active.phase and active.phase() or nil
         record.time = clock()
         active.last = active.last + 1
         active.sequence = active.sequence + 1
@@ -148,7 +164,10 @@ return function(register, clock, job_active, max_bytes)
         -- UE4SS uses the first callback for a Blueprint event and the second
         -- for a native post-hook. Polling also works with unloaded overrides.
         local function refresh(context, message)
-            if not current() then return end
+            if not current() then
+                if path == bp_paths[2] then outside("show_tip", message) end
+                return
+            end
             if path == bp_paths[1] then
                 local widget = context:get()
                 pcall(observe, false, widget, widget:GetAddress())
@@ -168,25 +187,64 @@ return function(register, clock, job_active, max_bytes)
     for _, name in ipairs({"DSTools:ShowTip", "DSTipsWidget:ShowTip", "DSMessageWidget:ShowMessageBox"}) do
         install("/Script/DSGame." .. name, true)
     end
-    pcall(register, "/Script/DSGame.DSTools:Warning", function(_, message, kind)
+    for _, name in ipairs({"Warning", "Error"}) do
+        pcall(register, "/Script/DSGame.DSTools:" .. name, function(_, message, kind)
+            if not current() then
+                local got, tag = pcall(native_string, kind)
+                outside(name == "Warning" and "tools_warning" or "tools_error", message, got and tag or nil)
+                return
+            end
+            local ok, raw, tag = pcall(function() return native_string(message), native_string(kind) end)
+            if not ok then active.truncated = true; return end
+            local size = #raw + #tag + 32
+            if size > max_bytes then active.truncated = true; return end
+            local pending = active.warnings
+            active.sequence = active.sequence + 1
+            pending.last = pending.last + 1
+            pending[pending.last] = {seq = active.sequence, bytes = size,
+                value = {source = name == "Warning" and "tips_warning" or "tools_error",
+                    message = raw, type = tag, time = clock(), phase = active.phase and active.phase()}}
+            pending.bytes = pending.bytes + size
+            while pending.bytes > max_bytes do
+                pending.bytes = pending.bytes - pending[pending.first].bytes
+                pending[pending.first] = nil
+                pending.first = pending.first + 1
+                active.truncated = true
+            end
+        end)
+    end
+    pcall(register, "/Script/DSGame.UserWidget_GeoInfo:SetMetricItems", function(context, items)
         if not current() then return end
-        local ok, raw, tag = pcall(function() return native_string(message), native_string(kind) end)
-        if not ok or type(raw) ~= "string" or raw == "" or type(tag) ~= "string" then return end
-        -- Keep complete bytes for equality; clipped prefixes cannot prove a match.
-        local size = #raw + #tag + 32
-        if size > max_bytes then return end
-        local pending = active.warnings
-        active.sequence = active.sequence + 1
-        pending.last = pending.last + 1
-        pending[pending.last] = {seq = active.sequence, bytes = size,
-            value = {source = "tips_warning", message = raw, type = tag, time = clock()}}
-        pending.bytes = pending.bytes + size
-        while pending.bytes > max_bytes do
-            pending.bytes = pending.bytes - pending[pending.first].bytes
-            pending[pending.first] = nil
-            pending.first = pending.first + 1
-        end
+        local ok = pcall(function()
+            items:get():ForEach(function(_, ref)
+                local row = ref:get()
+                append({source = "geo_metric", message = row.Value:ToString(), type = row.MetricId:ToString(),
+                    state = row.State, color_flag = row.ColorFlag, widget = tostring(context:get():GetAddress())})
+            end)
+        end)
+        if not ok then active.truncated = true end
     end)
+    function api.track(state)
+        if not current() then return end
+        last_context = tostring(state.world:GetAddress()) .. "/" .. tostring(state.builder:GetAddress())
+        active.phase = function()
+            if state.applied then return "post_apply" end
+            if state.did_submit then return "submit" end
+            if state.has_started then return "preview" end
+        end
+        local function failure_text()
+            local component = state.builder.m_WC_FailInfo
+            if not valid(component) or not component:IsVisible() then return end
+            local widget = component:GetUserWidgetObject()
+            if valid(widget) then return widget.Text_Log:ToString() end
+        end
+        local _, prior = pcall(failure_text)
+        active.sample_fail = function()
+            local ok, text = pcall(failure_text)
+            if ok and text and text ~= "" and text ~= prior then append({source = "fail_info", message = text}) end
+            prior = ok and text or nil
+        end
+    end
     local answer_hook = pcall(register, "/Script/DSGame.DSMessageWidget:OnUserConfirmed", function(context)
         if current() then
             local widget = context:get()
@@ -244,6 +302,7 @@ return function(register, clock, job_active, max_bytes)
     end
 
     function api.drain()
+        if current() and active.sample_fail then active.sample_fail() end
         observe(false)
         drain(nil)
     end
@@ -308,6 +367,7 @@ return function(register, clock, job_active, max_bytes)
                 if warning then
                     by_text[msg.message] = warning.next_match
                     warning.matched = true
+                    warning.value.matched_ui_time = msg.time
                     selected, kind = msg, warning.value.type
                 elseif entry.apply_road and type(data.before) == "table" and type(data.after) == "table"
                     and tostring(data.before.road_id) == entry.apply_road and tostring(data.after.road_id) == entry.apply_road
@@ -333,7 +393,7 @@ return function(register, clock, job_active, max_bytes)
         local native = data.native_return
         local refused_save = body.code == "E_GAME_STATE" and type(native) == "table"
             and native.method == "SaveGameArchive" and native.value == false
-        if not ok and live_job and (measured or refused_save) then
+        if live_job and (ok or measured or refused_save) then
             rejection, kind = correlate(window, data)
         end
         local messages, pending = {}, window.warnings
@@ -341,13 +401,13 @@ return function(register, clock, job_active, max_bytes)
         for i = window.first, window.last do
             local entry = window.records[i]
             while wi <= pending.last and pending[wi].seq < entry.seq do
-                if pending[wi].matched then messages[#messages + 1] = pending[wi].value end
+                if ok or pending[wi].matched then messages[#messages + 1] = pending[wi].value end
                 wi = wi + 1
             end
             messages[#messages + 1] = entry.value
         end
         for i = wi, pending.last do
-            if pending[i].matched then messages[#messages + 1] = pending[i].value end
+            if ok or pending[i].matched then messages[#messages + 1] = pending[i].value end
         end
         if ok then body.game_messages = messages else
             data.messages = messages

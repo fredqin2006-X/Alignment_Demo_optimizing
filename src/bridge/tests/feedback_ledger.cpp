@@ -1,0 +1,44 @@
+#include "../feedback_ledger.hpp"
+#include <stdexcept>
+using json = nlohmann::json;
+static void check(bool ok) { if (!ok) throw std::runtime_error("feedback ledger contract"); }
+int main() {
+    bridge::FeedbackLedger ledger;
+    const auto empty = json::array();
+    json rows = {{{"road_id","0"},{"removed",false},{"logs",empty}},{{"road_id","1"},{"removed",false},{"logs",empty}}};
+    json result = {{"_observations",{{"context","world"},{"roads",rows}}},{"ramp_road_id","1"},
+        {"game_messages",{{{"source","show_tip"},{"message","匝道长度不足"},{"phase","submit"}},
+                          {{"source","message_box"},{"message","确认?"},{"ok_cancel",true},{"dialog_action","confirmed"}}}}};
+    ledger.record(result,"op-1","road.diverge",{});
+    check(result.at("review_state")=="pending" && result.at("feedback")[0].at("native_severity").is_null());
+    auto review = [&](){ return ledger.review("world",json::object(),rows,"read-1"); };
+    auto r=review();
+    check(r.at("verdict")=="issues" && r.at("issues").size()==1 && r.at("issues")[0].at("message")=="匝道长度不足");
+    rows[1]["logs"]={"fresh native log"};
+    r=review();
+    check(r.at("issues").size()==2 && r.at("issues")[1].at("phase")=="evaluation");
+    check(review()==r);
+    auto oldid = r["issues"][0]["feedback_id"].get<std::string>();
+    check(ledger.acknowledge("world",oldid,"caller choice").contains("result"));
+    check(ledger.acknowledge("world",oldid,"caller choice").contains("result"));
+    rows[1]["logs"]=empty;
+    check(review()["accepted_by_caller"].size()==1 && review()["issues"].size()==1);
+    json change={{"_observations",{{"context","world"},{"roads",rows}}},{"effect","partial"},{"data",{{"truncated",true}}}};
+    ledger.record(change,"op-2","edit.undo",{});
+    check(review()["coverage"]["truncated"] && review()["issues"].size()==2);
+    check(ledger.acknowledge("world",oldid,"stale").contains("error"));
+    rows[1]["removed"]=true;
+    json undo={{"_observations",{{"context","world"},{"roads",rows}}}};
+    ledger.record(undo,"op-3","edit.undo",{});
+    rows.erase(1);
+    check(review()["verdict"]=="not_evaluated" && review()["issues"].empty());
+    ledger.collect_late({{"context","world"},{"late",{{{"context","world"},{"source","show_tip"},{"message","late"}}}}},"q");
+    check(review()["coverage"]["unattributed"].at(0)["operation_id"].is_null());
+    bridge::FeedbackLedger clean;
+    auto sample=clean.review("clean",{{"road_ids",{"0"}}},rows,"read");
+    check(!sample["coverage"]["positive_evidence"].get<bool>());
+    std::vector<bridge::FeedbackLedger::BoundVehiclePass> trial={{"clean","0","old","run","route","1"}};
+    check(clean.review("clean",{{"road_ids",{"0"}}},rows,"q",trial)["verdict"]=="not_evaluated");
+    trial[0].road_version="read";
+    check(clean.review("clean",{{"road_ids",{"0"}}},rows,"q",trial)["verdict"]=="passed");
+}

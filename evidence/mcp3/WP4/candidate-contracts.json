@@ -25,6 +25,8 @@
       "game_save",
       "cross_section_select",
       "cross_section_apply",
+      "design_review",
+      "feedback_ack",
       "road_evaluate",
       "vehicle_trial_get",
       "vehicle_trial_start",

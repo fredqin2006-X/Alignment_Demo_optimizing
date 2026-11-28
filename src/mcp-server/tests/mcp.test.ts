@@ -54,7 +54,7 @@ async function setup(start: boolean, flags: string[] = [], mockEnv: Record<strin
     if (start) await startMock();
     await client.connect(transport);
   } catch (error) { await close(); throw error; }
-  return { client, close, startMock, stopMock };
+  return { client, close, startMock, stopMock, env };
 }
 
 const create = {
@@ -333,3 +333,31 @@ test("WP4 candidate reads per-road sources and scopes trial writes over the mock
     expect(await call("vehicle_trial_get", {run_id: next.run_id})).toMatchObject({snapshot: {RunState: 3}});
   } finally { await close(); }
 }, 15_000);
+test("pending write, issues verdict, reconnect, scoped acknowledgement and confirmed retirement", async () => {
+  const {client,close,env}=await setup(true,["--allow-write"],{...selectionBuild, ALIGNMENT_MOCK_FEEDBACK_METHOD:"road.create"});
+  const reader=new Client({name:"wp3-reconnect",version:"1"});
+  try {
+    const write=await client.callTool({name:"road_create",arguments:create},CallToolResultSchema);
+    expect(write.isError).not.toBe(true);
+    expect(write.structuredContent).toMatchObject({effect:"applied",review_state:"pending",
+      feedback:[{message:"匝道长度不足",native_severity:null}]});
+    expect(write.content[0]).toMatchObject({type:"text", text:expect.stringMatching(/^游戏反馈（已生效，待处理）：\n/)});
+    const id=String(write.structuredContent!.road_id);
+    await client.close();
+    await reader.connect(new StdioClientTransport({command:process.execPath,args:["dist/index.js"],env}));
+    const call=(name:string,args:Record<string,unknown>={})=>reader.callTool({name,arguments:args},CallToolResultSchema);
+    const review=await call("design_review",{road_ids:[id]});
+    expect(review.isError).toBe(true);
+    expect(review.structuredContent).toMatchObject({code:"E_DESIGN_REVIEW_PENDING",data:{verdict:"issues",
+      issues:[{message:"匝道长度不足"}],coverage:{native_reads:[{road_id:id,status:"read",design_standard_logs:[]}]}}});
+    const item=(write.structuredContent!.feedback as {feedback_id:string}[])[0];
+    const ack={feedback_id:item.feedback_id,reason:"原文已核阅"};
+    expect((await call("feedback_ack",ack)).structuredContent).toMatchObject(ack);
+    expect((await call("feedback_ack",ack)).structuredContent).toMatchObject(ack);
+    expect((await call("design_review")).structuredContent).toMatchObject({verdict:"not_evaluated",
+      issues:[],accepted_by_caller:[{reason:ack.reason,native_severity:null}]});
+    await call("road_delete",{road_id:id});
+    expect((await call("design_review")).structuredContent).toMatchObject({verdict:"not_evaluated",issues:[],accepted_by_caller:[]});
+    expect((await call("feedback_ack",ack)).structuredContent).toMatchObject({code:"E_NOT_FOUND"});
+  } finally {await reader.close();await close();}
+});
