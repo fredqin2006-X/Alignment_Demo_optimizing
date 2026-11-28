@@ -88,7 +88,8 @@ const checkpoint = z.discriminatedUnion("available", [
 ]);
 const topology = z.enum(["verified", "mismatch", "unverified"]);
 const topologyDifferences = z.array(z.strictObject({
-  kind: z.enum(["mismatch", "unavailable"]), field: id, road_id: id.optional(), detail: z.string(),
+  kind: z.enum(["mismatch", "unavailable"]), field: id, road_id: id.optional(),
+  ramp_road_id: id.optional(), detail: z.string(), expected: z.unknown().optional(), observed: z.unknown().optional(),
 }));
 const writeBase = z.strictObject({
   operation_id: id, effect: z.enum(["applied", "partial", "unknown"]),

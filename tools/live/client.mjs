@@ -12,7 +12,7 @@ const require = createRequire(new URL("../../src/mcp-server/package.json", impor
 const { Client } = require("@modelcontextprotocol/sdk/client/index.js");
 const { StdioClientTransport } = require("@modelcontextprotocol/sdk/client/stdio.js");
 
-export async function withLiveSession(session, dir, execute) {
+export async function withLiveSession(session, dir, execute, wrapPipe = async pipe => pipe) {
   assert.match(session, /^[a-z0-9][a-z0-9.-]*$/);
   const { userDir: user, pid, relay } = JSON.parse(await readFile(join(repo, "build", session + "-session.json"), "utf8"));
   assert.equal(dirname(user), resolve(repo, "build"));
@@ -42,25 +42,31 @@ export async function withLiveSession(session, dir, execute) {
   const files = Object.fromEntries(await Promise.all(sources.map(async file => [file, await digest(file)])));
   const record = row => appendFile(join(dir, "receipts.jsonl"), JSON.stringify({ utc: new Date().toISOString(), ...row }) + "\n");
   await record({ pid, user, files, exe_sha256: expectedHash });
-  const client = new Client({ name: session, version: "1" });
   const run = new Run(dir);
   run.record = record;
-  run.game = { user, client, window };
+  let client;
   try {
-    await client.connect(new StdioClientTransport({ command: process.execPath, args: [join(server, "index.js")],
-      env: { ALIGNMENT_PIPE: "\\\\.\\pipe\\" + relay, ALIGNMENT_SCREENSHOT_ROOT: join(mod, "screenshots") } }));
+    const pipe = await wrapPipe("\\\\.\\pipe\\" + relay);
+    const reconnect = async () => {
+      if (client) await client.close();
+      client = new Client({ name: session, version: "1" });
+      await client.connect(new StdioClientTransport({ command: process.execPath, args: [join(server, "index.js")],
+        env: { ALIGNMENT_PIPE: pipe, ALIGNMENT_SCREENSHOT_ROOT: join(mod, "screenshots") } }));
+      run.game = { user, client, window };
+    };
+    await reconnect();
     const list = async () => {
       const names = (await client.listTools()).tools.map(tool => tool.name);
       run.declared = new Set(names);
       await record({ tool_list: names, server: client.getServerVersion() });
       return names;
     };
-    await execute({ run, client, record, list, window, user, mods });
+    await execute({ run, reconnect, record, list, window, user, mods });
   } catch (error) {
     await record({ error: error.message, stack: error.stack });
     throw error;
   } finally {
-    await client.close();
+    await client?.close();
     const screenshots = [];
     for (const name of (await readdir(user)).filter(name => /\.jpg$/.test(name)).sort()) {
       const path = join(user, name);
