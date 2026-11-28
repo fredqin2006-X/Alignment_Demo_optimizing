@@ -1,0 +1,80 @@
+DSGame-Win64-Shipping.exe 7ead11e2085c690d2c08554a4160d4857c1eb9d7cc866b7bc2a436a44b042f6d
+Matched native instructions, names, registration pairs and literals: 383
+DSGame-5.8.4-58902052+++UE5+Release-5.8-30afe5ff.jmap e4b0b2a7744aada9c11acc86a8ac4a4cd0d0d89cdb40ffe672fd1fdb633ca3a4
+Capture 2026-11-28T06:44:38Z module base 0x7ff623b20000
+RoadBuildingActor.m_OperationType +0x2d8 size 0x1 EnumProperty
+RoadBuildingActor.m_Hit +0x2e0 size 0x250 StructProperty
+RoadBuildingActor.m_CreateParams +0xe08 size 0xe8 StructProperty
+RoadBuildingActor.m_Core +0xf00 size 0x3d8 StructProperty
+RoadBuildingActor.m_Snapshots +0x12d8 size 0x10 ArrayProperty
+RoadBuildingActor.m_SnapshotCursor +0x12e8 size 0x4 IntProperty
+RoadBuilding_CreateParams.UsedCrossSectionKey +0x50 size 0x10 StrProperty
+RoadBuilding_CreateParams.SelectedCrossSectionKey +0x60 size 0x10 StrProperty
+RBCore.Map_Road +0x0 size 0x50 MapProperty
+RBCore.EditRoadId +0x3cc size 0x4 IntProperty
+CloRoad.RoadId +0x10 size 0x4 IntProperty
+CloRoad.Geometries +0x18 size 0x10 ArrayProperty
+CloRoad.CrossSectionKey +0xd8 size 0x10 StrProperty
+CloRoad.WidthInfo +0x178 size 0x78 StructProperty
+CloRoadGeometry.BS +0x30 size 0x8 DoubleProperty
+CloRoadGeometry.ES +0xa0 size 0x8 DoubleProperty
+DualRoadGeom.m_CrossSectionKey +0x4e0 size 0x10 StrProperty
+DualRoadGeom.m_CrossSectionLaneParam +0x4c8 size 0x10 ArrayProperty
+/Script/DSGame.RoadBuildingActor:OnCrossSectionKeyChanged exec RVA 0x555c690 InKey=StrProperty
+/Script/DSGame.RoadBuildingActor:OnCrossSectionTypeChanged exec RVA 0x555c740 InType=StrProperty
+/Script/DSGame.RoadBuildingActor:GetCrossSectionKey exec RVA 0x5558670 InRoadId=IntProperty, ReturnValue=StrProperty
+/Script/DSGame.RoadBuildingActor:GetEditRoadId exec RVA 0x5558910 ReturnValue=IntProperty
+/Script/DSGame.RoadBuildingActor:LaneOffsetRoad exec RVA 0x555b8e0 bClicked=BoolProperty, bHead=BoolProperty
+/Script/DSGame.RoadBuildingActor:GeoTransform exec RVA 0x5557e10 bClicked=BoolProperty
+/Script/DSGame.RoadBuildingActor:SwitchEditAnchor exec RVA 0x5561440 
+/Script/DSGame.RoadBuildingActor:GetRoadsNeedSync exec RVA 0x5559f40 InRoadId=IntProperty, OutRoads=ArrayProperty
+/Script/DSGame.RoadBuildingActor:SubmitDualRoads exec RVA 0x5561390 Roads_Flag=ArrayProperty
+/Script/DSGame.DSMessageWidget:OnUserConfirmed exec RVA 0x551c620 bConfirmed=BoolProperty
+DSGame function/delegate records 1026 native-flagged 919
+Matching reflected function or argument names (including unrelated domains)
+/Script/DSGame.AlignmentLabActor:CreateDockedRampFromActive StationM Side bIsEntry PresetRowName
+/Script/DSGame.AlignmentLabActor:SlideActiveRampDock DeltaStationM bEntryDock
+/Script/DSGame.BriderTunnelManagerActor:ApplyNewBridge IsState PresetKey
+/Script/DSGame.BriderTunnelManagerActor:CreateNewBridge PresetKey
+/Script/DSGame.BridgePageWidget:ApplyNewBridge IsState PresetKey
+/Script/DSGame.BridgeTunnelBaseWidget:SyncPresetSelection TypeKey PresetKey bHasSelection
+/Script/DSGame.CloRoadLib:SetRoadName InRoadId InName
+/Script/DSGame.DSPawnGameLevel:UpdateRoadRightMouseGesture 
+/Script/DSGame.DSSecondaryItem:GetRoadWidth 
+/Script/DSGame.MissionDirectorActor:Effect_ForcedCrossSectionKey pInMission InValue
+/Script/DSGame.MissionDirectorActor:Effect_ForcedCrossSectionKey_Delay pInMission pInWidget
+/Script/DSGame.MissionDirectorActor:Effect_ForcedCrossSectionType pInMission InValue
+/Script/DSGame.OpBridgeActor:SetBridgePresetKey PresetKey
+/Script/DSGame.ResourceManage:GetCrossSection SectionKey
+/Script/DSGame.ResourceManage:GetCrossSections 
+/Script/DSGame.RoadBuildingActor:ExecuteAutoElevation InRoadId Preset
+/Script/DSGame.RoadBuildingActor:GetCrossSectionKey InRoadId
+/Script/DSGame.RoadBuildingActor:GetElevationPoint_R InRoadId Index OutR OutR_Range
+/Script/DSGame.RoadBuildingActor:LaneOffsetRoad bClicked bHead
+/Script/DSGame.RoadBuildingActor:OnCrossSectionKeyChanged InKey
+/Script/DSGame.RoadBuildingActor:OnCrossSectionTypeChanged InType
+/Script/DSGame.RoadBuildingActor:RoadIsUpdate2od InRoadId
+/Script/DSGame.RoadUtilsLib:GetFindRoadPosEx RoadId Location RampKey
+/Script/DSGame.Widget_GameLevelMain:GetWidget_CrossSectionType InCode
+Kismet offsets are byte offsets into each base64-decoded script
+/Game/Blueprints/UI/Popups/UI_MessageBox.UI_MessageBox_C:BndEvt__UI_MessageBox_Button_Cancel_K2Node_ComponentBoundEvent_1_OnClicked__DelegateSignature +0x24 opcode 46 -> /Game/Blueprints/UI/Popups/UI_MessageBox.UI_MessageBox_C:ExecuteUbergraph_UI_MessageBox (0x120)
+/Game/Blueprints/UI/Popups/UI_MessageBox.UI_MessageBox_C:BndEvt__UI_MessageBox_Button_Close_K2Node_ComponentBoundEvent_0_OnClicked__DelegateSignature +0x24 opcode 46 -> /Game/Blueprints/UI/Popups/UI_MessageBox.UI_MessageBox_C:ExecuteUbergraph_UI_MessageBox (0xd9)
+/Game/Blueprints/UI/Popups/UI_MessageBox.UI_MessageBox_C:BndEvt__UI_MessageBox_Button_OK_K2Node_ComponentBoundEvent_2_OnClicked__DelegateSignature +0x24 opcode 46 -> /Game/Blueprints/UI/Popups/UI_MessageBox.UI_MessageBox_C:ExecuteUbergraph_UI_MessageBox (0x125)
+/Game/Blueprints/UI/Popups/UI_MessageBox.UI_MessageBox_C:ExecuteUbergraph_UI_MessageBox +0x120 EX_Jump -> +0xd9
+/Game/Blueprints/UI/Popups/UI_MessageBox.UI_MessageBox_C:ExecuteUbergraph_UI_MessageBox +0xd9 opcode 1c -> /Script/DSGame.DSMessageWidget:OnUserConfirmed (false)
+/Game/Blueprints/UI/Popups/UI_MessageBox.UI_MessageBox_C:ExecuteUbergraph_UI_MessageBox +0x125 opcode 1c -> /Script/DSGame.DSMessageWidget:OnUserConfirmed (true)
+/Game/Blueprints/UI/Screens/GameLevel/03_RoadNetwork/UI_03_RoadCrossSection.UI_03_RoadCrossSection_C:ExecuteUbergraph_UI_03_RoadCrossSection +0x14 opcode 68 -> /Script/DSGame.RoadBuildingActor:RoadBuilding (CallFunc_RoadBuilding_Result)
+/Game/Blueprints/UI/Screens/GameLevel/03_RoadNetwork/UI_03_RoadCrossSection.UI_03_RoadCrossSection_C:ExecuteUbergraph_UI_03_RoadCrossSection +0xc8 opcode 1c -> /Script/DSGame.RoadBuildingActor:IsEditRoad (K2Node_ComponentBoundEvent_InRoadId)
+/Game/Blueprints/UI/Screens/GameLevel/03_RoadNetwork/UI_03_RoadCrossSection.UI_03_RoadCrossSection_C:ExecuteUbergraph_UI_03_RoadCrossSection +0x111 opcode 1c -> /Script/DSGame.RoadBuildingActor:GetCrossSectionKey (K2Node_ComponentBoundEvent_InRoadId)
+/Game/Blueprints/UI/Screens/GameLevel/03_RoadNetwork/UI_03_RoadCrossSection.UI_03_RoadCrossSection_C:ExecuteUbergraph_UI_03_RoadCrossSection +0x186 opcode 1c -> /Script/DSGame.RoadBuildingActor:IsOnCreating ()
+/Game/Blueprints/UI/Screens/GameLevel/03_RoadNetwork/UI_03_RoadCrossSection.UI_03_RoadCrossSection_C:OnMenuChanged +0x14 opcode 68 -> /Script/DSGame.RoadBuildingActor:RoadBuilding (CallFunc_RoadBuilding_Result)
+/Game/Blueprints/UI/Screens/GameLevel/03_RoadNetwork/UI_03_RoadCrossSection.UI_03_RoadCrossSection_C:OnMenuChanged +0xcf opcode 68 -> /Script/Engine.KismetStringLibrary:Conv_NameToString (Menu)
+/Game/Blueprints/UI/Screens/GameLevel/03_RoadNetwork/UI_03_RoadCrossSection.UI_03_RoadCrossSection_C:OnMenuChanged +0xf8 opcode 1c -> /Script/DSGame.RoadBuildingActor:OnCrossSectionTypeChanged (CallFunc_Conv_NameToString_ReturnValue)
+/Game/Blueprints/UI/Screens/GameLevel/03_RoadNetwork/UI_03_RoadCrossSection.UI_03_RoadCrossSection_C:OnSelectionChanged +0x18 opcode 68 -> /Script/DSGame.RoadBuildingActor:RoadBuilding (CallFunc_RoadBuilding_Result)
+/Game/Blueprints/UI/Screens/GameLevel/03_RoadNetwork/UI_03_RoadCrossSection.UI_03_RoadCrossSection_C:OnSelectionChanged +0xbe opcode 68 -> /Script/Engine.KismetStringLibrary:Conv_NameToString (Item)
+/Game/Blueprints/UI/Screens/GameLevel/03_RoadNetwork/UI_03_RoadCrossSection.UI_03_RoadCrossSection_C:OnSelectionChanged +0xe7 opcode 1c -> /Script/DSGame.RoadBuildingActor:OnCrossSectionKeyChanged (CallFunc_Conv_NameToString_ReturnValue)
+/Game/Blueprints/UI/Screens/GameLevel/03_RoadNetwork/UI_RoadInfo.UI_RoadInfo_C:BndEvt__UI_RoadInfo_Button_Push_K2Node_ComponentBoundEvent_0_OnClicked__DelegateSignature +0x24 opcode 46 -> /Game/Blueprints/UI/Screens/GameLevel/03_RoadNetwork/UI_RoadInfo.UI_RoadInfo_C:ExecuteUbergraph_UI_RoadInfo (0xa)
+/Game/Blueprints/UI/Screens/GameLevel/03_RoadNetwork/UI_RoadInfo.UI_RoadInfo_C:ExecuteUbergraph_UI_RoadInfo +0x14 opcode 68 -> /Script/DSGame.RoadBuildingActor:RoadBuilding (CallFunc_RoadBuilding_Result)
+/Game/Blueprints/UI/Screens/GameLevel/03_RoadNetwork/UI_RoadInfo.UI_RoadInfo_C:ExecuteUbergraph_UI_RoadInfo +0x140 opcode 1c -> /Script/DSGame.RoadBuildingActor:GetRoadsNeedSync (CallFunc_Conv_StringToInt_ReturnValue, CallFunc_GetRoadsNeedSync_OutRoads)
+/Game/Blueprints/UI/Screens/GameLevel/03_RoadNetwork/UI_RoadInfo.UI_RoadInfo_C:ExecuteUbergraph_UI_RoadInfo +0x172 opcode 1c -> /Script/DSGame.RoadBuildingActor:SubmitDualRoads (CallFunc_GetRoadsNeedSync_OutRoads)
+Scanned nonempty function scripts 2745
