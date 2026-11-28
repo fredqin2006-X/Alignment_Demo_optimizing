@@ -64,13 +64,14 @@ if ($LASTEXITCODE) { throw '游戏目录与基线不符，请核对上面的差�
 
 ## 在测试地图操作道路
 
-先打开道路面板，选中原生模板，等待编辑器空闲，并使游戏窗口位于前台。使用本次新建用户的空手动存档槽。以 `game_save {"dry_run":true}` 检查保存前提，成功返回 `{"dry_run":true,"ready":true}`。实际调用 `game_save {}` 后记下返回的 `name` 与从 1 开始的 `slot`。该会话的手动档位于输出用户目录的 `Saved/DSRecord/Archive/Level_5/Manual_<slot>.dsarchive`。
+先打开道路面板，选中原生模板，等待编辑器空闲，并使游戏窗口位于前台。需要设置检查点时，使用本次测试用户的空手动存档槽。以 `game_save {"dry_run":true}` 检查保存前提，成功返回 `{"dry_run":true,"ready":true}`。实际调用 `game_save {}` 后记下 `operation_id`、存档名 `name` 与从 1 开始的槽号 `slot`。该会话的手动档位于输出用户目录的 `Saved/DSRecord/Archive/Level_5/Manual_<slot>.dsarchive`。
 
 - **建路与编辑。** 从模板目录取真实的键、道路等级和设计速度，在当前可见建造区选择控制点，坐标使用米。先以 `dry_run: true` 调用 `road_create`，准备提交时移除该字段。预检只检查接入前提。提交后用回执中的 `road_id` 读取结果。分流、删除及撤销也按 `capabilities` 和各自的请求 schema 调用。[工具参数](PROTOCOL.md)
-- **横断面。** `cross_section_get` 返回已建道路当前模板键及原生车道数组。`cross_section_select` 选择随后新建道路使用的活动模板。例如，若目录含该键且状态开放该能力，可先传 `{"template_key":"EXPWY_4L_26m_100","dry_run":true}`。提交后的回执给出 `selected_key`、`previous_key` 和备份。WP1 在原生界面切换模板后，道路 0 在存档重载后仍为 `EXPWY_6L_34.5m`。[界面调用记录](../evidence/mcp/WP1/trace.txt) · [重载读回](../evidence/mcp/WP1/road-reload.jsonl)
-- **读回和重载。** 写入回执中的 `backup` 指向本次测试用户的写前空槽备份。用道路编号、模板键和车道数据复核结果。需要重载时，在本次游戏内选择刚保存的手动档。跨进程重载可按开发者场景操作，该场景会记录槽号与哈希，复制本轮生成的最终槽到第二个测试目录。[重载场景](../tests/scenarios/WP7/run.md)
+- **横断面。** `cross_section_get` 返回已建道路当前模板键及原生车道数组。`cross_section_select` 选择随后新建道路使用的活动模板。例如，若目录含该键且状态开放该能力，可先传 `{"template_key":"EXPWY_4L_26m_100","dry_run":true}`。提交后的回执给出 `selected_key`、`previous_key` 和可选的备份名。WP1 在原生界面切换模板后，道路 0 在存档重载后仍为 `EXPWY_6L_34.5m`。[界面调用记录](../evidence/mcp/WP1/trace.txt) · [重载读回](../evidence/mcp/WP1/road-reload.jsonl)
+- **备份与读回。** 默认 `backup: "none"`，普通编辑返回 `backup: null`。需要保留写前版本时，在该次请求里传 `backup: "slot"`。七个手动槽都满时，显式备份会在提交前报错，默认编辑仍可进行。用 `road_get` 和 `cross_section_get` 核对目标道路及相邻道路。[七槽实测](../evidence/mcp3/WP2/live/REPORT.md)
+- **断线或超时。** 保留错误数据里的 `operation_id`。重新连接后将它传给 `operation_get`。先读 `receipt` 看原操作的结果，再读 `current_readback` 核对当前道路。实机测试的一次建路在客户端超时后已生效，重查可定位新道路，避免重复提交。[超时与重连记录](../evidence/mcp3/WP2/live/REPORT.md)
 
-## 已有实机回执
+## 第二阶段实机回执
 
 | 工作包 | 此次记录 |
 | --- | --- |
@@ -86,8 +87,8 @@ if ($LASTEXITCODE) { throw '游戏目录与基线不符，请核对上面的差�
 | --- | --- |
 | `E_NOT_CONNECTED` | 核对游戏已启动、安装核验通过、客户端与游戏属于同一 Windows 用户，其他客户端已释放桥接。 |
 | `E_WRITE_DISABLED` / `E_VERSION_MISMATCH` | 前者检查安装时的 `-AllowWrite`。后者比较实际 EXE 哈希与契约，Steam 更新后重新核对构建。 |
-| `E_GAME_STATE` | 检查关卡、前台窗口、编辑器状态和手动空槽。若读档后出现“当前世界的原生编辑对象有歧义”，本次写入已停止，可用 `road_get` 与 `cross_section_get` 核对读档结果。原生交通读取还要求相应构建的 ABI 检查通过。 |
-| `E_GAME_REJECTED` / `E_NOT_APPLIED` | 前者保留游戏提示原文和来源，后者可查看 `data` 中的前后读回。超时后也应先查询路网和存档，再决定是否重试。 |
+| `E_GAME_STATE` | 检查关卡、前台窗口和编辑器状态。保存或显式请求备份时还需核对空槽。若读档后出现“当前世界的原生编辑对象有歧义”，本次写入已停止，可用 `road_get` 与 `cross_section_get` 核对读档结果。原生交通读取还要求相应构建的 ABI 检查通过。 |
+| `E_GAME_REJECTED` / `E_NOT_APPLIED` | 前者保留游戏提示原文和来源，后者可查看 `data` 中的前后读回。 |
 | 截图返回 `E_INTERNAL` | 核对客户端的 `ALIGNMENT_SCREENSHOT_ROOT` 指向当前安装的 screenshots 目录。PNG 超过 4 MiB 时可指定较小的宽高重试。 |
 
 结束测试后退出 MCP 会话，正常关闭游戏。若要保留截图或 `ue4ss/Mods/AlignmentBridge/bridge.log`，先复制到仓库或其他目录。卸载移除本项目拥有的 UE4SS 目录和代理 DLL。测试用户目录与存档保留在仓库 `build/` 下。
