@@ -214,19 +214,21 @@ return function(register, clock, job_active, max_bytes)
             if visible(widget) and widget:IsInViewport() then
                 local checked, matches = false, false
                 if can_confirm and (record.ok_cancel == true or (not apply and record.ok_cancel == nil)) then
-                    checked, matches = pcall(can_confirm, widget)
+                    checked, matches = pcall(can_confirm, widget, record)
                 end
                 local authorized = checked and matches == true
                 can_confirm = nil
-                if not authorized and (not answer_hook or record.ok_cancel == nil or record.message == nil) then
+                local applying = active.method == "cross_section.apply"
+                if not applying and not authorized and (not answer_hook or record.ok_cancel == nil or record.message == nil) then
                     error({code = "E_GAME_STATE", message = "桥接无法安全识别当前弹窗"}, 0)
                 end
-                local confirm = authorized == true or record.ok_cancel == false
+                local acknowledge = not applying and record.ok_cancel == false
+                local confirm = authorized == true or acknowledge
                 local shown = active.shown
                 record.dialog_action = "answer_failed"
                 if authorized and record.ok_cancel == true then active.apply = apply end
                 widget:OnUserConfirmed(confirm)
-                record.dialog_action = record.ok_cancel == false and "acknowledged" or (confirm and "confirmed" or "cancelled")
+                record.dialog_action = acknowledge and "acknowledged" or (confirm and "confirmed" or "cancelled")
                 if record.message == nil then
                     table.insert(active.actions, {dialog_action = record.dialog_action, text_readback = "unavailable"})
                 end
@@ -267,10 +269,10 @@ return function(register, clock, job_active, max_bytes)
             local opened = visible_dialog()
             observe(false, opened)
             active.apply = nil
-            local function same_operation(widget)
+            local function same_operation(widget, record)
                 local still = visible_dialog()
                 return valid(opened) and valid(still) and still:GetAddress() == opened:GetAddress()
-                    and widget:GetAddress() == opened:GetAddress() and target_matches()
+                    and widget:GetAddress() == opened:GetAddress() and target_matches(record)
             end
             drain(active.shown == shown + 1 and same_operation or nil, apply)
             if visible_dialog() then error({code = "E_GAME_STATE", message = "桥接未能关闭操作的弹窗"}, 0) end
