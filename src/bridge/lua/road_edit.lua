@@ -1,5 +1,6 @@
 local M = {}
 local last_edit
+local last_reload
 
 local function fail(code, message, data)
     error({code = code, message = message, data = data}, 0)
@@ -724,7 +725,7 @@ local function verify_reloaded_core(builder, actors)
     fail("E_GAME_STATE", "无法交叉读回重载后的道路核心或几何")
 end
 
-function M.operation_readback(pawn, include_slots)
+function M.operation_readback(pawn, include_slots, reload_id)
     local world = pawn:GetWorld()
     local editor = M.editor_in_world(world)
     local actors = actor_index(nil, world)
@@ -765,6 +766,13 @@ function M.operation_readback(pawn, include_slots)
             end
         end
     end
+    if reload_id then
+        result.reload_status = "unknown"
+        if last_reload and last_reload.id == reload_id then
+            local verified = pcall(M.verify_reload, last_reload, pawn, result)
+            if verified then result.reload_status = "verified" end
+        end
+    end
     return result
 end
 
@@ -776,6 +784,103 @@ local function active_editor(state, verify)
     verify_selection(state.level, editor, state.world)
     if verify and count > 1 then verify_reloaded_core(editor, actor_index(state.map, state.world)) end
     return true
+end
+
+-- FDateTime has 100 ns ticks. Keep the native int64 as decimal text across
+-- the Lua JSON encoder (which otherwise formats numbers with 14 digits).
+local function slot_identity(archive, level_id, slot)
+    local item = archive:GetGameArchive(false, level_id, slot)
+    if not live(item) or item.bValid ~= true or item.bAutoSave ~= false or item.GameLevel ~= level_id
+        or item.SlotIndex ~= slot or math.type(item.SaveTime.Ticks) ~= "integer" or item.SaveTime.Ticks <= 0 then
+        fail("E_GAME_STATE", "手动存档槽身份无法验证")
+    end
+    local name, path = item.ArchiveName:ToString(), item.FilePath:ToString()
+    if name == "" or path == "" then fail("E_GAME_STATE", "手动存档信息不完整") end
+    if math.type(item.GameTime) ~= "integer" then fail("E_GAME_STATE", "存档游戏时间不可读") end
+    return {name = name, path = path, ticks = tostring(item.SaveTime.Ticks), game_time = tostring(item.GameTime)}, item
+end
+
+local function match_slot(cp, level)
+    if level:GetGameLevel() ~= cp.level_id then fail("E_GAME_STATE", "检查点关卡已变化") end
+    local archive = FindFirstOf("DSGameInstanceSubsystem")
+    if not live(archive) or tostring(archive:GetAddress()) ~= cp.archive then fail("E_GAME_STATE", "存档子系统已变化") end
+    local current, item = slot_identity(archive, cp.level_id, cp.slot)
+    for k, v in pairs(cp.identity) do
+        if current[k] ~= v then fail("E_GAME_STATE", "原保存槽已变化") end
+    end
+    return archive, item
+end
+
+function M.verify_reload(state, pawn, readback)
+    local cp = state.checkpoint
+    local world = pawn:GetWorld()
+    if readback.level ~= cp.map then fail("E_GAME_STATE", "检查点地图不匹配") end
+    local level = world_level(world)
+    match_slot(cp, level)
+    local editor = M.editor_in_world(world)
+    if tostring(editor:GetAddress()) == state.old_editor then fail("E_GAME_STATE", "尚未观察到活动编辑器重建") end
+    local loaded = level.m_LoadedGame
+    if not live(loaded) or tostring(loaded.GameTime) ~= cp.identity.game_time then fail("E_GAME_STATE", "尚未核对载入存档") end
+    if #readback.roads ~= #cp.roads then fail("E_GAME_STATE", "重载后道路集合未匹配") end
+    for i, r in ipairs(readback.roads) do
+        local s = cp.roads[i]
+        if r.road_id ~= s.road_id or r.template_key ~= s.template_key or math.abs(r.length_m - s.length_m) > 0.001
+            or math.abs(r.start_m.x - s.start_m.x) > 0.001 or math.abs(r.start_m.y - s.start_m.y) > 0.001
+            or math.abs(r.end_m.x - s.end_m.x) > 0.001 or math.abs(r.end_m.y - s.end_m.y) > 0.001 then
+            fail("E_GAME_STATE", "重载后道路几何或模板未匹配")
+        end
+    end
+    verify_selection(level, editor, world)
+    verify_reloaded_core(editor, actor_index(cp.map, world))
+    require_editor_idle(editor, "reload", world)
+    return level, editor
+end
+
+local function advance_reload(state, api)
+    if state.phase == "load" then
+        if not active_editor(state, true) then fail("E_GAME_STATE", "读档前活动编辑器已变化") end
+        require_editor_idle(state.builder, "reload", state.world)
+        local archive, item = match_slot(state.checkpoint, state.level)
+        state.phase = "verify_load"
+        state.load_attempted = true
+        last_edit = nil
+        last_reload = {id = state.id, checkpoint = state.checkpoint, old_editor = state.old_editor, pending = true}
+        local accepted = archive:LoadGameArchive(item)
+        if accepted ~= true then
+            if accepted == false then last_reload = nil end
+            fail("E_GAME_STATE", "原生读档未确认接受请求")
+        end
+        return
+    end
+    -- Map/pawn/editor can disappear or coexist briefly during the native load.
+    -- Only readbacks are polled. A timeout never re-enters the load phase.
+    local ok, level, editor, readback = pcall(function()
+        local pawn = api.current_pawn()
+        local read = M.operation_readback(pawn, false)
+        local l, e = M.verify_reload(state, pawn, read)
+        return l, e, read
+    end)
+    if not ok then state.last_check = type(level) == "table" and level.message or tostring(level); return end
+    if level.m_OperationTypeFirst ~= 8 then
+        if not state.open_requested then
+            state.open_requested = true
+            level:SetOperationTypeFirst(8) -- RoadNetWork_03, the design toolbar
+        end
+        return
+    end
+    if editor:GetOperateType() == 0 then
+        if not state.edit_requested then
+            state.edit_requested = true
+            editor:SetOperateType(1) -- EditGeo
+        end
+        return
+    end
+    last_reload.pending = false
+    local ids = {}
+    for _, r in ipairs(readback.roads) do ids[#ids + 1] = r.road_id end
+    return {reloaded = true, save_operation_id = state.save_id, level = readback.level, world = readback.world,
+        previous_world = state.old_world, previous_editor = state.old_editor, editor = tostring(editor:GetAddress()),
+        slot = state.checkpoint.slot + 1, name = state.checkpoint.identity.name, road_ids = ids}
 end
 
 local function apply_roads(state)
@@ -1062,6 +1167,17 @@ function M.begin(job, pawn, api)
     local builder, count = M.editor_in_world(world)
     verify_selection(level, builder, world)
     if count > 1 then verify_reloaded_core(builder, actor_index(map, world)) end
+    if last_reload and last_reload.pending then
+        -- A timed-out native load may outlive the pipe job. Wait for a stable
+        -- new editor before any further write, even if the player has since
+        -- changed a road and the original checkpoint no longer matches.
+        if tostring(builder:GetAddress()) == last_reload.old_editor or not live(level.m_LoadedGame) then
+            fail("E_GAME_STATE", "上一读档请求尚未观察到新的活动编辑器")
+        end
+        verify_reloaded_core(builder, actor_index(map, world))
+        require_editor_idle(builder, "reload", world)
+        last_reload.pending = false
+    end
     local needs_slot = method == "game.save" or p.backup == "slot"
     if p.backup ~= nil and p.backup ~= "slot" and p.backup ~= "none" then
         fail("E_BAD_PARAMS", "未知备份方式")
@@ -1083,12 +1199,18 @@ function M.begin(job, pawn, api)
             key = p.template_key, before = selected_keys(builder), ready = api.clock() + 3000}
     end
     local editor = require_editor_idle(builder, "preflight", world)
+    if method == "game.reload_checkpoint" then
+        if p.checkpoint.map ~= map then fail("E_GAME_STATE", "检查点属于其他地图") end
+        return {method = method, phase = "load", checkpoint = p.checkpoint, save_id = p.save_operation_id,
+            id = p.reload_id, builder = builder, world = world, level = level, map = map, pawn = pawn,
+            old_editor = tostring(builder:GetAddress()), old_world = tostring(world:GetAddress()), current_pawn = api.current_pawn}
+    end
     if method == "game.save" then
         if p.dry_run then
             return {dry_run = true, ready = true}
         end
         return {phase = "save_ready", method = method, level = level, pawn = pawn, builder = builder,
-            world = world, map = map, current_pawn = api.current_pawn, ready = api.clock() + 3000}
+            world = world, map = map, capture_checkpoint = p.capture_checkpoint, current_pawn = api.current_pawn, ready = api.clock() + 3000}
     end
     local uses_pointer = method == "road.create" or method == "road.diverge"
     if uses_pointer and not api.foreground() then fail("E_GAME_STATE", "游戏窗口需要保持前台") end
@@ -1433,6 +1555,7 @@ local function preview_readback(state, api)
 end
 
 function M.advance(state, api)
+    if state.method == "game.reload_checkpoint" then return advance_reload(state, api) end
     local before_edit = state.phase == "editor" or state.phase == "save_ready"
     if not active_editor(state, before_edit) then fail("E_GAME_STATE", "操作期间活动关卡或编辑器已切换") end
     if state.method == "cross_section.apply" then
@@ -1533,6 +1656,10 @@ function M.advance(state, api)
         if state.method ~= "cross_section.select" and state.method ~= "cross_section.apply" then
             require_editor_idle(state.builder, "pre_backup", state.world)
         end
+        if state.method == "game.save" and state.capture_checkpoint then
+            local ok, read = pcall(M.operation_readback, state.pawn, false)
+            if ok then state.saved_roads = read.roads end
+        end
         state.receipt = begin_save(state.level)
         state.phase = "backup"
         state.ready = api.clock() + 5000
@@ -1544,7 +1671,18 @@ function M.advance(state, api)
             if api.clock() >= state.ready then fail("E_TIMEOUT", "未收到原生存档完成回执") end
             return
         end
-        if state.method == "game.save" then return backup end
+        if state.method == "game.save" then
+            if state.saved_roads then
+                local r = state.receipt
+                local ok, identity = pcall(slot_identity, r.archive, r.level_id, r.slot)
+                if ok and identity.name == backup.name then
+                    backup._checkpoint = {map = state.map, context = tostring(state.world:GetAddress()) .. "/" .. tostring(state.builder:GetAddress()),
+                        archive = tostring(r.archive:GetAddress()), level_id = r.level_id,
+                        slot = r.slot, identity = identity, roads = state.saved_roads}
+                end
+            end
+            return backup
+        end
         state.backup_name = backup.name
         state.phase = "editor"
         return
@@ -1625,6 +1763,12 @@ function M.advance(state, api)
 end
 
 function M.complete(state, ok, details)
+    if state.method == "game.reload_checkpoint" then
+        if not ok and type(details) == "table" then
+            details.data = {load_attempted = state.load_attempted == true, last_check = state.last_check}
+        end
+        return
+    end
     local verified, active = pcall(active_editor, state)
     if ok and (not verified or not active) then
         last_edit = nil

@@ -49,6 +49,7 @@ type Options = {
   editorBusy: boolean;
   rejectMethod?: string;
   notAppliedMethod?: string;
+  incompleteReload?: boolean;
 };
 
 export class MockGame {
@@ -71,7 +72,11 @@ export class MockGame {
   private nextSave = 1;
   private selectedKey = "";
   private slots: string[] = [];
-  private operations = new Map<string, { method: string; includeSlots: boolean; receipt: Request }>();
+  private editor = 1;
+  private lastReload?: { id: string; roads: Map<string, Road> };
+  private slotTokens = new Map<number, string>();
+  private operations = new Map<string, { method: string; includeSlots: boolean; receipt: Request;
+    checkpoint?: { roads: Map<string, Road>; slot: number; token: string; key: string; nextId: number; reloadId?: string } }>();
 
   constructor(readonly allowWrite: boolean, readonly screenshot: string, private readonly options: Options) {}
 
@@ -115,7 +120,7 @@ export class MockGame {
     return road_id;
   }
 
-  private write(method: string, p: Request) {
+  private write(method: string, p: Request, operationId?: string) {
     if (!this.options.contract) throw new RpcError("E_VERSION_MISMATCH", "模拟构建未适配写入");
     if (!this.options.contract.features.includes(method.replace(".", "_")))
       throw new RpcError("E_GAME_STATE", "桥接未适配此构建的写入操作");
@@ -191,7 +196,31 @@ export class MockGame {
       case "game.save": {
         const name = p.name as string ?? "Mock_Save_" + this.nextSave++;
         this.slots.push(name);
+        if (operationId && this.options.contract.features.includes("game_reload_checkpoint")) {
+          const token = randomUUID(), slot = this.slots.length;
+          this.slotTokens.set(slot, token);
+          this.operations.get(operationId)!.checkpoint = { roads: structuredClone(this.roads), slot, token,
+            nextId: this.nextId, key: this.selectedKey };
+        }
         return { name, slot: this.slots.length, game_messages: [] };
+      }
+      case "game.reload_checkpoint": {
+        const save = this.operations.get(p.save_operation_id as string), cp = save?.checkpoint;
+        if (!cp || !save?.receipt.result || save.method !== "game.save") throw new RpcError("E_NOT_FOUND", "没有可核对的保存回执");
+        if (cp.reloadId) throw new RpcError("E_BAD_PARAMS", "请查询原重载回执", { reload_operation_id: cp.reloadId });
+        if (this.slotTokens.get(cp.slot) !== cp.token) throw new RpcError("E_GAME_STATE", "原保存槽已变化");
+        cp.reloadId = operationId;
+        const previous_editor = String(this.editor++);
+        this.roads = structuredClone(cp.roads);
+        this.history = [];
+        this.nextId = cp.nextId;
+        this.selectedKey = cp.key;
+        this.lastReload = undefined;
+        if (this.options.incompleteReload) throw new RpcError("E_TIMEOUT", "未完成重载读回", { load_attempted: true });
+        this.lastReload = { id: operationId!, roads: cp.roads };
+        return { reloaded: true, save_operation_id: p.save_operation_id, level: "/Game/Maps/Levels/MapLevel05",
+          previous_world: "mock", world: "mock", previous_editor, editor: String(this.editor),
+          road_ids: [...this.roads.keys()], slot: cp.slot, name: this.slots[cp.slot - 1] };
       }
       default: throw new RpcError("E_BAD_PARAMS", "未知写入方法");
     }
@@ -208,7 +237,10 @@ export class MockGame {
         return { road_id, template_key, length_m, start_m: { x: first.x, y: first.y }, end_m: { x: last.x, y: last.y } };
       });
       const result = { level: "/Game/Maps/Levels/MapLevel05", world: "mock", selected_key: this.selectedKey,
-        edit_road_id: -1, roads, ...(op.includeSlots && { slots: this.slots.map((name, i) => ({ slot: i + 1, name })) }) };
+        edit_road_id: -1, roads, ...(op.method === "game.reload_checkpoint" && {
+          reload_status: this.lastReload && this.lastReload.id === p.operation_id &&
+            JSON.stringify([...this.lastReload.roads]) === JSON.stringify([...this.roads]) ? "verified" : "unknown",
+        }), ...(op.includeSlots && { slots: this.slots.map((name, i) => ({ slot: i + 1, name })) }) };
       return { operation_id: p.operation_id, method: op.method, receipt: op.receipt, current_readback: { result } };
     }
     if (writes.has(method)) {
@@ -216,16 +248,17 @@ export class MockGame {
       const operation_id = operationId ?? "op-" + randomUUID();
       if (this.operations.has(operation_id)) throw new RpcError("E_BAD_PARAMS", "写入序号已使用");
       const receipt: Request = {};
-      this.operations.set(operation_id, { method, receipt, includeSlots: method === "game.save" || p.backup === "slot" });
-      if (this.operations.size > 64) this.operations.delete(this.operations.keys().next().value!);
+      this.operations.set(operation_id, { method, receipt, includeSlots: method === "game.save" || method === "game.reload_checkpoint" || p.backup === "slot" });
       try {
-        receipt.result = { ...this.write(method, p), operation_id, effect: "applied" };
+        receipt.result = { ...this.write(method, p, operation_id), operation_id, effect: "applied" };
         return receipt.result;
       } catch (err) {
         if (!(err instanceof RpcError)) throw err;
-        const data = { ...err.data as Request, operation_id, ...(err.code === "E_GAME_STATE" && { effect: "unknown" }) };
+        const data = { ...err.data as Request, operation_id, ...(["E_GAME_STATE", "E_TIMEOUT"].includes(err.code) && { effect: "unknown" }) };
         receipt.error = { code: err.code, message: err.message, data };
         throw new RpcError(err.code, err.message, data);
+      } finally {
+        if (this.operations.size > 64) this.operations.delete(this.operations.keys().next().value!);
       }
     }
     const cam = this.camera;

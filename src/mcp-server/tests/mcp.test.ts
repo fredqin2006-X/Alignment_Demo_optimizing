@@ -62,7 +62,9 @@ const create = {
 };
 
 test("published schemas match every advertised MCP tool", async () => {
-  const { client, close } = await setup(false);
+  const { client, close } = await setup(true, ["--allow-write"], {
+    ALIGNMENT_MOCK_EXE_SHA256: "7ead11e2085c690d2c08554a4160d4857c1eb9d7cc866b7bc2a436a44b042f6d",
+  });
   try {
     const doc = JSON.parse(await readFile(new URL("../../../docs/protocol-schemas.json", import.meta.url), "utf8"));
     const { tools } = await client.listTools();
@@ -154,6 +156,34 @@ test("MCP SDK client invokes every legacy-contract capability over the mock pipe
 }, 15_000);
 
 const selectionBuild = { ALIGNMENT_MOCK_EXE_SHA256: "7ead11e2085c690d2c08554a4160d4857c1eb9d7cc866b7bc2a436a44b042f6d" };
+
+test.each([false, true])("public checkpoint reload and operation recovery, incomplete=%s", async incomplete => {
+  const { client, close } = await setup(true, ["--allow-write"], {
+    ...selectionBuild, ALIGNMENT_MOCK_INCOMPLETE_RELOAD: incomplete ? "1" : "0",
+  });
+  try {
+    const call = async (name: string, args: Record<string, unknown> = {}) =>
+      (await client.callTool({ name, arguments: args })).structuredContent!;
+    expect((await client.listTools()).tools.map(t => t.name)).toContain("game_reload_checkpoint");
+    const first = await call("road_create", create);
+    const save = await call("game_save");
+    const target = { save_operation_id: save.operation_id };
+    expect((await call("game_reload_checkpoint", { ...target, slot: 1 })).code).toBe("E_BAD_PARAMS");
+    expect((await call("game_reload_checkpoint", { save_operation_id: first.operation_id })).code).toBe("E_NOT_FOUND");
+    expect((await call("game_reload_checkpoint", { save_operation_id: "another-session" })).code).toBe("E_NOT_FOUND");
+    await call("road_delete", { road_id: first.road_id });
+    const reload = await call("game_reload_checkpoint", target);
+    const op = incomplete ? (reload.data as {operation_id: string}).operation_id : reload.operation_id;
+    if (incomplete) expect(reload).toMatchObject({ code: "E_TIMEOUT", data: { effect: "unknown" } });
+    else expect(reload).toMatchObject({ ...target, reloaded: true, slot: save.slot, name: save.name, road_ids: [first.road_id] });
+    expect(await call("game_reload_checkpoint", target)).toMatchObject({ code: "E_BAD_PARAMS", data: { reload_operation_id: op } });
+    expect(await call("operation_get", { operation_id: op })).toMatchObject({
+      receipt: incomplete ? { error: { data: { effect: "unknown" } } } : { result: { reloaded: true } },
+      current_readback: { result: { reload_status: incomplete ? "unknown" : "verified", roads: [{ road_id: first.road_id }] } },
+    });
+    if (!incomplete) expect(await call("road_create", create)).toMatchObject({ effect: "applied" });
+  } finally { await close(); }
+});
 test("selects only the active template on the new contract", async () => {
   const { client, close } = await setup(true, ["--allow-write"], selectionBuild);
   try {

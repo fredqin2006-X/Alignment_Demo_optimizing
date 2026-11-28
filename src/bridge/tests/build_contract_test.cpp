@@ -1,4 +1,5 @@
 #include "../build_contract.hpp"
+#include "../checkpoint.hpp"
 
 #include <algorithm>
 #include <fstream>
@@ -48,7 +49,7 @@ int main(int argc, char** argv) {
     candidate.levels = {"MapLevel05"};
     check(candidate.supports_level(map) && !candidate.supports_level("") &&
         !candidate.supports_level("/Game/Other/MapLevel05") && !candidate.supports_level(map + "0"), "level identity");
-    const char* methods[] = {"game.save", "road.create", "road.diverge", "road.delete", "edit.undo", "cross_section.select", "cross_section.apply"};
+    const char* methods[] = {"game.save", "game.reload_checkpoint", "road.create", "road.diverge", "road.delete", "edit.undo", "cross_section.select", "cross_section.apply"};
     for (const auto* method : methods) {
         const std::string enabled = write_feature(method);
         candidate.features = {enabled};
@@ -65,6 +66,30 @@ int main(int argc, char** argv) {
         }
     }
     candidate.features = {"traffic_verify"};
+    std::deque<bridge::Operation> journal = {
+        {"save", "game.save", true, {{"result", {{"name","test"}}}}, {{"slot",0}}, {}},
+        {"road", "road.create", false, {{"result",json::object()}}, nullptr, {}},
+        {"failed", "game.save", true, {{"error",json::object()}}, nullptr, {}}
+    };
+    int calls = 0;
+    auto timeout = [&](const json& job) {
+        check(job.at("checkpoint").at("slot") == 0 && job.at("save_operation_id") == "save", "trusted save identity");
+        ++calls;
+        return json{{"error", {{"code","E_TIMEOUT"}}}};
+    };
+    for (const auto* bad : {"missing","road","failed"}) {
+        check(bridge::reload_checkpoint(journal, {{"save_operation_id",bad}}, "a", timeout)
+            .at("error").at("code") == "E_NOT_FOUND", "reject unrelated receipt");
+    }
+    check(bridge::reload_checkpoint(journal, {{"save_operation_id","save"},{"slot",1}}, "a", timeout)
+        .at("error").at("code") == "E_BAD_PARAMS", "reject slot injection");
+    const json target = {{"save_operation_id","save"}};
+    auto busy = [](const json&) { return json{{"error", {{"code","E_GAME_STATE"},{"data",{{"load_attempted",false}}}}}}; };
+    bridge::reload_checkpoint(journal, target, "busy", busy);
+    check(journal.front().reload_id.empty(), "preflight did not load");
+    check(bridge::reload_checkpoint(journal, target, "original", timeout).at("error").at("code") == "E_TIMEOUT", "uncertain reload");
+    check(bridge::reload_checkpoint(journal, target, "retry", timeout).at("error").at("data").at("reload_operation_id") == "original"
+        && calls == 1, "must recover original reload without replay");
     check(!contains(candidate.status(true, map, false).at("capabilities"), "traffic_verify"),
         "failed traffic ABI check");
     candidate.levels.clear();

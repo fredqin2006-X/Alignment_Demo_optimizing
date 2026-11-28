@@ -26,6 +26,7 @@ const game = new MockGame(
     editorBusy: process.argv.includes("--editor-busy"),
     rejectMethod: process.env.ALIGNMENT_MOCK_REJECT_METHOD,
     notAppliedMethod: process.env.ALIGNMENT_MOCK_NOT_APPLIED_METHOD,
+    incompleteReload: process.env.ALIGNMENT_MOCK_INCOMPLETE_RELOAD === "1",
   },
 );
 let client: Socket | undefined;

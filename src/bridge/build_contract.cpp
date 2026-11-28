@@ -8,7 +8,8 @@ struct WriteTool { const char* method; const char* feature; };
 constexpr WriteTool write_tools[] = {
     {"cross_section.select", "cross_section_select"}, {"cross_section.apply", "cross_section_apply"},
     {"road.create", "road_create"}, {"road.diverge", "road_diverge"},
-    {"road.delete", "road_delete"}, {"edit.undo", "edit_undo"}, {"game.save", "game_save"}
+    {"road.delete", "road_delete"}, {"edit.undo", "edit_undo"}, {"game.save", "game_save"},
+    {"game.reload_checkpoint", "game_reload_checkpoint"}
 };
 }
 

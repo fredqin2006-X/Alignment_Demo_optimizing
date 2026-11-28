@@ -117,6 +117,7 @@ export const tools = {
         z.strictObject({ error: z.looseObject({ code: id, message: z.string() }) })]),
       current_readback: z.union([z.strictObject({ result: z.strictObject({
         level: z.string(), world: id, selected_key: z.string(), edit_road_id: z.int(),
+        reload_status: z.enum(["verified", "unknown"]).optional(),
         roads: z.array(z.strictObject({ road_id: id, template_key: z.string(), length_m: num, start_m: point2, end_m: point2 })),
         slots: z.array(z.strictObject({ slot: z.int(), name: z.string() })).optional(),
       }) }), z.strictObject({ error: z.looseObject({ code: id, message: z.string() }) })]),
@@ -191,6 +192,11 @@ export const tools = {
     z.union([ready, backedUp.extend({ operation: id, restored_from: id.optional() })]), true),
   game_save: define("game.save", "创建原生存档", z.strictObject({ name: id.optional(), dry_run }),
     z.union([ready, receipt.extend({ name: id, slot: z.int().positive().optional() })]), true),
+  game_reload_checkpoint: define("game.reload_checkpoint", "用本次游戏会话的成功 game_save 操作 ID 重载检查点。超时后用 operation_get 查询重载操作 ID",
+    z.strictObject({ save_operation_id: id }), receipt.extend({
+      reloaded: z.literal(true), save_operation_id: id, level: id, world: id, previous_world: id,
+      previous_editor: id, editor: id, road_ids: z.array(id), slot: z.int().min(1).max(7), name: id,
+    }), true),
 };
 
 export const toolEntries = Object.entries(tools);

@@ -20,8 +20,8 @@ local pending_shot
 local pending_camera
 local shot_count = 0
 
-local function fail(code, message)
-    error({code = code, message = message}, 0)
+local function fail(code, message, data)
+    error({code = code, message = message, data = data}, 0)
 end
 
 local function valid(object)
@@ -202,11 +202,20 @@ local function dispatch(job)
     if method == "cross_section.templates" then return road_edit.read_templates() end
     if method == "cross_section.get" then return road_edit.read_section(pawn, p.road_id) end
     if method == "road.create" or method == "road.diverge" or method == "road.delete" or
-        method == "edit.undo" or method == "game.save" or method == "cross_section.select" or method == "cross_section.apply" then
-        if not pawn then fail("E_GAME_STATE", "当前没有自由建造关卡") end
-        local deadline = clock_ms() + (method == "edit.undo" and 46000 or 20000)
+        method == "edit.undo" or method == "game.save" or method == "game.reload_checkpoint" or method == "cross_section.select" or method == "cross_section.apply" then
+        if not pawn then fail("E_GAME_STATE", "当前没有自由建造关卡",
+            method == "game.reload_checkpoint" and {load_attempted = false} or nil) end
+        local long_job = method == "edit.undo" or method == "game.reload_checkpoint"
+        local deadline = clock_ms() + (long_job and 46000 or 20000)
         if not p.dry_run then messages.begin(job.generation, method, p.road_id) end
-        local state = road_edit.begin(job, pawn, edit_api)
+        local ok, state = pcall(road_edit.begin, job, pawn, edit_api)
+        if not ok then
+            if method == "game.reload_checkpoint" and type(state) == "table" then
+                state.data = state.data or {}
+                state.data.load_attempted = false
+            end
+            error(state, 0)
+        end
         if state.dry_run then return state end
         pending_edit = {generation = job.generation, deadline = deadline, state = state}
         return nil
@@ -218,7 +227,7 @@ local function dispatch(job)
     end
     if method == "operation.readback" then
         if not pawn then fail("E_GAME_STATE", "当前没有自由建造关卡") end
-        return road_edit.operation_readback(pawn, p.include_slots)
+        return road_edit.operation_readback(pawn, p.include_slots, p.reload_id)
     end
     if method == "road.capture" then
         if not pawn then fail("E_GAME_STATE", "当前没有建造关卡") end

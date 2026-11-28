@@ -161,6 +161,13 @@
                         "minimum": -9007199254740991,
                         "maximum": 9007199254740991
                       },
+                      "reload_status": {
+                        "type": "string",
+                        "enum": [
+                          "verified",
+                          "unknown"
+                        ]
+                      },
                       "roads": {
                         "type": "array",
                         "items": {
@@ -3808,6 +3815,165 @@
             "additionalProperties": false
           }
         ]
+      }
+    },
+    "game.reload_checkpoint": {
+      "tool": "game_reload_checkpoint",
+      "write": true,
+      "params": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "save_operation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "save_operation_id"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "operation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "effect": {
+            "type": "string",
+            "enum": [
+              "applied",
+              "partial",
+              "unknown"
+            ]
+          },
+          "game_messages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "source",
+                "message"
+              ],
+              "additionalProperties": {}
+            }
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "truncated": {
+                "type": "boolean",
+                "const": true
+              },
+              "dialog_actions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "dialog_action": {
+                      "type": "string",
+                      "enum": [
+                        "confirmed",
+                        "cancelled",
+                        "acknowledged"
+                      ]
+                    },
+                    "text_readback": {
+                      "type": "string",
+                      "const": "unavailable"
+                    }
+                  },
+                  "required": [
+                    "dialog_action",
+                    "text_readback"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "additionalProperties": false
+          },
+          "reloaded": {
+            "type": "boolean",
+            "const": true
+          },
+          "save_operation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "level": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "world": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "previous_world": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "previous_editor": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "editor": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "road_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "slot": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "operation_id",
+          "effect",
+          "reloaded",
+          "save_operation_id",
+          "level",
+          "world",
+          "previous_world",
+          "previous_editor",
+          "editor",
+          "road_ids",
+          "slot",
+          "name"
+        ],
+        "additionalProperties": false
       }
     }
   }

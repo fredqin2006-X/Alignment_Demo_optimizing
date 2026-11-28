@@ -12,6 +12,7 @@
 #include "road_read.hpp"
 #include "traffic_read.hpp"
 #include "build_contract.hpp"
+#include "checkpoint.hpp"
 
 #include <algorithm>
 #include <array>
@@ -187,7 +188,8 @@ json game_request(const std::string& method, const json& params, bool edit = fal
         job.request = json{{"generation", generation}, {"method", method}, {"params", params}, {"build", build}}.dump();
     }
     std::unique_lock<std::mutex> lock(job_mutex);
-    const auto timeout = !edit ? 4500ms : method == "edit.undo" ? 50000ms : 24000ms;
+    const bool long_job = method == "edit.undo" || method == "game.reload_checkpoint";
+    const auto timeout = !edit ? 4500ms : long_job ? 50000ms : 24000ms;
     if (!completed.wait_for(lock, timeout, [&]{ return !job.response.empty(); })) {
         job.request.clear();
         return {{"error", error("E_TIMEOUT", "游戏线程未在时限内响应")}};
@@ -343,13 +345,7 @@ json with_roads(const std::string& method, const json& params) {
 }
 
 // One pipe thread owns the journal for the lifetime of the loaded bridge.
-struct Operation {
-    std::string id;
-    std::string method;
-    bool include_slots;
-    json receipt;
-};
-std::deque<Operation> operations;
+std::deque<bridge::Operation> operations;
 
 std::string new_operation_prefix() {
     GUID guid;
@@ -379,7 +375,9 @@ json route(const json& request, bool& hello, const std::string& prefix, int64_t&
         });
         if (it == operations.end()) reply["error"] = error("E_NOT_FOUND", "本次游戏会话中没有此操作回执");
         else {
-            auto readback = game_request("operation.readback", {{"include_slots", it->include_slots}});
+            json query = {{"include_slots", it->include_slots}};
+            if (it->method == "game.reload_checkpoint") query["reload_id"] = it->id;
+            auto readback = game_request("operation.readback", query);
             auto& result = reply["result"];
             result = {{"operation_id", it->id}, {"method", it->method}, {"receipt", it->receipt}, {"current_readback", std::move(readback)}};
             if (reply.dump().size() > max_frame) {
@@ -460,18 +458,32 @@ json route(const json& request, bool& hello, const std::string& prefix, int64_t&
                 (params["backup"] != "none" && params["backup"] != "slot")))
             receipt["error"] = error("E_BAD_PARAMS", "未知备份方式");
         else {
-            try { receipt = native_edit(method, params); }
+            try {
+                if (method == "game.reload_checkpoint") {
+                    receipt = bridge::reload_checkpoint(operations, params, prefix + std::to_string(sequence),
+                        [&](const json& trusted) { return game_request(method, trusted, true); });
+                } else if (method == "game.save" && !dry) {
+                    auto save = params;
+                    save["capture_checkpoint"] = contract().supports("game_reload_checkpoint");
+                    receipt = game_request(method, save, true);
+                } else receipt = native_edit(method, params);
+            }
             catch (const json::exception&) { receipt["error"] = error("E_BAD_PARAMS", "桥接请求格式无效"); }
             catch (const std::invalid_argument& e) { receipt["error"] = error("E_BAD_PARAMS", e.what()); }
             catch (const std::runtime_error& e) { receipt["error"] = error("E_GAME_STATE", e.what()); }
         }
         if (!dry) {
             const auto operation_id = prefix + std::to_string(sequence);
+            json checkpoint;
             if (receipt.contains("result")) {
                 auto& result = receipt.at("result");
+                if (method == "game.save" && result.contains("_checkpoint")) {
+                    checkpoint = std::move(result.at("_checkpoint"));
+                    result.erase("_checkpoint");
+                }
                 result["operation_id"] = operation_id;
                 result["effect"] = "applied";
-                if (method != "game.save" && !result.contains("backup")) result["backup"] = nullptr;
+                if (method != "game.save" && method != "game.reload_checkpoint" && !result.contains("backup")) result["backup"] = nullptr;
             } else {
                 auto& failure = receipt.at("error");
                 auto& data = failure["data"];
@@ -488,8 +500,8 @@ json route(const json& request, bool& hello, const std::string& prefix, int64_t&
                 reply = json::parse(bridge::response_frame(std::move(reply), max_frame - 1024));
                 receipt = reply.contains("result") ? json{{"result", reply.at("result")}} : json{{"error", reply.at("error")}};
             }
-            const bool include_slots = method == "game.save" || (params.contains("backup") && params.at("backup") == "slot");
-            operations.push_back({operation_id, method, include_slots, std::move(receipt)});
+            const bool include_slots = method == "game.save" || method == "game.reload_checkpoint" || (params.contains("backup") && params.at("backup") == "slot");
+            operations.push_back({operation_id, method, include_slots, std::move(receipt), std::move(checkpoint), {}});
             if (operations.size() > 64) operations.pop_front();
             return reply;
         }
