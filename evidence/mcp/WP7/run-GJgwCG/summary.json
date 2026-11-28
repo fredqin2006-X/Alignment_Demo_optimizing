@@ -1,0 +1,32 @@
+{
+  "status": "incomplete",
+  "fullScenarioVerified": false,
+  "tools": {
+    "game_status": "successful MCP call",
+    "camera_get": "successful MCP call",
+    "camera_set": "not exercised",
+    "camera_move": "not exercised",
+    "camera_orbit": "not exercised",
+    "camera_zoom": "not exercised",
+    "camera_focus": "not exercised",
+    "view_screenshot": "successful MCP call",
+    "road_list": "successful MCP call",
+    "road_get": "No readable road in the new map",
+    "cross_section_templates": "successful MCP call",
+    "cross_section_get": "not exercised",
+    "cross_section_select": "not exercised",
+    "terrain_sample": "successful MCP call",
+    "traffic_verify": "successful MCP call",
+    "road_create": "not exercised",
+    "road_diverge": "not exercised",
+    "road_delete": "not exercised",
+    "edit_undo": "not exercised",
+    "game_save": "successful MCP call"
+  },
+  "skipped": {
+    "road_get": "No readable road in the new map"
+  },
+  "errors": [
+    "Error: camera_set: {\"code\":\"E_GAME_STATE\",\"message\":\"原生镜头位置设置失败\"}"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "status": "incomplete",
+  "fullScenarioVerified": false,
+  "rampRejectionVerified": false,
+  "rampTipFrames": [],
+  "tools": {
+    "game_status": "successful MCP call",
+    "camera_get": "successful MCP call",
+    "camera_set": "successful MCP call",
+    "camera_move": "successful MCP call",
+    "camera_orbit": "successful MCP call",
+    "camera_zoom": "successful MCP call",
+    "camera_focus": "successful MCP call",
+    "view_screenshot": "successful MCP call",
+    "road_list": "successful MCP call",
+    "road_get": "successful MCP call",
+    "cross_section_templates": "successful MCP call",
+    "cross_section_get": "successful MCP call",
+    "cross_section_select": "not exercised",
+    "cross_section_apply": "successful MCP call",
+    "terrain_sample": "successful MCP call",
+    "traffic_verify": "successful MCP call",
+    "road_create": "successful MCP call",
+    "road_diverge": "not exercised",
+    "road_delete": "not exercised",
+    "edit_undo": "not exercised",
+    "game_save": "successful MCP call"
+  },
+  "skipped": {},
+  "errors": [
+    "AssertionError [ERR_ASSERTION]: road_diverge dry_run: {\"code\":\"E_GAME_STATE\",\"message\":\"请先完成当前编辑并关闭游戏对话框\"}"
+  ]
+}

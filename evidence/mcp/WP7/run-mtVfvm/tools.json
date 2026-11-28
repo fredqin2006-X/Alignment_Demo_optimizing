@@ -1,0 +1,3345 @@
+[
+  {
+    "name": "game_status",
+    "description": "读取游戏版本、关卡和桥接能力。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "anyOf": [
+        {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "game_build": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "level": {
+              "type": "string"
+            },
+            "mode": {
+              "type": "string"
+            },
+            "capabilities": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "executable_sha256": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "contract_hit": {
+              "type": "boolean"
+            },
+            "contract_features": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "contract_levels": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "level_supported": {
+              "type": "boolean"
+            },
+            "allow_write": {
+              "type": "boolean"
+            },
+            "executable_verified": {
+              "type": "boolean"
+            },
+            "coordinate_system": {
+              "type": "string",
+              "const": "UE_LEFT_HANDED_Z_UP_METERS"
+            }
+          },
+          "required": [
+            "game_build",
+            "level",
+            "mode",
+            "capabilities",
+            "allow_write",
+            "coordinate_system"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "code",
+            "message"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "enum": [
+                "E_NOT_CONNECTED",
+                "E_VERSION_MISMATCH",
+                "E_WRITE_DISABLED",
+                "E_BAD_PARAMS",
+                "E_NOT_FOUND",
+                "E_GAME_REJECTED",
+                "E_NOT_APPLIED",
+                "E_TIMEOUT",
+                "E_GAME_STATE",
+                "E_INTERNAL"
+              ]
+            },
+            "message": {
+              "type": "string"
+            },
+            "data": {}
+          }
+        }
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true
+    }
+  },
+  {
+    "name": "camera_get",
+    "description": "读取镜头位姿。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "anyOf": [
+        {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "location": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                },
+                "z": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "x",
+                "y",
+                "z"
+              ],
+              "additionalProperties": false
+            },
+            "yaw": {
+              "type": "number"
+            },
+            "pitch": {
+              "type": "number"
+            },
+            "arm_length_m": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "fov": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "exclusiveMaximum": 180
+            }
+          },
+          "required": [
+            "location",
+            "yaw",
+            "pitch",
+            "arm_length_m",
+            "fov"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "code",
+            "message"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "enum": [
+                "E_NOT_CONNECTED",
+                "E_VERSION_MISMATCH",
+                "E_WRITE_DISABLED",
+                "E_BAD_PARAMS",
+                "E_NOT_FOUND",
+                "E_GAME_REJECTED",
+                "E_NOT_APPLIED",
+                "E_TIMEOUT",
+                "E_GAME_STATE",
+                "E_INTERNAL"
+              ]
+            },
+            "message": {
+              "type": "string"
+            },
+            "data": {}
+          }
+        }
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true
+    }
+  },
+  {
+    "name": "camera_set",
+    "description": "设置镜头位姿。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "location": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            },
+            "z": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "z"
+          ],
+          "additionalProperties": false
+        },
+        "yaw": {
+          "type": "number"
+        },
+        "pitch": {
+          "type": "number"
+        },
+        "arm_length_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "fov": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 180
+        }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "anyOf": [
+        {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "location": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                },
+                "z": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "x",
+                "y",
+                "z"
+              ],
+              "additionalProperties": false
+            },
+            "yaw": {
+              "type": "number"
+            },
+            "pitch": {
+              "type": "number"
+            },
+            "arm_length_m": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "fov": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "exclusiveMaximum": 180
+            }
+          },
+          "required": [
+            "location",
+            "yaw",
+            "pitch",
+            "arm_length_m",
+            "fov"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "code",
+            "message"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "enum": [
+                "E_NOT_CONNECTED",
+                "E_VERSION_MISMATCH",
+                "E_WRITE_DISABLED",
+                "E_BAD_PARAMS",
+                "E_NOT_FOUND",
+                "E_GAME_REJECTED",
+                "E_NOT_APPLIED",
+                "E_TIMEOUT",
+                "E_GAME_STATE",
+                "E_INTERNAL"
+              ]
+            },
+            "message": {
+              "type": "string"
+            },
+            "data": {}
+          }
+        }
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false
+    }
+  },
+  {
+    "name": "camera_move",
+    "description": "移动镜头。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "dx_m": {
+          "type": "number"
+        },
+        "dy_m": {
+          "type": "number"
+        },
+        "dz_m": {
+          "type": "number"
+        },
+        "frame": {
+          "type": "string",
+          "enum": [
+            "world",
+            "view"
+          ]
+        }
+      },
+      "required": [
+        "dx_m",
+        "dy_m",
+        "dz_m",
+        "frame"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "anyOf": [
+        {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "location": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                },
+                "z": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "x",
+                "y",
+                "z"
+              ],
+              "additionalProperties": false
+            },
+            "yaw": {
+              "type": "number"
+            },
+            "pitch": {
+              "type": "number"
+            },
+            "arm_length_m": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "fov": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "exclusiveMaximum": 180
+            }
+          },
+          "required": [
+            "location",
+            "yaw",
+            "pitch",
+            "arm_length_m",
+            "fov"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "code",
+            "message"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "enum": [
+                "E_NOT_CONNECTED",
+                "E_VERSION_MISMATCH",
+                "E_WRITE_DISABLED",
+                "E_BAD_PARAMS",
+                "E_NOT_FOUND",
+                "E_GAME_REJECTED",
+                "E_NOT_APPLIED",
+                "E_TIMEOUT",
+                "E_GAME_STATE",
+                "E_INTERNAL"
+              ]
+            },
+            "message": {
+              "type": "string"
+            },
+            "data": {}
+          }
+        }
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false
+    }
+  },
+  {
+    "name": "camera_orbit",
+    "description": "旋转镜头。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "dyaw_deg": {
+          "type": "number"
+        },
+        "dpitch_deg": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "dyaw_deg",
+        "dpitch_deg"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "anyOf": [
+        {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "location": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                },
+                "z": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "x",
+                "y",
+                "z"
+              ],
+              "additionalProperties": false
+            },
+            "yaw": {
+              "type": "number"
+            },
+            "pitch": {
+              "type": "number"
+            },
+            "arm_length_m": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "fov": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "exclusiveMaximum": 180
+            }
+          },
+          "required": [
+            "location",
+            "yaw",
+            "pitch",
+            "arm_length_m",
+            "fov"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "code",
+            "message"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "enum": [
+                "E_NOT_CONNECTED",
+                "E_VERSION_MISMATCH",
+                "E_WRITE_DISABLED",
+                "E_BAD_PARAMS",
+                "E_NOT_FOUND",
+                "E_GAME_REJECTED",
+                "E_NOT_APPLIED",
+                "E_TIMEOUT",
+                "E_GAME_STATE",
+                "E_INTERNAL"
+              ]
+            },
+            "message": {
+              "type": "string"
+            },
+            "data": {}
+          }
+        }
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false
+    }
+  },
+  {
+    "name": "camera_zoom",
+    "description": "改变镜头臂长。",
+    "inputSchema": {
+      "type": "object",
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "arm_length_m": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "arm_length_m"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "factor": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "factor"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "anyOf": [
+        {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "location": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                },
+                "z": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "x",
+                "y",
+                "z"
+              ],
+              "additionalProperties": false
+            },
+            "yaw": {
+              "type": "number"
+            },
+            "pitch": {
+              "type": "number"
+            },
+            "arm_length_m": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "fov": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "exclusiveMaximum": 180
+            }
+          },
+          "required": [
+            "location",
+            "yaw",
+            "pitch",
+            "arm_length_m",
+            "fov"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "code",
+            "message"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "enum": [
+                "E_NOT_CONNECTED",
+                "E_VERSION_MISMATCH",
+                "E_WRITE_DISABLED",
+                "E_BAD_PARAMS",
+                "E_NOT_FOUND",
+                "E_GAME_REJECTED",
+                "E_NOT_APPLIED",
+                "E_TIMEOUT",
+                "E_GAME_STATE",
+                "E_INTERNAL"
+              ]
+            },
+            "message": {
+              "type": "string"
+            },
+            "data": {}
+          }
+        }
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false
+    }
+  },
+  {
+    "name": "camera_focus",
+    "description": "聚焦到世界坐标或道路里程。",
+    "inputSchema": {
+      "type": "object",
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "arm_length_m": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "point": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                },
+                "z": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "x",
+                "y",
+                "z"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "point"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "arm_length_m": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "road_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "station_m": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "road_id",
+            "station_m"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "anyOf": [
+        {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "location": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                },
+                "z": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "x",
+                "y",
+                "z"
+              ],
+              "additionalProperties": false
+            },
+            "yaw": {
+              "type": "number"
+            },
+            "pitch": {
+              "type": "number"
+            },
+            "arm_length_m": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "fov": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "exclusiveMaximum": 180
+            }
+          },
+          "required": [
+            "location",
+            "yaw",
+            "pitch",
+            "arm_length_m",
+            "fov"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "code",
+            "message"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "enum": [
+                "E_NOT_CONNECTED",
+                "E_VERSION_MISMATCH",
+                "E_WRITE_DISABLED",
+                "E_BAD_PARAMS",
+                "E_NOT_FOUND",
+                "E_GAME_REJECTED",
+                "E_NOT_APPLIED",
+                "E_TIMEOUT",
+                "E_GAME_STATE",
+                "E_INTERNAL"
+              ]
+            },
+            "message": {
+              "type": "string"
+            },
+            "data": {}
+          }
+        }
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false
+    }
+  },
+  {
+    "name": "view_screenshot",
+    "description": "获取游戏视口 PNG。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8192
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8192
+        },
+        "hide_ui": {
+          "type": "boolean"
+        }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "anyOf": [
+        {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "path"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "code",
+            "message"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "enum": [
+                "E_NOT_CONNECTED",
+                "E_VERSION_MISMATCH",
+                "E_WRITE_DISABLED",
+                "E_BAD_PARAMS",
+                "E_NOT_FOUND",
+                "E_GAME_REJECTED",
+                "E_NOT_APPLIED",
+                "E_TIMEOUT",
+                "E_GAME_STATE",
+                "E_INTERNAL"
+              ]
+            },
+            "message": {
+              "type": "string"
+            },
+            "data": {}
+          }
+        }
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true
+    }
+  },
+  {
+    "name": "road_list",
+    "description": "列出道路摘要。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "bbox": {
+          "type": "object",
+          "properties": {
+            "min_x": {
+              "type": "number"
+            },
+            "min_y": {
+              "type": "number"
+            },
+            "max_x": {
+              "type": "number"
+            },
+            "max_y": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "min_x",
+            "min_y",
+            "max_x",
+            "max_y"
+          ],
+          "additionalProperties": false
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "anyOf": [
+        {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "roads": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "road_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "road_class": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "design_speed_kmh": {
+                    "type": "number"
+                  },
+                  "length_m": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "min_lane_count": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "max_lane_count": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "road_id",
+                  "road_class",
+                  "design_speed_kmh",
+                  "length_m",
+                  "min_lane_count",
+                  "max_lane_count"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "roads"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "code",
+            "message"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "enum": [
+                "E_NOT_CONNECTED",
+                "E_VERSION_MISMATCH",
+                "E_WRITE_DISABLED",
+                "E_BAD_PARAMS",
+                "E_NOT_FOUND",
+                "E_GAME_REJECTED",
+                "E_NOT_APPLIED",
+                "E_TIMEOUT",
+                "E_GAME_STATE",
+                "E_INTERNAL"
+              ]
+            },
+            "message": {
+              "type": "string"
+            },
+            "data": {}
+          }
+        }
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true
+    }
+  },
+  {
+    "name": "road_get",
+    "description": "读取道路、车道段和连接。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "road_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "road_id"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "anyOf": [
+        {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "road_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "road_class": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "design_speed_kmh": {
+              "type": "number"
+            },
+            "length_m": {
+              "type": "number",
+              "minimum": 0
+            },
+            "min_lane_count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "max_lane_count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "control_points": {
+              "minItems": 2,
+              "maxItems": 4096,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  },
+                  "z": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "x",
+                  "y",
+                  "z"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "sections": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "s_start_m": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "s_end_m": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "xs": {
+                    "type": "object",
+                    "properties": {
+                      "left": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            },
+                            "type": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            },
+                            "width_m": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "type",
+                            "width_m"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "right": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            },
+                            "type": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            },
+                            "width_m": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "type",
+                            "width_m"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "left",
+                      "right"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "s_start_m",
+                  "s_end_m",
+                  "xs"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "width_polys": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "lane_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "s0_m": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "a": {
+                    "type": "number"
+                  },
+                  "b": {
+                    "type": "number"
+                  },
+                  "c": {
+                    "type": "number"
+                  },
+                  "d": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "lane_id",
+                  "s0_m",
+                  "a",
+                  "b",
+                  "c",
+                  "d"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "links": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "from_lane": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "to_lane": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "from_lane",
+                  "to_lane"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "link_coverage": {
+              "type": "string",
+              "enum": [
+                "lane_section_successors",
+                "editor_geometry"
+              ]
+            },
+            "template_key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "ramp_connections": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "ramp_road_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "native_station_m": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "ramp_road_id",
+                  "native_station_m"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "road_id",
+            "road_class",
+            "design_speed_kmh",
+            "length_m",
+            "min_lane_count",
+            "max_lane_count",
+            "control_points",
+            "sections",
+            "width_polys",
+            "links"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "code",
+            "message"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "enum": [
+                "E_NOT_CONNECTED",
+                "E_VERSION_MISMATCH",
+                "E_WRITE_DISABLED",
+                "E_BAD_PARAMS",
+                "E_NOT_FOUND",
+                "E_GAME_REJECTED",
+                "E_NOT_APPLIED",
+                "E_TIMEOUT",
+                "E_GAME_STATE",
+                "E_INTERNAL"
+              ]
+            },
+            "message": {
+              "type": "string"
+            },
+            "data": {}
+          }
+        }
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true
+    }
+  },
+  {
+    "name": "cross_section_templates",
+    "description": "列出原生横断面模板。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "anyOf": [
+        {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "templates": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "native_class": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "design_speed_kmh": {
+                    "type": "number"
+                  },
+                  "total_width_m": {
+                    "type": "number"
+                  },
+                  "section_expr": {
+                    "type": "string"
+                  },
+                  "TemplateName": {
+                    "type": "string"
+                  },
+                  "Standard": {
+                    "type": "string"
+                  },
+                  "RoadClass": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "AccessType": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "TypeCode": {
+                    "type": "string"
+                  },
+                  "DesignSpeed": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "LeftWidth": {
+                    "type": "number"
+                  },
+                  "RightWidth": {
+                    "type": "number"
+                  },
+                  "TotalWidth": {
+                    "type": "number"
+                  },
+                  "WideningType": {
+                    "type": "string"
+                  },
+                  "SectionExpr": {
+                    "type": "string"
+                  },
+                  "Price": {
+                    "type": "number"
+                  },
+                  "Unit": {
+                    "type": "string"
+                  },
+                  "Description": {
+                    "type": "string"
+                  },
+                  "IsBridgeSep": {
+                    "type": "boolean"
+                  },
+                  "BridgeConfig": {
+                    "type": "string"
+                  },
+                  "LeftGuardrailIndex": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "RightGuardrailIndex": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "CenterGuardrailIndex": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "BridgeElementKey": {
+                    "type": "string"
+                  },
+                  "IsHideUI": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "key",
+                  "native_class",
+                  "design_speed_kmh",
+                  "total_width_m",
+                  "section_expr",
+                  "TemplateName",
+                  "Standard",
+                  "RoadClass",
+                  "AccessType",
+                  "TypeCode",
+                  "DesignSpeed",
+                  "LeftWidth",
+                  "RightWidth",
+                  "TotalWidth",
+                  "WideningType",
+                  "SectionExpr",
+                  "Price",
+                  "Unit",
+                  "Description",
+                  "IsBridgeSep",
+                  "BridgeConfig",
+                  "LeftGuardrailIndex",
+                  "RightGuardrailIndex",
+                  "CenterGuardrailIndex",
+                  "BridgeElementKey",
+                  "IsHideUI"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "templates"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "code",
+            "message"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "enum": [
+                "E_NOT_CONNECTED",
+                "E_VERSION_MISMATCH",
+                "E_WRITE_DISABLED",
+                "E_BAD_PARAMS",
+                "E_NOT_FOUND",
+                "E_GAME_REJECTED",
+                "E_NOT_APPLIED",
+                "E_TIMEOUT",
+                "E_GAME_STATE",
+                "E_INTERNAL"
+              ]
+            },
+            "message": {
+              "type": "string"
+            },
+            "data": {}
+          }
+        }
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true
+    }
+  },
+  {
+    "name": "cross_section_get",
+    "description": "读取当前关卡道路对象的横断面模板键和原生车道参数。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "road_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "road_id"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "anyOf": [
+        {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "road_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "template_key": {
+              "type": "string"
+            },
+            "lanes": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "type": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "width": {
+                    "type": "number"
+                  },
+                  "height": {
+                    "type": "number"
+                  },
+                  "GuardrailParam": {
+                    "type": "object",
+                    "properties": {
+                      "IsLaneGuardrail": {
+                        "type": "boolean"
+                      },
+                      "Type": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "Index": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "Dir": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "OffsetT": {
+                        "type": "number"
+                      },
+                      "SideTag": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "LRTag": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "IsLaneGuardrail",
+                      "Type",
+                      "Index",
+                      "Dir",
+                      "OffsetT",
+                      "SideTag",
+                      "LRTag"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "LaneMarkParam": {
+                    "type": "object",
+                    "properties": {
+                      "MarkerType": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "MarkerColor": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "MarkerWidth": {
+                        "type": "number"
+                      },
+                      "MarkerOffset": {
+                        "type": "number"
+                      },
+                      "MarkerLength": {
+                        "type": "number"
+                      },
+                      "MarkerSpacing": {
+                        "type": "number"
+                      },
+                      "BoundarySideTag": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "BoundaryLRTag": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "MarkerType",
+                      "MarkerColor",
+                      "MarkerWidth",
+                      "MarkerOffset",
+                      "MarkerLength",
+                      "MarkerSpacing",
+                      "BoundarySideTag",
+                      "BoundaryLRTag"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "GreenBeltParam": {
+                    "type": "object",
+                    "properties": {
+                      "bIsGreenBelt": {
+                        "type": "boolean"
+                      },
+                      "Key": {
+                        "type": "string"
+                      },
+                      "Spacing": {
+                        "type": "number"
+                      },
+                      "FrontClearance": {
+                        "type": "number"
+                      },
+                      "BackClearance": {
+                        "type": "number"
+                      },
+                      "LateralOffset": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "bIsGreenBelt",
+                      "Key",
+                      "Spacing",
+                      "FrontClearance",
+                      "BackClearance",
+                      "LateralOffset"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "id",
+                  "type",
+                  "width",
+                  "height",
+                  "GuardrailParam",
+                  "LaneMarkParam",
+                  "GreenBeltParam"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "road_id",
+            "template_key",
+            "lanes"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "code",
+            "message"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "enum": [
+                "E_NOT_CONNECTED",
+                "E_VERSION_MISMATCH",
+                "E_WRITE_DISABLED",
+                "E_BAD_PARAMS",
+                "E_NOT_FOUND",
+                "E_GAME_REJECTED",
+                "E_NOT_APPLIED",
+                "E_TIMEOUT",
+                "E_GAME_STATE",
+                "E_INTERNAL"
+              ]
+            },
+            "message": {
+              "type": "string"
+            },
+            "data": {}
+          }
+        }
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true
+    }
+  },
+  {
+    "name": "cross_section_select",
+    "description": "选择后续新建道路使用的活动模板。写操作需要 allow_write，dry_run 只检查接入前提。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "template_key": {
+          "type": "string"
+        },
+        "dry_run": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "template_key"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "anyOf": [
+        {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "dry_run": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "ready": {
+                  "type": "boolean",
+                  "const": true
+                }
+              },
+              "required": [
+                "dry_run",
+                "ready"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "game_messages": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "source": {
+                        "type": "string"
+                      },
+                      "message": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "source",
+                      "message"
+                    ],
+                    "additionalProperties": {}
+                  }
+                },
+                "data": {
+                  "type": "object",
+                  "properties": {
+                    "truncated": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "truncated"
+                  ],
+                  "additionalProperties": false
+                },
+                "selected_key": {
+                  "type": "string"
+                },
+                "previous_key": {
+                  "type": "string"
+                },
+                "backup": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "required": [
+                "game_messages",
+                "selected_key",
+                "previous_key",
+                "backup"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "required": [
+            "code",
+            "message"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "enum": [
+                "E_NOT_CONNECTED",
+                "E_VERSION_MISMATCH",
+                "E_WRITE_DISABLED",
+                "E_BAD_PARAMS",
+                "E_NOT_FOUND",
+                "E_GAME_REJECTED",
+                "E_NOT_APPLIED",
+                "E_TIMEOUT",
+                "E_GAME_STATE",
+                "E_INTERNAL"
+              ]
+            },
+            "message": {
+              "type": "string"
+            },
+            "data": {}
+          }
+        }
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false
+    }
+  },
+  {
+    "name": "terrain_sample",
+    "description": "读取地表高程。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "points": {
+          "minItems": 1,
+          "maxItems": 4096,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "x",
+              "y"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "points"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "anyOf": [
+        {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "points": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  },
+                  "z": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "x",
+                  "y",
+                  "z"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "points"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "code",
+            "message"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "enum": [
+                "E_NOT_CONNECTED",
+                "E_VERSION_MISMATCH",
+                "E_WRITE_DISABLED",
+                "E_BAD_PARAMS",
+                "E_NOT_FOUND",
+                "E_GAME_REJECTED",
+                "E_NOT_APPLIED",
+                "E_TIMEOUT",
+                "E_GAME_STATE",
+                "E_INTERNAL"
+              ]
+            },
+            "message": {
+              "type": "string"
+            },
+            "data": {}
+          }
+        }
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true
+    }
+  },
+  {
+    "name": "traffic_verify",
+    "description": "检查原生车道段与运行时交通。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "road_ids": {
+          "maxItems": 1000,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "lane_routes": {
+          "maxItems": 32,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "object",
+                "properties": {
+                  "road_id": {
+                    "type": "string",
+                    "pattern": "^\\d{1,10}$"
+                  },
+                  "od_lane_id": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                  }
+                },
+                "required": [
+                  "road_id",
+                  "od_lane_id"
+                ],
+                "additionalProperties": false
+              },
+              "to": {
+                "type": "object",
+                "properties": {
+                  "road_id": {
+                    "type": "string",
+                    "pattern": "^\\d{1,10}$"
+                  },
+                  "od_lane_id": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                  }
+                },
+                "required": [
+                  "road_id",
+                  "od_lane_id"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "anyOf": [
+        {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "broken_lanes": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "lane_link_gaps": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "stuck_vehicles": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "coverage": {
+              "type": "string",
+              "const": "native_lane_sections"
+            },
+            "checked_successors": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "local_link_gaps": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "roads": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "road_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "checked_successors": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "local_link_gaps": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "road_id",
+                  "checked_successors",
+                  "local_link_gaps"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "unavailable_road_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "runtime": {
+              "type": "object",
+              "properties": {
+                "scope": {
+                  "type": "string",
+                  "const": "loaded_world"
+                },
+                "pending_vehicles": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "stuck_threshold_s": {
+                  "type": "number",
+                  "const": 3
+                },
+                "lane_routes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "from": {
+                        "type": "object",
+                        "properties": {
+                          "road_id": {
+                            "type": "string",
+                            "pattern": "^\\d{1,10}$"
+                          },
+                          "od_lane_id": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647
+                          }
+                        },
+                        "required": [
+                          "road_id",
+                          "od_lane_id"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "to": {
+                        "type": "object",
+                        "properties": {
+                          "road_id": {
+                            "type": "string",
+                            "pattern": "^\\d{1,10}$"
+                          },
+                          "od_lane_id": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647
+                          }
+                        },
+                        "required": [
+                          "road_id",
+                          "od_lane_id"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "from_graph_lane": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "to_graph_lane": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "reachable": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "graph_path": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        }
+                      }
+                    },
+                    "required": [
+                      "from",
+                      "to",
+                      "from_graph_lane",
+                      "to_graph_lane",
+                      "reachable",
+                      "graph_path"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "network": {
+                  "type": "object",
+                  "properties": {
+                    "roads": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "road_id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "length_m": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "driving_lane_ids": {
+                            "type": "array",
+                            "items": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "predecessor": {
+                            "type": "object",
+                            "properties": {
+                              "element_type": {
+                                "type": "string",
+                                "enum": [
+                                  "road",
+                                  "junction"
+                                ]
+                              },
+                              "element_id": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 128
+                              },
+                              "contact": {
+                                "type": "string",
+                                "enum": [
+                                  "start",
+                                  "end",
+                                  "unspecified"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "element_type",
+                              "element_id",
+                              "contact"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "successor": {
+                            "type": "object",
+                            "properties": {
+                              "element_type": {
+                                "type": "string",
+                                "enum": [
+                                  "road",
+                                  "junction"
+                                ]
+                              },
+                              "element_id": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 128
+                              },
+                              "contact": {
+                                "type": "string",
+                                "enum": [
+                                  "start",
+                                  "end",
+                                  "unspecified"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "element_type",
+                              "element_id",
+                              "contact"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "road_id",
+                          "length_m",
+                          "driving_lane_ids"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "junction_count": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "junction_links": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "junction_id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "from_road_id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "to_road_id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "from_lane_id": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "to_lane_id": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "junction_id",
+                          "from_road_id",
+                          "to_road_id",
+                          "from_lane_id",
+                          "to_lane_id"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "missing_driving_lane_references": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "roads",
+                    "junction_count",
+                    "junction_links",
+                    "missing_driving_lane_references"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "scope"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "broken_lanes",
+            "lane_link_gaps",
+            "stuck_vehicles"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "code",
+            "message"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "enum": [
+                "E_NOT_CONNECTED",
+                "E_VERSION_MISMATCH",
+                "E_WRITE_DISABLED",
+                "E_BAD_PARAMS",
+                "E_NOT_FOUND",
+                "E_GAME_REJECTED",
+                "E_NOT_APPLIED",
+                "E_TIMEOUT",
+                "E_GAME_STATE",
+                "E_INTERNAL"
+              ]
+            },
+            "message": {
+              "type": "string"
+            },
+            "data": {}
+          }
+        }
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true
+    }
+  },
+  {
+    "name": "road_create",
+    "description": "创建或接续道路。写操作需要 allow_write，dry_run 只检查接入前提。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "control_points": {
+          "minItems": 2,
+          "maxItems": 4096,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "z": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "z"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "road_class": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "design_speed_kmh": {
+          "type": "number"
+        },
+        "cross_section": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "object",
+              "properties": {
+                "left": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "type": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "width_m": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "type",
+                      "width_m"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "right": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "type": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "width_m": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "type",
+                      "width_m"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "left",
+                "right"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "elevation_mode": {
+          "type": "string",
+          "enum": [
+            "Terrain",
+            "LinearProfile"
+          ]
+        },
+        "extend_road_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "dry_run": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "control_points",
+        "road_class",
+        "design_speed_kmh",
+        "cross_section"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "anyOf": [
+        {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "dry_run": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "ready": {
+                  "type": "boolean",
+                  "const": true
+                }
+              },
+              "required": [
+                "dry_run",
+                "ready"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "game_messages": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "source": {
+                        "type": "string"
+                      },
+                      "message": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "source",
+                      "message"
+                    ],
+                    "additionalProperties": {}
+                  }
+                },
+                "data": {
+                  "type": "object",
+                  "properties": {
+                    "truncated": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "truncated"
+                  ],
+                  "additionalProperties": false
+                },
+                "backup": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "road_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "required": [
+                "road_id"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "required": [
+            "code",
+            "message"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "enum": [
+                "E_NOT_CONNECTED",
+                "E_VERSION_MISMATCH",
+                "E_WRITE_DISABLED",
+                "E_BAD_PARAMS",
+                "E_NOT_FOUND",
+                "E_GAME_REJECTED",
+                "E_NOT_APPLIED",
+                "E_TIMEOUT",
+                "E_GAME_STATE",
+                "E_INTERNAL"
+              ]
+            },
+            "message": {
+              "type": "string"
+            },
+            "data": {}
+          }
+        }
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false
+    }
+  },
+  {
+    "name": "road_diverge",
+    "description": "为主线创建出口。写操作需要 allow_write，dry_run 只检查接入前提。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "road_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "s_nose_m": {
+          "type": "number"
+        },
+        "n_before": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "n_main_after": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "n_ramp": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "side": {
+          "type": "string",
+          "enum": [
+            "Left",
+            "Right"
+          ]
+        },
+        "exit_form": {
+          "type": "string",
+          "enum": [
+            "Direct",
+            "Parallel"
+          ]
+        },
+        "ramp_design_speed_kmh": {
+          "type": "number"
+        },
+        "ramp_control_points": {
+          "minItems": 2,
+          "maxItems": 4096,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "z": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "z"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "dry_run": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "road_id",
+        "s_nose_m",
+        "n_before",
+        "n_main_after",
+        "n_ramp",
+        "ramp_design_speed_kmh",
+        "ramp_control_points"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "anyOf": [
+        {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "dry_run": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "ready": {
+                  "type": "boolean",
+                  "const": true
+                }
+              },
+              "required": [
+                "dry_run",
+                "ready"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "game_messages": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "source": {
+                        "type": "string"
+                      },
+                      "message": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "source",
+                      "message"
+                    ],
+                    "additionalProperties": {}
+                  }
+                },
+                "data": {
+                  "type": "object",
+                  "properties": {
+                    "truncated": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "truncated"
+                  ],
+                  "additionalProperties": false
+                },
+                "backup": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "main_road_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "ramp_road_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "native_station_m": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "main_road_id",
+                "ramp_road_id"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "required": [
+            "code",
+            "message"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "enum": [
+                "E_NOT_CONNECTED",
+                "E_VERSION_MISMATCH",
+                "E_WRITE_DISABLED",
+                "E_BAD_PARAMS",
+                "E_NOT_FOUND",
+                "E_GAME_REJECTED",
+                "E_NOT_APPLIED",
+                "E_TIMEOUT",
+                "E_GAME_STATE",
+                "E_INTERNAL"
+              ]
+            },
+            "message": {
+              "type": "string"
+            },
+            "data": {}
+          }
+        }
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false
+    }
+  },
+  {
+    "name": "road_delete",
+    "description": "删除道路。写操作需要 allow_write，dry_run 只检查接入前提。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "road_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "dry_run": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "road_id"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "anyOf": [
+        {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "dry_run": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "ready": {
+                  "type": "boolean",
+                  "const": true
+                }
+              },
+              "required": [
+                "dry_run",
+                "ready"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "game_messages": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "source": {
+                        "type": "string"
+                      },
+                      "message": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "source",
+                      "message"
+                    ],
+                    "additionalProperties": {}
+                  }
+                },
+                "data": {
+                  "type": "object",
+                  "properties": {
+                    "truncated": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "truncated"
+                  ],
+                  "additionalProperties": false
+                },
+                "backup": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "ok": {
+                  "type": "boolean",
+                  "const": true
+                }
+              },
+              "required": [
+                "ok"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "required": [
+            "code",
+            "message"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "enum": [
+                "E_NOT_CONNECTED",
+                "E_VERSION_MISMATCH",
+                "E_WRITE_DISABLED",
+                "E_BAD_PARAMS",
+                "E_NOT_FOUND",
+                "E_GAME_REJECTED",
+                "E_NOT_APPLIED",
+                "E_TIMEOUT",
+                "E_GAME_STATE",
+                "E_INTERNAL"
+              ]
+            },
+            "message": {
+              "type": "string"
+            },
+            "data": {}
+          }
+        }
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false
+    }
+  },
+  {
+    "name": "edit_undo",
+    "description": "撤销最近的道路编辑。写操作需要 allow_write，dry_run 只检查接入前提。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "dry_run": {
+          "type": "boolean"
+        }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "anyOf": [
+        {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "dry_run": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "ready": {
+                  "type": "boolean",
+                  "const": true
+                }
+              },
+              "required": [
+                "dry_run",
+                "ready"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "game_messages": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "source": {
+                        "type": "string"
+                      },
+                      "message": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "source",
+                      "message"
+                    ],
+                    "additionalProperties": {}
+                  }
+                },
+                "data": {
+                  "type": "object",
+                  "properties": {
+                    "truncated": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "truncated"
+                  ],
+                  "additionalProperties": false
+                },
+                "backup": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "operation": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "restored_from": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "required": [
+                "operation"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "required": [
+            "code",
+            "message"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "enum": [
+                "E_NOT_CONNECTED",
+                "E_VERSION_MISMATCH",
+                "E_WRITE_DISABLED",
+                "E_BAD_PARAMS",
+                "E_NOT_FOUND",
+                "E_GAME_REJECTED",
+                "E_NOT_APPLIED",
+                "E_TIMEOUT",
+                "E_GAME_STATE",
+                "E_INTERNAL"
+              ]
+            },
+            "message": {
+              "type": "string"
+            },
+            "data": {}
+          }
+        }
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false
+    }
+  },
+  {
+    "name": "game_save",
+    "description": "创建原生存档。写操作需要 allow_write，dry_run 只检查接入前提。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "dry_run": {
+          "type": "boolean"
+        }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "anyOf": [
+        {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "dry_run": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "ready": {
+                  "type": "boolean",
+                  "const": true
+                }
+              },
+              "required": [
+                "dry_run",
+                "ready"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "game_messages": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "source": {
+                        "type": "string"
+                      },
+                      "message": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "source",
+                      "message"
+                    ],
+                    "additionalProperties": {}
+                  }
+                },
+                "data": {
+                  "type": "object",
+                  "properties": {
+                    "truncated": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "truncated"
+                  ],
+                  "additionalProperties": false
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "slot": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "required": [
+            "code",
+            "message"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "enum": [
+                "E_NOT_CONNECTED",
+                "E_VERSION_MISMATCH",
+                "E_WRITE_DISABLED",
+                "E_BAD_PARAMS",
+                "E_NOT_FOUND",
+                "E_GAME_REJECTED",
+                "E_NOT_APPLIED",
+                "E_TIMEOUT",
+                "E_GAME_STATE",
+                "E_INTERNAL"
+              ]
+            },
+            "message": {
+              "type": "string"
+            },
+            "data": {}
+          }
+        }
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false
+    }
+  }
+]
