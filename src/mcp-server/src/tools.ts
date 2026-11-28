@@ -66,7 +66,10 @@ const link = z.strictObject({ from_lane: id, to_lane: id });
 const width = z.strictObject({ lane_id: id, s0_m: nonnegative, a: num, b: num, c: num, d: num });
 const ready = z.strictObject({ dry_run: z.literal(true), ready: z.literal(true) });
 const gameMessages = z.array(z.looseObject({ source: z.string(), message: z.string() })).optional();
-const receipt = z.strictObject({ game_messages: gameMessages });
+const receipt = z.strictObject({
+  game_messages: gameMessages,
+  data: z.strictObject({ truncated: z.literal(true) }).optional(),
+});
 const backedUp = receipt.extend({ backup: id.optional() });
 const status = z.strictObject({
   game_build: id, level: z.string(), mode: z.string(), capabilities: z.array(id),

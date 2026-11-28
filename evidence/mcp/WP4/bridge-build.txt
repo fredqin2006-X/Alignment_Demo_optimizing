@@ -1,0 +1,11 @@
+[  6%] Built target roadkit
+[  8%] Building CXX object CMakeFiles/bridge_response_frame.dir/tests/response_frame.cpp.obj
+[ 12%] Built target build_contract
+[ 81%] Built target bridge_lua
+[ 85%] Built target build_contract_test
+[ 89%] Built target bridge_test_lua
+[ 91%] Building CXX object CMakeFiles/alignment_native.dir/native.cpp.obj
+[ 93%] Linking CXX executable bridge_response_frame.exe
+[ 93%] Built target bridge_response_frame
+[ 95%] Linking CXX shared module alignment_native.dll
+[100%] Built target alignment_native

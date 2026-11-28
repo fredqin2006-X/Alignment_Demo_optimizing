@@ -5,6 +5,10 @@ local function fail(code, message, data)
     error({code = code, message = message, data = data}, 0)
 end
 
+local function not_applied(before, after)
+    fail("E_NOT_APPLIED", "游戏未执行该操作，也没有给出提示", {before = before, after = after})
+end
+
 local function live(object)
     return object and object:IsValid()
 end
@@ -257,7 +261,11 @@ end
 local function begin_save(level, min_slots)
     local receipt = available_save(level, min_slots)
     if not receipt.archive:SaveGameArchive(false, true, receipt.slot, nil) then
-        fail("E_GAME_STATE", "游戏拒绝创建原生存档")
+        local item = receipt.archive:GetGameArchive(false, receipt.level_id, receipt.slot)
+        if live(item) and item.bValid == false then
+            not_applied({slot = receipt.slot + 1, valid = false}, {slot = receipt.slot + 1, valid = item.bValid})
+        end
+        fail("E_GAME_STATE", "原生保存调用返回 false，存档槽读回状态不一致")
     end
     return receipt
 end
@@ -525,23 +533,14 @@ local function remove_road(state, api)
     local b, id, map = state.builder, state.params.parent, state.map
     local target = delete_target(b, map, actor_index(map)[id], id, state.undo and state.undo.main)
     local remaining = #target.Geometries
+    local initial_count = remaining
     b:SetOperateType(1)
     if b:GetOperateType() ~= 1 then fail("E_GAME_STATE", "未进入原生道路线形编辑模式") end
     while remaining > 0 do
         b.m_Core.EditRoadId = id
         b.m_Core.EditGeoIndex = 0
         state.did_submit = true
-        b:RemoveElement()
-        local dialog = dialog_in_view()
-        if dialog then
-            if b:GetEditRoadId() ~= id or not b:HasRoad(id) then
-                dialog:OnUserConfirmed(false)
-                dialog:OnAnimationCloseFinished()
-                fail("E_GAME_STATE", "删除确认的目标已变化")
-            end
-            dialog:OnUserConfirmed(true)
-            dialog:OnAnimationCloseFinished()
-        end
+        api.remove_element(b, id, dialog_in_view)
         for other in pairs(state.before) do
             if other >= 0 and other ~= id and not b:HasRoad(other) then
                 fail("E_GAME_STATE", "删除过程中出现意外的道路变动")
@@ -549,6 +548,9 @@ local function remove_road(state, api)
         end
         target = core_road(b, id)
         local count = target and #target.Geometries or 0
+        if count == initial_count and remaining == initial_count then
+            not_applied({road_id = tostring(id), geometries = initial_count}, {road_id = tostring(id), geometries = count})
+        end
         if count >= remaining then fail("E_GAME_STATE", "原生工具未移除目标线形") end
         remaining = count
     end
@@ -642,6 +644,10 @@ local function commit_extension(state, api)
     b:ConsecutiveGeo(true, false, true)
     local road = core_road(b, p.parent)
     local geometry = single_straight(road)
+    if geometry and geometry.ES == state.extension_base then
+        not_applied({road_id = tostring(p.parent), end_cm = state.extension_base},
+            {road_id = tostring(p.parent), end_cm = geometry.ES})
+    end
     if not geometry or geometry.ES <= state.extension_base or not within_endpoint(p.points[2], geometry.EP.Pos, api) then
         fail("E_GAME_STATE", "原生预览未形成到达请求终点的直线接续")
     end
@@ -826,11 +832,16 @@ function M.advance(state, api)
     end
     if api.clock() < state.ready then return end
     if state.phase == "extend_click" then return commit_extension(state, api) end
+    local first_before
+    if state.index == 1 then first_before = builder.m_CreateParams.bFirst_Click end
     pawn:BroadcastMouseLeftPressed({})
     state.has_started = true
     pawn:BroadcastMouseLeftReleased({})
     if state.index == 1 then
         local hit = builder.m_CreateParams
+        if first_before == false and hit.bFirst_Click == false then
+            not_applied({first_click = first_before}, {first_click = hit.bFirst_Click})
+        end
         if not hit.bFirst_Click or hit.bCreateRamp ~= state.branch then
             fail("E_GAME_STATE", "原生工具未按请求吸附起点")
         end

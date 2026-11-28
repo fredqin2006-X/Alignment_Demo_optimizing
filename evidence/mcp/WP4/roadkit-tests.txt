@@ -1,0 +1,7 @@
+Test project E:/Codex-bulid/Alignment_Demo_optimizing/build/wp4/build/roadkit
+    Start 1: roadkit_tests
+1/1 Test #1: roadkit_tests ....................   Passed    0.01 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.02 sec

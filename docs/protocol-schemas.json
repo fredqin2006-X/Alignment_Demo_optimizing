@@ -2176,6 +2176,19 @@
                   "additionalProperties": {}
                 }
               },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "truncated": {
+                    "type": "boolean",
+                    "const": true
+                  }
+                },
+                "required": [
+                  "truncated"
+                ],
+                "additionalProperties": false
+              },
               "backup": {
                 "type": "string",
                 "minLength": 1,
@@ -2325,6 +2338,19 @@
                   "additionalProperties": {}
                 }
               },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "truncated": {
+                    "type": "boolean",
+                    "const": true
+                  }
+                },
+                "required": [
+                  "truncated"
+                ],
+                "additionalProperties": false
+              },
               "backup": {
                 "type": "string",
                 "minLength": 1,
@@ -2417,6 +2443,19 @@
                   "additionalProperties": {}
                 }
               },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "truncated": {
+                    "type": "boolean",
+                    "const": true
+                  }
+                },
+                "required": [
+                  "truncated"
+                ],
+                "additionalProperties": false
+              },
               "backup": {
                 "type": "string",
                 "minLength": 1,
@@ -2490,6 +2529,19 @@
                   ],
                   "additionalProperties": {}
                 }
+              },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "truncated": {
+                    "type": "boolean",
+                    "const": true
+                  }
+                },
+                "required": [
+                  "truncated"
+                ],
+                "additionalProperties": false
               },
               "backup": {
                 "type": "string",
@@ -2575,6 +2627,19 @@
                   ],
                   "additionalProperties": {}
                 }
+              },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "truncated": {
+                    "type": "boolean",
+                    "const": true
+                  }
+                },
+                "required": [
+                  "truncated"
+                ],
+                "additionalProperties": false
               },
               "name": {
                 "type": "string",
