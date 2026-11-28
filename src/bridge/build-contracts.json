@@ -23,7 +23,8 @@
       "road_delete",
       "edit_undo",
       "game_save",
-      "cross_section_select"
+      "cross_section_select",
+      "cross_section_apply"
     ]
   }
 }
