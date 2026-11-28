@@ -1,0 +1,11 @@
+{
+  "captured_at": "2026-11-28T18:55:36.7324576+08:00",
+  "worktree": "E:/Codex-bulid/Alignment_Demo_optimizing/build/phase3-wp6",
+  "branch": "mcp3/wp6",
+  "start_commit": "7c901a3206f8164139520e250f5cf72e76c39deb",
+  "exe": "F:/SteamLibrary/steamapps/common/ALIGNMENT_Demo/DSGame/Binaries/Win64/DSGame-Win64-Shipping.exe",
+  "sha256": "7EAD11E2085C690D2C08554A4160D4857C1EB9D7CC866B7BC2A436A44B042F6D",
+  "live_attempts": 0,
+  "new_saves": [],
+  "phase": "offline preparation"
+}

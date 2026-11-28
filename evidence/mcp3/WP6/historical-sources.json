@@ -1,0 +1,299 @@
+{
+  "historical_only": true,
+  "source_commit": "7c901a3206f8164139520e250f5cf72e76c39deb",
+  "native_events": [
+    {
+      "source": "evidence/mcp3/WP1/test-user-f5c142e8-026d-4d70-83f8-639bc3ad45df/native-events.jsonl",
+      "submit_line": 64,
+      "tip_line": 65,
+      "submit_tick": 36493312,
+      "tip_tick": 36493328,
+      "utc": "2026-11-28T09:36:25Z",
+      "delta_ms": 16,
+      "message": "匝道长度不足"
+    },
+    {
+      "source": "evidence/mcp3/WP1/test-user-f5c142e8-026d-4d70-83f8-639bc3ad45df/native-events.jsonl",
+      "submit_line": 1632,
+      "tip_line": 1633,
+      "submit_tick": 36970421,
+      "tip_tick": 36970437,
+      "utc": "2026-11-28T09:44:22Z",
+      "delta_ms": 16,
+      "message": "封闭式道路禁止设置平面交叉路口"
+    },
+    {
+      "source": "evidence/mcp3/WP1/test-user-f5c142e8-026d-4d70-83f8-639bc3ad45df/native-events.jsonl",
+      "submit_line": 1632,
+      "tip_line": 1635,
+      "submit_tick": 36970421,
+      "tip_tick": 36970718,
+      "utc": "2026-11-28T09:44:22Z",
+      "delta_ms": 297,
+      "message": "交通仿真路网重建失败：未能采样可通行车道"
+    },
+    {
+      "source": "evidence/mcp3/WP1/test-user-f5c142e8-026d-4d70-83f8-639bc3ad45df/native-events.jsonl",
+      "submit_line": 2313,
+      "tip_line": 2314,
+      "submit_tick": 37140343,
+      "tip_tick": 37140359,
+      "utc": "2026-11-28T09:47:12Z",
+      "delta_ms": 16,
+      "message": "前方长度不足：110.066 - 98.577"
+    },
+    {
+      "source": "evidence/mcp3/WP1/test-user-f5c142e8-026d-4d70-83f8-639bc3ad45df/native-events.jsonl",
+      "submit_line": 2313,
+      "tip_line": 2316,
+      "submit_tick": 37140343,
+      "tip_tick": 37140593,
+      "utc": "2026-11-28T09:47:12Z",
+      "delta_ms": 250,
+      "message": "交通仿真路网重建失败：未能采样可通行车道"
+    },
+    {
+      "source": "evidence/mcp3/WP1/test-user-2ffdfeb8-b336-42f6-a23f-bc7a7f970f13/events.jsonl",
+      "submit_line": 77,
+      "tip_line": 78,
+      "submit_tick": 37403062,
+      "tip_tick": 37403078,
+      "utc": "2026-11-28T09:51:35Z",
+      "delta_ms": 16,
+      "message": "匝道长度不足"
+    },
+    {
+      "source": "evidence/mcp3/WP1/test-user-2ffdfeb8-b336-42f6-a23f-bc7a7f970f13/events.jsonl",
+      "submit_line": 93,
+      "tip_line": 94,
+      "submit_tick": 37406609,
+      "tip_tick": 37406625,
+      "utc": "2026-11-28T09:51:38Z",
+      "delta_ms": 16,
+      "message": "前方长度不足：110.083 - 98.589"
+    }
+  ],
+  "wp2_short_exits": [
+    {
+      "operation_id": "op-3FBAEAF0-D1A3-4E67-B57F-EF8416E4CCE6-192",
+      "effect": "applied",
+      "game_messages": [
+        {
+          "source": "show_tip",
+          "message": "匝道长度不足",
+          "duration": 2.5,
+          "time": 38340218
+        }
+      ],
+      "backup": null,
+      "main_road_id": "0",
+      "ramp_road_id": "1",
+      "native_station_m": 159.31407449651
+    },
+    {
+      "operation_id": "op-C8CF1DBE-82AF-4808-9E78-0B91DC5A5EC6-76",
+      "effect": "applied",
+      "game_messages": [
+        {
+          "source": "show_tip",
+          "message": "匝道长度不足",
+          "duration": 2.5,
+          "time": 38481328
+        }
+      ],
+      "backup": null,
+      "main_road_id": "2",
+      "ramp_road_id": "3",
+      "native_station_m": 159.27260393311
+    }
+  ],
+  "phase2_counterexamples": [
+    {
+      "source": "evidence/mcp/WP4/live-short.jsonl",
+      "name": "road_create",
+      "args": {
+        "road_class": "Expressway",
+        "cross_section": "EXPWY_6L_34.5m",
+        "design_speed_kmh": 120,
+        "elevation_mode": "Terrain",
+        "control_points": [
+          {
+            "x": -160,
+            "y": -130,
+            "z": 15
+          },
+          {
+            "x": -159.8,
+            "y": -130,
+            "z": 15
+          }
+        ]
+      },
+      "isError": false,
+      "body": {
+        "game_messages": [],
+        "backup": "百里坦途_05_05",
+        "road_id": "1"
+      }
+    },
+    {
+      "source": "evidence/mcp/WP4/live-folded.jsonl",
+      "name": "road_create",
+      "args": {
+        "road_class": "Expressway",
+        "cross_section": "EXPWY_6L_34.5m",
+        "design_speed_kmh": 120,
+        "elevation_mode": "Terrain",
+        "control_points": [
+          {
+            "x": -200,
+            "y": -155,
+            "z": 15
+          },
+          {
+            "x": 150,
+            "y": -155,
+            "z": 15
+          },
+          {
+            "x": -190,
+            "y": -152,
+            "z": 15
+          }
+        ]
+      },
+      "isError": false,
+      "body": {
+        "game_messages": [],
+        "backup": "百里坦途_05_06",
+        "road_id": "2"
+      }
+    },
+    {
+      "source": "evidence/mcp/WP4/live-return.jsonl",
+      "name": "road_diverge",
+      "args": {
+        "road_id": "0",
+        "s_nose_m": 220,
+        "n_before": 3,
+        "n_main_after": 3,
+        "n_ramp": 1,
+        "side": "Right",
+        "exit_form": "Direct",
+        "ramp_design_speed_kmh": 70,
+        "ramp_control_points": [
+          {
+            "x": -30,
+            "y": 0,
+            "z": 15
+          },
+          {
+            "x": -100,
+            "y": -3,
+            "z": 15
+          }
+        ]
+      },
+      "isError": true,
+      "body": {
+        "code": "E_GAME_STATE",
+        "message": "原生工具未生成道路预览",
+        "data": {
+          "backup": "百里坦途_05_07",
+          "messages": [],
+          "submitted": false
+        }
+      }
+    }
+  ],
+  "files": {
+    "evidence/mcp3/WP1/test-user-f5c142e8-026d-4d70-83f8-639bc3ad45df/native-events.jsonl": {
+      "git_blob_sha256": "e1fb96c8d138242c904e1a5c7bc726919552c8d355adac243316b3ad7ed1697f",
+      "bytes": 17040
+    },
+    "evidence/mcp3/WP1/test-user-2ffdfeb8-b336-42f6-a23f-bc7a7f970f13/events.jsonl": {
+      "git_blob_sha256": "b787563fb1254931a7e307de647de461f6e0dc05717feaf829ff7d3f9d06f2bb",
+      "bytes": 175746
+    },
+    "evidence/mcp3/WP2/live/test-user-7037f502-3140-4846-83db-ea60784b3024/checks.jsonl": {
+      "git_blob_sha256": "4fc20ba28f8963e5d97ae57e8d578d7ae0459984501a56f08059867f39aa6036",
+      "bytes": 29050
+    },
+    "evidence/mcp3/WP1/test-user-f5c142e8-026d-4d70-83f8-639bc3ad45df/actions.jsonl": {
+      "git_blob_sha256": "71ef907524a878d87e724b1991f06fd7e44b00b503463e67ecdbca073adafa52",
+      "bytes": 16418
+    },
+    "evidence/mcp/WP4/live-short.jsonl": {
+      "git_blob_sha256": "f24e7956c51a67262201a9014e64e53237fc93dd358e75f0cdca68bd9c60036e",
+      "bytes": 621
+    },
+    "evidence/mcp/WP4/live-folded.jsonl": {
+      "git_blob_sha256": "d1a9ee126cbdedce1028a9bd3c02a98d78d75095202636a1a911fbe0201fc253",
+      "bytes": 775
+    },
+    "evidence/mcp/WP4/live-return.jsonl": {
+      "git_blob_sha256": "df01b051bb32968df1a055048178e697ad566135c18a1b369b9dae4253fa5909",
+      "bytes": 850
+    },
+    "evidence/mcp3/WP1/test-user-f5c142e8-026d-4d70-83f8-639bc3ad45df/img_intersection_feedback.jpg": {
+      "git_blob_sha256": "3173b71a885ccd05be135419d35e0e9ce099bc449cf6869df4df9fea4f096de7",
+      "bytes": 19575
+    },
+    "evidence/mcp3/WP1/test-user-f5c142e8-026d-4d70-83f8-639bc3ad45df/img_entry_feedback.jpg": {
+      "git_blob_sha256": "45969541243078cb079a65867a7e76d709c9617e21cf109051a1b8eb1af6a092",
+      "bytes": 18759
+    },
+    "evidence/mcp/WP4/run-9ppre9/img_short_ramp_warning.jpg": {
+      "git_blob_sha256": "7b7bedf03c0e022b8ed4e5f93f530caf79856e61bf5e8438af6409f1a117b656",
+      "bytes": 314548
+    },
+    "evidence/mcp3/WP1/test-user-f5c142e8-026d-4d70-83f8-639bc3ad45df/sources.json": {
+      "git_blob_sha256": "72cacbe436ff4f5961b9ec2144ffe5f2c068416734b97a34ea7cc695f5b7c900",
+      "bytes": 6218
+    },
+    "evidence/mcp3/WP1/test-user-f5c142e8-026d-4d70-83f8-639bc3ad45df/ui.jsonl": {
+      "git_blob_sha256": "17c413354a6c37dba6b852a7b5cc131f4e03a7158f474150ed71b15ab57da833",
+      "bytes": 3587
+    },
+    "evidence/mcp3/WP1/test-user-f5c142e8-026d-4d70-83f8-639bc3ad45df/editor.jsonl": {
+      "git_blob_sha256": "557c30e08a82d66004c5571b3594e93dbf3b69dad0c487e713045d9968f7a9b4",
+      "bytes": 37154
+    },
+    "evidence/mcp3/WP1/test-user-2ffdfeb8-b336-42f6-a23f-bc7a7f970f13/receipts.jsonl": {
+      "git_blob_sha256": "5e59763c2e38235f8fe3278297043322a9fc97d7446075cb78f857e7a886d65c",
+      "bytes": 225131
+    },
+    "evidence/mcp3/WP1/test-user-2ffdfeb8-b336-42f6-a23f-bc7a7f970f13/sources.json": {
+      "git_blob_sha256": "17ac82f5d1299dac14b5d3b6bc89613bf22cfcfd3339116508c21cc82a12a2de",
+      "bytes": 2330
+    },
+    "evidence/mcp3/WP2/live/test-user-7037f502-3140-4846-83db-ea60784b3024/short-ramp-history.json": {
+      "git_blob_sha256": "926a11cc04c5d675f93c2c8b5c1a78c7f3f15b45d408c75a138718a6a382cc50",
+      "bytes": 2400
+    },
+    "evidence/mcp3/WP2/live/test-user-7037f502-3140-4846-83db-ea60784b3024/receipts.jsonl.gz": {
+      "git_blob_sha256": "eed37a29c5ea030809452b4e5dedd72a740fad6f5d3c5b577f04b627af77a2fe",
+      "bytes": 32187
+    },
+    "evidence/mcp/WP4/run-9ppre9/receipts.jsonl": {
+      "git_blob_sha256": "e50f46d04ce097c18963d1098f6266c75f9c740f0af6da87b735b681eb38d741",
+      "bytes": 211902
+    },
+    "evidence/mcp/WP6/trial-saves.json": {
+      "git_blob_sha256": "d282ff8135a7785fb1052bf7f4513dd45b75a62522165ea53116187f84f7781e",
+      "bytes": 857
+    },
+    "evidence/mcp/WP6/showtip-reachability.md": {
+      "git_blob_sha256": "09da72bb4816f392dd96f35a855472109665f6730cd4c84d6c4c490d6a00a4b6",
+      "bytes": 8303
+    },
+    "evidence/mcp/WP6/showtip-witnesses.tsv": {
+      "git_blob_sha256": "5e001881b98aa447bc73306229238268329a7024631db85f75f52477bf573f4b",
+      "bytes": 7513
+    },
+    "evidence/mcp3/WP1/static.md": {
+      "git_blob_sha256": "c37e4adde4535a75ee1696f2990f93ecc49fb740d7c3f87b210e980ef7012810",
+      "bytes": 10806
+    }
+  }
+}

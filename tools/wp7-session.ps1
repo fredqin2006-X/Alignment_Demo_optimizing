@@ -1,7 +1,8 @@
 #Requires -Version 7.0
 param(
     [Parameter(Mandatory)][ValidateSet('idle','relay','new-map','load-slot','template','pick-road','release-road','capture-tip','capture','close')][string]$Action,
-    [int]$GamePid, [string]$UserDir, [string]$RelayName, [ValidateRange(1,7)][int]$Slot, [string]$BurstName
+    [int]$GamePid, [string]$UserDir, [string]$RelayName, [ValidateRange(1,7)][int]$Slot, [string]$BurstName,
+    [switch]$UntilReceipt
 )
 $ErrorActionPreference = 'Stop'
 $exe = 'F:\SteamLibrary\steamapps\common\ALIGNMENT_Demo\DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe'
@@ -165,7 +166,9 @@ switch ($Action) {
         [Console]::WriteLine("READY $GamePid")
         [Console]::Out.Flush()
         $clock = [Diagnostics.Stopwatch]::StartNew()
-        for ($due=250; $due -le 6000; $due+=250) {
+        $limit = if ($UntilReceipt) { 90000 } else { 6000 }
+        for ($due=250; $due -le $limit; $due+=250) {
+            if ($UntilReceipt -and (Test-Path -LiteralPath (Join-Path $folder 'capture.done'))) { break }
             $delay = $due - $clock.ElapsedMilliseconds
             if ($delay -lt 0) {continue}
             Start-Sleep -Milliseconds $delay
