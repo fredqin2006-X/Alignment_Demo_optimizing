@@ -38,7 +38,7 @@
 
 G2 冻结 RC4，源码提交为 `18245945cdfcb92e2a47f711c4cee89d20a0882d`，制品清单 SHA-256 为 `259cc2ea8501a83aa0bb60dd4857f85b5411dabc8aa86ba8434d6d62668663e1`。同次干净构建通过桥接 15/15、RoadKit 1/1、MCP 63/63，核对了 28 项公开工具。[制品清单](../../evidence/v1.0/G2/rc4/manifest.json) · [离线构建](../../evidence/v1.0/G2/rc4/offline-build.txt) · [能力声明核验](../../evidence/v1.0/G2/rc4/verification.json)
 
-RC3 独立验收发现同一主线含入口和出口的存档在重载后返回重复的物理连接记录。RC4 修复后，两家独立模型分别记录到短匝道原生告警并修正，重载均为 `verified`，随后实际新增道路，独立游戏档结束时均有 4 条唯一道路。两次审查都返回 `not_evaluated` 且 `issues` 为空。[问题与修复](../../evidence/v1.0/WP2/REPORT.md#实机发现与改动) · [DeepSeek 核对结果](../../evidence/v1.0/WP6/rc4-deepseek2/acceptance.json) · [OpenAI 核对结果](../../evidence/v1.0/WP6/rc4-openai2/acceptance.json)
+RC3 独立验收发现同一主线含入口和出口的存档在重载后返回重复的物理连接记录。RC4 修复后，先运行两家独立模型的实机验收复核这个问题，再完成一小时稳定性场景。两家模型分别记录到短匝道原生告警并修正，重载均为 `verified`，随后实际新增道路，独立游戏档结束时均有 4 条唯一道路。两次审查都返回 `not_evaluated` 且 `issues` 为空。[问题与修复](../../evidence/v1.0/WP2/REPORT.md#实机发现与改动) · [DeepSeek 核对结果](../../evidence/v1.0/WP6/rc4-deepseek2/acceptance.json) · [OpenAI 核对结果](../../evidence/v1.0/WP6/rc4-openai2/acceptance.json)
 
 RC4 单会话运行 3,600.060 秒，完成 80 笔道路写入、4 次核验通过的重载，实际调用 28 项公开工具。回执丢失演练按原操作 ID 在重连后查到原建路已生效。原生反馈保留短入口、短出口告警和横断面拒绝原文。安装文件逐项匹配清单，卸载后 EXE 哈希一致，游戏与管道均关闭，资产核验 0 变更、0 缺失、0 新增。未知构建的安装和隔离启动拒绝使用受控夹具验收。[长会话核对结果](../../evidence/v1.0/WP6/rc4/acceptance.json) · [实机回执](../../evidence/v1.0/WP6/rc4/receipts.jsonl) · [收尾基线](../../evidence/v1.0/WP6/rc4/clean-after.txt) · [未知构建夹具](../../evidence/v1.0/WP5/installer-fixtures.txt)
 
@@ -46,6 +46,8 @@ G3 通过。本地标签 `v1.0.0` 指向上述冻结源码。完整验收记录�
 
 ## 四向涡轮立交附加试验
 
-在 G3 后用 `v1.0.0` 冻结制品开新档，建成两条分层的双向高速主线，读回四个直行方向的连续车道。发布版 MCP 分别建成西侧出口和南侧入口，两个开放端已保存，完成接续是全互通试验的剩余条件。[实机报告和隔离档](../../evidence/v1.0/Turbine/REPORT.md)
+G3 通过后，用 `v1.0.0` 冻结制品在百里坦途隔离档建成两条分层的双向六车道高速主线，并写入四组右转的原生出口和入口。`v1.0/turbine-test` 随后验证了用于接续匝道的原生工具 `road_connect`，并修正连接写入回执和车道核验。候选制品通过桥接 16/16、RoadKit 1/1 和 MCP 67/67 项离线测试。实机通过 MCP 编辑道路并读取原生车道图，全程没有执行驾驶或车辆试验启停。[实机报告](../../evidence/v1.0/Turbine/REPORT.md)
 
 附加测试发现后续控制点越界时可能遗留原生待同步状态。`22c04de` 在第一次点击前核验全部控制点，故意给出第三点越界后，同轮仍能建路并保存。修复已合入本地 `main`，本报告的 `v1.0.0` 标签对应 G3 的 RC4 制品。[视口修复实机复验](../../evidence/v1.0/Turbine/viewport-dev/viewport-check.json)
+
+同档最完整结果保存在槽 4，核验重载后有 24 条唯一道路。四个直行方向及六个转向通过原生车道图复核，两条主线共检查 120 条车道后继，缺口为 0。北到西、南到东在四右转场景中分别验证成功，与四个左转合建的试验仍缺这两条右转。车道采样失败在错开合流鼻端、更换不同连接曲线和增加高架中段的试验中仍有复现，附加场景尚未达成全互通。保留存档的 `design_review` 为 `E_DESIGN_REVIEW_PENDING`，其中七条原生预览提示为“缓和曲线构建失败”。存档路径、SHA-256 和逐向车道路径见核对记录。附加测试结束后，Steam 资产仍为 0 变更、0 缺失、0 新增。[六转向存档核对](../../evidence/v1.0/Turbine/turbine-north-last/acceptance.json) · [四右转对照](../../evidence/v1.0/Turbine/connected-right/receipts.jsonl) · [加设高架后复测](../../evidence/v1.0/Turbine/turbine-extra-decks/acceptance.json) · [资产核验](../../evidence/v1.0/Turbine/turbine-extra-decks/clean-after.txt)
