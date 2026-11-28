@@ -1,3 +1,4 @@
+import { MockTrial } from "./trial.js";
 import { randomUUID } from "node:crypto";
 import { RpcError, gameBuild } from "../rpc.js";
 import { toolEntries } from "../tools.js";
@@ -59,11 +60,14 @@ export class MockGame {
     const contract = this.options.contract;
     return toolEntries.filter(([name, tool]) => {
       if (tool.method === "traffic.verify") return contract?.features.includes(name);
+      if (tool.method === "road.evaluate" || tool.method === "vehicle_trial.get")
+        return !!contract?.features.includes(name) && (!checkLevel || this.levelSupported);
       if (!tool.write) return true;
       return this.allowWrite && contract?.features.includes(name) && contract.levels.length > 0 &&
         (!checkLevel || this.levelSupported);
     }).map(([name]) => name);
   }
+  private trial = new MockTrial();
   private camera: Camera = { location: { x: 0, y: 0, z: 0 }, yaw: 0, pitch: -45, arm_length_m: 100, fov: 75 };
   private roads = new Map<string, Road>();
   private history: { operation: string; roads: Map<string, Road> }[] = [];
@@ -120,6 +124,10 @@ export class MockGame {
     if (!this.options.contract.features.includes(method.replace(".", "_")))
       throw new RpcError("E_GAME_STATE", "桥接未适配此构建的写入操作");
     if (!this.allowWrite) throw new RpcError("E_WRITE_DISABLED", "道路写入未开启");
+    if (method.startsWith("vehicle_trial.")) {
+      if (!this.levelSupported) throw new RpcError("E_GAME_STATE", "当前世界没有试验车辆");
+      return this.trial.dispatch(method, p.run_id);
+    }
     if (!this.levelSupported || this.options.editorBusy) throw new RpcError("E_GAME_STATE", "关卡或编辑器未就绪");
     if (p.road_id !== undefined) this.get(p.road_id);
     if (p.extend_road_id !== undefined) this.get(p.extend_road_id);
@@ -261,6 +269,20 @@ export class MockGame {
           return Math.min(...x) <= b.max_x && Math.max(...x) >= b.min_x && Math.min(...y) <= b.max_y && Math.max(...y) >= b.min_y;
         });
         return { roads: roads.slice(0, (p.limit as number | undefined) ?? 100).map(r => this.summary(r)) };
+      }
+      case "vehicle_trial.get":
+      case "road.evaluate": {
+        if (!this.levelSupported || !this.options.contract?.features.includes(method.replace(".", "_")))
+          throw new RpcError("E_GAME_STATE", "当前构建或关卡未开放此评估接口");
+        if (method === "vehicle_trial.get") return this.trial.dispatch(method, p.run_id);
+        const road = this.get(p.road_id);
+        const dual = Number(road.road_id.replace("mock-", ""));
+        return { road_id: road.road_id, dual_id: dual, design_standard_logs: {
+          property: {ok: true, value: []}, getter: {ok: true, value: []}},
+          quality_items: {ok: true, value: [{ Name: "模拟长度", Description: "模拟道路长度", Unit: "m",
+            Value: road.length_m, Score: -1 }]}, quantity_report: {ok: false, error: "模拟器无工程量报告"},
+          coverage: {world: "mock-world", actor: road.road_id, phase: "evaluation", dual_ids: [dual],
+            quantity_attribution: "unknown", road_version_known: false, verdict: "not_evaluated"} };
       }
       case "road.get": {
         const r = this.get(p.road_id);

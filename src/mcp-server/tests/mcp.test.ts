@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { randomUUID } from "node:crypto";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
@@ -149,7 +150,7 @@ test("MCP SDK client invokes every legacy-contract capability over the mock pipe
     expect((await call("edit_undo")).structuredContent?.operation).toBe("road_delete");
     expect((await call("cross_section_get", { road_id })).structuredContent).toEqual(section);
     expect([...called].sort()).toEqual((status?.capabilities as string[]).sort());
-    expect(listing.tools).toHaveLength(22);
+    expect(listing.tools).toHaveLength(Object.keys(tools).length);
   } finally { await close(); }
 }, 15_000);
 
@@ -305,3 +306,30 @@ test("lost write reply times out, then MCP queries the committed road without re
     expect((await client.callTool({ name: "operation_get", arguments: { operation_id: "missing" } })).structuredContent?.code).toBe("E_NOT_FOUND");
   } finally { await close(); }
 }, 45_000);
+
+
+test("WP4 candidate reads per-road sources and scopes trial writes over the mock pipe", async () => {
+  const candidate = new URL("../../../evidence/mcp3/WP4/candidate-contracts.json", import.meta.url);
+  const env = { ...selectionBuild, ALIGNMENT_MOCK_CONTRACTS: fileURLToPath(candidate) };
+  const { client, close } = await setup(true, ["--allow-write"], env);
+  try {
+    const call = async (name: string, args: Record<string, unknown> = {}) =>
+      (await client.callTool({ name, arguments: args })).structuredContent!;
+    const road = await call("road_create", create);
+    const evaluation = await call("road_evaluate", { road_id: road.road_id });
+    expect(evaluation).toMatchObject({ design_standard_logs: { getter: { ok: true, value: [] } },
+      quality_items: { ok: true }, quantity_report: { ok: false }, coverage: { verdict: "not_evaluated" } });
+    const started = await call("vehicle_trial_start");
+    expect(started).toMatchObject({ effect: "applied", coverage: { scope: "trial_only", route_id: "NearbyOd",
+      route_version: 0, road_version_known: false }, verdict: "not_evaluated" });
+    expect(await call("vehicle_trial_get", {run_id: started.run_id})).toMatchObject({run_id: started.run_id});
+    expect(await call("vehicle_trial_abort", {run_id: started.run_id})).toMatchObject({
+      snapshot: {RunState: 5, EndReason: 7}, verdict: "not_evaluated"});
+    expect(await call("vehicle_trial_get", {run_id: started.run_id})).toMatchObject({
+      run_id: started.run_id, observation: "historical", verdict: "not_evaluated", snapshot: {EndReason: 7}});
+    const next = await call("vehicle_trial_start");
+    expect(next.run_id).not.toEqual(started.run_id);
+    expect(await call("vehicle_trial_abort", {run_id: started.run_id})).toMatchObject({code: "E_NOT_FOUND"});
+    expect(await call("vehicle_trial_get", {run_id: next.run_id})).toMatchObject({snapshot: {RunState: 3}});
+  } finally { await close(); }
+}, 15_000);

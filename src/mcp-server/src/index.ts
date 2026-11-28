@@ -42,7 +42,7 @@ async function readScreenshot(path: string) {
 server.setRequestHandler(ListToolsRequestSchema, async () => ({
   tools: toolEntries.map(([name, spec]) => ({
     name,
-    description: spec.description + (spec.write ? "。写操作需要 allow_write，dry_run 只检查接入前提。" : "。"),
+    description: spec.description + (spec.method.startsWith("vehicle_trial.") && spec.write ? "。需要 allow_write。" : spec.write ? "。写操作需要 allow_write，dry_run 只检查接入前提。" : "。"),
     inputSchema: { ...schemas(spec.input), type: "object" as const },
     outputSchema: { type: "object" as const, anyOf: [schemas(spec.output), errorSchema] },
     annotations: { readOnlyHint: !spec.write && (!name.startsWith("camera_") || name === "camera_get") },

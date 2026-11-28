@@ -1,6 +1,6 @@
 #Requires -Version 7.0
 param(
-    [Parameter(Mandatory)][ValidateSet('idle','relay','new-map','load-slot','template','pick-road','release-road','capture-tip','capture','close')][string]$Action,
+    [Parameter(Mandatory)][ValidateSet('idle','relay','new-map','load-slot','template','pick-road','release-road','capture-tip','capture','validate','trial-enter','trial-leave','close')][string]$Action,
     [int]$GamePid, [string]$UserDir, [string]$RelayName, [ValidateRange(1,7)][int]$Slot, [string]$BurstName
 )
 $ErrorActionPreference = 'Stop'
@@ -28,6 +28,8 @@ if ($games.Count -ne 1 -or $game.Path -ne $exe -or $games[0].Id -ne $GamePid) {t
 $cmd = (Get-CimInstance Win32_Process -Filter "ProcessId=$GamePid").CommandLine
 if ($cmd -notmatch ('(?:^|\s)"?-UserDir="?' + [regex]::Escape($UserDir) + '"?(?:\s|$)') -or
     [regex]::Matches($cmd, '(?i)-UserDir=').Count -ne 1) {throw 'Process user directory does not match the new session'}
+
+if ($Action -eq 'validate') { return }
 
 Add-Type @'
 using System;
@@ -89,7 +91,7 @@ function Click-Game([double]$X,[double]$Y,[switch]$Right) {
         Start-Sleep -Milliseconds 120
     }
 }
-function Save-Window([string]$label,[string]$folder=$session,[switch]$CheckFreeBuild) {
+function Save-Window([string]$label,[string]$folder=$session,[switch]$CheckFreeBuild,[switch]$CheckTrialConfirm,[switch]$CheckTrialResult) {
     [uint32]$owner = 0
     if ($game.HasExited -or ![WP7Window]::GetWindowThreadProcessId($h,[ref]$owner) -or $owner -ne $GamePid) {throw 'Capture window changed owner'}
     Add-Type -AssemblyName System.Drawing
@@ -100,6 +102,19 @@ function Save-Window([string]$label,[string]$folder=$session,[switch]$CheckFreeB
         try {if (![WP7Window]::PrintWindow($h,$dc,3)) {throw 'PrintWindow failed'}}
         finally {$graphics.ReleaseHdc($dc); $graphics.Dispose()}
         $bitmap.Save((Join-Path $folder "$label-$([DateTime]::UtcNow.Ticks).jpg"),[Drawing.Imaging.ImageFormat]::Jpeg)
+        if ($CheckTrialConfirm) {
+            $yes = $bitmap.GetPixel([int]($r.r * .448),[int]($r.b * .57))
+            $no = $bitmap.GetPixel([int]($r.r * .553),[int]($r.b * .57))
+            return ($yes.R -gt 205 -and $yes.G -gt 145 -and $yes.B -lt 50 -and
+                $no.R -gt 190 -and [math]::Abs([int]$no.R - $no.B) -lt 12)
+        }
+        if ($CheckTrialResult) {
+            foreach ($x in .575,.615) {
+                $pixel = $bitmap.GetPixel([int]($r.r * $x),[int]($r.b * .876))
+                if ($pixel.R -lt 225 -or $pixel.G -lt 185 -or $pixel.B -gt 65) { return $false }
+            }
+            return $true
+        }
         if ($CheckFreeBuild) {
             # The tested Map05 UI shows an amber selected map and a blue Free Build button.
             # On the title screen this button position can exit the game.
@@ -111,6 +126,41 @@ function Save-Window([string]$label,[string]$folder=$session,[switch]$CheckFreeB
     } finally {$bitmap.Dispose()}
 }
 switch ($Action) {
+    'trial-enter' {
+        Click-Game .981 .982
+        Start-Sleep -Seconds 2
+        if (!(Save-Window 'trial-placement' -CheckTrialConfirm)) {
+            Click-Game .301 .614
+            Start-Sleep -Seconds 2
+        }
+        for ($i=0; $i -lt 2; $i++) {
+            $visible = Save-Window 'trial-confirm' -CheckTrialConfirm
+            if (!$visible -and $i -eq 0) { throw 'Vehicle placement confirmation missing' }
+            if (!$visible) { break }
+            Click-Game .448 .57
+            Start-Sleep -Seconds 3
+        }
+        if (Save-Window 'trial-entered' -CheckTrialConfirm) { throw 'Vehicle placement dialog remains open' }
+    }
+    'trial-leave' {
+        if (!(Save-Window 'trial-before-return' -CheckTrialResult)) {
+            [uint32]$owner = 0
+            if (![WP7Window]::GetWindowThreadProcessId($h,[ref]$owner) -or $owner -ne $GamePid -or
+                [WP7Window]::GetForegroundWindow() -ne $h) { throw 'Owned game is not in foreground' }
+            # WP1 observed B / ExitVehicle followed by the yellow redesign action.
+            if (![WP7Window]::PostMessage($h,256,66,0x00300001)) { throw 'B key down failed' }
+            Start-Sleep -Milliseconds 150
+            if (![WP7Window]::PostMessage($h,257,66,([int64]0xC0300001L))) { throw 'B key up failed' }
+        }
+        $visible = $false
+        for ($i=0; $i -lt 6 -and !$visible; $i++) {
+            Start-Sleep -Seconds 1
+            $visible = Save-Window 'trial-result' -CheckTrialResult
+        }
+        if (!$visible) { throw 'Native redesign action missing' }
+        Click-Game .575 .876
+        Start-Sleep -Seconds 2
+    }
     'new-map' {
         # Native menu status precedes the end of the title button slide-in animation.
         Start-Sleep -Seconds 4

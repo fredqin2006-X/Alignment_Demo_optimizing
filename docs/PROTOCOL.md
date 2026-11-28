@@ -39,6 +39,16 @@
 
 整路应用允许空闲编辑器按 ID 临时选路，也允许线形编辑器已选中请求道路。其他活动选区会阻止提交。原生校验可在有连接的道路上运行。确认时只允许已证明在请求范围内的变化，范围拒绝的 `error.data.scope` 记录原生字段、道路 ID 和相关数量。成功要求道路核心、原生 getter 和可见道路对象的模板键一致，且目标同步队列为空。重复应用同一键返回当前读回。验证期间，仅主线实测使用的临时构建契约开放此工具。[WP5 回执与范围说明](../evidence/mcp/WP5/REPORT.md)
 
+## 原生逐路评估与车辆试验
+
+`road_evaluate {road_id}` 按当前世界的已注册道路解析右侧 RoadID 和 DualID。设计日志在 `design_standard_logs.property` 与 `.getter`，质量项在 `quality_items`，工程量在 `quantity_report`。每个来源独立返回 `{ok:true,value}` 或 `{ok:false,error}`。空列表、原文、负值和原生数值均保留。工程量可能被多条道路共用，`coverage.dual_ids` 记录调用实际使用的编号，`quantity_attribution` 为 `unknown`。
+
+`vehicle_trial_start {}` 在当前受支持世界的唯一试验车辆上调用原生 NearbyOd 设计验证，立即返回启动读回。`vehicle_trial_get {}` 读取当前车辆，`vehicle_trial_get {run_id}` 查询指定运行，`vehicle_trial_abort {run_id}` 对匹配的活动运行调用原生 OperatorAbort。启动与中止须开启写入，均有操作台账回执。传给 get/abort 的 `run_id` 是桥接签发的字符串。桥接核对世界、车辆、组件、原生 RunId、RouteId 与 RouteVersion。
+
+`snapshot` 包含原生 Spec、运行状态、结束原因和 Evaluation，`evaluation` 独立记录 GetEvaluation 的结果。启动和中止还返回 `native_return`。原生正常完成且两次读取一致时可报告运行级 `verdict: passed`；原生终态失败且两次读取一致时可报告 `failed`。OperatorAbort、未完成、冲突或缺失读回均为 `not_evaluated`。运行首次观察后限时 120 秒，超时返回 `E_TIMEOUT` 和当时可读的原始结果，超期的 Passed 仍保留在原始字段中。当前 NearbyOd/0 仅覆盖该次试验，`coverage.road_version_known` 为 false。
+
+活动试验每 500 ms 尝试读取一次。桥接在本次加载期间保留最近 64 个已观察终态。传完整运行身份查询归档时，`observation: historical` 标明结果来源，`building_pawn_active` 描述本次查询时的活动建造角色。结果保留观测时的车辆、世界、原生编号及试验级结论。无参查询只读当前车辆。跨桥接重载、记录淘汰或角色消失前未观察到终态时，历史读回可能不可用。
+
 ## 操作查询
 
 每次正式写入（包括 `game_save`）均有 `operation_id`。桥接在握手时分配连接前缀，拼接该连接的十进制 JSON-RPC 请求序号生成 ID。正式写入使用严格递增的非负序号，因此客户端在发送写入前就能确定 ID。干运行只返回就绪回执。

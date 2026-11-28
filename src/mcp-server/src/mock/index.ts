@@ -13,7 +13,7 @@ const screenshotRoot = process.env.ALIGNMENT_SCREENSHOT_ROOT ? resolve(process.e
 const screenshot = join(screenshotRoot, "alignment-mock.png");
 writeFileSync(screenshot, Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0WQAAAAASUVORK5CYII=", "base64"));
 const contracts: Record<string, { levels: string[]; features: string[] }> = JSON.parse(
-  readFileSync(new URL("../../../bridge/build-contracts.json", import.meta.url), "utf8"),
+  readFileSync(process.env.ALIGNMENT_MOCK_CONTRACTS ?? new URL("../../../bridge/build-contracts.json", import.meta.url), "utf8"),
 );
 const legacyFixture = "88f4b97770fdda3aa11859eb2d37fa1b301c2902a153ed147dae527c3b797402";
 const digest = process.argv.includes("--unverified-build") ? "0".repeat(64) :
