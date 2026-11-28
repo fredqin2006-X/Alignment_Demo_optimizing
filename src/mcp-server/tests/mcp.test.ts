@@ -153,6 +153,40 @@ test.each([
   } finally { await close(); }
 });
 
+test.each([
+  "7ead11e2085c690d2c08554a4160d4857c1eb9d7cc866b7bc2a436a44b042f6d",
+  "88f4b97770fdda3aa11859eb2d37fa1b301c2902a153ed147dae527c3b797402",
+  "a".repeat(64),
+])("reports and enforces the selected build contract with writing off (%s)", async digest => {
+  const contracts: Record<string, { levels: string[]; features: string[] }> = JSON.parse(
+    await readFile(new URL("../../bridge/build-contracts.json", import.meta.url), "utf8"),
+  );
+  const entry = contracts[digest];
+  const { client, close } = await setup(true, [], { ALIGNMENT_MOCK_EXE_SHA256: digest });
+  try {
+    const status = (await client.callTool({ name: "game_status" })).structuredContent;
+    expect(status).toMatchObject({
+      executable_sha256: digest, contract_hit: !!entry, executable_verified: !!entry,
+      contract_features: entry?.features ?? [], contract_levels: entry?.levels ?? [],
+      level_supported: !!entry?.levels.includes("MapLevel05"), allow_write: false,
+    });
+    const caps = status?.capabilities as string[];
+    expect(caps).toEqual(expect.arrayContaining(["road_get", "camera_move", "view_screenshot"]));
+    expect(caps).not.toContain("game_save");
+    const traffic = await client.callTool({ name: "traffic_verify", arguments: {} });
+    if (entry?.features.includes("traffic_verify")) {
+      expect(caps).toContain("traffic_verify");
+      expect(traffic.isError).not.toBe(true);
+    } else {
+      expect(caps).not.toContain("traffic_verify");
+      expect(traffic.structuredContent?.code).toBe("E_GAME_STATE");
+    }
+    const save = await client.callTool({ name: "game_save", arguments: { dry_run: true } });
+    const denial = !entry ? "E_VERSION_MISMATCH" : entry.features.includes("game_save") ? "E_WRITE_DISABLED" : "E_GAME_STATE";
+    expect(save.structuredContent?.code).toBe(denial);
+  } finally { await close(); }
+});
+
 test("rejects malformed input and checks dry-run targets", async () => {
   const { client, close } = await setup(true, ["--allow-write"]);
   try {
