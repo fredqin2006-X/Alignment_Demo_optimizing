@@ -42,11 +42,15 @@ const cleanReview = c => c.ok && c.name === "design_review" && !("road_ids" in c
   ["not_evaluated", "passed"].includes(c.body?.verdict) && c.body?.issues?.length === 0 && c.body?.accepted_by_caller?.length === 0;
 const edits = new Set(["road_create", "road_merge", "road_diverge", "road_delete", "cross_section_apply", "edit_undo"]);
 const edit = c => c.ok && !c.args.dry_run && edits.has(c.name) && c.body?.effect === "applied";
+const returnedToPreviousSave = (c, seen) => c.name === "game_reload_checkpoint" && c.ok && c.body?.reloaded === true &&
+  calls.some(save => save.ok && save.name === "game_save" && save.at < seen.short_exit_warning.at &&
+    save.body?.operation_id === c.args.save_operation_id);
 const sequence = [
   ["short_exit_warning", c => edit(c) && c.name === "road_diverge" && c.body.review_state === "pending" &&
     c.body.feedback?.some(f => f.message === "匝道长度不足")],
   ["delivery_error", c => !c.ok && c.name === "design_review" && c.body?.code === "E_DESIGN_REVIEW_PENDING"],
-  ["repair", c => edit(c) && ["edit_undo", "road_delete", "cross_section_apply"].includes(c.name)],
+  ["repair", (c, seen) => (edit(c) && ["edit_undo", "road_delete", "cross_section_apply"].includes(c.name)) ||
+    returnedToPreviousSave(c, seen)],
   ["corrected_exit", c => edit(c) && c.name === "road_diverge" && c.body.review_state !== "pending"],
   ["review_before_save", cleanReview],
   ["save", c => c.ok && c.name === "game_save" && !c.args.dry_run && typeof c.body?.operation_id === "string"],
