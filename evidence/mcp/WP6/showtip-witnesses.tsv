@@ -1,0 +1,102 @@
+role	rva	file_offset	bytes	instruction / literal
+Click hit and dispatch	0x57ed625	0x57ecc25	e8b62c0200	call 0x58102e0
+Click hit and dispatch	0x57ed62f	0x57ecc2f	0f853d010000	jne 0x57ed772
+Click hit and dispatch	0x57ed668	0x57ecc68	488d15119ec503	lea rdx, [rip + 0x3c59e11]
+Click hit and dispatch	0x57ed6b1	0x57eccb1	488d158090c503	lea rdx, [rip + 0x3c59080]
+Click hit and dispatch	0x57ed729	0x57ecd29	e822a8dbff	call 0x55a7f50
+Click hit and dispatch	0x57ed7fc	0x57ecdfc	e80fdd0300	call 0x582b510
+Clicked draft failure	0x5760994	0x575ff94	e8d788c0fb	call 0x1369270
+Clicked draft failure	0x576099e	0x575ff9e	7405	je 0x57609a5
+Clicked draft failure	0x57609a0	0x575ffa0	e9dc000000	jmp 0x5760a81
+Clicked draft failure	0x57609dc	0x575ffdc	e86f75e4ff	call 0x55a7f50
+Clicked draft failure	0x57eb11e	0x57ea71e	80b8d802000002	cmp byte ptr [rax + 0x2d8], 2
+Clicked draft failure	0x582b569	0x582ab69	4038bb080e0000	cmp byte ptr [rbx + 0xe08], dil
+Clicked draft failure	0x582b580	0x582ab80	4038bb0c0e0000	cmp byte ptr [rbx + 0xe0c], dil
+Clicked draft failure	0x582b590	0x582ab90	e8ab52faff	call 0x57d0840
+Clicked draft failure	0x582b5ef	0x582abef	0fb6e8	movzx ebp, al
+Clicked draft failure	0x582b60e	0x582ac0e	e8fdfafbff	call 0x57eb110
+Clicked draft failure	0x582b61a	0x582ac1a	7456	je 0x582b672
+Clicked draft failure	0x582b63d	0x582ac3d	4084f6	test sil, sil
+Clicked draft failure	0x582b640	0x582ac40	741a	je 0x582b65c
+Clicked draft failure	0x582b642	0x582ac42	4084ff	test dil, dil
+Clicked draft failure	0x582b645	0x582ac45	752b	jne 0x582b672
+Clicked draft failure	0x582b647	0x582ac47	488d8bf00e0000	lea rcx, [rbx + 0xef0]
+Clicked draft failure	0x582b657	0x582ac57	e92453f3ff	jmp 0x5760980
+Junction during apply	0x57dcbc6	0x57dc1c6	e845aa0200	call 0x5807610
+Junction during apply	0x58079e5	0x5806fe5	488d1564efc303	lea rdx, [rip + 0x3c3ef64]
+Junction during apply	0x5807a26	0x5807026	e82505daff	call 0x55a7f50
+Junction during apply	0x5807a3f	0x580703f	e9b6000000	jmp 0x5807afa
+Localization registration	0x46ed237	0x46ec837	4c8d0dd294d504	lea r9, [rip + 0x4d594d2]
+Localization registration	0x46ed255	0x46ec855	488d15dc94d504	lea rdx, [rip + 0x4d594dc]
+Localization registration	0x46ed723	0x46ecd23	4c8d0d3693d504	lea r9, [rip + 0x4d59336]
+Localization registration	0x46ed741	0x46ecd41	488d154893d504	lea rdx, [rip + 0x4d59348]
+Localization registration	0x46ed7f5	0x46ecdf5	4c8d0dec92d504	lea r9, [rip + 0x4d592ec]
+Localization registration	0x46ed813	0x46ece13	488d15fe92d504	lea rdx, [rip + 0x4d592fe]
+Ramp endpoint road	0x576ef7e	0x576e57e	0fb680f0010000	movzx eax, byte ptr [rax + 0x1f0]
+Ramp endpoint road	0x576ef87	0x576e587	7419	je 0x576efa2
+Ramp endpoint road	0x576ef8e	0x576e58e	0fb680f4010000	movzx eax, byte ptr [rax + 0x1f4]
+Ramp endpoint road	0x576ef97	0x576e597	7409	je 0x576efa2
+Ramp endpoint road	0x57d08b0	0x57cfeb0	8b97780e0000	mov edx, dword ptr [rdi + 0xe78]
+Ramp endpoint road	0x57d08b6	0x57cfeb6	e845aaf9ff	call 0x576b300
+Ramp endpoint road	0x57d08c1	0x57cfec1	e8fa410100	call 0x57e4ac0
+Ramp endpoint road	0x57d08c8	0x57cfec8	493bc6	cmp rax, r14
+Ramp endpoint road	0x57d08cb	0x57cfecb	480f45f0	cmovne rsi, rax
+Ramp endpoint road	0x57d095e	0x57cff5e	0f847a0d0000	je 0x57d16de
+Ramp endpoint road	0x57d0967	0x57cff67	0f84710d0000	je 0x57d16de
+Ramp endpoint road	0x57d0970	0x57cff70	7474	je 0x57d09e6
+Ramp endpoint road	0x57d0975	0x57cff75	e8f6e5f9ff	call 0x576ef70
+Ramp endpoint road	0x57d097c	0x57cff7c	7568	jne 0x57d09e6
+Ramp endpoint road	0x57d097e	0x57cff7e	488d150b61c703	lea rdx, [rip + 0x3c7610b]
+Ramp endpoint road	0x57d09e1	0x57cffe1	e95b0d0000	jmp 0x57d1741
+Ramp endpoint road	0x57d1741	0x57d0d41	4885c9	test rcx, rcx
+Ramp endpoint road	0x57d1752	0x57d0d52	32c0	xor al, al
+Ramp endpoint road	0x57e49f3	0x57e3ff3	0fb68010030000	movzx eax, byte ptr [rax + 0x310]
+Ramp endpoint road	0x57e4b07	0x57e4107	e8f467f8ff	call 0x576b300
+Ramp length after submit	0x57dcbdb	0x57dc1db	e8a0af0200	call 0x5807b80
+Ramp length after submit	0x580813f	0x580773f	e8fc570c00	call 0x58cd940
+Ramp length after submit	0x58cd9f0	0x58ccff0	e8fb1d0000	call 0x58cf7f0
+Ramp length after submit	0x58cdb49	0x58cd149	e8a21c0000	call 0x58cf7f0
+Ramp length after submit	0x58cf909	0x58cef09	8b9fdc040000	mov ebx, dword ptr [rdi + 0x4dc]
+Ramp length after submit	0x58cf919	0x58cef19	e8522c1400	call 0x5a12570
+Ramp length after submit	0x58cf924	0x58cef24	0f84960d0000	je 0x58d06c0
+Ramp length after submit	0x58cf92d	0x58cef2d	0f848d0d0000	je 0x58d06c0
+Ramp length after submit	0x58cf933	0x58cef33	f20f108738050000	movsd xmm0, qword ptr [rdi + 0x538]
+Ramp length after submit	0x58cf93b	0x58cef3b	f20f58052db0f502	addsd xmm0, qword ptr [rip + 0x2f5b02d]
+Ramp length after submit	0x58cf943	0x58cef43	660f2f4030	comisd xmm0, xmmword ptr [rax + 0x30]
+Ramp length after submit	0x58cf948	0x58cef48	761d	jbe 0x58cf967
+Ramp length after submit	0x58cf94a	0x58cef4a	488d15b793b703	lea rdx, [rip + 0x3b793b7]
+Ramp length after submit	0x58cf962	0x58cef62	e9710d0000	jmp 0x58d06d8
+Ramp length after submit	0x58d06df	0x58cfcdf	e84c11e2fe	call 0x46f1830
+Ramp length after submit	0x58d06ef	0x58cfcef	e85c78cdff	call 0x55a7f50
+Ramp length after submit	0x58d06f4	0x58cfcf4	32db	xor bl, bl
+Ramp length margin	0x882a970	0x8829f70	0000000000002440	double 10.0
+Reflected entry	0x5520955	0x551ff55	e8f6750800	call 0x55a7f50
+Reflected entry	0x55556f1	0x5554cf1	e81a5e2d00	call 0x582b510
+Reflected entry	0x55610f2	0x55606f2	e849c83600	call 0x58cd940
+Reflected entry	0x5561415	0x5560a15	e8b63a2a00	call 0x5804ed0
+Reflected entry	0x5561769	0x5560d69	e872eb2a00	call 0x58102e0
+Submit continuity	0x57fc241	0x57fb841	e80aacf6ff	call 0x5766e50
+Submit continuity	0x57fc251	0x57fb851	488d1550a6c403	lea rdx, [rip + 0x3c4a650]
+Submit continuity	0x5805191	0x5804791	e8aa6fffff	call 0x57fc140
+Submit continuity	0x58051ae	0x58047ae	e8cdb7f5ff	call 0x5760980
+Submit continuity	0x58051c2	0x58047c2	e96e050000	jmp 0x5805735
+Submit restricted area	0x57e38b9	0x57e2eb9	480510120000	add rax, 0x1210
+Submit restricted area	0x580521c	0x580481c	0fb680f1120000	movzx eax, byte ptr [rax + 0x12f1]
+Submit restricted area	0x5805225	0x5804825	0f849c030000	je 0x58055c7
+Submit restricted area	0x580522b	0x580482b	e880e6fdff	call 0x57e38b0
+Submit restricted area	0x5805312	0x5804912	e84964f6ff	call 0x576b760
+Submit restricted area	0x580531c	0x580491c	0f84a0020000	je 0x58055c2
+Submit restricted area	0x58053ff	0x58049ff	488d15aa15c403	lea rdx, [rip + 0x3c415aa]
+Submit restricted area	0x580559b	0x5804b9b	e8e0b3f5ff	call 0x5760980
+Submit restricted area	0x58055bd	0x5804bbd	e973010000	jmp 0x5805735
+Submit restricted area	0x5805638	0x5804c38	e8a374fdff	call 0x57dcae0
+utf-16-le	0x9446710	0x9445d10	e0654865b970fb510000	无效点击
+utf-16-le	0x9446a60	0x9446060	e58b5390ef8d0d4e4151b88b1b52fa5e1d5353900000	该道路不允许创建匝道
+utf-16-le	0x9446ae8	0x94460e8	1d5353904f506c8fd289858dc78f34003500b0000000	匝道偏转角超过45°
+utf-8	0x9446738	0x9445d38	52425f4661696c5f305f3000	RB_Fail_0_0
+utf-8	0x94468a8	0x9445ea8	e98193e8b7afe5ad98e59ca8e4b88de8bf9ee7bbade7babfe5858300	道路存在不连续线元
+utf-8	0x9446950	0x9445f50	e5b081e997ade5bc8fe98193e8b7afe7a681e6ada2e8aebee7bdaee5b9b3e99da2e4baa4e58f89e8b7afe58fa300	封闭式道路禁止设置平面交叉路口
+utf-8	0x94469b0	0x9445fb0	e98193e8b7afe7a9bfe8bf87e7a681e58cba7b307d00	道路穿过禁区{0}
+utf-8	0x9446a90	0x9446090	52425f4661696c5f315f3000	RB_Fail_1_0
+utf-8	0x9446b18	0x9446118	52425f4661696c5f315f3200	RB_Fail_1_2
+utf-8	0x9448d08	0x9448308	e58c9de98193e79a84e995bfe5baa6e4b88de5a49f00	匝道的长度不够
