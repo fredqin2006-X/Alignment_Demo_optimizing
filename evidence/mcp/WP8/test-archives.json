@@ -1,0 +1,723 @@
+[
+  {
+    "profile": "build/phase2-test-01",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_1.dsarchive",
+    "name": "百里坦途_05_01",
+    "bytes": 317349,
+    "sha256": "9513aea4bf25bb1682eb3805e4356f8c75b7802ac89a8cd341ad21de6490426f"
+  },
+  {
+    "profile": "build/phase2-test-01",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_2.dsarchive",
+    "name": "百里坦途_05_02",
+    "bytes": 2318057,
+    "sha256": "2bc8d0a09796b7359a4c9de2bde12f1d05c7d24420af64df0d6780e9f681002e"
+  },
+  {
+    "profile": "build/test-user-5518df11-63af-406f-b559-e8104c216ff5",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_1.dsarchive",
+    "name": "百里坦途_05_01",
+    "bytes": 288124,
+    "sha256": "0e309574cb23c85a30b9d99dc68a13ac1fffb180d8f3b603657377ad8e95c160"
+  },
+  {
+    "profile": "build/test-user-5518df11-63af-406f-b559-e8104c216ff5",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_2.dsarchive",
+    "name": "百里坦途_05_02",
+    "bytes": 289759,
+    "sha256": "a01498e1d8426e127897c7b182697b655f505ad5fb82915e43ad533b3e034621"
+  },
+  {
+    "profile": "build/test-user-5518df11-63af-406f-b559-e8104c216ff5",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_3.dsarchive",
+    "name": "百里坦途_05_03",
+    "bytes": 1001559,
+    "sha256": "6aa69fe468ffa262885ffdedca4de70813a9f20b532952a73e482c24ed931742"
+  },
+  {
+    "profile": "build/test-user-5518df11-63af-406f-b559-e8104c216ff5",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_4.dsarchive",
+    "name": "百里坦途_05_04",
+    "bytes": 1150021,
+    "sha256": "a4bc74b699e649178dff7bd16d2c047fcc4fcc170aeaabe94dc1cf5fdad5fe8b"
+  },
+  {
+    "profile": "build/test-user-5518df11-63af-406f-b559-e8104c216ff5",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_5.dsarchive",
+    "name": "百里坦途_05_05",
+    "bytes": 1541517,
+    "sha256": "6d439d44dbcaf9113cdfb1bf1f9e80540c91b63b8973aad946be4a6ddace9c10"
+  },
+  {
+    "profile": "build/test-user-5518df11-63af-406f-b559-e8104c216ff5",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_6.dsarchive",
+    "name": "百里坦途_05_06",
+    "bytes": 1443230,
+    "sha256": "4e0eac24b3c78ef58d037e8c811a746e9e0116f7c7a0cbf6fcf65a58cd1b823c"
+  },
+  {
+    "profile": "build/test-user-5518df11-63af-406f-b559-e8104c216ff5",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_7.dsarchive",
+    "name": "百里坦途_05_07",
+    "bytes": 1543297,
+    "sha256": "94690984371b10aaa3e41490d174150582a4d7536107edf84f2198f0c7af40e6"
+  },
+  {
+    "profile": "build/test-user-da85ea32-a789-4956-a518-abc9469e3af1",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_1.dsarchive",
+    "name": "百里坦途_05_01",
+    "bytes": 308690,
+    "sha256": "34a4a7be66ff6e6cb1159cdbd12885088cf330ead32aed8df244a39024acb26b"
+  },
+  {
+    "profile": "build/test-user-da85ea32-a789-4956-a518-abc9469e3af1",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_2.dsarchive",
+    "name": "百里坦途_05_02",
+    "bytes": 308114,
+    "sha256": "63124686893b48d433aa218c0f866da3a8f8ecc608aa1d424d7946f675b078f8"
+  },
+  {
+    "profile": "build/test-user-da85ea32-a789-4956-a518-abc9469e3af1",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_3.dsarchive",
+    "name": "百里坦途_05_03",
+    "bytes": 1000939,
+    "sha256": "1fdacd69f8801e264032fdcc4d93165cd31ab4ae0cbbd5f8cec067ef2c1a1a6d"
+  },
+  {
+    "profile": "build/test-user-da85ea32-a789-4956-a518-abc9469e3af1",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_4.dsarchive",
+    "name": "百里坦途_05_04",
+    "bytes": 1004339,
+    "sha256": "5ea47633131675ae3f972f1450ee6d87bc9fb3846d54cf23b1d90e4ef664434d"
+  },
+  {
+    "profile": "build/test-user-da85ea32-a789-4956-a518-abc9469e3af1",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_5.dsarchive",
+    "name": "百里坦途_05_05",
+    "bytes": 1005778,
+    "sha256": "b18d5a3c1b4524761677d7e4abf77b67699e01cb8dcb41ecf4e8946dc6e95544"
+  },
+  {
+    "profile": "build/test-user-da85ea32-a789-4956-a518-abc9469e3af1",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_6.dsarchive",
+    "name": "百里坦途_05_06",
+    "bytes": 1010457,
+    "sha256": "21b2a240064723a971b1c7328c0b2d0874b9ca74781caa2ee4d8e31a80821b7c"
+  },
+  {
+    "profile": "build/test-user-da85ea32-a789-4956-a518-abc9469e3af1",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_7.dsarchive",
+    "name": "百里坦途_05_07",
+    "bytes": 2457610,
+    "sha256": "9fa32d68f8b3a7a1883768d8a501c3a31637dcd399e12b1b4c572fa021011509"
+  },
+  {
+    "profile": "build/wp7-runs/run-3RCSac/edits-user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_3.dsarchive",
+    "name": "百里坦途_05_03",
+    "bytes": 995611,
+    "sha256": "761fd160d2c31df735727016ff0d06c6fa6ff359c917f1779f0cd304e8ede7d8"
+  },
+  {
+    "profile": "build/wp7-runs/run-3RCSac/extras-user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_1.dsarchive",
+    "name": "百里坦途_05_01",
+    "bytes": 288720,
+    "sha256": "d4d4b0f1a69225b596dd1afb4b899cdfa3cef6b78d1b19ee159c48d785a392e7"
+  },
+  {
+    "profile": "build/wp7-runs/run-3RCSac/extras-user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_2.dsarchive",
+    "name": "百里坦途_05_02",
+    "bytes": 1003656,
+    "sha256": "2067ff7fe839961c6e3421956d3d41575c8250da390334cad72463a5992c8bec"
+  },
+  {
+    "profile": "build/wp7-runs/run-3RCSac/extras-user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_3.dsarchive",
+    "name": "百里坦途_05_03",
+    "bytes": 995611,
+    "sha256": "761fd160d2c31df735727016ff0d06c6fa6ff359c917f1779f0cd304e8ede7d8"
+  },
+  {
+    "profile": "build/wp7-runs/run-3RCSac/extras-user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_4.dsarchive",
+    "name": "百里坦途_05_04",
+    "bytes": 992248,
+    "sha256": "7217346e5b5a390f9f109474bd98afb140c63e894c27c71a33bca7b9dad584f0"
+  },
+  {
+    "profile": "build/wp7-runs/run-3RCSac/extras-user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_5.dsarchive",
+    "name": "百里坦途_05_05",
+    "bytes": 993690,
+    "sha256": "7a47007dabb34ac3d5c6422e747e85073401cba6ec67806ce87e94b4964755bc"
+  },
+  {
+    "profile": "build/wp7-runs/run-3RCSac/reload-user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_5.dsarchive",
+    "name": "百里坦途_05_05",
+    "bytes": 1155676,
+    "sha256": "f091abc18bd71660ecdebd0490cc7d64c974f854c402db901293653f675d24a6"
+  },
+  {
+    "profile": "build/wp7-runs/run-3RCSac/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_1.dsarchive",
+    "name": "百里坦途_05_01",
+    "bytes": 458746,
+    "sha256": "d7d109c469cef81aa43b20ff5e4d49129f8130040b95eb4e3fc93347d217f007"
+  },
+  {
+    "profile": "build/wp7-runs/run-3RCSac/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_2.dsarchive",
+    "name": "百里坦途_05_02",
+    "bytes": 291922,
+    "sha256": "a49a1eab15155c4a0abe453085b1808f67147c61713aad094f2a2629ba9393e2"
+  },
+  {
+    "profile": "build/wp7-runs/run-3RCSac/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_3.dsarchive",
+    "name": "百里坦途_05_03",
+    "bytes": 1003245,
+    "sha256": "48bbd1f2161f7bccb2a81618e723897161998b7d4fbc8baf4b46b706a2bd012a"
+  },
+  {
+    "profile": "build/wp7-runs/run-3RCSac/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_4.dsarchive",
+    "name": "百里坦途_05_04",
+    "bytes": 1005585,
+    "sha256": "e7c4714894ff14dd3ea4f5108809d82c2d7d2724c44a4dcbaf7711cef6b33551"
+  },
+  {
+    "profile": "build/wp7-runs/run-3RCSac/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_5.dsarchive",
+    "name": "百里坦途_05_05",
+    "bytes": 1155676,
+    "sha256": "f091abc18bd71660ecdebd0490cc7d64c974f854c402db901293653f675d24a6"
+  },
+  {
+    "profile": "build/wp7-runs/run-3RCSac/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_6.dsarchive",
+    "name": "百里坦途_05_06",
+    "bytes": 1153440,
+    "sha256": "2827c66fbd3fb84e7ec3caa2299605c7213a42a8e75823a5313fe72443a42edc"
+  },
+  {
+    "profile": "build/wp7-runs/run-7l8J4Y/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_1.dsarchive",
+    "name": "百里坦途_05_01",
+    "bytes": 279563,
+    "sha256": "2c82ef3997c61eac16136a7efbbe3bfdcfe82ab159d8e22890900df33ee5359c"
+  },
+  {
+    "profile": "build/wp7-runs/run-7l8J4Y/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_2.dsarchive",
+    "name": "百里坦途_05_02",
+    "bytes": 973386,
+    "sha256": "32a40409666226b41e4f70e755bcc215fbf365d9612ab48f47eab0725419cf3c"
+  },
+  {
+    "profile": "build/wp7-runs/run-9n6S6W/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_1.dsarchive",
+    "name": "百里坦途_05_01",
+    "bytes": 286731,
+    "sha256": "3076fb5642bb9f2c1f94f9db01b7abf4ee88527a85b0f6de433b1a1e8fee2804"
+  },
+  {
+    "profile": "build/wp7-runs/run-9n6S6W/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_2.dsarchive",
+    "name": "百里坦途_05_02",
+    "bytes": 999583,
+    "sha256": "28af52b0a645df96f1939068d480dbe5b79cf56656c529a09ba64a315667d957"
+  },
+  {
+    "profile": "build/wp7-runs/run-9n6S6W/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_3.dsarchive",
+    "name": "百里坦途_05_03",
+    "bytes": 1154289,
+    "sha256": "64d0d1256682d89a3bf7bc5406609a1e62945b0139a81c10dd1e0274a7fda858"
+  },
+  {
+    "profile": "build/wp7-runs/run-9ppre9/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_1.dsarchive",
+    "name": "百里坦途_05_01",
+    "bytes": 290336,
+    "sha256": "86fa6d9f12b513537e4f0bc39d8432b5cf147d2c4ded63055424d6c5b9c52e8c"
+  },
+  {
+    "profile": "build/wp7-runs/run-9ppre9/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_2.dsarchive",
+    "name": "百里坦途_05_02",
+    "bytes": 986565,
+    "sha256": "52ac9e155b569d9bf4b18747092d357824f7638192cd90aef0f9ace039d4eb39"
+  },
+  {
+    "profile": "build/wp7-runs/run-aodMVB/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_1.dsarchive",
+    "name": "百里坦途_05_01",
+    "bytes": 483221,
+    "sha256": "b3beb64ba3996ed5b7043f4047c7969a639047c640e89547a5895ba1263eea5a"
+  },
+  {
+    "profile": "build/wp7-runs/run-brzCY2/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_1.dsarchive",
+    "name": "百里坦途_05_01",
+    "bytes": 286170,
+    "sha256": "29841db0b4f81e148fd202381c8ca8b90003e5daa1756c2dd59d2ab006777bc5"
+  },
+  {
+    "profile": "build/wp7-runs/run-brzCY2/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_2.dsarchive",
+    "name": "百里坦途_05_02",
+    "bytes": 999982,
+    "sha256": "bd884bd03e4faacbbe8e94403eb8ca29c9082bca82770c2c5f2efb37beacedf3"
+  },
+  {
+    "profile": "build/wp7-runs/run-brzCY2/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_3.dsarchive",
+    "name": "百里坦途_05_03",
+    "bytes": 1188301,
+    "sha256": "840f3558905aa80f9368f8e126b45d58e07f880f8806e3748aabe6513bc48b51"
+  },
+  {
+    "profile": "build/wp7-runs/run-brzCY2/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_4.dsarchive",
+    "name": "百里坦途_05_04",
+    "bytes": 1188301,
+    "sha256": "b87cf34984bf4d4b329fb3d13fbe00c9b1ee2e691561b9b3accd63edcd1f0742"
+  },
+  {
+    "profile": "build/wp7-runs/run-D0hTIm/edits-user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_1.dsarchive",
+    "name": "百里坦途_05_01",
+    "bytes": 264628,
+    "sha256": "bbc4d4686cf55b0d66017d421becc9d5fce36ea722d90e8f55f4ada3724707be"
+  },
+  {
+    "profile": "build/wp7-runs/run-D0hTIm/edits-user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_2.dsarchive",
+    "name": "百里坦途_05_02",
+    "bytes": 653458,
+    "sha256": "471f3131ab8f25e2a9b7e173866e3ae29b9c079cd13c347529fe561829c53379"
+  },
+  {
+    "profile": "build/wp7-runs/run-D0hTIm/edits-user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_3.dsarchive",
+    "name": "百里坦途_05_03",
+    "bytes": 921163,
+    "sha256": "da4ebbe0bff071a33be1a9a09daf11df86795583eb587cf8e737414e70f85143"
+  },
+  {
+    "profile": "build/wp7-runs/run-D0hTIm/edits-user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_4.dsarchive",
+    "name": "百里坦途_05_04",
+    "bytes": 561037,
+    "sha256": "8b48a49f5af1eb4978f26a2af7f281cfad51e208da659af07d99db1884c0e644"
+  },
+  {
+    "profile": "build/wp7-runs/run-D0hTIm/edits-user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_5.dsarchive",
+    "name": "百里坦途_05_05",
+    "bytes": 656306,
+    "sha256": "d6aa710422b16e4afd22e65fd8d1537191ab97f0b994ee51efeaa819332cbd17"
+  },
+  {
+    "profile": "build/wp7-runs/run-D0hTIm/extras-user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_1.dsarchive",
+    "name": "百里坦途_05_01",
+    "bytes": 235424,
+    "sha256": "6b92f76a76eaba9fe4dc39495415e70800684e5fda346d84dd351900ea683f2c"
+  },
+  {
+    "profile": "build/wp7-runs/run-D0hTIm/extras-user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_2.dsarchive",
+    "name": "百里坦途_05_02",
+    "bytes": 933009,
+    "sha256": "111f549893f2446ff84327d058ed4d76c3af906e51b14ece146daa0f03c20bb1"
+  },
+  {
+    "profile": "build/wp7-runs/run-D0hTIm/extras-user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_3.dsarchive",
+    "name": "百里坦途_05_03",
+    "bytes": 921163,
+    "sha256": "da4ebbe0bff071a33be1a9a09daf11df86795583eb587cf8e737414e70f85143"
+  },
+  {
+    "profile": "build/wp7-runs/run-D0hTIm/extras-user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_4.dsarchive",
+    "name": "百里坦途_05_04",
+    "bytes": 914871,
+    "sha256": "933910ccb408dc142ec9ae33b2452e551ea877c665807652ddb85ae852afc66b"
+  },
+  {
+    "profile": "build/wp7-runs/run-D0hTIm/extras-user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_5.dsarchive",
+    "name": "百里坦途_05_05",
+    "bytes": 914725,
+    "sha256": "e898030dcfdf10d62c79a4d100d5f4c3f271718b6c85b2352a57ee3e49047d45"
+  },
+  {
+    "profile": "build/wp7-runs/run-D0hTIm/reload-user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_5.dsarchive",
+    "name": "百里坦途_05_05",
+    "bytes": 1055081,
+    "sha256": "4ca40d8ce75bc63dd275049124d15be992823fd3f27aaa9c078689cd4ef7c08a"
+  },
+  {
+    "profile": "build/wp7-runs/run-D0hTIm/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_1.dsarchive",
+    "name": "百里坦途_05_01",
+    "bytes": 442023,
+    "sha256": "961d4c038400c0505cf59e3a77dc440ee85996debb9d2e298d5c9dbb6c4b63f6"
+  },
+  {
+    "profile": "build/wp7-runs/run-D0hTIm/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_2.dsarchive",
+    "name": "百里坦途_05_02",
+    "bytes": 194669,
+    "sha256": "e9210b7eff624d2d087f701b19c4921dd7c95ad50d77372849ead59aa95b0995"
+  },
+  {
+    "profile": "build/wp7-runs/run-D0hTIm/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_3.dsarchive",
+    "name": "百里坦途_05_03",
+    "bytes": 890937,
+    "sha256": "8589a56aa52af4e5b6321431933b8c14c064b4354aee7a655dd2abefc6cdfe00"
+  },
+  {
+    "profile": "build/wp7-runs/run-D0hTIm/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_4.dsarchive",
+    "name": "百里坦途_05_04",
+    "bytes": 897327,
+    "sha256": "9d4d85959bfaa2a4a7d96122d63c8adfb3dcdc862c6b0822e75dcf8fde0ba747"
+  },
+  {
+    "profile": "build/wp7-runs/run-D0hTIm/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_5.dsarchive",
+    "name": "百里坦途_05_05",
+    "bytes": 1055081,
+    "sha256": "4ca40d8ce75bc63dd275049124d15be992823fd3f27aaa9c078689cd4ef7c08a"
+  },
+  {
+    "profile": "build/wp7-runs/run-D0hTIm/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_6.dsarchive",
+    "name": "百里坦途_05_06",
+    "bytes": 1058704,
+    "sha256": "ab6d40925fcd57d2d3f35b55b9812c0fbacdb4f09a12d7435767e9ad565a22b3"
+  },
+  {
+    "profile": "build/wp7-runs/run-etBjFv/reload-user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_6.dsarchive",
+    "name": "百里坦途_05_06",
+    "bytes": 1109281,
+    "sha256": "c5f1417adbc424bacb859601fc9b4f187f22288c5eefaee44b8b8f7bc6fe72e4"
+  },
+  {
+    "profile": "build/wp7-runs/run-etBjFv/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_1.dsarchive",
+    "name": "百里坦途_05_01",
+    "bytes": 460884,
+    "sha256": "fee57c8ee31ced5206e448f7af8970c427b1c7611333c7e44a830a26e57356d6"
+  },
+  {
+    "profile": "build/wp7-runs/run-etBjFv/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_2.dsarchive",
+    "name": "百里坦途_05_02",
+    "bytes": 276960,
+    "sha256": "5f96498c3c16e17e520b358a9de272ede1a18025f5349d2f7be58bfa7263b4fe"
+  },
+  {
+    "profile": "build/wp7-runs/run-etBjFv/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_3.dsarchive",
+    "name": "百里坦途_05_03",
+    "bytes": 972595,
+    "sha256": "336cf47dfa9f4028b1241f341360ad92a7d6070fbbfe09ad116c8935c9818095"
+  },
+  {
+    "profile": "build/wp7-runs/run-etBjFv/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_4.dsarchive",
+    "name": "百里坦途_05_04",
+    "bytes": 973658,
+    "sha256": "6aa6c43fcc46378686142e464f6c534fb6e1a47fc9adca7cde553ea2d30fc272"
+  },
+  {
+    "profile": "build/wp7-runs/run-etBjFv/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_5.dsarchive",
+    "name": "百里坦途_05_05",
+    "bytes": 971606,
+    "sha256": "6f475b7812ebafb23db0ff01e2306d28b92ad1aaac175b5c7319baad67f2f9fa"
+  },
+  {
+    "profile": "build/wp7-runs/run-etBjFv/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_6.dsarchive",
+    "name": "百里坦途_05_06",
+    "bytes": 1109281,
+    "sha256": "c5f1417adbc424bacb859601fc9b4f187f22288c5eefaee44b8b8f7bc6fe72e4"
+  },
+  {
+    "profile": "build/wp7-runs/run-GJgwCG/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_1.dsarchive",
+    "name": "百里坦途_05_01",
+    "bytes": 462099,
+    "sha256": "a087b1c661e9dad801d752d9fb46c4c8de061c70a976a0b23d64ba6b483cfbc5"
+  },
+  {
+    "profile": "build/wp7-runs/run-Jz7jLx/reload-user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_5.dsarchive",
+    "name": "百里坦途_05_05",
+    "bytes": 1151110,
+    "sha256": "807def144971d48f518b62a2c7d174b9323a96e81997ccd40d17f83974854cc6"
+  },
+  {
+    "profile": "build/wp7-runs/run-Jz7jLx/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_1.dsarchive",
+    "name": "百里坦途_05_01",
+    "bytes": 461632,
+    "sha256": "62bba3e17f07486756630d95984de0b9668821d7c753784154504c1660e38cb5"
+  },
+  {
+    "profile": "build/wp7-runs/run-Jz7jLx/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_2.dsarchive",
+    "name": "百里坦途_05_02",
+    "bytes": 285499,
+    "sha256": "53f894d94e847efb0a633d74e3a36515517d5740f624eb24fb644fb245443ec7"
+  },
+  {
+    "profile": "build/wp7-runs/run-Jz7jLx/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_3.dsarchive",
+    "name": "百里坦途_05_03",
+    "bytes": 999053,
+    "sha256": "60594cfa8c5b5cf70c805992a304b650c2d7ecc45190607256d135f1d23ea0a1"
+  },
+  {
+    "profile": "build/wp7-runs/run-Jz7jLx/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_4.dsarchive",
+    "name": "百里坦途_05_04",
+    "bytes": 1000399,
+    "sha256": "f2028f2ad8ad8caf95fe2c247ebeef317a8b6c18fda81873eccbd515b9e102cd"
+  },
+  {
+    "profile": "build/wp7-runs/run-Jz7jLx/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_5.dsarchive",
+    "name": "百里坦途_05_05",
+    "bytes": 1151110,
+    "sha256": "807def144971d48f518b62a2c7d174b9323a96e81997ccd40d17f83974854cc6"
+  },
+  {
+    "profile": "build/wp7-runs/run-Jz7jLx/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_6.dsarchive",
+    "name": "百里坦途_05_06",
+    "bytes": 1148902,
+    "sha256": "7d2bca0be37540d50448638db78c71f637b52243822795a89d3409df7a79726e"
+  },
+  {
+    "profile": "build/wp7-runs/run-kfCrCN/network-user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_3.dsarchive",
+    "name": "百里坦途_05_03",
+    "bytes": 1000576,
+    "sha256": "8b940a00706e7f03652f624ebd927b709e5612ae110e5238d87164d6285d0b3d"
+  },
+  {
+    "profile": "build/wp7-runs/run-kfCrCN/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_1.dsarchive",
+    "name": "百里坦途_05_01",
+    "bytes": 454549,
+    "sha256": "a4ab866d0202a0639bcb87702c09eb25380b936bf197e6b40867c5e1cd101ce7"
+  },
+  {
+    "profile": "build/wp7-runs/run-kfCrCN/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_2.dsarchive",
+    "name": "百里坦途_05_02",
+    "bytes": 289120,
+    "sha256": "89dbf695927246960dfff2237d8bc84a222be8cafb93c54cabf9915be6a5ddaa"
+  },
+  {
+    "profile": "build/wp7-runs/run-kfCrCN/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_3.dsarchive",
+    "name": "百里坦途_05_03",
+    "bytes": 1000576,
+    "sha256": "8b940a00706e7f03652f624ebd927b709e5612ae110e5238d87164d6285d0b3d"
+  },
+  {
+    "profile": "build/wp7-runs/run-kfCrCN/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_4.dsarchive",
+    "name": "百里坦途_05_04",
+    "bytes": 1004326,
+    "sha256": "023674b57d8a6c5a8740d1fde57adf4b5f33b6af17b3f1a55ecf2ade88311e15"
+  },
+  {
+    "profile": "build/wp7-runs/run-kfCrCN/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_5.dsarchive",
+    "name": "百里坦途_05_05",
+    "bytes": 988993,
+    "sha256": "fa990398b6970dafe3e92c25182805d288f839273142bd42dc773fc436a92f2a"
+  },
+  {
+    "profile": "build/wp7-runs/run-KwE6Gv/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_1.dsarchive",
+    "name": "百里坦途_05_01",
+    "bytes": 263609,
+    "sha256": "8644f7fd6e39986b5e690d94429405eb9923b8d0f358683d687709b05e5aad04"
+  },
+  {
+    "profile": "build/wp7-runs/run-KwE6Gv/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_2.dsarchive",
+    "name": "百里坦途_05_02",
+    "bytes": 939680,
+    "sha256": "379c5f5b5fd41762dd616f10b8ac1bbb117cfdd48c94db24be02af153e0f15f5"
+  },
+  {
+    "profile": "build/wp7-runs/run-KwE6Gv/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_3.dsarchive",
+    "name": "百里坦途_05_03",
+    "bytes": 944589,
+    "sha256": "ee33e1c1d091b96f7c634b129b3c96d5ab876a8c3335daf79f28023a4ad9850b"
+  },
+  {
+    "profile": "build/wp7-runs/run-Lj5MAD/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_1.dsarchive",
+    "name": "百里坦途_05_01",
+    "bytes": 204017,
+    "sha256": "71f55dd57fc5503e037359596d4d5a58053bd8c682b9a22f7a2c81475a6d966f"
+  },
+  {
+    "profile": "build/wp7-runs/run-Lj5MAD/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_2.dsarchive",
+    "name": "百里坦途_05_02",
+    "bytes": 904149,
+    "sha256": "e82915c82872ccc235bab090b8af86c1182b64cb282a5fb5ae997c9dcc5ed7c8"
+  },
+  {
+    "profile": "build/wp7-runs/run-Lj5MAD/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_3.dsarchive",
+    "name": "百里坦途_05_03",
+    "bytes": 1068032,
+    "sha256": "203fc71601fa78f89b56325010253edc7652d8c9d47fb7bdb7cd56d58600c4b4"
+  },
+  {
+    "profile": "build/wp7-runs/run-MaIzBN/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_1.dsarchive",
+    "name": "百里坦途_05_01",
+    "bytes": 267493,
+    "sha256": "3bb1da5e66ad98b6e8844a3c06dd1f67b05cb10b23a19db05d12b7d3ac420877"
+  },
+  {
+    "profile": "build/wp7-runs/run-MaIzBN/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_2.dsarchive",
+    "name": "百里坦途_05_02",
+    "bytes": 944315,
+    "sha256": "bbfd403caa76972e2a6b8c3444f664ba568ee8a7ebcb0d4f790c62b02e15d44d"
+  },
+  {
+    "profile": "build/wp7-runs/run-rq3bXc/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_1.dsarchive",
+    "name": "百里坦途_05_01",
+    "bytes": 284391,
+    "sha256": "a5063fd244ecee973b15cb66c7bffcbc9060161da30484852584f554c8bd77fa"
+  },
+  {
+    "profile": "build/wp7-runs/run-rq3bXc/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_2.dsarchive",
+    "name": "百里坦途_05_02",
+    "bytes": 978692,
+    "sha256": "318cfc58a06507474136450fd3dc15a5e6cbbb72ee87b6a7d9faa0ee1d4d215b"
+  },
+  {
+    "profile": "build/wp7-runs/run-rq3bXc/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_3.dsarchive",
+    "name": "百里坦途_05_03",
+    "bytes": 1116432,
+    "sha256": "89cbc6661b4b0e16fb74bed0307922ab1227e8795452b9b0523157e5bffeda55"
+  },
+  {
+    "profile": "build/wp7-runs/run-rq3bXc/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_4.dsarchive",
+    "name": "百里坦途_05_04",
+    "bytes": 1122445,
+    "sha256": "ab0b7d4e19f925afa66bca1700f43d6d0438e025cfa2e6ca782adb49423a6a1d"
+  },
+  {
+    "profile": "build/wp7-runs/run-xpUMyU/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_1.dsarchive",
+    "name": "百里坦途_05_01",
+    "bytes": 459435,
+    "sha256": "6576759411da292e4b652b86be6e03aa57ee18cc2ec03ddcc2285f5c429b5b1d"
+  },
+  {
+    "profile": "build/wp7-runs/run-xpUMyU/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_2.dsarchive",
+    "name": "百里坦途_05_02",
+    "bytes": 305269,
+    "sha256": "405312a89500ecd2a1ccb3fb978f055d0ad59c882aa988b20e752b0f977b8422"
+  },
+  {
+    "profile": "build/wp7-runs/run-xXOZ6V/edits-user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_3.dsarchive",
+    "name": "百里坦途_05_03",
+    "bytes": 1003462,
+    "sha256": "b188abb6265bb7a19ef9b26845eb89c4b7c4614e68450375185f062dbb75fb7b"
+  },
+  {
+    "profile": "build/wp7-runs/run-xXOZ6V/extras-user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_3.dsarchive",
+    "name": "百里坦途_05_03",
+    "bytes": 1003462,
+    "sha256": "b188abb6265bb7a19ef9b26845eb89c4b7c4614e68450375185f062dbb75fb7b"
+  },
+  {
+    "profile": "build/wp7-runs/run-xXOZ6V/reload-user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_5.dsarchive",
+    "name": "百里坦途_05_05",
+    "bytes": 1156686,
+    "sha256": "7902557dd72b891b32fd8f5fd3d9ce350242907e3842d7c9fabbc5252ea6427e"
+  },
+  {
+    "profile": "build/wp7-runs/run-xXOZ6V/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_1.dsarchive",
+    "name": "百里坦途_05_01",
+    "bytes": 458918,
+    "sha256": "4112a4856eb022c9e6756613ec369ab4d68808da0c7c33be42ba161980a84fa3"
+  },
+  {
+    "profile": "build/wp7-runs/run-xXOZ6V/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_2.dsarchive",
+    "name": "百里坦途_05_02",
+    "bytes": 290614,
+    "sha256": "1609df323ae06e444591d813354caac4753435807aa78d6a1473379f7ca44183"
+  },
+  {
+    "profile": "build/wp7-runs/run-xXOZ6V/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_3.dsarchive",
+    "name": "百里坦途_05_03",
+    "bytes": 1003462,
+    "sha256": "b188abb6265bb7a19ef9b26845eb89c4b7c4614e68450375185f062dbb75fb7b"
+  },
+  {
+    "profile": "build/wp7-runs/run-xXOZ6V/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_4.dsarchive",
+    "name": "百里坦途_05_04",
+    "bytes": 1005370,
+    "sha256": "408a3ee7e6eee650d5b92d2d6c929b1d69f7be65fa224fb7b18f864e950205ae"
+  },
+  {
+    "profile": "build/wp7-runs/run-xXOZ6V/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_5.dsarchive",
+    "name": "百里坦途_05_05",
+    "bytes": 1156686,
+    "sha256": "7902557dd72b891b32fd8f5fd3d9ce350242907e3842d7c9fabbc5252ea6427e"
+  },
+  {
+    "profile": "build/wp7-runs/run-xXOZ6V/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_6.dsarchive",
+    "name": "百里坦途_05_06",
+    "bytes": 1156391,
+    "sha256": "7248888e7ad9f8ca7d2b084d3220e7c99c3a4d80345bc73720f38a3a331f3ecb"
+  },
+  {
+    "profile": "build/wp7-runs/run-xXOZ6V/user",
+    "file": "Saved/DSRecord/Archive/Level_5/Manual_7.dsarchive",
+    "name": "百里坦途_05_07",
+    "bytes": 1157560,
+    "sha256": "fcafa29b111d3bc4ad51db9489b9f26e2890c131193b7f8a983adc4142f109e6"
+  }
+]

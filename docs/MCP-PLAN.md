@@ -357,8 +357,8 @@ WP1 与 WP2 可以并行。WP5 与 WP6 可以并行，但同一时间只能有�
 | WP4 | 未达成。真实拒绝已逐字核对 1/3 种，静默未执行、后续保存及成功操作附原文均已验证。 | `mcp/wp4` · `1b8810c` | [拒绝回执](../evidence/mcp/WP4/run-rq3bXc/receipts.jsonl) · [静默未生效](../evidence/mcp/WP7/run-xpUMyU/receipts.jsonl) |
 | WP5 | 未达成逐工具拒绝标准。四个工具均实机成功，整路替换另有真实拒绝。其余三个工具缺少游戏拒绝回执。 | `mcp/wp5` · `44c63ea`，主线启用 `134d16c` | [原生工具与回执](../evidence/mcp/WP5/REPORT.md) · [阶段报告](DEVELOPMENT-REPORT-phase2.md) |
 | WP6 | 未达成建路和分流各一次原生拒绝的标准。五项写入均有成功回执。 | `mcp/wp6` · `ebd11df` | [编辑入口、范围与撤销](../evidence/mcp/WP6/REPORT.md) · [拒绝条件与实测](../evidence/mcp/WP6/showtip-reachability.md) |
-| WP7 | 已实现一键离线与隔离存档场景。整轮运行结果见阶段报告。 | `mcp/wp7` · `c5ab356` | [运行方法](../tests/scenarios/WP7/run.md) · [实机验收](DEVELOPMENT-REPORT-phase2.md) |
-| WP8 | 已交付安装、卸载、协议和用户手册。最终基线核验见阶段报告。 | `mcp/wp8` · `e77ec35` | [用户手册](USER-GUIDE.md) · [阶段报告](DEVELOPMENT-REPORT-phase2.md) |
+| WP7 | 通过。离线 53 项通过，最终同一轮 21 个工具均成功，两份档案重载一致，真实拒绝原文与截图匹配。 | `mcp/wp7` · `b671e3e`，另加主菜单选图核验 | [实机结果](../evidence/mcp/WP7/run-D0hTIm/summary.json) · [运行方法](../tests/scenarios/WP7/run.md) · [阶段报告](DEVELOPMENT-REPORT-phase2.md) |
+| WP8 | 通过。已交付协议、完整 schema、用户手册和 Phase 2 报告，安装与卸载均通过基线核验，交付时已卸载。 | `mcp/wp8` · `32f3c16`，主线完成最终核验 | [用户手册](USER-GUIDE.md) · [卸载验收](../evidence/mcp/WP8/uninstalled.txt) · [链接检查](../evidence/mcp/WP8/links.txt) · [阶段报告](DEVELOPMENT-REPORT-phase2.md) |
 
 ## 8. 参考资料
 

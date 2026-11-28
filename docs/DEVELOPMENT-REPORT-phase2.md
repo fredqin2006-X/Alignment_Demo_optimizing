@@ -1,6 +1,6 @@
 # ALIGNMENT Demo 第二阶段开发与验收报告
 
-2026-11-28，Steam 构建的 Shipping EXE SHA-256 为 `7ead11e2085c690d2c08554a4160d4857c1eb9d7cc866b7bc2a436a44b042f6d`。在「百里坦途」自由建造关卡 `MapLevel05`，五项原生操作均有成功提交回执，覆盖保存到空槽、创建道路、生成匝道、删除道路、撤销一次建路。模板目录、车道明细、活动模板选择及既有整路换模板均有实机回执。不同轮次合计覆盖当前协议的 21 个工具。最终集成版本的连续场景由 WP7 单独验收。[EXE 指纹](../evidence/mcp/WP6/exe.txt) · [构建与关卡](../evidence/mcp/WP3/live-reads.jsonl#L1) · [工具定义](protocol-schemas.json)
+2026-11-28，在「百里坦途」自由建造关卡 `MapLevel05`，最终集成版本一次完整运行通过 21/21 个 MCP 工具，场景退出码为 0，失败和跳过均为 0。实机完成保存到空槽、创建道路、生成匝道、删除道路、撤销建路、切换活动模板及既有整路换模板，并验证了两份存档的重载读回。Steam 构建的 Shipping EXE SHA-256 为 `7ead11e2085c690d2c08554a4160d4857c1eb9d7cc866b7bc2a436a44b042f6d`。[最终单轮结果](../evidence/mcp/WP7/run-D0hTIm/summary.json) · [EXE 指纹](../evidence/mcp/WP8/exe.txt) · [工具定义](protocol-schemas.json)
 
 **计划要求三种真实游戏拒绝，目前有一种完成画面与 MCP 双重核对。** 对新建的单向匝道申请双向六车道模板，游戏提示“匝道不能单向切换双向”。MCP 返回 `E_GAME_REJECTED`，唯一文本块和结构化消息逐字相同，来源为 `show_tip`。原车道读回保持一致，随后保存至“百里坦途_05_04”。[原始回执](../evidence/mcp/WP4/run-rq3bXc/receipts.jsonl) · [同次游戏窗口](../evidence/mcp/WP4/run-rq3bXc/img_ramp_refusal.jpg)
 
@@ -38,7 +38,7 @@
 | `edit_undo` | 通过。创建道路 2 后立即撤销，回执操作为 `road.create`，随后道路列表只剩 0。此次证实建路撤销的效果。 | [撤销及读回](../evidence/mcp/WP6/trial-create-undo.jsonl) |
 | `game_save` | 通过。保存预检就绪，实际保存返回「百里坦途_05_01」、手动槽 1。该轮另存有槽文件的 SHA-256。 | [保存](../evidence/mcp/WP6/trial-writes.jsonl#L2) · [槽文件指纹](../evidence/mcp/WP6/trial-saves.json) |
 
-WP6 探针在上述试验中记录到 `SubmitDualRoads` 与 `SaveGameArchive`。后续 WP6 实现还调整了建路调用和按目标撤销的处理。表中五项成功描述相应构建上的实机效果。最终 DLL 的连续执行、匝道重载和原生撤销历史的覆盖范围仍需分别核验。[同期原生调用](../evidence/mcp/WP6/trial-trace.txt) · [WP6 实现与离线测试范围](../evidence/mcp/WP6/REPORT.md)
+WP6 探针记录到 `SubmitDualRoads` 与 `SaveGameArchive`。最终场景又验证了五项写操作和匝道重载。撤销的实机样本为独立建路，其他类型的原生历史记录覆盖范围仍未证实。[同期原生调用](../evidence/mcp/WP6/trial-trace.txt) · [最终建路、撤销及删除读回](../evidence/mcp/WP7/run-D0hTIm/receipts.jsonl#L152)
 
 ## 游戏拒绝与未生效
 
@@ -62,10 +62,25 @@ WP6 探针在上述试验中记录到 `SubmitDualRoads` 与 `SaveGameArchive`。
 
 ## 最终验收
 
+WP7 完整场景 `run-D0hTIm` 使用四个隔离用户目录。初始地图创建六车道主线和单向匝道，保存后触发并逐字核对了游戏拒绝。另一个空图上将独立主线从六车道改为四车道，再保存。第三个目录在空图上完成建路、撤销、再建路及删除，之后重载四车道槽。第四个目录重载原始六车道路网，核对主线、匝道连接和两条道路的车道数组。每次载入前后均校验目标槽位及 SHA-256。[整轮汇总](../evidence/mcp/WP7/run-D0hTIm/summary.json) · [拒绝](../evidence/mcp/WP7/run-D0hTIm/receipts.jsonl#L66) · [整路换模板](../evidence/mcp/WP7/run-D0hTIm/receipts.jsonl#L96) · [重载后视口](../evidence/mcp/WP7/run-D0hTIm/002-view_screenshot.png)
+
+| 最终重载的档案 | 字节数 | SHA-256 |
+| --- | ---: | --- |
+| [百里坦途_05_03，独立四车道道路](../evidence/mcp/WP7/run-D0hTIm/receipts.jsonl#L160) | 921,163 | `DA4EBBE0BFF071A33BE1A9A09DAF11DF86795583EB587CF8E737414E70F85143` |
+| [百里坦途_05_05，六车道主线和匝道](../evidence/mcp/WP7/run-D0hTIm/receipts.jsonl#L182) | 1,055,081 | `4CA40D8CE75BC63DD275049124D15BE992823FD3F27AAA9C078689CD4EF7C08A` |
+
+整个开发期的 32 个隔离用户目录共保留 103 个测试档案文件，包含按原样复制的重载检查点。游戏按槽位复用显示名，出现的全部名称为“百里坦途_05_01”、“百里坦途_05_02”、“百里坦途_05_03”、“百里坦途_05_04”、“百里坦途_05_05”、“百里坦途_05_06”和“百里坦途_05_07”。逐文件索引给出显示名、目录、字节数与 SHA-256。实际存档保存在本机 `build/`。[全部测试档案](../evidence/mcp/WP8/test-archives.json)
+
 建路与分流的负向验收还缺可重复的原生拒绝场景。测试另在地形外选点，镜头可设置，但控制点未投影进可用视口，桥接返回 `E_GAME_STATE`，游戏没有收到建路点击。[越界采样与视口回执](../evidence/mcp/WP4/run-aodMVB/receipts.jsonl)
 
 在另一份新档中，对主线 0 发起左侧分流后，游戏创建匝道 1。随后尝试把主线切为单向模板，游戏给出“是否切换横断面”。桥接核对到关联匝道 1，取消确认并记录 `submitted=false`。再次查询主线车道与操作前一致，随后成功保存。该试验没有产生第二种原生拒绝。[左侧分流、确认框与操作后读回](../evidence/mcp/WP4/run-brzCY2/receipts.jsonl)
 
 另一次在同一鼻端、同一终点重复分流，命中了已有匝道。桥接在提交前返回 `E_GAME_STATE`，原生消息列表为空。主线 0 的连接仍为匝道 1，桩号 100.2702 m。随后重叠建路预检发现待同步编辑，未提交。[重复分流前后读回](../evidence/mcp/WP4/run-Lj5MAD/receipts.jsonl)
 
-一键离线构建通过了桥接 11 项、roadkit 1 项、MCP 40 项测试。实机安装的四个 Lua 文件与主线源码逐文件哈希一致。实机 DLL 与离线重建产物共有 7 个字节不同，全部位于 PE 链接时间、导出表时间和校验和字段。[一键测试日志](../evidence/mcp/WP8/offline.txt) · [运行时指纹](../evidence/mcp/WP8/runtime-sha256.txt) · [逐字节比较](../evidence/mcp/WP8/runtime-comparison.txt)
+一键离线构建通过了桥接 11 项、roadkit 1 项和当时的 MCP 40 项测试。场景中继修复后新增超时、断线重连及管道所有者更换的回归用例，主线 MCP 最终通过 41 项，三个组件合计 53 项。实机安装的四个 Lua 文件与主线源码逐文件哈希一致。实机 DLL 与离线重建产物共有 7 个字节不同，全部位于 PE 链接时间、导出表时间和校验和字段。[一键测试日志](../evidence/mcp/WP8/offline.txt) · [最终 MCP 测试](../evidence/mcp/WP8/mcp-final.txt) · [运行时指纹](../evidence/mcp/WP8/runtime-sha256.txt) · [逐字节比较](../evidence/mcp/WP8/runtime-comparison.txt)
+
+重载后写入有一个已观察到的限制。游戏读回了保存的主线、匝道及横断面，随后换模板的预检发现当前世界有多个原生编辑对象，返回 `E_GAME_STATE`。同一构建在新开地图上的定向场景则完整捕获并逐字核对了匝道拒绝，包含两帧匹配的截图。[重载后预检](../evidence/mcp/WP7/run-xXOZ6V/summary.json) · [定向验收](../evidence/mcp/WP7/run-9n6S6W/summary.json)
+
+**交付时游戏内的桥接已卸载。** 安装核验记录新增 26 个扩展文件，原文件变更和缺失均为 0。最后一轮实机退出后，重新核对游戏安装目录的 25,717 个文件及玩家原有存档目录的 458 个文件，两份清单均返回 `CHANGED 0 MISSING 0 ADDED 0`。源码、使用手册及测试证据保留在仓库。[安装核验](../evidence/mcp/WP8/installed.txt) · [卸载后游戏目录](../evidence/mcp/WP8/uninstalled.txt) · [玩家目录复核](../evidence/mcp/WP8/player-saves.txt)
+
+按计划的逐项标准，WP0、WP2、G1、WP3、WP7 和 WP8 通过。WP1、WP4 的三种真实拒绝只取得一种；WP5 的两个只读工具和活动模板选择缺少游戏拒绝；WP6 的建路和分流缺少原生拒绝回执。这四个工作包的相应验收标为**未达成**。[工作包状态](MCP-PLAN.md#7-状态) · [文档链接检查](../evidence/mcp/WP8/links.txt)
