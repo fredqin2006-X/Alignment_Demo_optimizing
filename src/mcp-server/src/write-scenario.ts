@@ -403,13 +403,28 @@ export class Run {
   }
 }
 
-export async function loadSavedRoad(run: Run, final: Save, id: string, timeout = 60000) {
-  await verifyStagedSlot(run.game.user,final);
+async function blankMap(run: Run) {
   await run.game.window("new-map");
-  await run.status("level");
+  const status = await run.status("level");
   await run.terrainReady();
+  return status;
+}
+
+async function freshMap(run: Run, user: string) {
+  await mkdir(user);
+  await run.connect(user);
+  await run.status("menu");
+  assert.deepEqual(await archives(user), [], "Existing archives on the new-game menu");
+  await wait(1000);
+  return blankMap(run);
+}
+
+export async function loadSavedRoad(run: Run, final: Save, id: string, timeout = 60000, exerciseEdits = false) {
+  await verifyStagedSlot(run.game.user,final);
+  await blankMap(run);
+  const backups = exerciseEdits ? await freshEdits(run,final) : [];
   assert(!(await run.list()).includes(id), "Reload target already present before loading");
-  await run.game.loadSlot(final); // One arrow click; only poll reads during the transition.
+  await run.game.loadSlot(final,backups);
   await run.status("level");
   await run.terrainReady();
   await waitFor("saved road " + id, async () => {
@@ -422,28 +437,37 @@ export async function loadSavedRoad(run: Run, final: Save, id: string, timeout =
   }, timeout);
   await run.status("level");
   await run.terrainReady();
+  await verifyStagedSlot(run.game.user,final,backups);
 }
 
-async function reloadCheckpoint(run: Run, source: string, dest: string, save: Save, id: string) {
+async function freshEdits(run: Run, staged?: Save) {
+  const before = await run.list();
+  assert.deepEqual(before, [], "Edits require a newly opened empty map");
+  await run.roadEditor();
+  await run.create(180);
+  await run.commit("edit_undo");
+  assert.deepEqual(await run.list(),before);
+  const temp = await run.create(180);
+  await run.commit("road_delete", { road_id: temp });
+  assert.deepEqual(await run.list(),before);
+  const backups = (await archives(run.game.user)).filter(s => s.path !== staged?.path && /\/Manual_[1-7]\.dsarchive$/.test(s.path));
+  assert.equal(backups.length,4,"Expected four native edit backups");
+  await run.record({ verifiedFreshEdits: true, backups });
+  return backups;
+}
+
+async function reloadCheckpoint(run: Run, source: string, dest: string, save: Save, id: string, exerciseEdits = false) {
   await run.game.close();
   await stageReload(source,dest,save);
   await run.connect(dest,save);
   await run.status("menu");
-  await loadSavedRoad(run,save,id);
-  await verifyStagedSlot(dest,save);
+  await loadSavedRoad(run,save,id,60000,exerciseEdits);
   await run.record({ verifiedReload: save, profile: basename(dest) });
 }
 
 export async function exercise(run: Run, session: string, write: boolean, cases: Cases, rampOnly = false) {
   const user = join(session, "user");
-  await mkdir(user);
-  await run.connect(user);
-  await run.status("menu");
-  assert.deepEqual(await archives(user), [], "Existing archives on the new-game menu");
-  await wait(1000);
-  await run.game.window("new-map");
-  const status = await run.status("level");
-  await run.terrainReady();
+  const status = await freshMap(run,user);
   await run.game.window("capture");
   if (!rampOnly) await run.reads();
   if (!write || !mayWrite(status)) {
@@ -482,63 +506,60 @@ export async function exercise(run: Run, session: string, write: boolean, cases:
     return;
   }
 
-  const six = await run.save();
-  const sixDetail = await run.detail(id);
-  const sixSection = await run.call("cross_section_get", { road_id: id });
+  await run.save(); // Isolated six-lane checkpoint in the original profile.
   // Build the ramp with the same native editor that created its parent.
   const ramp = await run.diverge(id);
   const final = await run.save();
   const prior = await run.detail(id);
   const section = await run.call("cross_section_get", { road_id: id });
+  const rampSection = await run.call("cross_section_get", { road_id: ramp });
   const ids = await run.list();
-  try {
-    await run.selectTemplates(id);
-  } catch (e) { run.errors.push("Active template selection: " + e); }
-
-  const extras = join(session,"extras-user");
-  let checkpoint = { source: user, save: six, detail: sixDetail, section: sixSection };
   if (supported) {
     try {
-      await reloadCheckpoint(run,user,extras,six,id);
-      checkRoad(await run.detail(id),sixDetail);
-      assert.deepEqual(await run.call("cross_section_get", { road_id: id }),sixSection);
-      await run.roadEditor();
-      const changedSection = await run.applyIsolated(id);
-      const changedDetail = await run.detail(id);
-      assert.equal(changedDetail.template_key,fourLane);
-      checkpoint = { source: extras, save: await run.save(), detail: changedDetail, section: changedSection };
-    } catch (e) {
-      run.errors.push("Isolated road apply: " + e);
-      await run.record({ isolatedApplyError: String(e) });
-    }
+      await run.rejectRamp(id,ramp);
+    } catch (e) { run.errors.push("Native ramp refusal: " + e); }
   }
+
+  const extras = join(session,"extras-user"), edits = join(session,"edits-user");
+  let four: { id: string, save: Save, detail: Body, section: Body } | undefined;
   try {
-    await reloadCheckpoint(run,checkpoint.source,join(session,"edits-user"),checkpoint.save,id);
-    checkRoad(await run.detail(id),checkpoint.detail);
-    assert.deepEqual(await run.call("cross_section_get", { road_id: id }),checkpoint.section);
+    await run.game.close();
+    await freshMap(run,extras);
     await run.roadEditor();
-    const before = await run.list();
-    await run.create(180);
-    await run.commit("edit_undo");
-    assert.deepEqual(await run.list(),before);
-    const temp = await run.create(180);
-    await run.commit("road_delete", { road_id: temp });
-    assert.deepEqual(await run.list(),before);
-    await run.refusals(id,cases);
+    const isolated = await run.create(0);
+    if (supported) {
+      try {
+        const section = await run.applyIsolated(isolated);
+        const detail = await run.detail(isolated);
+        assert.equal(detail.template_key,fourLane);
+        four = { id: isolated, save: await run.save(), detail, section };
+      } catch (e) { run.errors.push("Isolated road apply: " + e); }
+    }
+    await run.selectTemplates(isolated);
+    await run.refusals(isolated,cases);
+  } catch (e) { run.errors.push("Fresh extras profile: " + e); }
+
+  try {
+    if (four) {
+      // The staged archive is untouched while undo/delete run on a NEW blank map.
+      await reloadCheckpoint(run,extras,edits,four.save,four.id,true);
+      checkRoad(await run.detail(four.id),four.detail);
+      assert.deepEqual(await run.call("cross_section_get", { road_id: four.id }),four.section);
+    } else {
+      await run.game.close();
+      await freshMap(run,edits);
+      await freshEdits(run);
+    }
   } catch (e) {
-    run.errors.push("Optional road scenarios: " + e);
-    await run.record({ optionalScenarioError: String(e) });
+    run.errors.push("Fresh edits or four-lane reload: " + e);
   }
 
   await reloadCheckpoint(run,user,join(session,"reload-user"),final,id);
   assert.deepEqual(await run.list(),ids);
   checkRoad(await run.detail(id),prior);
   assert.deepEqual(await run.call("cross_section_get", { road_id: id }),section);
+  assert.deepEqual(await run.call("cross_section_get", { road_id: ramp }),rampSection);
   await run.call("view_screenshot");
-  if (supported) {
-    await run.roadEditor();
-    await run.rejectRamp(id,ramp);
-  }
 }
 
 async function main() {

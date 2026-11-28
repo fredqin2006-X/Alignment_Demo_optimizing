@@ -28,11 +28,9 @@ if ($cmd -notmatch ('(?:^|\s)"?-UserDir=' + [regex]::Escape($UserDir) + '"?(?:\s
 Add-Type @'
 using System;
 using System.Runtime.InteropServices;
-using Microsoft.Win32.SafeHandles;
 public static class WP7Window {
     [StructLayout(LayoutKind.Sequential)] public struct Rect { public int l,t,r,b; }
     [StructLayout(LayoutKind.Sequential)] public struct Point { public int x,y; }
-    [DllImport("kernel32", SetLastError=true)] public static extern bool GetNamedPipeServerProcessId(SafePipeHandle h, out uint pid);
     [DllImport("user32")] public static extern bool GetClientRect(IntPtr h, out Rect r);
     [DllImport("user32")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
     [DllImport("user32")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint flags);
@@ -46,20 +44,8 @@ public static class WP7Window {
 '@
 if ($Action -eq 'relay') {
     if ($RelayName -notmatch '^alignment-wp7-[a-f0-9-]{36}$') {throw 'Invalid session pipe name'}
-    $opts = [IO.Pipes.PipeOptions]::Asynchronous
-    $local = [IO.Pipes.NamedPipeServerStream]::new($RelayName,'InOut',1,'Byte',($opts -bor [IO.Pipes.PipeOptions]::CurrentUserOnly))
-    $bridge = [IO.Pipes.NamedPipeClientStream]::new('.','alignment-bridge-v1','InOut',$opts)
-    try {
-        $bridge.Connect(60000)
-        [uint32]$owner = 0
-        if (![WP7Window]::GetNamedPipeServerProcessId($bridge.SafePipeHandle,[ref]$owner) -or
-            $owner -ne $GamePid -or $game.HasExited) {throw 'Bridge pipe belongs to another process'}
-        Write-Output "READY $owner"
-        $local.WaitForConnection()
-        $up = $local.CopyToAsync($bridge)
-        $down = $bridge.CopyToAsync($local)
-        [void][Threading.Tasks.Task]::WaitAny([Threading.Tasks.Task[]]@($up,$down))
-    } finally { $local.Dispose(); $bridge.Dispose() }
+    Add-Type -Path (Join-Path $PSScriptRoot 'Wp7Relay.cs')
+    [void][Wp7Relay]::Run($RelayName,'alignment-bridge-v1',$game).GetAwaiter().GetResult()
     return
 }
 
@@ -107,6 +93,7 @@ switch ($Action) {
         Start-Sleep -Seconds 1
         Save-Window 'map-selection'
         Click-Game .875 .804
+        Start-Sleep -Seconds 3
     }
     'load-slot' {
         if ((Split-Path -Leaf $UserDir) -eq 'user' -or !$PSBoundParameters.ContainsKey('Slot')) {
@@ -123,7 +110,7 @@ switch ($Action) {
         Start-Sleep -Milliseconds 600
         Save-Window 'selected-slot'
         Click-Game .651 $rowY
-        Start-Sleep -Seconds 2
+        Start-Sleep -Seconds 4
     }
     'pick-road' {
         Save-Window 'before-pick'

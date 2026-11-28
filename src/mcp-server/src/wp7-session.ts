@@ -98,10 +98,10 @@ export function manualSlot(save: Save) {
   return Number(match[1]);
 }
 
-export async function verifyStagedSlot(user: string, save: Save) {
+export async function verifyStagedSlot(user: string, save: Save, backups: Save[] = []) {
   const slot = manualSlot(save);
   const manual = (await archives(user)).filter(s => !/\/Auto_[^/]+\.dsarchive$/i.test(s.path));
-  assert.deepEqual(manual, [save], "Unexpected or changed staged manual save");
+  assert.deepEqual(manual, [save,...backups].sort((a,b) => a.path.localeCompare(b.path)), "Unexpected or changed staged manual save");
   return slot;
 }
 
@@ -109,7 +109,7 @@ export async function stageReload(user: string, dest: string, save: Save) {
   manualSlot(save);
   assert.equal(dirname(dest), dirname(user));
   const from = basename(user), to = basename(dest);
-  assert((from === "user" && ["extras-user","edits-user","reload-user"].includes(to)) ||
+  assert((from === "user" && to === "reload-user") ||
     (from === "extras-user" && to === "edits-user"), "Unexpected checkpoint route");
   const latest = await archives(user);
   assert.deepEqual(latest.find(s => s.path === save.path), save, "Final slot changed since game_save");
@@ -159,9 +159,9 @@ export class GameSession {
       try { await done; } finally { clearTimeout(deadline); lines.close(); }
     }
   }
-  async loadSlot(save: Save) {
-    assert(["edits-user","extras-user","reload-user"].includes(basename(this.user)));
-    const slot = await verifyStagedSlot(this.user, save);
+  async loadSlot(save: Save, backups: Save[] = []) {
+    assert(["edits-user","reload-user"].includes(basename(this.user)));
+    const slot = await verifyStagedSlot(this.user, save, backups);
     await promisify(execFile)("pwsh", [...this.args("load-slot"), "-Slot", String(slot)], { windowsHide: true, timeout: 30000 });
   }
   async start(reloadSave?: Save) {
