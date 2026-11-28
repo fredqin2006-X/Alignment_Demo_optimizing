@@ -45,6 +45,7 @@ function mockActorLane(lane: Lane, fallbackId: number) {
 const driveCount = (xs: CrossSection) => [...xs.left, ...xs.right].filter(l => ["Driving", "Auxiliary", "Ramp"].includes(l.type)).length;
 const segment = (a: Point, b: Point) => Math.hypot(b.x - a.x, b.y - a.y);
 const writes = new Set(toolEntries.filter(([, tool]) => tool.write).map(([, tool]) => tool.method));
+const roadEdits = new Set(["road.create", "road.diverge", "road.merge", "road.delete", "edit.undo", "cross_section.apply"]);
 type Options = {
   digest: string;
   contract?: { features: string[]; levels: string[] };
@@ -144,6 +145,25 @@ export class MockGame {
   }
 
   constructor(readonly allowWrite: boolean, readonly screenshot: string, private readonly options: Options) {}
+
+  private editedSinceReload(reloadId: string) {
+    let afterVerifiedReload = false;
+    for (const [id, op] of this.operations) {
+      const result = op.receipt.result as Request | undefined;
+      if (id === reloadId) {
+        afterVerifiedReload = op.method === "game.reload_checkpoint" && result?.reloaded === true;
+        if (!afterVerifiedReload) return false;
+      } else if (afterVerifiedReload && roadEdits.has(op.method)) {
+        const failure = op.receipt.error as { data?: Request } | undefined;
+        const body = result ?? failure?.data;
+        if (!body || body.dry_run || (!result && body.submitted === false)) continue;
+        if (!(result && body.effect === "applied") && body.effect !== "partial") continue;
+        if (!result && op.method === "edit.undo" && body.ramp_present === false) return true;
+        if (Array.isArray(body.affected_road_ids) && body.affected_road_ids.length > 0) return true;
+      }
+    }
+    return false;
+  }
 
   private get(id: unknown) {
     const road = this.roads.get(id as string);
@@ -300,7 +320,8 @@ export class MockGame {
       case "game.reload_checkpoint": {
         const save = this.operations.get(p.save_operation_id as string), cp = save?.checkpoint;
         if (!cp || !save?.receipt.result || save.method !== "game.save") throw new RpcError("E_NOT_FOUND", "没有可核对的保存回执");
-        if (cp.reloadId) throw new RpcError("E_BAD_PARAMS", "请查询原重载回执", { reload_operation_id: cp.reloadId });
+        if (cp.reloadId && !this.editedSinceReload(cp.reloadId))
+          throw new RpcError("E_BAD_PARAMS", "请查询原重载回执", { reload_operation_id: cp.reloadId });
         if (this.slotTokens.get(cp.slot) !== cp.token) throw new RpcError("E_GAME_STATE", "原保存槽已变化");
         cp.reloadId = operationId;
         const previous_editor = String(this.editor++);

@@ -182,7 +182,17 @@ test.each([false, true])("public checkpoint reload and operation recovery, incom
       receipt: incomplete ? { error: { data: { effect: "unknown" } } } : { result: { reloaded: true } },
       current_readback: { result: { reload_status: incomplete ? "unknown" : "verified", roads: [{ road_id: first.road_id }] } },
     });
-    if (!incomplete) expect(await call("road_create", create)).toMatchObject({ effect: "applied" });
+    if (!incomplete) {
+      expect(await call("road_create", { ...create, dry_run: true })).toMatchObject({ ready: true });
+      expect(await call("game_reload_checkpoint", target)).toMatchObject({ code: "E_BAD_PARAMS", data: { reload_operation_id: op } });
+      expect(await call("road_create", create)).toMatchObject({ effect: "applied" });
+      const repeated = await call("game_reload_checkpoint", target);
+      expect(repeated).toMatchObject({ ...target, reloaded: true, road_ids: [first.road_id] });
+      expect(repeated.operation_id).not.toBe(op);
+      expect(await call("game_reload_checkpoint", target)).toMatchObject({
+        code: "E_BAD_PARAMS", data: { reload_operation_id: repeated.operation_id },
+      });
+    }
   } finally { await close(); }
 });
 test("selects only the active template on the new contract", async () => {

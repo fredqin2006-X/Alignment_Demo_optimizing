@@ -524,6 +524,17 @@ json route(const json& request, bool& hello, const std::string& prefix, int64_t&
         if (!dry) {
             const auto operation_id = prefix + std::to_string(sequence);
             json checkpoint;
+            std::string verified_reload_id;
+            // Ledger normalization consumes _observations. Preserve the
+            // verified origin privately for recovery after a native timeout.
+            const json* body = nullptr;
+            if (receipt.contains("result")) body = &receipt.at("result");
+            else if (receipt.at("error").contains("data")) body = &receipt.at("error").at("data");
+            if (body && body->contains("_observations")) {
+                const auto& observation = body->at("_observations");
+                if (observation.contains("checkpoint_origin") && observation.at("checkpoint_origin").is_object())
+                    verified_reload_id = observation.at("checkpoint_origin").value("reload_id", "");
+            }
             if (receipt.contains("result")) {
                 auto& result = receipt.at("result");
                 if (method == "game.save" && result.contains("_checkpoint")) {
@@ -557,7 +568,7 @@ json route(const json& request, bool& hello, const std::string& prefix, int64_t&
                 receipt = reply.contains("result") ? json{{"result", reply.at("result")}} : json{{"error", reply.at("error")}};
             }
             const bool include_slots = method == "game.save" || method == "game.reload_checkpoint" || (params.contains("backup") && params.at("backup") == "slot");
-            operations.push_back({operation_id, method, include_slots, std::move(receipt), std::move(checkpoint), {}});
+            operations.push_back({operation_id, method, include_slots, std::move(receipt), std::move(checkpoint), {}, std::move(verified_reload_id)});
             if (operations.size() > 64) {
                 ledger.forget_checkpoint(operations.front().id);
                 operations.pop_front();

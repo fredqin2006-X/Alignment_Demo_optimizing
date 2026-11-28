@@ -96,6 +96,21 @@ int main(int argc, char** argv) {
     check(bridge::reload_checkpoint(journal, target, "original", timeout).at("error").at("code") == "E_TIMEOUT", "uncertain reload");
     check(bridge::reload_checkpoint(journal, target, "retry", timeout).at("error").at("data").at("reload_operation_id") == "original"
         && calls == 1, "must recover original reload without replay");
+    journal.push_back({"original", "game.reload_checkpoint", true, {{"error", {{"code","E_TIMEOUT"}}}}, nullptr, {}, {}});
+    journal.push_back({"unverified-edit", "road.create", false,
+        {{"result", {{"effect","applied"},{"affected_road_ids",{"2"}}}}}, nullptr, {}, {}});
+    check(bridge::reload_checkpoint(journal, target, "retry", timeout).at("error").at("data").at("reload_operation_id") == "original"
+        && calls == 1, "an uncertain reload requires matching editor evidence");
+    journal.push_back({"verified-edit", "road.create", false,
+        {{"result", {{"effect","applied"},{"affected_road_ids",{"3"}}}}}, nullptr, {}, "original"});
+    bridge::reload_checkpoint(journal, target, "busy-again", busy);
+    check(journal.front().reload_id == "original", "preflight failure kept the previous reload");
+    auto verified = [](const json&) { return json{{"result", {{"reloaded",true}}}}; };
+    const auto restored = bridge::reload_checkpoint(journal, target, "restored", verified);
+    check(restored.at("result").at("reloaded") == true, "can restore an edited checkpoint");
+    journal.push_back({"restored", "game.reload_checkpoint", true, restored, nullptr, {}, {}});
+    check(bridge::reload_checkpoint(journal, target, "retry", timeout).at("error").at("data").at("reload_operation_id") == "restored"
+        && calls == 1, "latest reload requires a fresh edit");
     check(!contains(candidate.status(true, map, false).at("capabilities"), "traffic_verify"),
         "failed traffic ABI check");
     candidate.levels.clear();
