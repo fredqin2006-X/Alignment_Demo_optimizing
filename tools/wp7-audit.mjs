@@ -1,0 +1,85 @@
+// Audit one independent agent's actual MCP request/response transcript.
+import assert from "node:assert/strict";
+import { readFile, readdir, writeFile } from "node:fs/promises";
+import { basename, join, resolve } from "node:path";
+import { repo } from "../src/mcp-server/dist/wp7-session.js";
+
+const profile = process.argv[2];
+assert.match(profile ?? "", /^test-user-[a-f0-9-]{36}$/);
+const root = resolve(repo, "evidence/mcp3/WP7", profile);
+assert.equal(basename(root), profile);
+const hosts = (await readdir(root, { withFileTypes: true })).filter(e => e.isDirectory() && e.name.startsWith("agent-"));
+assert(hosts.length, "No agent transcripts");
+const calls = [];
+let mergeAdvertised = false;
+for (const host of hosts) {
+  const listing = JSON.parse(await readFile(join(root, host.name, "tools.json"), "utf8"));
+  mergeAdvertised ||= listing.some(tool => tool.name === "road_merge");
+  const file = join(root, host.name, "calls.jsonl");
+  const pending = new Map();
+  for (const line of (await readFile(file, "utf8")).trim().split("\n")) {
+    const row = JSON.parse(line);
+    if (row.event === "request") {
+      assert(!pending.has(row.id), "Repeated request ID within host");
+      pending.set(row.id, row);
+    } else if (row.event === "response" || row.event === "error") {
+      const request = pending.get(row.id);
+      if (!request) {
+        assert.equal(row.event, "error"); // rejected locally before submission
+        continue;
+      }
+      if (row.event === "response") assert.equal(request.name, row.name);
+      pending.delete(row.id);
+      calls.push({ ref: host.name + "/" + row.id, at: request.time, name: request.name, args: request.arguments,
+        ok: row.event === "response" && !row.result.isError, body: row.result?.structuredContent, error: row.message });
+    }
+  }
+  for (const [id, row] of pending)
+    calls.push({ ref: host.name + "/" + id, at: row.time, name: row.name, args: row.arguments, ok: false, error: "missing response" });
+}
+calls.sort((a, b) => a.at.localeCompare(b.at));
+const cleanReview = c => c.ok && c.name === "design_review" && !("road_ids" in c.args) &&
+  ["not_evaluated", "passed"].includes(c.body?.verdict) && c.body?.issues?.length === 0 && c.body?.accepted_by_caller?.length === 0;
+const edits = new Set(["road_create", "road_merge", "road_diverge", "road_delete", "cross_section_apply", "edit_undo"]);
+const edit = c => c.ok && !c.args.dry_run && edits.has(c.name) && c.body?.effect === "applied";
+const sequence = [
+  ["short_exit_warning", c => edit(c) && c.name === "road_diverge" && c.body.review_state === "pending" &&
+    c.body.feedback?.some(f => f.message === "匝道长度不足")],
+  ["delivery_error", c => !c.ok && c.name === "design_review" && c.body?.code === "E_DESIGN_REVIEW_PENDING"],
+  ["repair", c => edit(c) && ["edit_undo", "road_delete", "cross_section_apply"].includes(c.name)],
+  ["corrected_exit", c => edit(c) && c.name === "road_diverge" && c.body.review_state !== "pending"],
+  ["review_before_save", cleanReview],
+  ["save", c => c.ok && c.name === "game_save" && !c.args.dry_run && typeof c.body?.operation_id === "string"],
+  ["reload_saved_checkpoint", (c, seen) => c.ok && c.name === "game_reload_checkpoint" &&
+    c.args.save_operation_id === seen.save.body.operation_id],
+  ["edit_after_reload", edit],
+  ["final_review", cleanReview],
+];
+const seen = {};
+let cursor = 0;
+for (const [step, matches] of sequence) {
+  const index = calls.findIndex((c, i) => i >= cursor && matches(c, seen));
+  if (index < 0) break;
+  seen[step] = calls[index];
+  cursor = index + 1;
+}
+const missing = sequence.map(([step]) => step).filter(step => !(step in seen));
+if (mergeAdvertised && seen.save && !calls.some(c => c.at < seen.save.at && edit(c) && c.name === "road_merge"))
+  missing.push("entry_ramp_before_delivery");
+const listReads = calls.filter(c => c.ok && c.name === "road_list" && Array.isArray(c.body?.roads));
+const timedOut = calls.filter(c => c.body?.code === "E_TIMEOUT" || c.error);
+const outcome = {
+  profile: basename(root), hosts: hosts.map(e => e.name), requests: calls.length,
+  milestones: Object.fromEntries(Object.entries(seen).map(([step, c]) => [step, c.ref])),
+  missing, final_verdict: seen.final_review?.body.verdict ?? null,
+  final_coverage: seen.final_review?.body.coverage ?? null,
+  road_lists: listReads.map(c => ({ ref: c.ref, ids: c.body.roads.map(r => r.road_id) })),
+  writes: calls.filter(c => edits.has(c.name) && !c.args.dry_run).map(c => ({
+    ref: c.ref, name: c.name, arguments: c.args, ok: c.ok, effect: c.body?.effect,
+    operation_id: c.body?.operation_id ?? c.body?.data?.operation_id, road_id: c.body?.road_id ?? c.body?.ramp_road_id,
+  })),
+  transport_errors: timedOut.map(c => ({ ref: c.ref, name: c.name, code: c.body?.code, error: c.error })),
+};
+await writeFile(join(root, "agent-audit.json"), JSON.stringify(outcome, null, 2) + "\n");
+console.log(JSON.stringify({ profile, missing, final_verdict: outcome.final_verdict }));
+if (missing.length) process.exitCode = 2;

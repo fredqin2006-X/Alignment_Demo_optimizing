@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { execFile, spawn, type ChildProcess } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import { createReadStream } from "node:fs";
-import { copyFile, lstat, mkdir, mkdtemp, readdir, realpath, stat } from "node:fs/promises";
+import { copyFile, lstat, mkdir, mkdtemp, readFile, readdir, realpath, stat } from "node:fs/promises";
 import { constants } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { once } from "node:events";
@@ -24,6 +24,33 @@ export async function digest(path: string) {
   const hash = createHash("sha256");
   for await (const chunk of createReadStream(path)) hash.update(chunk);
   return hash.digest("hex").toUpperCase();
+}
+
+// Attach to a dev-env game that the scenario host already started and verified.
+// The relay checks the named pipe's server PID on every connection.
+export async function attachTestSession(clientName: string) {
+  const { pid, userDir: user, relay } = JSON.parse(await readFile(join(repo, "build/wp2-session.json"), "utf8"));
+  const guid = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+  assert.equal(dirname(resolve(user)), resolve(repo, "build"));
+  assert.match(basename(user), new RegExp("^test-user-" + guid + "$"));
+  assert.match(relay, new RegExp("^alignment-wp7-" + guid + "$"));
+  assert(Number.isSafeInteger(pid) && pid > 0);
+  assert.equal(await digest(exe), expectedHash);
+  await plainDirectory(user);
+  const client = new Client({ name: clientName, version: "1" });
+  try {
+    await client.connect(new StdioClientTransport({
+      command: process.execPath, args: [fileURLToPath(new URL("index.js", import.meta.url))],
+      env: { ALIGNMENT_PIPE: "\\\\.\\pipe\\" + relay,
+        ALIGNMENT_SCREENSHOT_ROOT: join(dirname(exe), "ue4ss/Mods/AlignmentBridge/screenshots") },
+    }));
+  } catch (error) {
+    await client.close();
+    throw error;
+  }
+  const window = (action: string) => promisify(execFile)("pwsh",
+    [...shell, "-Action", action, "-GamePid", String(pid), "-UserDir", user], { windowsHide: true, timeout: 45000 });
+  return { pid, user: String(user), client, window };
 }
 
 async function plainDirectory(path: string) {

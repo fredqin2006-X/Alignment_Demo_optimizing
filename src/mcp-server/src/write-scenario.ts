@@ -224,7 +224,7 @@ export class Run {
   }
   async list() { return roadIds(await this.call("road_list", { limit: 1000 })); }
   detail(id: string) { return this.call("road_get", { road_id: id }); }
-  async create(x: 0 | 180, backup: "none" | "slot" = "none") {
+  async create(x: number, backup: "none" | "slot" = "none") {
     const endY = x === 0 ? 180 : 160;
     const before = await this.list();
     const created = await this.commit("road_create", { backup, road_class: "Expressway", design_speed_kmh: 120, cross_section: template,

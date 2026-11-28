@@ -62,6 +62,7 @@
   "affected_road_ids": ["0", "1"],       // 读回确认的新建或修改道路，含被连接的主线
   "feedback": [                          // 本次写入期间及写后评估中，游戏给出的全部反馈
     {
+      "feedback_id": "…",                 // 台账中可由 feedback_ack 引用的稳定 ID
       "source": "show_tip | message_box | tools_warning | tools_error | geo_metric | design_standard_log | fail_info",
       "phase": "preview | submit | post_apply | evaluation | null",
       "message": "匝道长度不足",           // 游戏原文，逐字保留
@@ -88,6 +89,7 @@ G2 依据 WP1 的两次原生观测以及 WP2 的两份重载验收档定稿。�
 | 工具 | 输入 | 回执与覆盖范围 | 工作包 |
 |---|---|---|---|
 | `operation_get` | `operation_id` | 保留 WP2 实现的 `method`、原始 `receipt` 与 `current_readback`。原回执和当前读回各自保留结果或错误。 | WP2 |
+| `game_reload_checkpoint` | 本次游戏会话内成功执行 `game_save` 的 `save_operation_id` | 供 WP7 agent 在公开 MCP 内完成重载。由保存回执定位本关的槽并核对存档身份，调用原生 `LoadGameArchive`。回执关联原保存操作、槽及当前重新载入的道路状态。读回不足时返回效果未知并允许按操作 ID 重查。 | WP7 |
 | `design_review` | 可选 `road_ids: string[]`，缺省覆盖本会话改动的道路及其连接道路 | `verdict, issues, accepted_by_caller, coverage`。每项列出反馈 ID、操作 ID、可归属的道路和版本、阶段、游戏原文、原生等级与可用里程。仍有待处理反馈时返回 `E_DESIGN_REVIEW_PENDING` 和 `isError:true`，错误数据保留整份审查。 | WP3 |
 | `feedback_ack` | `feedback_id, reason`（非空） | 返回原反馈 ID 及确认理由，按原道路版本列入 `accepted_by_caller`，保留游戏原判。 | WP3 |
 | `road_evaluate` | `road_id` | 返回 `road_id, dual_id, design_standard_logs, quality_items, quantity_report, coverage`。各来源标明是否成功读到。质量项保留 Name、Description、Unit、Value、Score。工程量记录实际传入的 DualID，多路共用数据的归属未知。 | WP4 |
