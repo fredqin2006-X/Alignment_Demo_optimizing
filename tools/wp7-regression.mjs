@@ -6,6 +6,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { Run, checkRoad, mayWrite } from "../src/mcp-server/dist/write-scenario.js";
 import { archives, attachTestSession, expectedHash, repo, waitFor } from "../src/mcp-server/dist/wp7-session.js";
+import { runTrialScenario } from "../probe/phase3-trial.mjs";
 
 const mode = process.argv[2];
 assert(["prepare-agent", "roads"].includes(mode), "Expected prepare-agent or roads");
@@ -59,7 +60,7 @@ async function roads() {
     assert.deepEqual(applied.cross_section, await run.call("cross_section_get", { road_id: id }));
   }
   await run.create(-100);
-  await run.commit("edit_undo");
+  await run.commit("edit_undo", {});
   assert.deepEqual(await run.list(), [id]);
   const temporary = await run.create(-100);
   await run.commit("road_delete", { road_id: temporary });
@@ -92,6 +93,17 @@ async function roads() {
   await run.detail(entry.ramp_road_id);
   await run.call("traffic_verify");
   await run.call("view_screenshot");
+  await runTrialScenario({
+    call: async (name, args) => {
+      const reply = await run.raw(name, args);
+      if (!reply.isError) run.seen.add(name);
+      return reply;
+    },
+    windowAction: session.window,
+    record: data => data.name ? Promise.resolve() : run.record(data),
+  }, "abort");
+  const untested = [...run.declared].filter(name => !run.seen.has(name));
+  assert.deepEqual(untested, [], "Advertised tools without a successful same-session call");
 }
 
 try {
