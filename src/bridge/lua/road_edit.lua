@@ -738,17 +738,19 @@ local function advance_apply(state, api)
         b.m_Core.EditGeoIndex = state.geo
         b.m_Core.EditRoadId = state.id
     end
-    api.scoped_operation(state.id, function()
+    api.scoped_operation(state.id, function(record)
         local box = dialog_in_view()
         local actors, actor = apply_baseline(state, true, box)
         if box then
-            state.confirmed = isolated(state, actors, actor)
+            state.confirmed = record ~= nil and record.ok_cancel == true
+                and (record.message == nil or record.message == "是否切换横断面")
+                and (record.title == nil or record.title == "切换横断面") and isolated(state, actors, actor)
+            state.did_submit = state.confirmed
             state.denied = not state.confirmed
             return state.confirmed
         end
         return true
     end, dialog_in_view, function()
-        state.did_submit = true
         b:OnCrossSectionKeyChanged(state.key)
     end)
 end

@@ -80,6 +80,8 @@ local function trial(case)
             box = ui.box("切换横断面", "是否切换横断面", true)
             box.attached, archive.m_MessageBoxWidget = true, box
             if case == "retarget" then core.EditRoadId = 1 end
+            if case == "unknown_prompt" then box.Text_Message = ui.label("another operation") end
+            if case == "one_button" then box.SizeBox_Cancel.visible = false end
             box.OnUserConfirmed = function(_, yes)
                 if yes then
                     assert(case ~= "retarget" and case ~= "connected" and core.EditRoadId == 0)
@@ -129,13 +131,14 @@ local function trial(case)
         assert(e.data.backup == "backup" and pushes == 0)
         if case == "silent" then assert(e.code == "E_NOT_APPLIED" and e.data.after.template_key == "A")
         elseif case == "backup_busy" then assert(e.code == "E_GAME_STATE" and calls == 0)
-        elseif case == "connected" or case == "retarget" then
+        elseif case == "connected" or case == "retarget" or case == "unknown_prompt" or case == "one_button" then
             assert(calls == 1 and confirmations == 0 and e.data.messages[1].dialog_action == "cancelled")
         elseif case == "refused" then
+            assert(e.code == "E_GAME_REJECTED" and e.message == "匝道不能单向切换双向")
             assert(e.data.before.template_key == e.data.after.template_key and e.data.messages[1].message == "匝道不能单向切换双向")
         else assert(case == "outside_sync" and e.code == "E_GAME_STATE") end
     end
 end
 
-for _, name in ipairs({"dry", "ok", "selected", "connected", "refused", "silent", "retarget", "outside_sync", "backup_busy"}) do trial(name) end
+for _, name in ipairs({"dry", "ok", "selected", "connected", "refused", "silent", "retarget", "outside_sync", "backup_busy", "unknown_prompt", "one_button"}) do trial(name) end
 print("whole-road selection, backup, scoped confirmation, native rejection, targeted sync and readback passed")
