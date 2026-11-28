@@ -1,0 +1,9 @@
+PASS first install, no-op reinstall, mode/version/payload refusal and installed asset verification
+PASS malformed ownership path is rejected before removing any file
+PASS half-install refuses repair, uninstall reconciles owned hashes, clean baseline returns 0/0/0
+PASS modified, third-party and generated files retained and listed, foreign loader collision refused
+PASS legacy marker stops install/uninstall, backup migration and rollback preserve all original bytes
+PASS release payload verification and pre-publication tamper refusal
+PASS optional Phase3 probe stages and enables the probe, other supported EXE is refused
+PASS clean integrity and write compatibility are independent. E_VERSION_MISMATCH: EXE SHA-256 a833234c280a421262b03903daf03dcd31ed86b2f5a8ee2019f2d76235dcaf54 has no build contract. Install and launch are blocked pending compatibility testing, including read-only behavior.
+WP5 installer fixtures passed.
