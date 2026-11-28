@@ -68,7 +68,13 @@ const ready = z.strictObject({ dry_run: z.literal(true), ready: z.literal(true) 
 const gameMessages = z.array(z.looseObject({ source: z.string(), message: z.string() })).optional();
 const receipt = z.strictObject({
   game_messages: gameMessages,
-  data: z.strictObject({ truncated: z.literal(true) }).optional(),
+  data: z.strictObject({
+    truncated: z.literal(true).optional(),
+    dialog_actions: z.array(z.strictObject({
+      dialog_action: z.enum(["confirmed", "cancelled", "acknowledged"]),
+      text_readback: z.literal("unavailable"),
+    })).optional(),
+  }).optional(),
 });
 const backedUp = receipt.extend({ backup: id.optional() });
 const status = z.strictObject({
