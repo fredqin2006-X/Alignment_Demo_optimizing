@@ -1879,6 +1879,7 @@ function M.begin(job, pawn, api)
             map = map, pawn = pawn, current_pawn = api.current_pawn, params = p,
             before = actors, stamps = capture_stamps(builder, actors),
             source = source, target = target, source_head = source_head, target_head = target_head,
+            original_id = builder:GetEditRoadId(), original_geo = builder:GetEditGeoIndex(),
             mode = source_head and 9 or 10}
     end
     if method == "game.reload_checkpoint" then
@@ -2462,6 +2463,26 @@ local function preview_connector(state)
     return id
 end
 
+local function cancel_unsubmitted_connect(state)
+    local b = state.builder
+    if not live(state.pawn) or not state.pawn:IsLocallyControlled() or b:IsDragging() or dialog_in_view() then
+        return false
+    end
+    local function owns_selection(id)
+        return id == state.original_id or id == state.source or id == state.preview_id
+    end
+    if not owns_selection(b:GetEditRoadId()) then return false end
+    b:CancelOperate()
+    if not owns_selection(b:GetEditRoadId()) then return false end
+    -- CancelOperate may return to EditGeo and retain the source selection.
+    b.m_Core.EditRoadId = state.original_id
+    b.m_Core.EditGeoIndex = state.original_geo
+    if b:GetEditRoadId() ~= state.original_id or b:GetEditGeoIndex() ~= state.original_geo then return false end
+    require_editor_idle(b, "connect_cleanup", state.world)
+    check_scope(state, actor_index(state.map, state.world))
+    return preview_connector(state) == nil
+end
+
 local function direct_connect_widget(state, api)
     local component = state.builder.m_GeoEdit
     local geo_class = StaticFindObject("/Script/DSGame.RoadGeoEditComponent")
@@ -2807,10 +2828,16 @@ function M.complete(state, ok, details)
     end
     local verified, active = pcall(active_editor, state)
     if state.method == "road.connect" then
+        local cleanup_verified
         if verified and active and state.selected then
-            local b = state.builder
-            local id = b:GetEditRoadId()
-            if id == state.source or id == state.preview_id then pcall(function() b:CancelOperate() end) end
+            if not state.did_submit then
+                local cleaned, result = pcall(cancel_unsubmitted_connect, state)
+                cleanup_verified = cleaned and result == true
+            else
+                local b = state.builder
+                local id = b:GetEditRoadId()
+                if id == state.source or id == state.preview_id then pcall(function() b:CancelOperate() end) end
+            end
         end
         if state.did_submit then
             last_edit = {blocked = true, builder = state.builder, pawn = state.pawn:GetFullName(), operation = state.method}
@@ -2818,6 +2845,7 @@ function M.complete(state, ok, details)
         if not ok and type(details) == "table" then
             details.data = details.data or {}
             details.data.submitted = state.did_submit == true
+            if state.selected and not state.did_submit then details.data.cleanup_verified = cleanup_verified == true end
         end
         return
     end

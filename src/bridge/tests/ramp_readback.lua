@@ -215,3 +215,31 @@ for _, snapshot in ipairs(reloads) do
     end
 end
 print("WP1 entry/exit and active-editor reloads at source lines 636 and 878 passed")
+
+-- Native cancel can leave a selected source in EditGeo even with no preview.
+objects.RoadBuildingActor, objects.DualRoadGeom, objects.BaseRampObject = {builder}, {}, {}
+function StaticFindObject() return {RoadBuilding = function(_, out) out.Result = 0; return builder end} end
+pawn.IsLocallyControlled = function() return true end
+builder.m_Core.Map_Road = array({})
+builder.m_CreateParams = {}
+builder.IsDragging = function() return false end
+builder.GetEditRoadId = function(self) return self.m_Core.EditRoadId end
+builder.GetEditGeoIndex = function(self) return self.m_Core.EditGeoIndex end
+local cancelled = 0
+local mode = 10
+builder.GetOperateType = function() return mode end
+builder.CancelOperate = function() cancelled = cancelled + 1; mode = 1 end
+local state = {method = "road.connect", selected = true, source = 0, world = world, level = level,
+    pawn = pawn, builder = builder, current_pawn = function() return pawn end, map = map,
+    original_id = -1, original_geo = -1, before = {}, stamps = {}}
+builder.m_Core.EditRoadId, builder.m_Core.EditGeoIndex = 0, 2
+local outcome = {}
+edit.complete(state, false, outcome)
+assert(cancelled == 1 and mode == 1 and builder:GetEditRoadId() == -1 and builder:GetEditGeoIndex() == -1)
+assert(outcome.data.cleanup_verified and outcome.data.submitted == false)
+
+builder.m_Core.EditRoadId, builder.m_Core.EditGeoIndex = 99, 2
+outcome = {}
+edit.complete(state, false, outcome)
+assert(cancelled == 1 and builder:GetEditRoadId() == 99 and builder:GetEditGeoIndex() == 2)
+assert(outcome.data.cleanup_verified == false and outcome.data.submitted == false)
