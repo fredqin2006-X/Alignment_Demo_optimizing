@@ -1,0 +1,394 @@
+{
+  "source": "22546da50de9f3b353a8f0dfedcc3dee4a4d77eb",
+  "roads": 50,
+  "crossing_heights_m_estimated": {
+    "east_west": 12.743565469914646,
+    "north_south": 34.378060302734
+  },
+  "main_lane_checks": [
+    {
+      "road_id": "12",
+      "checked_successors": 84,
+      "local_link_gaps": 0
+    },
+    {
+      "road_id": "13",
+      "checked_successors": 72,
+      "local_link_gaps": 0
+    }
+  ],
+  "straight_directions": [
+    "W→E",
+    "E→W",
+    "N→S",
+    "S→N"
+  ],
+  "turns": [
+    {
+      "from": "W",
+      "to": "S",
+      "turn": "right",
+      "lane_path": [
+        {
+          "road_id": "13",
+          "od_lane_id": -5
+        },
+        {
+          "road_id": "14",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "16",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "15",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "12",
+          "od_lane_id": -5
+        }
+      ],
+      "joins": [
+        "op-DD6ED541-0C7D-4ABC-8858-62A8B46D37F0-75"
+      ]
+    },
+    {
+      "from": "E",
+      "to": "N",
+      "turn": "right",
+      "lane_path": [
+        {
+          "road_id": "100013",
+          "od_lane_id": 5
+        },
+        {
+          "road_id": "17",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "19",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "18",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "100012",
+          "od_lane_id": 5
+        }
+      ],
+      "joins": [
+        "op-DD6ED541-0C7D-4ABC-8858-62A8B46D37F0-95"
+      ]
+    },
+    {
+      "from": "S",
+      "to": "E",
+      "turn": "right",
+      "lane_path": [
+        {
+          "road_id": "100012",
+          "od_lane_id": 5
+        },
+        {
+          "road_id": "20",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "22",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "21",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "13",
+          "od_lane_id": -5
+        }
+      ],
+      "joins": [
+        "op-DD6ED541-0C7D-4ABC-8858-62A8B46D37F0-115"
+      ]
+    },
+    {
+      "from": "N",
+      "to": "W",
+      "turn": "right",
+      "lane_path": [
+        {
+          "road_id": "12",
+          "od_lane_id": -5
+        },
+        {
+          "road_id": "23",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "25",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "24",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "100013",
+          "od_lane_id": 5
+        }
+      ],
+      "joins": [
+        "op-DD6ED541-0C7D-4ABC-8858-62A8B46D37F0-131"
+      ]
+    },
+    {
+      "from": "W",
+      "to": "N",
+      "turn": "left",
+      "lane_path": [
+        {
+          "road_id": "13",
+          "od_lane_id": -5
+        },
+        {
+          "road_id": "26",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "28",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "0",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "29",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "4",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "30",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "27",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "100012",
+          "od_lane_id": 6
+        }
+      ],
+      "joins": [
+        "op-DD6ED541-0C7D-4ABC-8858-62A8B46D37F0-150",
+        "op-DD6ED541-0C7D-4ABC-8858-62A8B46D37F0-153",
+        "op-DD6ED541-0C7D-4ABC-8858-62A8B46D37F0-156"
+      ]
+    },
+    {
+      "from": "E",
+      "to": "S",
+      "turn": "left",
+      "lane_path": [
+        {
+          "road_id": "100013",
+          "od_lane_id": 5
+        },
+        {
+          "road_id": "31",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "33",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "1",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "34",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "6",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "35",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "32",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "12",
+          "od_lane_id": -5
+        }
+      ],
+      "joins": [
+        "op-DD6ED541-0C7D-4ABC-8858-62A8B46D37F0-175",
+        "op-DD6ED541-0C7D-4ABC-8858-62A8B46D37F0-178",
+        "op-DD6ED541-0C7D-4ABC-8858-62A8B46D37F0-181"
+      ]
+    },
+    {
+      "from": "N",
+      "to": "E",
+      "turn": "left",
+      "lane_path": [
+        {
+          "road_id": "12",
+          "od_lane_id": -5
+        },
+        {
+          "road_id": "36",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "38",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "8",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "39",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "9",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "40",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "2",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "41",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "5",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "42",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "37",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "13",
+          "od_lane_id": -5
+        }
+      ],
+      "joins": [
+        "op-DD6ED541-0C7D-4ABC-8858-62A8B46D37F0-202",
+        "op-DD6ED541-0C7D-4ABC-8858-62A8B46D37F0-205",
+        "op-DD6ED541-0C7D-4ABC-8858-62A8B46D37F0-208",
+        "op-DD6ED541-0C7D-4ABC-8858-62A8B46D37F0-211",
+        "op-DD6ED541-0C7D-4ABC-8858-62A8B46D37F0-214"
+      ]
+    },
+    {
+      "from": "S",
+      "to": "W",
+      "turn": "left",
+      "lane_path": [
+        {
+          "road_id": "100012",
+          "od_lane_id": 5
+        },
+        {
+          "road_id": "43",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "45",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "10",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "46",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "11",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "47",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "3",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "48",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "7",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "49",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "44",
+          "od_lane_id": -1
+        },
+        {
+          "road_id": "100013",
+          "od_lane_id": 5
+        }
+      ],
+      "joins": [
+        "op-DD6ED541-0C7D-4ABC-8858-62A8B46D37F0-235",
+        "op-DD6ED541-0C7D-4ABC-8858-62A8B46D37F0-238",
+        "op-DD6ED541-0C7D-4ABC-8858-62A8B46D37F0-241",
+        "op-DD6ED541-0C7D-4ABC-8858-62A8B46D37F0-244",
+        "op-DD6ED541-0C7D-4ABC-8858-62A8B46D37F0-247"
+      ]
+    }
+  ],
+  "missing_turns": [],
+  "unused_support_road_ids": [],
+  "save": {
+    "path": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\test-user-330262f8-aa17-4dc1-b37a-b602a0d3c268\\Saved\\DSRecord\\Archive\\Level_5\\Manual_6.dsarchive",
+    "sha256": "be31f0503c65a34aa613701577ea1207e93116bcf001aed005c8fbd086fb0e88",
+    "slot": 6,
+    "reload": "op-DD6ED541-0C7D-4ABC-8858-62A8B46D37F0-253"
+  },
+  "review": {
+    "verdict": "issues",
+    "issues": [
+      "缓和曲线构建失败",
+      "缓和曲线构建失败",
+      "缓和曲线构建失败",
+      "缓和曲线构建失败"
+    ]
+  },
+  "asset_baseline": "0/0/0"
+}

@@ -1,0 +1,68 @@
+{
+  "rejected": {
+    "code": "E_GAME_STATE",
+    "message": "原生编辑器没有生成与这两个端点匹配的连接候选",
+    "data": {
+      "cleanup_verified": true,
+      "effect": "unknown",
+      "messages": [],
+      "operation_id": "op-FDD56AEC-6FEE-48F0-8D60-A33C51894570-23",
+      "submitted": false
+    }
+  },
+  "before": [
+    "0",
+    "1"
+  ],
+  "dry_run": {
+    "dry_run": true,
+    "ready": true
+  },
+  "checkpoint_save": {
+    "operation_id": "op-FDD56AEC-6FEE-48F0-8D60-A33C51894570-22",
+    "effect": "applied",
+    "game_messages": [],
+    "checkpoint": {
+      "available": true,
+      "checkpoint_id": "op-FDD56AEC-6FEE-48F0-8D60-A33C51894570-22",
+      "reason": null
+    },
+    "saved": true,
+    "name": "百里坦途_05_01",
+    "slot": 1
+  },
+  "checkpoint_reload": {
+    "operation_id": "op-FDD56AEC-6FEE-48F0-8D60-A33C51894570-26",
+    "effect": "applied",
+    "reloaded": true,
+    "topology": "verified",
+    "topology_differences": [],
+    "checkpoint_id": "op-FDD56AEC-6FEE-48F0-8D60-A33C51894570-22",
+    "save_operation_id": "op-FDD56AEC-6FEE-48F0-8D60-A33C51894570-22",
+    "level": "/Game/Maps/Levels/MapLevel05",
+    "world": "140670883945472",
+    "previous_world": "140670883945472",
+    "previous_editor": "140676252499968",
+    "editor": "140676252024832",
+    "road_ids": [
+      "0",
+      "1"
+    ],
+    "slot": 1,
+    "name": "百里坦途_05_01"
+  },
+  "next_road": "2",
+  "next_save": {
+    "operation_id": "op-0DF1C73B-B491-410E-953A-966C66044456-9",
+    "effect": "applied",
+    "game_messages": [],
+    "checkpoint": {
+      "available": true,
+      "checkpoint_id": "op-0DF1C73B-B491-410E-953A-966C66044456-9",
+      "reason": null
+    },
+    "saved": true,
+    "name": "百里坦途_05_02",
+    "slot": 2
+  }
+}
