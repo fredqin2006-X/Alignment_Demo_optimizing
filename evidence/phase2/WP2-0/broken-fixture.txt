@@ -1,0 +1,2 @@
+wp2-0-checker-fixture.md:1 -> missing-target.md
+Checked 252 local paths, 1 broken.

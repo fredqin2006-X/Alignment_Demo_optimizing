@@ -1,0 +1,3 @@
+[ 79%] Built target bridge_lua
+[ 88%] Built target roadkit
+[100%] Built target alignment_native
