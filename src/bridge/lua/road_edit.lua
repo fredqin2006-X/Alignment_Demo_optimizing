@@ -1801,6 +1801,17 @@ local function advance_apply(state, api)
     end)
 end
 
+local function connect_endpoint(value)
+    if value ~= "head" and value ~= "tail" then fail("E_BAD_PARAMS", "道路端点无效") end
+    return value == "head"
+end
+
+local function connect_road_id(value, actors)
+    local id = type(value) == "string" and tonumber(value)
+    if not id or tostring(id) ~= value or not live(actors[id]) then fail("E_NOT_FOUND", "未找到请求连接的道路") end
+    return id
+end
+
 function M.begin(job, pawn, api)
     local p, method = job.params, job.method
     local map = pawn:GetFullName():match("/Game/[%w_/%-]+")
@@ -1857,6 +1868,19 @@ function M.begin(job, pawn, api)
             key = p.template_key, before = selected_keys(builder), ready = api.clock() + 3000}
     end
     local editor = require_editor_idle(builder, "preflight", world)
+    if method == "road.connect" then
+        if not api.foreground() then fail("E_GAME_STATE", "游戏窗口需要保持前台") end
+        local actors = actor_index(map, world)
+        local source, target = connect_road_id(p.from_road_id, actors), connect_road_id(p.to_road_id, actors)
+        local source_head, target_head = connect_endpoint(p.from_end), connect_endpoint(p.to_end)
+        if source == target then fail("E_BAD_PARAMS", "连接需要两条道路") end
+        if p.dry_run then return {dry_run = true, ready = true} end
+        return {method = method, phase = "connect_prepare", builder = builder, world = world, level = level,
+            map = map, pawn = pawn, current_pawn = api.current_pawn, params = p,
+            before = actors, stamps = capture_stamps(builder, actors),
+            source = source, target = target, source_head = source_head, target_head = target_head,
+            mode = source_head and 9 or 10}
+    end
     if method == "game.reload_checkpoint" then
         if p.checkpoint.map ~= map then fail("E_GAME_STATE", "检查点属于其他地图") end
         return {method = method, phase = "load", checkpoint = p.checkpoint, save_id = p.save_operation_id,
@@ -2381,11 +2405,96 @@ local function advance_save(state, api)
     state.phase = "editor"
 end
 
+local function connection_record_matches(info, state, connector)
+    return info.ConnectRoadId == connector and info.PredecessorDualId == state.source
+        and info.SuccessorDualId == state.target and info.PredecessorIsHead == state.source_head
+        and info.SuccessorIsHead == state.target_head
+end
+
+local function live_connector(state, actors)
+    local id
+    for candidate in pairs(actors) do
+        if not state.before[candidate] then
+            if id then fail("E_GAME_STATE", "原生端点连接出现多条新路") end
+            id = candidate
+        end
+    end
+    if not id then return end
+    local from, to, head, tail
+    state.builder.m_Core.ConnectRoadManager.Map_ConnectRoads:ForEach(function(key, entry)
+        local row = entry:get()
+        if key == state.source then from = connection_record_matches(state.source_head and row.HeadConnect or row.TailConnect, state, id)
+        elseif key == state.target then to = connection_record_matches(state.target_head and row.HeadConnect or row.TailConnect, state, id)
+        elseif key == id then
+            head = connection_record_matches(row.HeadConnect, state, id)
+            tail = connection_record_matches(row.TailConnect, state, id)
+        end
+    end)
+    if from and to and head and tail then return id end
+end
+
+local function direct_connect_widget(state, api)
+    local component = state.builder.m_GeoEdit
+    local geo_class = StaticFindObject("/Script/DSGame.RoadGeoEditComponent")
+    local widget_class = StaticFindObject("/Script/DSGame.ScreenPointWidgetComponent")
+    if not live(component) or not live(geo_class) or not live(widget_class) then
+        fail("E_GAME_STATE", "无法读回原生端点连接组件")
+    end
+    local address = api.direct_connect_candidate(component:GetAddress(), geo_class:GetAddress(), widget_class:GetAddress(),
+        state.source, state.source_head, state.target, state.target_head)
+    if not address then return end
+    for _, widget in ipairs(FindAllOf("ScreenPointWidgetComponent") or {}) do
+        if live(widget) and widget:GetAddress() == address then return component, widget end
+    end
+end
+
+local function advance_connect(state, api)
+    local b = state.builder
+    if state.phase == "connect_prepare" then
+        require_editor_idle(b, "preflight", state.world)
+        check_scope(state, actor_index(state.map, state.world))
+        local road = core_road(b, state.source)
+        if not road or #road.Geometries < 1 then fail("E_GAME_STATE", "未读到可连接的原生道路线形") end
+        state.selected = true
+        b.m_Core.EditRoadId = state.source
+        b.m_Core.EditGeoIndex = state.source_head and 0 or (#road.Geometries - 1)
+        if not b:CanOperate(state.mode) then fail("E_GAME_STATE", "原生编辑器禁止当前端点连接") end
+        b:SetOperateType(state.mode)
+        if b:GetOperateType() ~= state.mode or b:GetEditRoadId() ~= state.source then
+            fail("E_GAME_STATE", "原生端点连接选区未就绪")
+        end
+        b:DirectConnectRoad(false, state.source_head)
+        state.phase, state.ready = "connect_candidate", api.clock() + 1500
+        return
+    end
+    if state.phase == "connect_candidate" then
+        check_scope(state, actor_index(state.map, state.world))
+        local component, widget = direct_connect_widget(state, api)
+        if not widget then
+            if api.clock() < state.ready then return end
+            fail("E_GAME_STATE", "原生编辑器没有生成与这两个端点匹配的连接候选")
+        end
+        state.did_submit = true
+        component:OnDirectConnectPointReleased(widget)
+        state.phase, state.ready = "connect_readback", api.clock() + 5500
+        return
+    end
+    local actors = actor_index(state.map, state.world)
+    local connector = live_connector(state, actors)
+    if connector then
+        check_scope(state, actors, connector, state.source, state.target)
+        return {road_id = tostring(connector), from_road_id = tostring(state.source), to_road_id = tostring(state.target),
+            affected_road_ids = {tostring(state.source), tostring(state.target), tostring(connector)}}
+    end
+    if api.clock() >= state.ready then fail("E_GAME_STATE", "未读到原生端点连接的双向记录", {submitted = true}) end
+end
+
 function M.advance(state, api)
     if state.method == "game.reload_checkpoint" then return advance_reload(state, api) end
     if state.phase == "editor" and state.backup_checkpoint then match_slot(state.backup_checkpoint, state.level) end
     local before_edit = state.phase == "editor" or state.phase == "save_ready"
     if not active_editor(state, before_edit) then fail("E_GAME_STATE", "操作期间活动关卡或编辑器已切换") end
+    if state.method == "road.connect" then return advance_connect(state, api) end
     if state.method == "cross_section.apply" then
         local phase = state.phase
         local result = advance_apply(state, api)
@@ -2632,6 +2741,20 @@ function M.complete(state, ok, details)
         return
     end
     local verified, active = pcall(active_editor, state)
+    if state.method == "road.connect" then
+        if verified and active and state.selected then
+            local b = state.builder
+            if b:GetEditRoadId() == state.source then pcall(function() b:CancelOperate() end) end
+        end
+        if state.did_submit then
+            last_edit = {blocked = true, builder = state.builder, pawn = state.pawn:GetFullName(), operation = state.method}
+        end
+        if not ok and type(details) == "table" then
+            details.data = details.data or {}
+            details.data.submitted = state.did_submit == true
+        end
+        return
+    end
     if ok and (not verified or not active) then
         last_edit = nil
         fail("E_GAME_STATE", "写后活动编辑对象无法核对", {backup = state.backup_name})

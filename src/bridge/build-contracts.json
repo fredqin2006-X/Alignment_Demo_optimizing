@@ -7,6 +7,7 @@
       "traffic_verify",
       "road_create",
       "road_diverge",
+      "road_connect",
       "road_delete",
       "edit_undo",
       "game_save",

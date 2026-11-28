@@ -273,6 +273,11 @@ export const tools = {
   road_diverge: define("road.diverge", "为主线创建出口，按原生连接核对驶出方向。分流前先调用 game_save 并确认 checkpoint.available 为 true", diverge.extend({ backup, dry_run, destination: rampDestination.optional() }), divergeOutput, true),
   road_merge: define("road.merge", "为主线创建入口。首点吸附主线，后续控制点向上游布设，提交后核对驶入方向。合流前先调用 game_save 并确认 checkpoint.available 为 true",
     diverge.omit({ exit_form: true }).extend({ backup, dry_run }), rampOutput, true),
+  road_connect: define("road.connect", "调用游戏原生的端点连接。先保存检查点，核对两条指定道路及端点", z.strictObject({
+    from_road_id: id, to_road_id: id, from_end: z.enum(["head", "tail"]), to_end: z.enum(["head", "tail"]), dry_run,
+  }), z.union([ready, receipt.extend({
+    road_id: id, from_road_id: id, to_road_id: id, affected_road_ids: z.array(id),
+  })]), true),
   road_delete: define("road.delete", "删除道路", road.extend({ backup, dry_run }),
     z.union([ready, backedUp.extend({ ok: z.literal(true) })]), true),
   edit_undo: define("edit.undo", "撤销可完整恢复的最近道路编辑。分流、合流和整路换模板请载入编辑前的检查点", z.strictObject({ backup, dry_run }),

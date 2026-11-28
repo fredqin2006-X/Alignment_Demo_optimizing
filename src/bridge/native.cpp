@@ -14,6 +14,7 @@
 #include "traffic_read.hpp"
 #include "build_contract.hpp"
 #include "checkpoint.hpp"
+#include "direct_connect_read.hpp"
 
 #include <algorithm>
 #include <array>
@@ -291,7 +292,7 @@ json native_edit(const std::string& method, const json& params) {
     }
     const bool dry_run = params.value("dry_run", false);
     // Preflight reads only the named targets and editor state on the game thread.
-    if (dry_run || method == "game.save" || method == "edit.undo" || method == "road.delete")
+    if (dry_run || method == "game.save" || method == "edit.undo" || method == "road.delete" || method == "road.connect")
         return game_request(method, params, !dry_run);
 
     if (method == "road.create") {
@@ -815,6 +816,25 @@ extern "C" __declspec(dllexport) int alignment_level_supported(lua_State* state)
     size_t size = 0;
     const auto* level = lua_tolstring(state, 1, &size);
     lua_pushboolean(state, level && contract().supports_level(std::string(level, size)));
+    return 1;
+}
+extern "C" __declspec(dllexport) int alignment_direct_connect_candidate(lua_State* state) {
+    const auto& build_contract = contract();
+    if (!build_contract.supports("road_connect")) return 0;
+    const bridge::DirectConnectComponent component{
+        static_cast<std::uintptr_t>(luaL_checkinteger(state, 1)),
+        static_cast<std::uintptr_t>(luaL_checkinteger(state, 2)),
+        static_cast<std::uintptr_t>(luaL_checkinteger(state, 3)),
+    };
+    const bridge::DirectConnectEndpoint source{
+        static_cast<std::int32_t>(luaL_checkinteger(state, 4)), lua_toboolean(state, 5) != 0,
+    };
+    const bridge::DirectConnectEndpoint target{
+        static_cast<std::int32_t>(luaL_checkinteger(state, 6)), lua_toboolean(state, 7) != 0,
+    };
+    const auto candidate = bridge::read_direct_connect_candidate(build_contract.sha256, component, source, target);
+    if (!candidate) return 0;
+    lua_pushinteger(state, static_cast<lua_Integer>(candidate->widget));
     return 1;
 }
 extern "C" __declspec(dllexport) int alignment_traffic_runtime(lua_State* state) {
