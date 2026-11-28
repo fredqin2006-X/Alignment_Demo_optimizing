@@ -1,0 +1,32 @@
+Internal ctest changing into directory: E:/Codex-bulid/Alignment_Demo_optimizing/build/phase3-wp4/build/bridge
+Test project E:/Codex-bulid/Alignment_Demo_optimizing/build/phase3-wp4/build/bridge
+      Start  1: bridge_feedback_ledger
+ 1/13 Test  #1: bridge_feedback_ledger ...........   Passed    0.04 sec
+      Start  2: bridge_build_contract
+ 2/13 Test  #2: bridge_build_contract ............   Passed    0.02 sec
+      Start  3: bridge_scoped_undo
+ 3/13 Test  #3: bridge_scoped_undo ...............   Passed    0.04 sec
+      Start  4: bridge_profile_readback
+ 4/13 Test  #4: bridge_profile_readback ..........   Passed    0.01 sec
+      Start  5: bridge_preflight
+ 5/13 Test  #5: bridge_preflight .................   Passed    0.03 sec
+      Start  6: bridge_apply_template
+ 6/13 Test  #6: bridge_apply_template ............   Passed    0.09 sec
+      Start  7: bridge_cross_sections
+ 7/13 Test  #7: bridge_cross_sections ............   Passed    0.02 sec
+      Start  8: bridge_select_template
+ 8/13 Test  #8: bridge_select_template ...........   Passed    0.03 sec
+      Start  9: bridge_game_messages
+ 9/13 Test  #9: bridge_game_messages .............   Passed    0.02 sec
+      Start 10: bridge_message_dispatch
+10/13 Test #10: bridge_message_dispatch ..........   Passed    0.02 sec
+      Start 11: bridge_missing_preview
+11/13 Test #11: bridge_missing_preview ...........   Passed    0.02 sec
+      Start 12: bridge_assessment
+12/13 Test #12: bridge_assessment ................   Passed    0.05 sec
+      Start 13: bridge_response_frame
+13/13 Test #13: bridge_response_frame ............   Passed    1.04 sec
+
+100% tests passed, 0 tests failed out of 13
+
+Total Test time (real) =   1.46 sec

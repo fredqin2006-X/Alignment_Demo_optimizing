@@ -44,7 +44,8 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
   const entries = toolEntries.filter(([name]) => name !== "game_reload_checkpoint" || reload);
   return { tools: entries.map(([name, spec]) => ({
     name,
-    description: spec.description + (spec.write && name !== "game_reload_checkpoint" ? "。写操作需要 allow_write，dry_run 只检查接入前提。review_state 为 pending 时先读回并修正，勿原地重建。交付前必须调用 design_review。" : "。"),
+    description: spec.description + (spec.write && (spec.method.startsWith("vehicle_trial.") || name === "game_reload_checkpoint") ? "。需要 allow_write。" :
+      spec.write ? "。写操作需要 allow_write，dry_run 只检查接入前提。review_state 为 pending 时先读回并修正，勿原地重建。交付前必须调用 design_review。" : "。"),
     inputSchema: { ...schemas(spec.input), type: "object" as const },
     outputSchema: { type: "object" as const, anyOf: [schemas(spec.output), errorSchema] },
     annotations: { readOnlyHint: name !== "feedback_ack" && !spec.write && (!name.startsWith("camera_") || name === "camera_get") },

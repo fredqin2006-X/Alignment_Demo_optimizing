@@ -1,3 +1,4 @@
+import { roadEvaluation, trialResult } from "./assessment.js";
 import { z } from "zod";
 
 const num = z.number();
@@ -163,6 +164,12 @@ export const tools = {
     width: z.int().min(1).max(8192).optional(), height: z.int().min(1).max(8192).optional(), hide_ui: z.boolean().optional(),
   }), z.strictObject({ path: z.string().min(1) })),
   road_list: define("road.list", "列出道路摘要", z.strictObject({ bbox: bbox.optional(), limit: z.int().min(1).max(1000).optional() }), z.strictObject({ roads: z.array(summary) })),
+  road_evaluate: define("road.evaluate", "读取已注册道路的原生规范日志、质量项和工程量", road, roadEvaluation),
+  vehicle_trial_start: define("vehicle_trial.start", "为当前车辆异步启动原生 NearbyOd 设计验证", noop,
+    trialResult.extend(writeBase.shape), true),
+  vehicle_trial_get: define("vehicle_trial.get", "按完整运行身份查询当前车辆试验", z.strictObject({ run_id: id.optional() }), trialResult),
+  vehicle_trial_abort: define("vehicle_trial.abort", "中止指定世界及车辆的当前运行", z.strictObject({ run_id: id }),
+    trialResult.extend(writeBase.shape), true),
   road_get: define("road.get", "读取道路、车道段和连接", road, roadDetail),
   cross_section_templates: define("cross_section.templates", "列出原生横断面模板", noop, z.strictObject({
     templates: z.array(templateRow),

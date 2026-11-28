@@ -9,7 +9,8 @@ constexpr WriteTool write_tools[] = {
     {"cross_section.select", "cross_section_select"}, {"cross_section.apply", "cross_section_apply"},
     {"road.create", "road_create"}, {"road.diverge", "road_diverge"},
     {"road.delete", "road_delete"}, {"edit.undo", "edit_undo"}, {"game.save", "game_save"},
-    {"game.reload_checkpoint", "game_reload_checkpoint"}
+    {"game.reload_checkpoint", "game_reload_checkpoint"},
+    {"vehicle_trial.start", "vehicle_trial_start"}, {"vehicle_trial.abort", "vehicle_trial_abort"}
 };
 }
 
@@ -46,6 +47,10 @@ bool BuildContract::supports_level(const std::string& map_path) const {
 BuildContract::json BuildContract::capabilities(bool allow_write, std::optional<std::string> level, bool traffic_abi_ok) const {
     json result = {"game_status", "operation_get", "camera_get", "camera_set", "camera_move", "camera_orbit", "camera_zoom",
         "camera_focus", "view_screenshot", "road_list", "road_get", "terrain_sample", "cross_section_templates", "cross_section_get"};
+    if (!level || supports_level(*level)) {
+        for (const auto* feature : {"road_evaluate", "vehicle_trial_get"})
+            if (supports(feature)) result.push_back(feature);
+    }
     for (auto name : {"design_review","feedback_ack"}) if (supports(name)) result.push_back(name);
     if (traffic_abi_ok && supports("traffic_verify")) result.push_back("traffic_verify");
     if (allow_write && !levels.empty() && (!level || supports_level(*level))) {

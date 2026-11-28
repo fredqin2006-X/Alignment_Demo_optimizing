@@ -1,0 +1,37 @@
+# WP4 离线候选与实机验收进度
+
+2026-11-28 从 G2 与 WP2 基线 `7c901a3` 开发。离线读取 Shipping EXE 得到 SHA-256 `7ead11e2085c690d2c08554a4160d4857c1eb9d7cc866b7bc2a436a44b042f6d`。候选构建契约仅在该 SHA 的 MapLevel05 增加四个 WP4 工具。实机时段当前由 WP3 占用。
+
+## 离线验证
+
+| 检查 | 结果 |
+|---|---|
+| CMake 构建候选 DLL、CTest bridge | 12/12，通过实录回放和身份、超时等变体 |
+| CMake 构建 roadkit、CTest | 1/1 |
+| TypeScript 编译、生成协议、Vitest | 44/44，含候选构建上公开 MCP 工具的模拟管道回执 |
+| `node --test probe/tests/phase3-trial.test.mjs` | 6/6，覆盖建造返回、运行级 Passed/Failed、主动中止、抢先完成、超时和历史 RunId 不符 |
+| PowerShell 场景助手与 CLI | 语法解析通过，`--help` 通过 |
+
+原生锚点来自 [WP1 实录](../WP1/test-user-2ffdfeb8-b336-42f6-a23f-bc7a7f970f13/events.jsonl)。`evaluation` 记录中的工程量、七项质量及日志分别读取；回放还注入独立读取失败。`exercise_start_before` 的 RunId 1 为 VehicleFailed，DesignAcceptance 2，问题卡保留原文。`exercise_start_after` 与 `exercise_abort_after` 记录原生返回的新 RunId 2 和 OperatorAbort。离线 Completed/Passed、超时后晚到的 Passed 和世界/车辆复用 RunId 使用可控变体；均保留其证据类型。[Lua 回归](../../../src/bridge/tests/assessment.lua)
+
+## WP3 固定版本集成
+
+WP4 独立提交 `3c302ac` 后合并 WP3 `2cdf44c`。从最终 TypeScript 源码重新生成公开协议，按方法比较得到 WP3 全部 25 个协议项（含握手）和 WP4 新增 4 项完全一致。试验写入使用操作台账，逐路写入继续经过 WP3 的评审台账。候选构建同时包含 `design_review` 和 `feedback_ack`。WP3 的后续提交 `568d3e2` 涉及同一读回与恢复路径，留给父执行方协调版本。
+
+集成构建生成的本地 DLL SHA-256 为 `50a9d7a81ccd576354f3daf7c7ec39e2a23a4592ddf14285f125d33063986d22`，使用本目录的候选契约。集成离线结果为 bridge 13/13、MCP 45/45、roadkit 1/1、场景 6/6。[bridge](bridge-integrated.txt) · [MCP](mcp-integrated.txt) · [roadkit](roadkit-integrated.txt) · [场景](scenario-integrated.txt)
+
+## WP7 同会话入口
+
+从含测试道路的 MapLevel05 建造世界运行。CLI 使用当前会话 PID 绑定的 relay，生成独立的 `evidence/mcp3/WP4/run-*/receipts.jsonl`。已持有连接的 WP7 runner 直接导入 `runTrialScenario({call, windowAction, record}, mode, expected)`，复用同一 SDK 客户端。调用者通过 `call(name,args)` 返回 SDK 工具回执，通过 `windowAction(action)` 调用现有 PID/UserDir 绑定助手。[场景代码](../../../probe/phase3-trial.mjs)
+
+```powershell
+node probe/phase3-trial.mjs $UserDir $GamePid $RelayName abort
+node probe/phase3-trial.mjs $UserDir $GamePid $RelayName finish passed
+node probe/phase3-trial.mjs $UserDir $GamePid $RelayName finish failed
+```
+
+WP1 窗口输入采用客户区归一化坐标。09:37:19 UTC 点 (0.981,0.982)，09:37:32 点 (0.301,0.614)，09:37:44 与 09:38:15 分别点 (0.440,0.566)、(0.451,0.570)。退出时 09:40:00 按 B，09:40:26 点 (0.575,0.876) 返回建造。场景助手按窗口颜色核对确认框和黄色重新设计按钮。试验启动只发一次公开工具请求。返回后逐字段比对归档中的身份、原生 RunId、全部快照、独立评估、覆盖范围、结论，并读取建造角色和道路编号集合。[WP1 输入与原始时间](../WP1/test-user-f5c142e8-026d-4d70-83f8-639bc3ad45df/ui.jsonl)
+
+## 实机门禁
+
+待取得时段后记录正常道路、两类问题道路的原生结果及 UI 对照；测试正常与故障运行、迟到/超时、旧身份、中止、返回建造后的历史核对。NearbyOd/0 的结论仅属于该次车辆试验，道路版本归属未知。候选不开放严格预览。原生预览清理、D7 精度边界见 [WP1 侦察](../../../probe/PHASE3-RECON.md)。

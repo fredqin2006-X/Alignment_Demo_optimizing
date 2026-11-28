@@ -203,6 +203,13 @@ json game_request(const std::string& method, const json& params, bool edit = fal
 
 json point_payload(roadkit::Vec3 p) { return {{"x", p.x}, {"y", p.y}, {"z", p.z}}; }
 json native_edit(const std::string& method, const json& params) {
+    if (method == "vehicle_trial.start" || method == "vehicle_trial.abort") {
+        const bool abort = method == "vehicle_trial.abort";
+        if (params.size() != (abort ? 1u : 0u) || (abort && (!params.contains("run_id") ||
+                !params.at("run_id").is_string() || params.at("run_id").get_ref<const std::string&>().empty())))
+            return {{"error", error("E_BAD_PARAMS", "试验参数无效")}};
+        return game_request(method, params, true);
+    }
     if (method == "cross_section.apply") {
         if (!params.contains("road_id") || !params.at("road_id").is_string() ||
             !params.contains("template_key") || !params.at("template_key").is_string() ||
@@ -417,6 +424,15 @@ json route(const json& request, bool& hello, const std::string& prefix, int64_t&
                 result["current_readback"] = {{"error", error("E_GAME_STATE", "当前读回与原操作回执合计超过帧长限制")}};
             }
         }
+    } else if (method == "road.evaluate" || method == "vehicle_trial.get") {
+        const bool road = method == "road.evaluate";
+        const char* key = road ? "road_id" : "run_id";
+        if (!contract().supports(road ? "road_evaluate" : "vehicle_trial_get"))
+            reply["error"] = error("E_GAME_STATE", "当前构建未开放此原生评估接口");
+        else if (params.size() != params.count(key) || (road && !params.contains(key)) ||
+                (params.contains(key) && (!params.at(key).is_string() || params.at(key).get_ref<const std::string&>().empty())))
+            reply["error"] = error("E_BAD_PARAMS", "评估参数无效");
+        else reply.update(game_request(method, params));
     } else if (method == "traffic.verify") {
         if (!traffic_available()) {
             reply["error"] = error("E_GAME_STATE", "桥接未适配此构建的原生交通读取");
@@ -521,7 +537,7 @@ json route(const json& request, bool& hello, const std::string& prefix, int64_t&
                 }
                 result["operation_id"] = operation_id;
                 result["effect"] = "applied";
-                if (method != "game.save" && method != "game.reload_checkpoint") {
+                if (method != "game.save" && method != "game.reload_checkpoint" && method.rfind("vehicle_trial.", 0) != 0) {
                     ledger.record(result,operation_id,method,params);
                     if (!result.contains("backup")) result["backup"] = nullptr;
                 }
@@ -689,6 +705,17 @@ extern "C" __declspec(dllexport) int alignment_finish(lua_State* state) { return
 extern "C" __declspec(dllexport) int alignment_to_m(lua_State* state) {
     lua_pushnumber(state, roadkit::coords::to_metres(lua_tonumber(state, 1)));
     return 1;
+}
+extern "C" __declspec(dllexport) int alignment_trial_token(lua_State* state) {
+    try {
+        auto token = new_operation_prefix();
+        token.replace(0, 3, "trial-");
+        token.pop_back();
+        lua_pushlstring(state, token.data(), token.size());
+        return 1;
+    } catch (const std::exception&) {
+        return luaL_error(state, "Cannot allocate trial token");
+    }
 }
 extern "C" __declspec(dllexport) int alignment_level_supported(lua_State* state) {
     size_t size = 0;

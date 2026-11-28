@@ -12,6 +12,8 @@ local messages = assert(loadfile(scripts .. "game_messages.lua"))()(RegisterHook
 local is_foreground = bind("is_foreground")
 local traffic_runtime = bind("traffic_runtime")
 local road_edit = assert(loadfile(scripts .. "road_edit.lua"))()
+local evaluate = assert(loadfile(scripts .. "road_evaluation.lua"))()
+local trial, poll_trial = assert(loadfile(scripts .. "vehicle_trial.lua"))()(clock_ms, bind("trial_token"))
 local pending_edit
 local edit_api = {clock = clock_ms, cm = to_cm, metres = to_m, foreground = is_foreground,
     level_supported = bind("level_supported"), remove_element = messages.remove_element,
@@ -196,6 +198,15 @@ local function screenshot(job, pawn)
     pending_shot = {generation = job.generation, path = path, deadline = clock_ms() + 3000}
 end
 
+local function assessment_world()
+    local engine = FindFirstOf("GameEngine")
+    local viewport = valid(engine) and engine.GameViewport
+    local world = valid(viewport) and viewport.World
+    local map = valid(world) and world:GetFullName():match("(/Game/[%w_/%-]+)%.")
+    if not map or not edit_api.level_supported(map) then fail("E_GAME_STATE", "当前世界不在评估关卡契约内") end
+    return world, engine
+end
+
 -- Copy only confirmed edit targets. A removed road has no post-write log to read.
 local function feedback_context(editor)
     return tostring(editor:GetWorld():GetAddress()) .. "/" .. tostring(editor:GetAddress())
@@ -245,6 +256,13 @@ end
 local function dispatch(job)
     local method, p = job.method, job.params
     local pawn = current_pawn()
+    if method == "road.evaluate" or method:match("^vehicle_trial%.") then
+        local world, engine = assessment_world()
+        if method == "road.evaluate" then
+            return evaluate(engine, world, p.road_id, road_edit.editor_in_world)
+        end
+        return trial(method, p, world, pawn ~= nil)
+    end
     if method == "feedback.evaluate" then
         if not pawn then fail("E_GAME_STATE", "当前没有自由建造关卡") end
         local editor = road_edit.editor_in_world(pawn:GetWorld())
@@ -429,6 +447,7 @@ LoopInGameThreadWithDelay(40, function()
         finish(event.generation, json.encode({result = camera}))
         return false
     end
+    poll_trial(function() return assessment_world(), current_pawn() ~= nil end)
     local request = take()
     if not request then return false end
     local work_ok, job = pcall(json.decode, request)

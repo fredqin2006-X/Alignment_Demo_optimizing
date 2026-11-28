@@ -49,7 +49,7 @@ int main(int argc, char** argv) {
     candidate.levels = {"MapLevel05"};
     check(candidate.supports_level(map) && !candidate.supports_level("") &&
         !candidate.supports_level("/Game/Other/MapLevel05") && !candidate.supports_level(map + "0"), "level identity");
-    const char* methods[] = {"game.save", "game.reload_checkpoint", "road.create", "road.diverge", "road.delete", "edit.undo", "cross_section.select", "cross_section.apply"};
+    const char* methods[] = {"game.save", "game.reload_checkpoint", "road.create", "road.diverge", "road.delete", "edit.undo", "cross_section.select", "cross_section.apply", "vehicle_trial.start", "vehicle_trial.abort"};
     for (const auto* method : methods) {
         const std::string enabled = write_feature(method);
         candidate.features = {enabled};
@@ -64,6 +64,12 @@ int main(int argc, char** argv) {
             if (feature == enabled) check(denial.is_null(), "selected write denied");
             else check(denial.at("code") == "E_GAME_STATE", "other write permitted");
         }
+    }
+    candidate.features = {"road_evaluate", "vehicle_trial_get"};
+    for (const auto* feature : {"road_evaluate", "vehicle_trial_get"}) {
+        check(contains(candidate.capabilities(false, map), feature), "assessment read without writes");
+        check(!contains(candidate.capabilities(true, ""), feature), "assessment outside level");
+        check(!contains(unknown.capabilities(true, map), feature), "assessment unknown build");
     }
     candidate.features = {"traffic_verify"};
     std::deque<bridge::Operation> journal = {
