@@ -528,21 +528,34 @@ local function delete_target(builder, map, actor, id, permitted_main)
     return road
 end
 
-local function available_save(level)
+local function manual_slots(level)
     local archive = FindFirstOf("DSGameInstanceSubsystem")
-    if not live(archive) or not level:IsCanSave() then fail("E_GAME_STATE", "当前关卡不能原生保存") end
+    if not live(archive) then fail("E_GAME_STATE", "存档子系统未就绪") end
     local level_id = level:GetGameLevel()
-    local empty = {}
+    local empty, occupied = {}, {}
     for i = 0, 6 do
         local item = archive:GetGameArchive(false, level_id, i)
-        if live(item) and not item.bValid then empty[#empty+1] = i end
+        if not live(item) or type(item.bValid) ~= "boolean" then fail("E_GAME_STATE", "无法读回手动存档槽") end
+        if item.bValid then
+            occupied[#occupied+1] = {slot = i + 1, item = item}
+        else
+            empty[#empty+1] = i
+        end
     end
-    if #empty == 0 then fail("E_GAME_STATE", "原生写入所需的空存档槽不足") end
+    return archive, level_id, empty, occupied
+end
+
+local function available_save(level)
+    if not level:IsCanSave() then fail("E_GAME_STATE", "当前关卡不能原生保存") end
+    local archive, level_id, empty = manual_slots(level)
+    if #empty == 0 then
+        fail("E_GAME_STATE", "原生写入所需的空存档槽不足",
+            {saved = false, checkpoint = {available = false, reason = "no_empty_slots"}})
+    end
     return {archive = archive, level_id = level_id, slot = empty[1]}
 end
 
-local function begin_save(level)
-    local receipt = available_save(level)
+local function begin_save(receipt)
     local saved = receipt.archive:SaveGameArchive(false, true, receipt.slot, nil)
     if not saved then
         local item = receipt.archive:GetGameArchive(false, receipt.level_id, receipt.slot)
@@ -556,13 +569,6 @@ local function begin_save(level)
         fail("E_GAME_STATE", "原生保存结果与存档槽读回状态不一致")
     end
     return receipt
-end
-
-local function saved(receipt)
-    local item = receipt.archive:GetGameArchive(false, receipt.level_id, receipt.slot)
-    if live(item) and item.bValid and item.FilePath:ToString() ~= "" then
-        return {name = item.ArchiveName:ToString(), slot = receipt.slot + 1}
-    end
 end
 
 local function mouse(pawn, point, api)
@@ -800,7 +806,7 @@ local function verify_reloaded_core(builder, actors)
     fail("E_GAME_STATE", "无法交叉读回重载后的道路核心或几何")
 end
 
-function M.operation_readback(pawn, include_slots, reload_id)
+local function read_roads(pawn)
     local world = pawn:GetWorld()
     local editor = M.editor_in_world(world)
     local actors = actor_index(nil, world)
@@ -829,25 +835,6 @@ function M.operation_readback(pawn, include_slots, reload_id)
     table.sort(rows, function(a, b) return tonumber(a.road_id) < tonumber(b.road_id) end)
     local result = {level = pawn:GetFullName():match("/Game/[%w_/%-]+"), world = tostring(world:GetAddress()),
         roads = rows, selected_key = selected_keys(editor).selected_key, edit_road_id = editor:GetEditRoadId()}
-    if include_slots then
-        local archive = FindFirstOf("DSGameInstanceSubsystem")
-        local level_id = world_level(world):GetGameLevel()
-        result.slots = {}
-        for slot = 0, 6 do
-            local item = archive:GetGameArchive(false, level_id, slot)
-            if not live(item) then fail("E_GAME_STATE", "无法读回手动存档槽") end
-            if item.bValid then
-                result.slots[#result.slots + 1] = {slot = slot + 1, name = item.ArchiveName:ToString()}
-            end
-        end
-    end
-    if reload_id then
-        result.reload_status = "unknown"
-        if last_reload and last_reload.id == reload_id then
-            local verified = pcall(M.verify_reload, last_reload, pawn, result)
-            if verified then result.reload_status = "verified" end
-        end
-    end
     return result
 end
 
@@ -875,44 +862,339 @@ local function slot_identity(archive, level_id, slot)
     return {name = name, path = path, ticks = tostring(item.SaveTime.Ticks), game_time = tostring(item.GameTime)}, item
 end
 
+-- FilePath and the native archive instance bind a checkpoint to the running
+-- save profile. Slot number or archive display name alone are never sufficient.
 local function match_slot(cp, level)
     if level:GetGameLevel() ~= cp.level_id then fail("E_GAME_STATE", "检查点关卡已变化") end
     local archive = FindFirstOf("DSGameInstanceSubsystem")
     if not live(archive) or tostring(archive:GetAddress()) ~= cp.archive then fail("E_GAME_STATE", "存档子系统已变化") end
-    local current, item = slot_identity(archive, cp.level_id, cp.slot)
+    local ok, current, item = pcall(slot_identity, archive, cp.level_id, cp.slot)
+    if not ok then fail("E_GAME_STATE", "手动存档槽身份无法验证") end
     for k, v in pairs(cp.identity) do
         if current[k] ~= v then fail("E_GAME_STATE", "原保存槽已变化") end
     end
     return archive, item
 end
 
-function M.verify_reload(state, pawn, readback)
-    local cp = state.checkpoint
-    local world = pawn:GetWorld()
-    if readback.level ~= cp.map then fail("E_GAME_STATE", "检查点地图不匹配") end
-    local level = world_level(world)
-    match_slot(cp, level)
-    local editor = M.editor_in_world(world)
-    if tostring(editor:GetAddress()) == state.old_editor then fail("E_GAME_STATE", "尚未观察到活动编辑器重建") end
-    -- The native loader owns m_LoadedGame and can retire it before the new
-    -- editor has settled. Verify the trusted slot and the rebuilt editor's
-    -- committed state without dereferencing that transient object.
-    if #readback.roads ~= #cp.roads then fail("E_GAME_STATE", "重载后道路集合未匹配") end
-    for i, r in ipairs(readback.roads) do
-        local s = cp.roads[i]
-        if r.road_id ~= s.road_id or r.template_key ~= s.template_key or math.abs(r.length_m - s.length_m) > 0.001
-            or math.abs(r.start_m.x - s.start_m.x) > 0.001 or math.abs(r.start_m.y - s.start_m.y) > 0.001
-            or math.abs(r.end_m.x - s.end_m.x) > 0.001 or math.abs(r.end_m.y - s.end_m.y) > 0.001 then
-            fail("E_GAME_STATE", "重载后道路几何或模板未匹配")
+local function error_text(err)
+    return type(err) == "table" and (err.message or err.code) or tostring(err)
+end
+
+local function finite(value)
+    return type(value) == "number" and value == value and math.abs(value) < math.huge
+end
+
+local function difference(rows, kind, field, road, detail, ramp, expected, observed)
+    rows[#rows+1] = {kind = kind, field = field, road_id = road,
+        ramp_road_id = ramp, detail = detail, expected = expected, observed = observed}
+end
+
+local function xml_attributes(header)
+    local fields = {}
+    for key, _, value in header:gmatch([[([%w_:.-]+)%s*=%s*(["'])(.-)%2]]) do
+        fields[key] = value
+    end
+    return fields
+end
+
+local function canonical_tag(tag, fields)
+    local values, attributes = {tag}, xml_attributes(fields)
+    for key, value in pairs(attributes) do
+        local n = tonumber(value)
+        values[#values+1] = key .. "=" .. (finite(n) and string.format("%.12g", n) or value)
+    end
+    table.sort(values)
+    return table.concat(values, " ")
+end
+
+-- Compare the geometry of the baked cross section and the graph separately,
+-- using native lane IDs and stations rather than formatting or export headers.
+local function xodr_topology(xml)
+    if not xml:find("</OpenDRIVE>", 1, true) then error("OpenDRIVE unavailable") end
+    local sections, successors = {}, {}
+    for header, section in xml:gmatch("<laneSection(%s[^>]*)>(.-)</laneSection>") do
+        local station = tonumber(xml_attributes(header).s)
+        if not finite(station) then error("OpenDRIVE lane section station unavailable") end
+        local lanes, index = {}, #sections + 1
+        for lane_header, lane in section:gsub("<lane%s[^>]*/>", ""):gmatch("<lane(%s[^>]*)>(.-)</lane>") do
+            local attributes = xml_attributes(lane_header)
+            local id = attributes.id
+            if not id or not id:match("^%-?%d+$") or not attributes.type then error("OpenDRIVE lane ID or type unavailable") end
+            local geometry = {canonical_tag("lane", lane_header)}
+            for tag, fields in lane:gmatch("<([%w]+)(%s[^>]*)>") do
+                if tag == "width" or tag == "border" or tag == "height" then
+                    geometry[#geometry+1] = canonical_tag(tag, fields)
+                end
+            end
+            table.sort(geometry)
+            lanes[#lanes+1] = table.concat(geometry, "|")
+            local links = lane:match("<link%s*>(.-)</link>")
+            if links then
+                for target in links:gmatch("<successor(%s[^>]*)>") do
+                    local successor = xml_attributes(target).id
+                    if not successor or not successor:match("^%-?%d+$") then error("OpenDRIVE successor ID unavailable") end
+                    successors[#successors+1] = table.concat({index, id, successor}, ":")
+                end
+            end
+        end
+        -- A self-closed lane has no successor, but still forms part of the section.
+        for lane_header in section:gmatch("<lane(%s[^>]*)/>") do
+            local attributes = xml_attributes(lane_header)
+            if not attributes.id or not attributes.type then error("OpenDRIVE lane ID or type unavailable") end
+            lanes[#lanes+1] = canonical_tag("lane", lane_header)
+        end
+        if #lanes == 0 then error("OpenDRIVE lane section unavailable") end
+        table.sort(lanes)
+        sections[#sections+1] = string.format("%.12g", station) .. ":" .. table.concat(lanes, ";")
+    end
+    local _, count = xml:gsub("<laneSection[%s>]", "")
+    if count == 0 or count ~= #sections then error("OpenDRIVE lane sections unavailable") end
+    for road_header, road in xml:gmatch("<road(%s[^>]*)>(.-)</road>") do
+        local link = road:match("^%s*<link%s*>(.-)</link>")
+        if link then
+            local id = xml_attributes(road_header).id
+            if not id then error("OpenDRIVE road ID unavailable") end
+            for target in link:gmatch("<successor(%s[^>]*)>") do
+                successors[#successors+1] = id .. ":" .. canonical_tag("road_successor", target)
+            end
         end
     end
-    verify_selection(level, editor, world)
-    verify_reloaded_core(editor, actor_index(cp.map, world))
-    require_editor_idle(editor, "reload", world)
-    if last_reload and last_reload.id == state.id then
-        last_reload.verified_context = tostring(world:GetAddress()) .. "/" .. tostring(editor:GetAddress())
+    for junction in xml:gmatch("<junction%s[^>]*>(.-)</junction>") do
+        for connection_header, connection in junction:gmatch("<connection(%s[^>]*)>(.-)</connection>") do
+            local attrs = xml_attributes(connection_header)
+            if not attrs.incomingRoad or not attrs.connectingRoad then error("OpenDRIVE junction roads unavailable") end
+            for link in connection:gmatch("<laneLink(%s[^>]*)>") do
+                local prefix = table.concat({attrs.incomingRoad, attrs.connectingRoad, attrs.contactPoint or ""}, ":")
+                successors[#successors+1] = prefix .. ":" .. canonical_tag("junction_lane_link", link)
+            end
+        end
     end
-    return level, editor
+    table.sort(successors)
+    return {sections = table.concat(sections, ";"), successors = table.concat(successors, "|")}
+end
+
+local function topology_snapshot(read, world, editor, include_lanes)
+    local snapshot = {roads = {}, connections = {}, missing = {}}
+    local core = {}
+    editor.m_Core.Map_Road:ForEach(function(_, item)
+        local road = item:get()
+        core[road.RoadId] = road
+    end)
+    local actors = actor_index(read.level, world)
+    for _, row in ipairs(read.roads) do
+        local id = row.road_id
+        local actor = actors[tonumber(id)]
+        local data = {template_key = row.template_key, geometry = geometry_stamp(core[tonumber(id)]), sides = {}}
+        snapshot.roads[id] = data
+        for _, side in ipairs(include_lanes and {"Right", "Left"} or {}) do
+            local ok, value = pcall(function()
+                if side == "Left" and actor.m_LeftRoadID == actor.m_RightRoadID then return false end
+                local source = actor["m_strOpenDRIVE_" .. side]
+                if side == "Left" and actor.m_LeftRoadID and actor.m_LeftRoadID < 0 and
+                    (not source or source:ToString() == "") then return false end
+                return xodr_topology(source:ToString())
+            end)
+            if ok then data.sides[side] = value else
+                difference(snapshot.missing, "unavailable", "opendrive", id, side .. ": " .. error_text(value))
+            end
+        end
+    end
+
+    local physical, links = pcall(M.connections, read.level, true, world)
+    local merged, indexed = pcall(M.connections, read.level, true, world, editor)
+    if not physical then difference(snapshot.missing, "unavailable", "physical_connections", nil, "BaseRampObject") end
+    if not merged then difference(snapshot.missing, "unavailable", "reciprocal_connections", nil, "RampManager.Map_Ramps") end
+    if not merged and not physical then return snapshot end
+    for main, edges in pairs(merged and indexed or links) do
+        for _, edge in ipairs(edges) do
+            local ramp = edge.ramp_road_id
+            local key = main .. "/" .. ramp
+            if snapshot.connections[key] then
+                difference(snapshot.missing, "unavailable", "ramp_relationship", main, "ambiguous", ramp)
+                snapshot.connections[key].ambiguous = true
+            else
+                local references_known = snapshot.roads[main] ~= nil and snapshot.roads[ramp] ~= nil
+                local direction = edge.direction ~= "unknown" and edge.direction or nil
+                local station = edge.native_station_m
+                snapshot.connections[key] = {main = main, ramp = ramp, station = station,
+                    direction = direction, side = edge.side}
+                if not references_known then difference(snapshot.missing, "unavailable", "ramp_relationship", main, "road_missing", ramp) end
+                if not direction then difference(snapshot.missing, "unavailable", "ramp_direction", main, "native_flags_missing_or_conflicting", ramp) end
+                if not finite(station) then difference(snapshot.missing, "unavailable", "ramp_station_m", main, "outMainRoadS", ramp) end
+                if not edge.side then difference(snapshot.missing, "unavailable", "ramp_side", main, "physical_connection_missing", ramp) end
+                if merged and not edge.core_direction then
+                    difference(snapshot.missing, "unavailable", "reciprocal_connections", main, "native_pair_missing", ramp)
+                end
+            end
+        end
+    end
+    return snapshot
+end
+
+local function checkpoints_topology(expected, current)
+    local differences, status = {}, "verified"
+    local function add(kind, field, road, detail, ramp, before, after)
+        difference(differences, kind, field, road, detail, ramp, before, after)
+        if kind == "mismatch" then status = "mismatch"
+        elseif status == "verified" then status = "unverified" end
+    end
+    for _, item in ipairs(expected.missing) do
+        add(item.kind, item.field, item.road_id, "save: " .. item.detail, item.ramp_road_id)
+    end
+    for _, item in ipairs(current.missing) do
+        add(item.kind, item.field, item.road_id, "reload: " .. item.detail, item.ramp_road_id)
+    end
+    for id, road in pairs(expected.roads) do
+        local after = current.roads[id]
+        if not after then
+            add("mismatch", "road_id", id, "missing_road")
+        else
+            for _, field in ipairs({"template_key", "geometry"}) do
+                if road[field] ~= after[field] then add("mismatch", field, id, "changed") end
+            end
+            for _, side in ipairs({"Right", "Left"}) do
+                local a, b = road.sides[side], after.sides[side]
+                if a ~= nil and b ~= nil then
+                    if a == false or b == false then
+                        if a ~= b then add("mismatch", "section_side", id, side) end
+                    else
+                        if a.sections ~= b.sections then add("mismatch", "cross_section_segments", id, side) end
+                        if a.successors ~= b.successors then add("mismatch", "lane_successors", id, side) end
+                    end
+                end
+            end
+        end
+    end
+    for id in pairs(current.roads) do
+        if not expected.roads[id] then add("mismatch", "road_id", id, "extra_road") end
+    end
+    local function has_ramp(connections, ramp)
+        for _, edge in pairs(connections) do if edge.ramp == ramp and not edge.ambiguous then return true end end
+        return false
+    end
+    for key, edge in pairs(expected.connections) do
+        local after = current.connections[key]
+        if not after then
+            local observed = has_ramp(current.connections, edge.ramp)
+            add(observed and "mismatch" or "unavailable", "ramp_relationship", edge.main,
+                observed and "observed_other_parent" or "connection_not_observed", edge.ramp)
+        elseif not edge.ambiguous and not after.ambiguous then
+            for _, field in ipairs({"direction", "side", "station"}) do
+                local a, b = edge[field], after[field]
+                if a ~= nil and b ~= nil and a ~= b and (field ~= "station" or math.abs(a - b) > 0.001) then
+                    add("mismatch", field == "station" and "ramp_station_m" or "ramp_" .. field,
+                        edge.main, "changed", edge.ramp, a, b)
+                end
+            end
+        end
+    end
+    for key, edge in pairs(current.connections) do
+        if not expected.connections[key] then
+            -- A newly visible physical object may have been missing in the save
+            -- read. Only two observed, incompatible parent bindings prove a difference.
+            local observed = has_ramp(expected.connections, edge.ramp)
+            add(observed and "mismatch" or "unavailable", "ramp_relationship", edge.main,
+                observed and "observed_other_parent" or "connection_not_observed_at_save", edge.ramp)
+        end
+    end
+    table.sort(differences, function(a, b)
+        local function key(d) return table.concat({d.road_id or "", d.ramp_road_id or "", d.field, d.kind, d.detail}, "/") end
+        return key(a) < key(b)
+    end)
+    return status, differences
+end
+
+local function snapshot_checkpoint(state, include_lanes)
+    local read = read_roads(state.pawn)
+    if read.level ~= state.map then fail("E_GAME_STATE", "存盘前地图已变化") end
+    local snapshot = topology_snapshot(read, state.world, state.builder, include_lanes)
+    -- The short-ramp observation showed a committed connection could disappear
+    -- from readback before a save. Preserve that gap when we observed the edit.
+    if last_edit and last_edit.main and same_object(last_edit.builder, state.builder) then
+        local main, ramp = tostring(last_edit.main), tostring(last_edit.id)
+        if snapshot.roads[ramp] and not snapshot.connections[main .. "/" .. ramp] then
+            difference(snapshot.missing, "unavailable", "ramp_relationship", main, "recent_connection_not_observed", ramp)
+        end
+    end
+    return snapshot
+end
+
+local function reload_observation(state, pawn, read)
+    local cp, world = state.checkpoint, pawn:GetWorld()
+    local map = pawn:GetFullName():match("/Game/[%w_/%-]+")
+    if map ~= cp.map then fail("E_GAME_STATE", "检查点地图不匹配") end
+    local level, editor = world_level(world), M.editor_in_world(world)
+    if tostring(editor:GetAddress()) == state.old_editor and tostring(world:GetAddress()) == state.old_world then
+        fail("E_GAME_STATE", "尚未观察到活动编辑器重建")
+    end
+    verify_selection(level, editor, world)
+    require_editor_idle(editor, "reload", world)
+
+    local topology, differences = "unverified", {}
+    local ok, snapshot = pcall(function()
+        match_slot(cp, level)
+        verify_reloaded_core(editor, actor_index(cp.map, world))
+        return topology_snapshot(read or read_roads(pawn), world, editor, true)
+    end)
+    if ok then topology, differences = checkpoints_topology(cp.topology, snapshot)
+    else difference(differences, "unavailable", "checkpoint_readback", nil, error_text(snapshot)) end
+    return level, editor, topology, differences
+end
+
+local function verify_context(state, pawn, editor)
+    state.verified_context = tostring(pawn:GetWorld():GetAddress()) .. "/" .. tostring(editor:GetAddress())
+    state.pending = false
+end
+
+function M.operation_readback(pawn, include_slots, reload_id)
+    local result
+    if include_slots == "only" then
+        local _, _, empty = manual_slots(world_level(pawn:GetWorld()))
+        return {level = pawn:GetFullName():match("/Game/[%w_/%-]+"), available_save_slots = #empty}
+    end
+    if reload_id then
+        local ok, read = pcall(read_roads, pawn)
+        if ok then result = read
+        else
+            -- Keep the original operation receipt available even when the current
+            -- actor/core source is incomplete. Omit the unavailable road list.
+            result = {level = pawn:GetFullName():match("/Game/[%w_/%-]+"), world = tostring(pawn:GetWorld():GetAddress()),
+                readback_error = {message = error_text(read)}}
+        end
+    else result = read_roads(pawn) end
+    if include_slots then
+        local ok, slots = pcall(function()
+            local _, _, _, occupied = manual_slots(world_level(pawn:GetWorld()))
+            local rows = {}
+            for _, row in ipairs(occupied) do
+                rows[#rows+1] = {slot = row.slot, name = row.item.ArchiveName:ToString()}
+            end
+            return rows
+        end)
+        if ok then result.slots = slots end
+    end
+    if reload_id then
+        result.reloaded, result.topology, result.reload_status, result.topology_differences = false, "unverified", "unknown", {}
+        if last_reload and last_reload.id == reload_id then
+            local ok, level, editor, topology, differences = pcall(reload_observation, last_reload, pawn, result.roads and result)
+            if ok then
+                last_reload.reloaded = true
+                result.reloaded, result.topology, result.topology_differences = true, topology, differences
+                if topology == "verified" and level.m_OperationTypeFirst == 8 and editor:GetOperateType() ~= 0 then
+                    verify_context(last_reload, pawn, editor)
+                    result.reload_status = "verified"
+                    result._checkpoint_origin = {context = last_reload.verified_context,
+                        save_id = last_reload.save_id, reload_id = last_reload.id}
+                end
+            else
+                result.reloaded = last_reload.reloaded == true
+                difference(result.topology_differences, "unavailable", "reload_completion", nil, error_text(level))
+            end
+        else
+            difference(result.topology_differences, "unavailable", "reload_context", nil, "reload_not_current")
+        end
+    end
+    return result
 end
 
 function M.checkpoint_origin(context)
@@ -923,54 +1205,70 @@ end
 
 local function advance_reload(state, api)
     if state.phase == "load" then
-        if not active_editor(state, true) then fail("E_GAME_STATE", "读档前活动编辑器已变化") end
-        require_editor_idle(state.builder, "reload", state.world)
-        local archive, item = match_slot(state.checkpoint, state.level)
+        local ok, archive, item = pcall(function()
+            if not active_editor(state, true) then fail("E_GAME_STATE", "读档前活动编辑器已变化") end
+            require_editor_idle(state.builder, "reload", state.world)
+            return match_slot(state.checkpoint, state.level)
+        end)
+        if not ok then
+            if type(archive) == "table" then error(archive, 0) end
+            fail("E_GAME_STATE", "读档前检查无法完成", {detail = error_text(archive)})
+        end
         state.phase = "verify_load"
         state.load_attempted = true
-        last_edit = nil
-        last_reload = {id = state.id, save_id = state.save_id, checkpoint = state.checkpoint, old_editor = state.old_editor, pending = true}
-        local accepted = archive:LoadGameArchive(item)
-        if accepted ~= true then
-            if accepted == false then last_reload = nil end
+        local previous = last_reload
+        last_reload = {id = state.id, save_id = state.save_id, checkpoint = state.checkpoint,
+            old_editor = state.old_editor, old_world = state.old_world, pending = true}
+        local accepted, value = pcall(function() return archive:LoadGameArchive(item) end)
+        if not accepted or value ~= true then
+            if accepted and value == false then
+                last_reload = previous
+                state.load_attempted = false
+            end
             fail("E_GAME_STATE", "原生读档未确认接受请求")
         end
-        state.next_verify = api.clock() + 500
+        last_edit = nil
+        state.next_verify, state.settle_until = api.clock() + 500, api.clock() + 4000
         return
     end
-    -- Map/pawn/editor can disappear or coexist briefly during the native load.
-    -- Only readbacks are polled. A timeout never re-enters the load phase.
+    -- An accepted native request may complete after the caller timed out.
+    -- Poll the new editor, never resubmit the native load in this phase.
     local now = api.clock()
     if now < state.next_verify then return end
     state.next_verify = now + 500
-    local ok, level, editor, readback = pcall(function()
-        local pawn = api.current_pawn()
+    local pawn
+    local ok, level, editor, topology, differences = pcall(function()
+        pawn = api.current_pawn()
         if not live(pawn) then fail("E_GAME_STATE", "尚未观察到活动建造角色") end
-        local read = M.operation_readback(pawn, false)
-        local l, e = M.verify_reload(state, pawn, read)
-        return l, e, read
+        return reload_observation(state, pawn)
     end)
-    if not ok then state.last_check = type(level) == "table" and level.message or tostring(level); return end
+    if not ok then state.last_check = error_text(level); return end
+    last_reload.reloaded = true
     if level.m_OperationTypeFirst ~= 8 then
         if not state.open_requested then
             state.open_requested = true
-            level:SetOperationTypeFirst(8) -- RoadNetWork_03, the design toolbar
+            local opened = pcall(function() level:SetOperationTypeFirst(8) end) -- RoadNetWork_03
+            if not opened then fail("E_GAME_STATE", "重载后无法打开道路设计工具栏") end
         end
         return
     end
     if editor:GetOperateType() == 0 then
         if not state.edit_requested then
             state.edit_requested = true
-            editor:SetOperateType(1) -- EditGeo
+            local selected = pcall(function() editor:SetOperateType(1) end) -- EditGeo
+            if not selected then fail("E_GAME_STATE", "重载后无法进入道路编辑模式") end
         end
         return
     end
-    last_reload.pending = false
+    if topology ~= "verified" and now < state.settle_until then return end
+    if topology == "verified" then verify_context(last_reload, pawn, editor) end
+    local ok_read, read = pcall(read_roads, pawn)
     local ids = {}
-    for _, r in ipairs(readback.roads) do ids[#ids + 1] = r.road_id end
-    return {reloaded = true, save_operation_id = state.save_id, level = readback.level, world = readback.world,
-        previous_world = state.old_world, previous_editor = state.old_editor, editor = tostring(editor:GetAddress()),
-        slot = state.checkpoint.slot + 1, name = state.checkpoint.identity.name, road_ids = ids}
+    if ok_read then for _, row in ipairs(read.roads) do ids[#ids + 1] = row.road_id end end
+    return {reloaded = true, topology = topology, topology_differences = differences,
+        checkpoint_id = state.save_id, save_operation_id = state.save_id, level = state.checkpoint.map,
+        world = tostring(pawn:GetWorld():GetAddress()), previous_world = state.old_world, previous_editor = state.old_editor,
+        editor = tostring(editor:GetAddress()), slot = state.checkpoint.slot + 1, name = state.checkpoint.identity.name, road_ids = ids}
 end
 
 local function apply_roads(state)
@@ -1260,18 +1558,13 @@ function M.begin(job, pawn, api)
     verify_selection(level, builder, world)
     if count > 1 then verify_reloaded_core(builder, actor_index(map, world)) end
     if last_reload and last_reload.pending then
-        -- A timed-out native load may outlive the pipe job. Wait for a stable
-        -- new editor before any further write, even if the player has since
-        -- changed a road and the original checkpoint no longer matches.
-        if tostring(builder:GetAddress()) == last_reload.old_editor then
-            fail("E_GAME_STATE", "上一读档请求尚未观察到新的活动编辑器")
+        -- Only an explicit recovery read or another confirmed load can clear
+        -- the gate. An unrelated write must not authorize its own recovery.
+        if method ~= "game.reload_checkpoint" or (not last_reload.reloaded and
+            not pcall(reload_observation, last_reload, pawn)) then
+            fail("E_GAME_STATE", "上一检查点重载的拓扑尚未核实，请查询原重载操作或再次载入检查点",
+                {reload_operation_id = last_reload.id})
         end
-        verify_reloaded_core(builder, actor_index(map, world))
-        require_editor_idle(builder, "reload", world)
-        if not last_reload.verified_context then
-            M.operation_readback(pawn, false, last_reload.id)
-        end
-        last_reload.pending = false
     end
     local needs_slot = method == "game.save" or p.backup == "slot"
     if p.backup ~= nil and p.backup ~= "slot" and p.backup ~= "none" then
@@ -1286,11 +1579,15 @@ function M.begin(job, pawn, api)
             if row.TypeCode:ToString() == p.template_key then found = true; break end
         end
         if not found then fail("E_NOT_FOUND", "未找到请求的原生横断面模板") end
-        if method == "cross_section.apply" then return begin_apply(p, pawn, map, world, level, builder, api) end
+        if method == "cross_section.apply" then
+            local state = begin_apply(p, pawn, map, world, level, builder, api)
+            state.capture_checkpoint = p.capture_checkpoint
+            return state
+        end
         require_editor_idle(builder, "preflight", world)
         if p.dry_run then return {dry_run = true, ready = true} end
         return {phase = phase, method = method, level = level, builder = builder, world = world,
-            pawn = pawn, map = map, current_pawn = api.current_pawn,
+            pawn = pawn, map = map, current_pawn = api.current_pawn, capture_checkpoint = p.capture_checkpoint,
             key = p.template_key, before = selected_keys(builder), ready = api.clock() + 3000}
     end
     local editor = require_editor_idle(builder, "preflight", world)
@@ -1366,7 +1663,7 @@ function M.begin(job, pawn, api)
         profile = template(p.template_key, p.road_class or M.class_name(p.native_class), p.design_speed_kmh, p.ramp_lanes)
         if extension then extension_base(builder, map, before[p.parent], p, profile, api) end
     end
-    return {phase = phase, ready = api.clock() + 3000,
+    return {phase = phase, ready = api.clock() + 3000, capture_checkpoint = p.capture_checkpoint,
         method = method, params = p, pawn = pawn, map = map, level = level, builder = builder,
         world = world, current_pawn = api.current_pawn,
         before = before, stamps = capture_stamps(builder, before), uses_pointer = uses_pointer, branch = branch, extension = extension, profile = profile,
@@ -1694,8 +1991,90 @@ local function preview_readback(state, api)
     return created_readback(state, api)
 end
 
+local function slot_name(receipt)
+    local item = receipt.archive:GetGameArchive(false, receipt.level_id, receipt.slot)
+    if live(item) and item.bValid == true and item.FilePath:ToString() ~= "" then
+        local name = item.ArchiveName:ToString()
+        if name ~= "" then return name end
+    end
+end
+
+local function advance_save(state, api)
+    if state.phase == "save_ready" then
+        if not active_editor(state) then fail("E_GAME_STATE", "存档前关卡或编辑器已变化") end
+        if not state.level:IsCanSave() and api.clock() < state.ready then return end
+        if state.method ~= "cross_section.select" and state.method ~= "cross_section.apply" then
+            require_editor_idle(state.builder, "pre_backup", state.world)
+        end
+        local receipt = available_save(state.level)
+        if state.capture_checkpoint then
+            local ok, snapshot = pcall(snapshot_checkpoint, state)
+            if not ok then
+                fail("E_GAME_STATE", "存盘前无法读取检查点快照",
+                    {saved = false, checkpoint = {available = false, reason = "snapshot_unavailable"}, detail = error_text(snapshot)})
+            end
+            if #snapshot.missing > 0 then
+                fail("E_GAME_STATE", "无法取得完整的存盘前快照",
+                    {saved = false, checkpoint = {available = false, reason = "snapshot_incomplete"},
+                        topology_differences = snapshot.missing})
+            end
+            state.saved_snapshot = {map = state.map, context = tostring(state.world:GetAddress()) .. "/" .. tostring(state.builder:GetAddress()),
+                archive = tostring(receipt.archive:GetAddress()), level_id = receipt.level_id, slot = receipt.slot, topology = snapshot}
+        end
+        state.save_attempted = true
+        state.receipt = begin_save(receipt)
+        state.phase, state.ready = "backup", api.clock() + 5000
+        return
+    end
+
+    local receipt = state.receipt
+    local ok, name = pcall(slot_name, receipt)
+    name = ok and name or nil
+    local checkpoint, differences = state.saved_snapshot, nil
+    local reason = name and "reload_not_supported" or "slot_readback_unavailable"
+    if checkpoint then
+        local verified, identity = pcall(slot_identity, receipt.archive, receipt.level_id, receipt.slot)
+        reason = "slot_identity_unverified"
+        if verified and name == identity.name then
+            -- Save can bake OpenDRIVE for the first time. Capture the baked
+            -- lanes only after proving the editor still holds the pre-save roads
+            -- and ramp relationships. Pre-bake lane data is not comparable.
+            local read, after = pcall(function()
+                if not active_editor(state) then fail("E_GAME_STATE", "存盘期间编辑器已变化") end
+                require_editor_idle(state.builder, "post_backup", state.world,
+                    state.method == "cross_section.apply" and state.id or nil)
+                return snapshot_checkpoint(state, true)
+            end)
+            if read then
+                local topology
+                topology, differences = checkpoints_topology(checkpoint.topology, after)
+                if topology == "verified" then
+                    checkpoint.identity, checkpoint.topology = identity, after
+                    state.backup_checkpoint = checkpoint
+                else reason = "saved_topology_" .. topology end
+            else
+                reason = "saved_topology_unverified"
+                differences = {{kind = "unavailable", field = "checkpoint_readback", detail = error_text(after)}}
+            end
+        end
+    end
+    if (not name or (checkpoint and not checkpoint.identity)) and api.clock() < state.ready then return end
+
+    local result = {saved = true, slot = receipt.slot + 1, name = name,
+        topology_differences = not state.backup_checkpoint and differences or nil,
+        checkpoint = {available = state.backup_checkpoint ~= nil, reason = not state.backup_checkpoint and reason or nil},
+        _checkpoint = state.backup_checkpoint}
+    if state.method == "game.save" then return result end
+    state.backup_name = name
+    if not name or (checkpoint and not checkpoint.identity) then
+        fail("E_GAME_STATE", "原生已存盘，无法登记可恢复备份", result)
+    end
+    state.phase = "editor"
+end
+
 function M.advance(state, api)
     if state.method == "game.reload_checkpoint" then return advance_reload(state, api) end
+    if state.phase == "editor" and state.backup_checkpoint then match_slot(state.backup_checkpoint, state.level) end
     local before_edit = state.phase == "editor" or state.phase == "save_ready"
     if not active_editor(state, before_edit) then fail("E_GAME_STATE", "操作期间活动关卡或编辑器已切换") end
     if state.method == "cross_section.apply" then
@@ -1800,44 +2179,7 @@ function M.advance(state, api)
         end
         return
     end
-    if state.phase == "save_ready" then
-        if not live(state.level) then fail("E_GAME_STATE", "关卡编辑子系统未就绪") end
-        if not state.level:IsCanSave() and api.clock() < state.ready then return end
-        -- Selection has already checked its mode, active edit and sync queue above.
-        if state.method ~= "cross_section.select" and state.method ~= "cross_section.apply" then
-            require_editor_idle(state.builder, "pre_backup", state.world)
-        end
-        if state.method == "game.save" and state.capture_checkpoint then
-            local ok, read = pcall(M.operation_readback, state.pawn, false)
-            if ok then state.saved_roads = read.roads end
-        end
-        state.receipt = begin_save(state.level)
-        state.phase = "backup"
-        state.ready = api.clock() + 5000
-        return
-    end
-    if state.phase == "backup" then
-        local backup = saved(state.receipt)
-        if not backup then
-            if api.clock() >= state.ready then fail("E_TIMEOUT", "未收到原生存档完成回执") end
-            return
-        end
-        if state.method == "game.save" then
-            if state.saved_roads then
-                local r = state.receipt
-                local ok, identity = pcall(slot_identity, r.archive, r.level_id, r.slot)
-                if ok and identity.name == backup.name then
-                    backup._checkpoint = {map = state.map, context = tostring(state.world:GetAddress()) .. "/" .. tostring(state.builder:GetAddress()),
-                        archive = tostring(r.archive:GetAddress()), level_id = r.level_id,
-                        slot = r.slot, identity = identity, roads = state.saved_roads}
-                end
-            end
-            return backup
-        end
-        state.backup_name = backup.name
-        state.phase = "editor"
-        return
-    end
+    if state.phase == "save_ready" or state.phase == "backup" then return advance_save(state, api) end
     local builder = state.builder
     if state.uses_pointer and not api.foreground() then
         fail("E_GAME_STATE", "编辑过程中失去游戏焦点或关卡")
@@ -1917,6 +2259,13 @@ end
 -- that point; the caller still needs an identified receipt, without a retry.
 function M.finish_observations(state, ok, result, observe)
     if state.method == "game.save" or state.method == "game.reload_checkpoint" then return ok, result end
+    if state.backup_checkpoint and type(result) == "table" then
+        if ok then result._checkpoint = state.backup_checkpoint
+        else
+            result.data = result.data or {}
+            result.data._checkpoint, result.data.saved = state.backup_checkpoint, true
+        end
+    end
     local removed = not ok and type(result) == "table" and result.data and result.data.ramp_present == false and state.undo
     if not ok and not removed then return ok, result end
     state.applied = ok
@@ -1936,13 +2285,29 @@ function M.finish_observations(state, ok, result, observe)
             "selected_key", "template_key", "ok", "backup"}) do confirmed[key] = result[key] end
     return false, {code = "E_GAME_STATE", message = "操作已有原生回执，写后观察无法完成",
         data = {effect = "unknown", confirmed = confirmed, submitted = state.did_submit == true,
-            observation_unavailable = true, recovery = "operation_get"}}
+            observation_unavailable = true, recovery = "operation_get",
+            saved = state.backup_checkpoint and true or nil, _checkpoint = state.backup_checkpoint}}
 end
 
 function M.complete(state, ok, details)
     if state.method == "game.reload_checkpoint" then
         if not ok and type(details) == "table" then
-            details.data = {load_attempted = state.load_attempted == true, last_check = state.last_check}
+            details.data = details.data or {}
+            details.data.load_attempted, details.data.last_check = state.load_attempted == true, state.last_check
+            if last_reload and last_reload.id == state.id and last_reload.reloaded then
+                details.data.reloaded, details.data.topology = true, "unverified"
+                details.data.topology_differences = {{kind = "unavailable", field = "reload_completion", detail = "readback_interrupted"}}
+            end
+        end
+        return
+    end
+    if state.method == "game.save" then
+        if not ok and type(details) == "table" then
+            details.data = details.data or {}
+            if state.receipt then
+                details.data.saved, details.data.slot = true, state.receipt.slot + 1
+                details.data.checkpoint = {available = false, reason = "save_readback_interrupted"}
+            elseif not state.save_attempted then details.data.saved = false end
         end
         return
     end

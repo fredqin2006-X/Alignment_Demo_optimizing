@@ -11,6 +11,7 @@ type Section = { s_start_m: number; s_end_m: number; xs: CrossSection };
 type Link = { from_lane: string; to_lane: string };
 type Road = {
   parent?: string;
+  ramp_side?: string;
   connection?: {native_station_m: number; direction: "entry" | "exit" | "unknown"; m_RoadOut?: boolean; outIsSubHead?: boolean};
   template_key: string;
   road_id: string; road_class: string; design_speed_kmh: number; length_m: number;
@@ -56,6 +57,7 @@ type Options = {
   rejectMethod?: string;
   notAppliedMethod?: string;
   incompleteReload?: boolean;
+  checkpointFault?: "snapshot_unavailable" | "slot_identity_unverified" | "topology_unavailable" | "lane_successors_changed";
   rampObservation?: "entry" | "exit" | "missing" | "unknown";
   partialRampUndo?: boolean;
 };
@@ -83,13 +85,12 @@ export class MockGame {
   private nextId = 1;
   private nextSave = 1;
   private selectedKey = "";
-  private slots: string[] = [];
+  private slots = new Map<number, { name: string; token: string }>();
   private editor = 1;
-  private lastReload?: { id: string; roads: Map<string, Road> };
-  private slotTokens = new Map<number, string>();
-  private operations = new Map<string, { method: string; includeSlots: boolean; receipt: Request;
-    checkpoint?: { roads: Map<string, Road>; slot: number; token: string; key: string; nextId: number;
-      versions: MockGame["versions"]; issues: MockGame["issues"]; reloadId?: string } }>();
+  private lastReload?: { id: string; checkpointId: string; pending: boolean; completed: boolean };
+  private operations = new Map<string, { method: string; includeSlots: boolean; receipt: Request }>();
+  private checkpoints = new Map<string, { roads: Map<string, Road>; slot: number; token: string; key: string; nextId: number;
+    versions: MockGame["versions"]; issues: MockGame["issues"]; reloadId?: string; retryAllowed?: boolean }>();
 
   private versions: Record<string,string> = {};
   private issues = new Map<string,{item:z.infer<typeof feedbackItem>; owner?:string; reason?:string; scope:Record<string,string>}>();
@@ -147,23 +148,60 @@ export class MockGame {
 
   constructor(readonly allowWrite: boolean, readonly screenshot: string, private readonly options: Options) {}
 
-  private editedSinceReload(reloadId: string) {
-    let afterVerifiedReload = false;
-    for (const [id, op] of this.operations) {
-      const result = op.receipt.result as Request | undefined;
-      if (id === reloadId) {
-        afterVerifiedReload = op.method === "game.reload_checkpoint" && result?.reloaded === true;
-        if (!afterVerifiedReload) return false;
-      } else if (afterVerifiedReload && roadEdits.has(op.method)) {
-        const failure = op.receipt.error as { data?: Request } | undefined;
-        const body = result ?? failure?.data;
-        if (!body || body.dry_run || (!result && body.submitted === false)) continue;
-        if (!(result && body.effect === "applied") && body.effect !== "partial") continue;
-        if (!result && op.method === "edit.undo" && body.ramp_present === false) return true;
-        if (Array.isArray(body.affected_road_ids) && body.affected_road_ids.length > 0) return true;
-      }
+  private captureSave(slot: number, name: string, operationId: string) {
+    const supported = this.options.contract?.features.includes("game_reload_checkpoint");
+    if (supported && this.options.checkpointFault === "snapshot_unavailable")
+      throw new RpcError("E_GAME_STATE", "存盘前无法读取检查点快照",
+        { saved: false, checkpoint: { available: false, checkpoint_id: null, reason: "snapshot_unavailable" } });
+    const snapshot = {
+      roads: structuredClone(this.roads), versions: { ...this.versions }, issues: structuredClone(this.issues),
+      slot, token: randomUUID(), nextId: this.nextId, key: this.selectedKey,
+    };
+    this.slots.set(slot, { name, token: snapshot.token });
+    let reason = null;
+    if (!supported) reason = "reload_not_supported";
+    else if (this.options.checkpointFault === "slot_identity_unverified") reason = "slot_identity_unverified";
+    else {
+      for (const [id, cp] of this.checkpoints) if (cp.slot === slot) this.checkpoints.delete(id);
+      this.checkpoints.set(operationId, snapshot);
     }
-    return false;
+    return { saved: true, slot, name, checkpoint: { available: reason === null, checkpoint_id: reason === null ? operationId : null, reason } };
+  }
+
+  private reloadReadback() {
+    const last = this.lastReload;
+    const expected = last && this.checkpoints.get(last.checkpointId);
+    if (!expected || this.options.incompleteReload)
+      return { reloaded: false, topology: "unverified", topology_differences: [
+        { kind: "unavailable", field: "reload_completion", detail: "awaiting_editor" },
+      ], reload_status: "unknown" };
+    if (this.slots.get(expected.slot)?.token !== expected.token || this.options.checkpointFault === "topology_unavailable")
+      return { reloaded: true, topology: "unverified", topology_differences: [
+        { kind: "unavailable", field: "opendrive", detail: "missing_native_source" },
+      ], reload_status: "unknown" };
+    const topology_differences: { kind: string; field: string; road_id: string; detail: string }[] = [];
+    const compare = (field: string, road_id: string, before: unknown, after: unknown) => {
+      if (JSON.stringify(before) !== JSON.stringify(after))
+        topology_differences.push({ kind: "mismatch", field, road_id, detail: "changed" });
+    };
+    for (const road_id of new Set([...expected.roads.keys(), ...this.roads.keys()])) {
+      const before = expected.roads.get(road_id), after = this.roads.get(road_id);
+      if (!before || !after) {
+        compare("road_id", road_id, !!before, !!after);
+        continue;
+      }
+      compare("template_key", road_id, before.template_key, after.template_key);
+      compare("geometry", road_id, before.control_points, after.control_points);
+      compare("cross_section_segments", road_id, before.sections, after.sections);
+      compare("lane_successors", road_id, before.links, after.links);
+      compare("ramp_relationship", road_id, before.parent, after.parent);
+      compare("ramp_direction", road_id, before.connection?.direction, after.connection?.direction);
+      compare("ramp_station_m", road_id, before.connection?.native_station_m, after.connection?.native_station_m);
+      compare("ramp_side", road_id, before.ramp_side, after.ramp_side);
+    }
+    const verified = topology_differences.length === 0;
+    return { reloaded: true, topology: verified ? "verified" : "mismatch", topology_differences,
+      reload_status: verified ? "verified" : "unknown" };
   }
 
   private get(id: unknown) {
@@ -211,6 +249,8 @@ export class MockGame {
     if (!this.options.contract.features.includes(method.replace(".", "_")))
       throw new RpcError("E_GAME_STATE", "桥接未适配此构建的写入操作");
     if (!this.allowWrite) throw new RpcError("E_WRITE_DISABLED", "道路写入未开启");
+    if (this.lastReload?.pending && (method !== "game.reload_checkpoint" || this.options.incompleteReload))
+      throw new RpcError("E_GAME_STATE", "上一检查点重载的拓扑尚未核实", { reload_operation_id: this.lastReload.id });
     if (method.startsWith("vehicle_trial.")) {
       if (!this.levelSupported) throw new RpcError("E_GAME_STATE", "当前世界没有试验车辆");
       return this.trial.dispatch(method, p.run_id);
@@ -224,10 +264,16 @@ export class MockGame {
     }
     if (method === "edit.undo" && !this.history.length) throw new RpcError("E_NOT_FOUND", "没有可撤销的操作");
     const needsSlot = method === "game.save" || p.backup === "slot";
-    if (needsSlot && this.slots.length >= 7) throw new RpcError("E_GAME_STATE", "原生写入所需的空存档槽不足");
+    const slot = needsSlot ? [1, 2, 3, 4, 5, 6, 7].find(i => !this.slots.has(i)) : undefined;
+    if (needsSlot && slot === undefined) throw new RpcError("E_GAME_STATE", "原生写入所需的空存档槽不足",
+      { saved: false, checkpoint: { available: false, checkpoint_id: null, reason: "no_empty_slots" } });
     if (p.dry_run === true) return { dry_run: true, ready: true };
-    const backup = p.backup === "slot" ? "Mock_Backup_" + (this.slots.length + 1) : null;
-    if (backup) this.slots.push(backup);
+    const backup = p.backup === "slot" ? "Mock_Backup_" + slot : null;
+    if (backup) {
+      const saved = this.captureSave(slot!, backup, operationId!);
+      if (saved.checkpoint.reason === "slot_identity_unverified")
+        throw new RpcError("E_GAME_STATE", "原生已存盘，无法登记可恢复备份", saved);
+    }
     if (method === this.options.rejectMethod) {
       const message = "  道路“出口”无法连接。\n请重新选择位置！  ";
       const messages = [
@@ -278,9 +324,10 @@ export class MockGame {
           connection_coverage: "live_native_objects", game_messages: [] };
         if (actual === "missing") return { ...common, effect: "partial", connection_status: "missing",
           affected_road_ids: [ramp_road_id], observed_connections: [] };
+        const side = p.side ?? "Right";
         const connection = { native_station_m: p.s_nose_m as number, direction: actual,
           ...(actual !== "unknown" && { m_RoadOut: actual === "exit", outIsSubHead: actual === "exit" }) };
-        Object.assign(this.get(ramp_road_id), { parent: main.road_id, connection });
+        Object.assign(this.get(ramp_road_id), { parent: main.road_id, ramp_side: side, connection });
         if (this.options.partialRampUndo) {
           const control_points = main.control_points.map((point, i) => i === 0 ? { ...point, z: point.z + 1 } : point);
           this.roads.set(main.road_id, { ...main, control_points });
@@ -288,7 +335,7 @@ export class MockGame {
         return { ...common, main_road_id: main.road_id, native_station_m: connection.native_station_m,
           effect: actual === requested ? "applied" : "partial", affected_road_ids: [ramp_road_id, main.road_id],
           connection_status: actual === requested ? "verified" : actual === "unknown" ? "direction_unverified" : "opposite_direction",
-          observed_connections: [{ ...connection, main_road_id: main.road_id, ramp_road_id, side: p.side ?? "Right" }] };
+          observed_connections: [{ ...connection, main_road_id: main.road_id, ramp_road_id, side }] };
       }
       case "road.delete":
         this.saveUndo("road_delete");
@@ -308,23 +355,22 @@ export class MockGame {
         return { operation: previous.operation, backup, game_messages: [] };
       }
       case "game.save": {
-        const name = p.name as string ?? "Mock_Save_" + this.nextSave++;
-        this.slots.push(name);
-        if (operationId && this.options.contract.features.includes("game_reload_checkpoint")) {
-          const token = randomUUID(), slot = this.slots.length;
-          this.slotTokens.set(slot, token);
-          this.operations.get(operationId)!.checkpoint = { roads: structuredClone(this.roads), slot, token,
-            nextId: this.nextId, key: this.selectedKey, versions: { ...this.versions }, issues: structuredClone(this.issues) };
-        }
-        return { name, slot: this.slots.length, game_messages: [] };
+        const name = p.name as string ?? "Mock_Save_" + this.nextSave;
+        const saved = this.captureSave(slot!, name, operationId!);
+        this.nextSave++;
+        return { ...saved, game_messages: [] };
       }
       case "game.reload_checkpoint": {
-        const save = this.operations.get(p.save_operation_id as string), cp = save?.checkpoint;
-        if (!cp || !save?.receipt.result || save.method !== "game.save") throw new RpcError("E_NOT_FOUND", "没有可核对的保存回执");
-        if (cp.reloadId && !this.editedSinceReload(cp.reloadId))
+        if (Object.keys(p).length !== 1 || typeof p.save_operation_id !== "string")
+          throw new RpcError("E_BAD_PARAMS", "需要原保存操作 ID");
+        const cp = this.checkpoints.get(p.save_operation_id);
+        if (!cp) throw new RpcError("E_NOT_FOUND", "没有可核对的保存回执");
+        if (cp.reloadId && !cp.retryAllowed)
           throw new RpcError("E_BAD_PARAMS", "请查询原重载回执", { reload_operation_id: cp.reloadId });
-        if (this.slotTokens.get(cp.slot) !== cp.token) throw new RpcError("E_GAME_STATE", "原保存槽已变化");
+        const savedSlot = this.slots.get(cp.slot);
+        if (savedSlot?.token !== cp.token) throw new RpcError("E_GAME_STATE", "原保存槽已变化", { load_attempted: false });
         cp.reloadId = operationId;
+        cp.retryAllowed = false;
         const previous_editor = String(this.editor++);
         this.roads = structuredClone(cp.roads);
         this.versions = { ...cp.versions };
@@ -332,12 +378,21 @@ export class MockGame {
         this.history = [];
         this.nextId = cp.nextId;
         this.selectedKey = cp.key;
-        this.lastReload = undefined;
+        this.lastReload = { id: operationId!, checkpointId: p.save_operation_id, pending: true, completed: false };
         if (this.options.incompleteReload) throw new RpcError("E_TIMEOUT", "未完成重载读回", { load_attempted: true });
-        this.lastReload = { id: operationId!, roads: cp.roads };
-        return { reloaded: true, save_operation_id: p.save_operation_id, level: "/Game/Maps/Levels/MapLevel05",
+        if (this.options.checkpointFault === "lane_successors_changed") {
+          const first = this.roads.values().next().value;
+          if (first) first.links.push({ from_lane: "L1", to_lane: "L2" });
+        }
+        const { topology, topology_differences } = this.reloadReadback();
+        this.lastReload.completed = true;
+        this.lastReload.pending = topology !== "verified";
+        cp.retryAllowed = this.lastReload.pending;
+        for (const other of this.checkpoints.values()) if (other !== cp && other.reloadId) other.retryAllowed = true;
+        return { reloaded: true, topology, topology_differences, checkpoint_id: p.save_operation_id,
+          save_operation_id: p.save_operation_id, level: "/Game/Maps/Levels/MapLevel05",
           previous_world: "mock", world: "mock", previous_editor, editor: String(this.editor),
-          road_ids: [...this.roads.keys()], slot: cp.slot, name: this.slots[cp.slot - 1] };
+          road_ids: [...this.roads.keys()], slot: cp.slot, name: savedSlot.name };
       }
       default: throw new RpcError("E_BAD_PARAMS", "未知写入方法");
     }
@@ -364,11 +419,24 @@ export class MockGame {
         const first = control_points[0], last = control_points.at(-1)!;
         return { road_id, template_key, length_m, start_m: { x: first.x, y: first.y }, end_m: { x: last.x, y: last.y } };
       });
+      let reload = {};
+      if (op.method === "game.reload_checkpoint") {
+        if (this.lastReload?.id === p.operation_id && this.lastReload) {
+          const observed = this.reloadReadback();
+          if (observed.reloaded && !this.lastReload.completed) {
+            const cp = this.checkpoints.get(this.lastReload.checkpointId)!;
+            this.lastReload.completed = true;
+            cp.retryAllowed = observed.topology !== "verified";
+          }
+          if (observed.topology === "verified") this.lastReload.pending = false;
+          reload = observed;
+        } else reload = { reloaded: (op.receipt.result as Request | undefined)?.reloaded === true,
+          topology: "unverified", reload_status: "unknown",
+          topology_differences: [{ kind: "unavailable", field: "reload_context", detail: "reload_not_current" }] };
+      }
       const result = { level: "/Game/Maps/Levels/MapLevel05", world: "mock", selected_key: this.selectedKey,
-        edit_road_id: -1, roads, ...(op.method === "game.reload_checkpoint" && {
-          reload_status: this.lastReload && this.lastReload.id === p.operation_id &&
-            JSON.stringify([...this.lastReload.roads]) === JSON.stringify([...this.roads]) ? "verified" : "unknown",
-        }), ...(op.includeSlots && { slots: this.slots.map((name, i) => ({ slot: i + 1, name })) }) };
+        edit_road_id: -1, roads, ...reload,
+        ...(op.includeSlots && { slots: [...this.slots].map(([slot, { name }]) => ({ slot, name })).sort((a, b) => a.slot - b.slot) }) };
       return { operation_id: p.operation_id, method: op.method, receipt: op.receipt, current_readback: { result } };
     }
     if (writes.has(method)) {
@@ -382,10 +450,18 @@ export class MockGame {
         const result = { effect: "applied", ...this.write(method, p, operation_id), operation_id };
         receipt.result = method === "game.save" || method === "game.reload_checkpoint" || method.startsWith("vehicle_trial.")
           ? result : this.recordFeedback(method,operation_id,result,before);
+        if (p.backup === "slot" && this.checkpoints.has(operation_id))
+          Object.assign(receipt.result as Request, { checkpoint: { available: true, checkpoint_id: operation_id, reason: null } });
+        if (roadEdits.has(method) && Array.isArray((receipt.result as Request).affected_road_ids)
+            && ((receipt.result as Request).affected_road_ids as unknown[]).length) {
+          for (const cp of this.checkpoints.values()) if (cp.reloadId) cp.retryAllowed = true;
+        }
         return receipt.result;
       } catch (err) {
         if (!(err instanceof RpcError)) throw err;
         const data = { ...err.data as Request, operation_id, ...(["E_GAME_STATE", "E_TIMEOUT"].includes(err.code) && { effect: "unknown" }) };
+        if (p.backup === "slot" && this.checkpoints.has(operation_id))
+          Object.assign(data, { saved: true, checkpoint: { available: true, checkpoint_id: operation_id, reason: null } });
         receipt.error = { code: err.code, message: err.message, data };
         throw new RpcError(err.code, err.message, data);
       } finally {
@@ -402,6 +478,7 @@ export class MockGame {
           contract_hit: !!this.options.contract, contract_features: this.options.contract?.features ?? [],
           contract_levels: this.options.contract?.levels ?? [], level_supported: this.levelSupported,
           coordinate_system: "UE_LEFT_HANDED_Z_UP_METERS", capabilities: caps,
+          available_save_slots: this.levelSupported ? 7 - this.slots.size : null,
           allow_write: toolEntries.some(([name, tool]) => tool.write && caps.includes(name)),
         };
       }

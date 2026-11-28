@@ -1,4 +1,4 @@
-local edit = dofile(arg[1] .. "/road_edit.lua")
+local lib = assert(arg[1])
 local map = "/Game/Maps/Levels/MapLevel05"
 local function obj(address, t)
     t = t or {}
@@ -13,96 +13,217 @@ local function entries(t)
     end
     return t
 end
-local world = obj(100)
-local function get_world() return world end
-local pawn = obj(3, {GetWorld = get_world, GetFullName = function() return map .. ".Pawn" end})
-local level = obj(2, {GetOuter = get_world, GetSelectedActor = function() end, GetGameLevel = function() return 5 end,
-    IsCanSave = function() return true end, m_OperationTypeFirst = 8,
-    SetOperationTypeFirst = function(self, mode) assert(mode == 8); self.m_OperationTypeFirst = mode end})
-local key, pos = str("test"), {X = 12, Y = 44}
-local geom = {ES = 120, BP = {Pos = pos}, EP = {Pos = pos}}
-local road = {RoadId = 1, CrossSectionKey = key, Geometries = entries({geom})}
-local points = entries({{S = 0, T = 0, Point = pos}, {S = 1.2, T = 0, Point = pos}})
-local actor = obj(41, {GetWorld = get_world, m_RightRoadID = 1, m_CrossSectionKey = key,
-    m_RoadGeomDrawPoints_Right = {RoadGeomDrawPoints_L = points, RoadGeomDrawPoints_R = points}})
-local busy, mode = false, 1
-local function editor(address)
-    return obj(address, {GetWorld = get_world, GetEditRoadId = function() return -1 end, GetEditGeoIndex = function() return -1 end,
-        GetOperateType = function() return mode end, SetOperateType = function(_, v) assert(v == 1); mode = v end,
-        IsDragging = function() return busy end, GetRoadsNeedSync = function() end,
-        m_CreateParams = {SelectedCrossSectionKey = key, UsedCrossSectionKey = key},
-        m_Core = {Map_Road = entries({road}), EditRoadId = -1, EditGeoIndex = -1}})
+
+local function fixture(is_exit)
+    local edit = dofile(lib .. "/road_edit.lua")
+    local world = obj(100)
+    local function get_world() return world end
+    local pawn = obj(3, {GetWorld = get_world, GetFullName = function() return map .. ".Pawn" end})
+    local level = obj(2, {GetOuter = get_world, GetSelectedActor = function() end, GetGameLevel = function() return 5 end,
+        IsCanSave = function() return true end, m_OperationTypeFirst = 8})
+    local key, actors, roads = str("test"), {}, entries({})
+    local ramp_station = 159.33057875332
+    local ramp = obj(70, {GetWorld = get_world, m_RoadOut = is_exit, m_ConnetData = {
+        MainRoadId = {RoadId = 1}, SubRoadID = {RoadId = 2}, outMainRoadS = ramp_station, outIsSubHead = is_exit}})
+    local xodr = '<OpenDRIVE><road id="1"><lanes><laneSection s="0"><right>' ..
+        '<lane id="-1" type="driving"><link><successor id="-2"/></link><width sOffset="0" a="3.75"/></lane>' ..
+        '</right></laneSection><laneSection s="100"><right><lane id="-2" type="driving"/></right></laneSection></lanes></road></OpenDRIVE>'
+    for id = 1, 3 do
+        local pos = {X = id * 12, Y = 44}
+        local geom = {Type = 1, BS = 0, ES = 32000, BP = {Pos = pos}, EP = {Pos = pos}, DK = 0, DK2 = 0}
+        roads[id] = {RoadId = id, CrossSectionKey = key, Geometries = entries({geom}),
+            Elevations = {ControlPoints = entries({}), Curves = entries({})}}
+        local points = entries({{S = 0, T = 0, Point = pos}, {S = 320, T = 0, Point = pos}})
+        actors[id] = obj(40 + id, {GetWorld = get_world, m_RightRoadID = id, m_LeftRoadID = -1, m_CrossSectionKey = key,
+            m_strOpenDRIVE_Right = str(""), m_strOpenDRIVE_Left = str(""),
+            m_RoadGeomDrawPoints_Right = {RoadGeomDrawPoints_L = points, RoadGeomDrawPoints_R = points}})
+    end
+    local indexed, busy, physical = true, false, true
+    local function editor(address)
+        local pair = {MainRoadId = ramp.m_ConnetData.MainRoadId.RoadId, RampRoadId = 2, bAsOut = ramp.m_RoadOut}
+        local function row(rows, ramp_in, ramp_out)
+            local none = {MainRoadId = -1, RampRoadId = -1}
+            return {get = function() return {Ramps = entries(rows), RampIn = ramp_in or none, RampOut = ramp_out or none} end}
+        end
+        local pairs = {ForEach = function(_, visit)
+            if indexed then
+                visit(pair.MainRoadId, row({pair}))
+                visit(2, row({}, not pair.bAsOut and pair, pair.bAsOut and pair))
+            end
+        end}
+        return obj(address, {GetWorld = get_world, GetEditRoadId = function() return -1 end, GetEditGeoIndex = function() return -1 end,
+            GetOperateType = function() return 1 end, IsDragging = function() return busy end, GetRoadsNeedSync = function() end,
+            m_CreateParams = {SelectedCrossSectionKey = key, UsedCrossSectionKey = key},
+            m_Core = {Map_Road = roads, EditRoadId = -1, EditGeoIndex = -1, RampManager = {Map_Ramps = pairs}}})
+    end
+    local builder = editor(10)
+    local slots = {}
+    for i = 0, 6 do
+        slots[i] = obj(80+i, {bValid = false, bAutoSave = false, GameLevel = 5, SlotIndex = i, GameTime = 321,
+            FilePath = str("native/test" .. i), ArchiveName = str("save" .. i), SaveTime = {Ticks = 639300000000000031}})
+    end
+    local archive, saves, loads, selection_calls = obj(6), 0, 0, 0
+    function archive:GetGameArchive(auto, lvl, i)
+        assert(auto == false and lvl == 5)
+        return slots[i]
+    end
+    local bake = true
+    function archive:SaveGameArchive(auto, sandbox, i)
+        assert(auto == false and sandbox and not slots[i].bValid)
+        saves = saves + 1
+        slots[i].bValid = true
+        if bake then for _, actor in ipairs(actors) do actor.m_strOpenDRIVE_Right = str(xodr) end end
+        return true
+    end
+    function archive:LoadGameArchive(item)
+        assert(item == slots[0])
+        loads = loads + 1
+        return true
+    end
+    local resources = obj(9, {GetCrossSections = function() return {{TypeCode = str("target")}} end})
+    function FindFirstOf(name) return ({DSGameInstanceSubsystem = archive, ResourceManage = resources})[name] end
+    function FindAllOf(name)
+        return ({RoadBuildingActor = {builder}, DSGameLevelSubsystem = {level}, DualRoadGeom = actors,
+            BaseRampObject = physical and {ramp} or {}})[name]
+    end
+    function StaticFindObject() return {RoadBuilding = function(_, out) out.Result = 0; return builder end} end
+    local now = 0
+    local api = {level_supported = function(s) return s == map end, current_pawn = function() return pawn end,
+        clock = function() return now end}
+    local function begin(method, params) return edit.begin({method = method, params = params}, pawn, api) end
+    local function advance(state, elapsed)
+        now = now + (elapsed or 0)
+        return edit.advance(state, api)
+    end
+    local function failure(state, elapsed, reason, saved)
+        local ok, err = pcall(advance, state, elapsed)
+        assert(not ok and err.code == "E_GAME_STATE", tostring(err))
+        edit.complete(state, false, err)
+        if reason then assert(err.data.checkpoint.reason == reason and err.data.saved == saved) end
+        return err
+    end
+    local function available() return edit.operation_readback(pawn, "only").available_save_slots end
+
+    -- Missing roads fail before SaveGameArchive. Lanes may be missing until save bakes them.
+    assert(available() == 7)
+    actors[1].m_CrossSectionKey = str("inconsistent")
+    failure(begin("game.save", {capture_checkpoint = true}), 0, "snapshot_unavailable", false)
+    assert(saves == 0 and available() == 7)
+    actors[1].m_CrossSectionKey = key
+    local save = begin("game.save", {capture_checkpoint = true})
+    assert(not advance(save))
+    local saved = advance(save)
+    assert(saved.saved and saved.checkpoint.available and saved.slot == 1 and available() == 6)
+    local cp = assert(saved._checkpoint)
+    assert(cp.slot == 0 and cp.identity.ticks == "639300000000000031" and cp.context == "100/10")
+    assert(cp.topology.connections["1/2"].station == ramp_station)
+    assert(cp.topology.roads["1"].sides.Right.successors == "1:-1:-2")
+
+    local function reload(id)
+        return begin("game.reload_checkpoint", {checkpoint = cp, save_operation_id = "save", reload_id = id})
+    end
+    local expired = reload("expired")
+    slots[0].SaveTime.Ticks = slots[0].SaveTime.Ticks + 1
+    assert(failure(expired).data.load_attempted == false and loads == 0)
+    slots[0].SaveTime.Ticks = slots[0].SaveTime.Ticks - 1
+    local identity = slots[0].SaveTime
+    slots[0].SaveTime = nil
+    assert(failure(reload("unreadable-slot")).data.load_attempted == false and loads == 0)
+    slots[0].SaveTime = identity
+
+    local state = reload("load")
+    busy = true
+    assert(failure(state).data.load_attempted == false and loads == 0)
+    busy = false
+    state = reload("load")
+    assert(not advance(state) and loads == 1)
+    level.m_LoadedGame = {IsValid = function() error("transient loaded object must never be read") end}
+    assert(not advance(state, 500)) -- old editor is still active
+    assert(not pcall(begin, "game.save", {dry_run = true}))
+    builder = editor(11)
+    local done = advance(state, 500)
+    assert(done.reloaded and done.topology == "verified" and #done.topology_differences == 0 and #done.road_ids == 3)
+    assert(done.editor ~= done.previous_editor and done.world == done.previous_world and done.checkpoint_id == "save")
+
+    -- Confirmed lane and connection changes report their own differences.
+    state = reload("mismatch")
+    assert(not advance(state))
+    builder = editor(12)
+    actors[1].m_strOpenDRIVE_Right = str((xodr:gsub('successor id="%-2"', 'successor id="-3"'):gsub('s="100"', 's="101"')))
+    ramp.m_ConnetData.outMainRoadS = ramp_station + 5
+    assert(not advance(state, 500))
+    done = advance(state, 4000)
+    assert(done.reloaded and done.topology == "mismatch")
+    local fields = {}
+    for _, item in ipairs(done.topology_differences) do fields[item.field] = item.kind end
+    assert(fields.lane_successors == "mismatch" and fields.cross_section_segments == "mismatch" and fields.ramp_station_m == "mismatch", dofile(lib .. "/json.lua").encode(done.topology_differences))
+    assert(edit.operation_readback(pawn, false, "mismatch").topology == "mismatch")
+    assert(not pcall(begin, "game.save", {dry_run = true}))
+
+    -- Recovery must be explicit, even after the native data becomes readable.
+    actors[1].m_strOpenDRIVE_Right = str(xodr)
+    ramp.m_ConnetData.outMainRoadS = ramp_station
+    assert(not pcall(begin, "game.save", {dry_run = true}))
+    local recovered = edit.operation_readback(pawn, false, "mismatch")
+    assert(recovered.topology == "verified" and recovered.reload_status == "verified")
+    assert(begin("game.save", {dry_run = true}).ready)
+
+    state = reload("missing")
+    assert(not advance(state))
+    builder = editor(13)
+    physical = false -- reciprocal direction is still available; the station is not
+    actors[1].m_strOpenDRIVE_Right = str("")
+    done = advance(state, 4000)
+    assert(done.reloaded and done.topology == "unverified")
+    fields = {}
+    for _, item in ipairs(done.topology_differences) do fields[item.field] = item.kind end
+    assert(fields.ramp_station_m == "unavailable" and fields.opendrive == "unavailable")
+    assert(edit.operation_readback(pawn, false, "missing").topology == "unverified")
+
+    state = reload("retry")
+    assert(not advance(state))
+    builder = editor(14)
+    physical = true
+    actors[1].m_strOpenDRIVE_Right = str(xodr)
+    assert(advance(state, 500).topology == "verified")
+
+    state = reload("opposite-direction")
+    assert(not advance(state))
+    ramp.m_RoadOut, ramp.m_ConnetData.outIsSubHead = not is_exit, not is_exit
+    builder = editor(15)
+    done = advance(state, 4000)
+    assert(done.topology == "mismatch" and done.topology_differences[1].field == "ramp_direction")
+
+    state = reload("different-parent")
+    assert(not advance(state))
+    ramp.m_RoadOut, ramp.m_ConnetData.outIsSubHead, ramp.m_ConnetData.MainRoadId.RoadId = is_exit, is_exit, 3
+    builder = editor(16)
+    done = advance(state, 4000)
+    assert(done.topology == "mismatch" and done.topology_differences[1].field == "ramp_relationship")
+    ramp.m_ConnetData.MainRoadId.RoadId = 1
+    builder = editor(16)
+    assert(edit.operation_readback(pawn, false, "different-parent").topology == "verified")
+
+    -- Slot identity and baked readback failure preserve the native save fact.
+    slots[1].FilePath = str("")
+    save = begin("game.save", {capture_checkpoint = true})
+    assert(not advance(save))
+    saved = advance(save, 5000)
+    assert(saved.saved and saved.slot == 2 and not saved.checkpoint.available and not saved._checkpoint)
+    assert(saved.checkpoint.reason == "slot_identity_unverified")
+    actors[1].m_strOpenDRIVE_Right, bake = str(""), false
+    builder.OnCrossSectionKeyChanged = function() selection_calls = selection_calls + 1 end
+    local backup = begin("cross_section.select", {backup = "slot", template_key = "target", capture_checkpoint = true})
+    assert(not advance(backup))
+    failure(backup, 5000, "saved_topology_unverified", true)
+    assert(selection_calls == 0)
+
+    for i = 3, 6 do slots[i].bValid = true end
+    assert(available() == 0)
+    failure(begin("game.save", {capture_checkpoint = true}))
+    failure(begin("cross_section.select", {backup = "slot", template_key = "target", capture_checkpoint = true}))
+    assert(selection_calls == 0 and saves == 3 and loads == 6)
 end
-local builder = editor(10)
-local slot = obj(4, {bValid = false, bAutoSave = false, GameLevel = 5, SlotIndex = 0, GameTime = 321,
-    FilePath = str("native/test"), ArchiveName = str("save"), SaveTime = {Ticks = 639300000000000031}})
-local archive = obj(6)
-local saves, loads = 0, 0
-function archive:GetGameArchive(auto, lvl, i)
-    assert(auto == false and lvl == 5)
-    return i == 0 and slot or obj(7, {bValid = false})
-end
-function archive:SaveGameArchive(auto, sandbox, i)
-    assert(auto == false and sandbox and i == 0 and not slot.bValid)
-    saves = saves + 1
-    slot.bValid = true
-    return true
-end
-function archive:LoadGameArchive(item)
-    assert(item == slot)
-    loads = loads + 1
-    return true
-end
-function FindFirstOf(name) assert(name == "DSGameInstanceSubsystem"); return archive end
-function FindAllOf(name)
-    return ({RoadBuildingActor = {builder}, DSGameLevelSubsystem = {level}, DualRoadGeom = {actor}})[name]
-end
-function StaticFindObject() return {RoadBuilding = function(_, out) out.Result = 0; return builder end} end
-local now = 0
-local api = {level_supported = function(s) return s == map end, current_pawn = function() return pawn end,
-    clock = function() return now end}
-local function begin(method, params) return edit.begin({method = method, params = params}, pawn, api) end
-local save = begin("game.save", {capture_checkpoint = true})
-assert(not edit.advance(save, api))
-local saved = edit.advance(save, api)
-edit.complete(save, true, saved)
-local cp = assert(saved._checkpoint)
-assert(cp.slot == 0 and cp.identity.ticks == "639300000000000031" and #cp.roads == 1 and cp.context == "100/10")
-local function reload() return begin("game.reload_checkpoint", {checkpoint = cp, save_operation_id = "save", reload_id = "reload"}) end
-local changed = reload()
-slot.SaveTime.Ticks = slot.SaveTime.Ticks + 1
-local ok, err = pcall(edit.advance, changed, api)
-assert(not ok and err.code == "E_GAME_STATE" and loads == 0)
-edit.complete(changed, false, err)
-assert(err.data.load_attempted == false)
-slot.SaveTime.Ticks = slot.SaveTime.Ticks - 1
-local state = reload()
-busy = true
-assert(not pcall(edit.advance, state, api) and loads == 0)
-busy = false
-assert(not edit.advance(state, api) and loads == 1)
-level.m_LoadedGame = {IsValid = function() error("transient loaded object must never be read") end}
-now = now + 500
-assert(not edit.advance(state, api)) -- old editor in same world
-assert(not pcall(begin, "game.save", {dry_run = true})) -- delayed load still owns editor
-builder = editor(11)
-geom.ES = 121
-now = now + 500
-assert(not edit.advance(state, api))
-local timeout = {code = "E_TIMEOUT"}
-edit.complete(state, false, timeout)
-assert(timeout.data.load_attempted and timeout.data.last_check)
-assert(edit.operation_readback(pawn, false, "reload").reload_status == "unknown")
-geom.ES = 120
-assert(edit.operation_readback(pawn, false, "reload").reload_status == "verified" and loads == 1)
-level.m_OperationTypeFirst, mode = 0, 0
-assert(not edit.advance(state, api) and level.m_OperationTypeFirst == 0) -- wait for a scheduled readback
-now = now + 500
-assert(not edit.advance(state, api) and level.m_OperationTypeFirst == 8)
-now = now + 500
-assert(not edit.advance(state, api) and mode == 1)
-now = now + 500
-local done = edit.advance(state, api)
-edit.complete(state, true, done)
-assert(done.reloaded and done.slot == saved.slot and done.name == saved.name and done.road_ids[1] == "1")
-assert(done.editor ~= done.previous_editor and done.world == done.previous_world and saves == 1 and loads == 1)
+
+fixture(true)
+fixture(false)

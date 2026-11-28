@@ -72,45 +72,59 @@ int main(int argc, char** argv) {
         check(!contains(unknown.capabilities(true, map), feature), "assessment unknown build");
     }
     candidate.features = {"traffic_verify"};
-    std::deque<bridge::Operation> journal = {
-        {"save", "game.save", true, {{"result", {{"name","test"}}}}, {{"slot",0}}, {}},
-        {"road", "road.create", false, {{"result",json::object()}}, nullptr, {}},
-        {"failed", "game.save", true, {{"error",json::object()}}, nullptr, {}}
-    };
+    bridge::Checkpoints checkpoints;
+    const json snapshot = {{"slot",0},{"archive","profile"},{"map",map},{"level_id",5}};
+    checkpoints.add("save", snapshot);
     int calls = 0;
+    auto unreadable = [](const std::string&) { return json{{"result", {{"reloaded",false}}}}; };
     auto timeout = [&](const json& job) {
         check(job.at("checkpoint").at("slot") == 0 && job.at("save_operation_id") == "save", "trusted save identity");
         ++calls;
         return json{{"error", {{"code","E_TIMEOUT"}}}};
     };
     for (const auto* bad : {"missing","road","failed"}) {
-        check(bridge::reload_checkpoint(journal, {{"save_operation_id",bad}}, "a", timeout)
+        check(checkpoints.reload({{"save_operation_id",bad}}, "a", timeout, unreadable)
             .at("error").at("code") == "E_NOT_FOUND", "reject unrelated receipt");
     }
-    check(bridge::reload_checkpoint(journal, {{"save_operation_id","save"},{"slot",1}}, "a", timeout)
+    check(checkpoints.reload({{"save_operation_id","save"},{"slot",1}}, "a", timeout, unreadable)
         .at("error").at("code") == "E_BAD_PARAMS", "reject slot injection");
     const json target = {{"save_operation_id","save"}};
     auto busy = [](const json&) { return json{{"error", {{"code","E_GAME_STATE"},{"data",{{"load_attempted",false}}}}}}; };
-    bridge::reload_checkpoint(journal, target, "busy", busy);
-    check(journal.front().reload_id.empty(), "preflight did not load");
-    check(bridge::reload_checkpoint(journal, target, "original", timeout).at("error").at("code") == "E_TIMEOUT", "uncertain reload");
-    check(bridge::reload_checkpoint(journal, target, "retry", timeout).at("error").at("data").at("reload_operation_id") == "original"
+    checkpoints.reload(target, "busy", busy, unreadable);
+    check(checkpoints.reload(target, "original", timeout, unreadable).at("error").at("code") == "E_TIMEOUT", "uncertain reload");
+    check(checkpoints.reload(target, "retry", timeout, unreadable).at("error").at("data").at("reload_operation_id") == "original"
         && calls == 1, "must recover original reload without replay");
-    journal.push_back({"original", "game.reload_checkpoint", true, {{"error", {{"code","E_TIMEOUT"}}}}, nullptr, {}, {}});
-    journal.push_back({"unverified-edit", "road.create", false,
-        {{"result", {{"effect","applied"},{"affected_road_ids",{"2"}}}}}, nullptr, {}, {}});
-    check(bridge::reload_checkpoint(journal, target, "retry", timeout).at("error").at("data").at("reload_operation_id") == "original"
+
+    const json applied = {{"result", {{"effect","applied"},{"affected_road_ids",{"2"}}}}};
+    checkpoints.observe_edit({"unverified-edit", "road.create", false, applied, {}});
+    check(checkpoints.reload(target, "retry", timeout, unreadable).at("error").at("data").at("reload_operation_id") == "original"
         && calls == 1, "an uncertain reload requires matching editor evidence");
-    journal.push_back({"verified-edit", "road.create", false,
-        {{"result", {{"effect","applied"},{"affected_road_ids",{"3"}}}}}, nullptr, {}, "original"});
-    bridge::reload_checkpoint(journal, target, "busy-again", busy);
-    check(journal.front().reload_id == "original", "preflight failure kept the previous reload");
-    auto verified = [](const json&) { return json{{"result", {{"reloaded",true}}}}; };
-    const auto restored = bridge::reload_checkpoint(journal, target, "restored", verified);
-    check(restored.at("result").at("reloaded") == true, "can restore an edited checkpoint");
-    journal.push_back({"restored", "game.reload_checkpoint", true, restored, nullptr, {}, {}});
-    check(bridge::reload_checkpoint(journal, target, "retry", timeout).at("error").at("data").at("reload_operation_id") == "restored"
-        && calls == 1, "latest reload requires a fresh edit");
+    checkpoints.observe_edit({"verified-edit", "road.create", false, applied, "original"});
+    checkpoints.reload(target, "busy-again", busy, unreadable);
+
+    auto verified = [](const json&) { return json{{"result", {{"reloaded",true},{"topology","verified"}}}}; };
+    check(checkpoints.reload(target, "restored", verified, unreadable).at("result").at("reloaded") == true,
+        "can restore an edited checkpoint without consulting the journal");
+    check(checkpoints.reload(target, "retry", timeout, unreadable).at("error").at("data").at("reload_operation_id") == "restored"
+        && calls == 1, "latest verified reload requires a fresh edit");
+    for (int i = 0; i < 65; ++i) checkpoints.observe_edit({std::to_string(i), "road.create", false, applied, {}});
+    auto unverified = [](const json&) { return json{{"result", {{"reloaded",true},{"topology","unverified"}}}}; };
+    check(checkpoints.reload(target, "missing-topology", unverified, unreadable).at("result").at("topology") == "unverified",
+        "the retained checkpoint remains usable after more than 64 operations");
+    check(checkpoints.reload(target, "restored-again", verified, unreadable).at("result").at("topology") == "verified",
+        "a completed unverified reload can be retried without an edit");
+    checkpoints.observe_edit({"final-edit", "road.create", false, applied, {}});
+    check(checkpoints.reload(target, "late", timeout, unreadable).at("error").at("code") == "E_TIMEOUT",
+        "later load can time out independently");
+    auto completed_late = [](const std::string& id) {
+        check(id == "late", "recheck the exact unresolved load");
+        return json{{"result", {{"reloaded",true},{"topology","unverified"}}}};
+    };
+    check(checkpoints.reload(target, "recovered-late", verified, completed_late).at("result").at("topology") == "verified",
+        "retry a confirmed but unverified load after the receipt ages out");
+    check(checkpoints.add("new-save", snapshot) == "save" &&
+        checkpoints.reload(target, "obsolete", timeout, unreadable).at("error").at("code") == "E_NOT_FOUND",
+        "subsequent registration of the same slot retires the previous identity");
     check(!contains(candidate.status(true, map, false).at("capabilities"), "traffic_verify"),
         "failed traffic ABI check");
     candidate.levels.clear();
