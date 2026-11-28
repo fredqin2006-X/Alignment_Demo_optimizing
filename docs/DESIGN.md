@@ -3,6 +3,8 @@
 > 版本 v1.1 · 2026-11-27 · 作者 Claude（claude-opus-5-5）。v1.1 整合了多模型讨论中经核实的观点
 > 配套文档：[DELIVERABLES.md](DELIVERABLES.md)（分阶段交付包与验收标准）、[../recon/REPORT.md](../recon/REPORT.md)（只读技术侦察，本方案的事实依据）
 
+> WP1 已核实 D21 §5.8.3 规定 `N_C = N_F + N_E − 1`。下文的原始分流提案与初步判据保留作设计记录。实现以已核实的规则表为准，Demo 原生分流选用 `3→3+1`。 [开发与验收报告](DEVELOPMENT-REPORT.md) · [规范依据](../standards/SOURCES.md)
+
 ## 0. 摘要
 
 - **目标**：在不改动游戏原文件和美术资源的前提下，给《ALIGNMENT》Demo（UE 5.8.4 Shipping）补两块能力：

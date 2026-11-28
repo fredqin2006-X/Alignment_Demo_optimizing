@@ -1,0 +1,60 @@
+import { createServer, type Socket } from "node:net";
+import { mkdtempSync, writeFileSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { resolve, join } from "node:path";
+import { LineReader, RpcError, pipeName, line, gameBuild } from "../rpc.js";
+import { helloInput, toolEntries } from "../tools.js";
+import { MockGame } from "./state.js";
+
+const pipeArg = process.argv.indexOf("--pipe");
+const path = (pipeArg >= 0 ? process.argv[pipeArg + 1] : process.env.ALIGNMENT_PIPE) || pipeName;
+const screenshotRoot = process.env.ALIGNMENT_SCREENSHOT_ROOT ? resolve(process.env.ALIGNMENT_SCREENSHOT_ROOT) : mkdtempSync(join(tmpdir(), "alignment-mock-"));
+const screenshot = join(screenshotRoot, "alignment-mock.png");
+writeFileSync(screenshot, Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0WQAAAAASUVORK5CYII=", "base64"));
+const game = new MockGame(
+  process.argv.includes("--allow-write"), screenshot,
+  JSON.parse(readFileSync(new URL("../../../../standards/cn-road-standards.json", import.meta.url), "utf8")),
+);
+let client: Socket | undefined;
+const server = createServer(socket => {
+  if (client) { socket.destroy(); return; }
+  client = socket;
+  const reader = new LineReader();
+  let ready = false;
+  socket.on("error", () => socket.destroy());
+  socket.once("close", () => { client = undefined; });
+  socket.on("data", data => {
+    try {
+      reader.feed(data, value => {
+        if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("invalid request frame");
+        const { jsonrpc, id, method, params } = value as Record<string, unknown>;
+        if (jsonrpc !== "2.0" || !Number.isSafeInteger(id) || typeof method !== "string") throw new Error("invalid request envelope");
+        const reply = { jsonrpc: "2.0", id };
+        try {
+          if (method === "bridge.hello" && !ready) {
+            if (!helloInput.safeParse(params).success) throw new RpcError("E_BAD_PARAMS", "握手参数无效");
+            ready = true;
+            socket.write(line({ ...reply, result: {
+              protocol_version: 1, bridge_version: "0.1.0-mock", game_build: gameBuild, capabilities: game.capabilities,
+            } }));
+            return;
+          }
+          const spec = toolEntries.find(([, tool]) => tool.method === method)?.[1];
+          if (!ready || !spec) throw new RpcError("E_BAD_PARAMS", "握手未完成或方法未知");
+          const input = spec.input.safeParse(params ?? {});
+          if (!input.success) throw new RpcError("E_BAD_PARAMS", "方法参数无效", input.error.issues);
+          const args = input.data as Record<string, unknown>;
+          if (spec.write && !game.allowWrite && args.dry_run !== true) throw new RpcError("E_WRITE_DISABLED", "道路写入未开启");
+          const result = spec.output.parse(game.dispatch(method, args));
+          socket.write(line({ ...reply, result }));
+        } catch (error) {
+          const e = error instanceof RpcError ? error : new RpcError("E_INTERNAL", "模拟桥接处理失败");
+          socket.write(line({ ...reply, error: { code: e.code, message: e.message, data: e.data } }));
+        }
+      });
+    } catch { socket.destroy(); }
+  });
+});
+server.on("error", error => { console.error(error.message); process.exitCode = 1; });
+server.listen(path, () => console.log(JSON.stringify({ pipe: path, screenshot_root: screenshotRoot })));
+

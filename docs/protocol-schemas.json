@@ -1,0 +1,4439 @@
+{
+  "protocol_version": 1,
+  "methods": {
+    "bridge.hello": {
+      "params": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "protocol_version": {
+            "type": "number",
+            "const": 1
+          }
+        },
+        "required": [
+          "protocol_version"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "protocol_version": {
+            "type": "number",
+            "const": 1
+          },
+          "bridge_version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "game_build": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        },
+        "required": [
+          "protocol_version",
+          "bridge_version",
+          "game_build",
+          "capabilities"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "game.status": {
+      "tool": "game_status",
+      "write": false,
+      "params": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "result": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "game_build": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "level": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "allow_write": {
+            "type": "boolean"
+          },
+          "executable_verified": {
+            "type": "boolean"
+          },
+          "coordinate_system": {
+            "type": "string",
+            "const": "UE_LEFT_HANDED_Z_UP_METERS"
+          }
+        },
+        "required": [
+          "game_build",
+          "level",
+          "mode",
+          "capabilities",
+          "allow_write",
+          "coordinate_system"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "camera.get": {
+      "tool": "camera_get",
+      "write": false,
+      "params": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "result": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "location": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "z": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "z"
+            ],
+            "additionalProperties": false
+          },
+          "yaw": {
+            "type": "number"
+          },
+          "pitch": {
+            "type": "number"
+          },
+          "arm_length_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "fov": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "exclusiveMaximum": 180
+          }
+        },
+        "required": [
+          "location",
+          "yaw",
+          "pitch",
+          "arm_length_m",
+          "fov"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "camera.set": {
+      "tool": "camera_set",
+      "write": false,
+      "params": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "location": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "z": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "z"
+            ],
+            "additionalProperties": false
+          },
+          "yaw": {
+            "type": "number"
+          },
+          "pitch": {
+            "type": "number"
+          },
+          "arm_length_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "fov": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "exclusiveMaximum": 180
+          }
+        },
+        "additionalProperties": false
+      },
+      "result": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "location": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "z": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "z"
+            ],
+            "additionalProperties": false
+          },
+          "yaw": {
+            "type": "number"
+          },
+          "pitch": {
+            "type": "number"
+          },
+          "arm_length_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "fov": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "exclusiveMaximum": 180
+          }
+        },
+        "required": [
+          "location",
+          "yaw",
+          "pitch",
+          "arm_length_m",
+          "fov"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "camera.move": {
+      "tool": "camera_move",
+      "write": false,
+      "params": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "dx_m": {
+            "type": "number"
+          },
+          "dy_m": {
+            "type": "number"
+          },
+          "dz_m": {
+            "type": "number"
+          },
+          "frame": {
+            "type": "string",
+            "enum": [
+              "world",
+              "view"
+            ]
+          }
+        },
+        "required": [
+          "dx_m",
+          "dy_m",
+          "dz_m",
+          "frame"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "location": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "z": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "z"
+            ],
+            "additionalProperties": false
+          },
+          "yaw": {
+            "type": "number"
+          },
+          "pitch": {
+            "type": "number"
+          },
+          "arm_length_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "fov": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "exclusiveMaximum": 180
+          }
+        },
+        "required": [
+          "location",
+          "yaw",
+          "pitch",
+          "arm_length_m",
+          "fov"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "camera.orbit": {
+      "tool": "camera_orbit",
+      "write": false,
+      "params": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "dyaw_deg": {
+            "type": "number"
+          },
+          "dpitch_deg": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "dyaw_deg",
+          "dpitch_deg"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "location": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "z": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "z"
+            ],
+            "additionalProperties": false
+          },
+          "yaw": {
+            "type": "number"
+          },
+          "pitch": {
+            "type": "number"
+          },
+          "arm_length_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "fov": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "exclusiveMaximum": 180
+          }
+        },
+        "required": [
+          "location",
+          "yaw",
+          "pitch",
+          "arm_length_m",
+          "fov"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "camera.zoom": {
+      "tool": "camera_zoom",
+      "write": false,
+      "params": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "arm_length_m": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "arm_length_m"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "factor": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "factor"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "result": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "location": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "z": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "z"
+            ],
+            "additionalProperties": false
+          },
+          "yaw": {
+            "type": "number"
+          },
+          "pitch": {
+            "type": "number"
+          },
+          "arm_length_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "fov": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "exclusiveMaximum": 180
+          }
+        },
+        "required": [
+          "location",
+          "yaw",
+          "pitch",
+          "arm_length_m",
+          "fov"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "camera.focus": {
+      "tool": "camera_focus",
+      "write": false,
+      "params": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "arm_length_m": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "point": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  },
+                  "z": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "x",
+                  "y",
+                  "z"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "point"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "arm_length_m": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "road_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "station_m": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "road_id",
+              "station_m"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "result": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "location": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "z": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "z"
+            ],
+            "additionalProperties": false
+          },
+          "yaw": {
+            "type": "number"
+          },
+          "pitch": {
+            "type": "number"
+          },
+          "arm_length_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "fov": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "exclusiveMaximum": 180
+          }
+        },
+        "required": [
+          "location",
+          "yaw",
+          "pitch",
+          "arm_length_m",
+          "fov"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "view.screenshot": {
+      "tool": "view_screenshot",
+      "write": false,
+      "params": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "width": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8192
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8192
+          },
+          "hide_ui": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "result": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "road.list": {
+      "tool": "road_list",
+      "write": false,
+      "params": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "bbox": {
+            "type": "object",
+            "properties": {
+              "min_x": {
+                "type": "number"
+              },
+              "min_y": {
+                "type": "number"
+              },
+              "max_x": {
+                "type": "number"
+              },
+              "max_y": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "min_x",
+              "min_y",
+              "max_x",
+              "max_y"
+            ],
+            "additionalProperties": false
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          }
+        },
+        "additionalProperties": false
+      },
+      "result": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "roads": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "road_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "road_class": {
+                  "type": "string",
+                  "enum": [
+                    "Expressway",
+                    "Class1"
+                  ]
+                },
+                "design_speed_kmh": {
+                  "type": "number"
+                },
+                "length_m": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "min_lane_count": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "max_lane_count": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "road_id",
+                "road_class",
+                "design_speed_kmh",
+                "length_m",
+                "min_lane_count",
+                "max_lane_count"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "roads"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "road.get": {
+      "tool": "road_get",
+      "write": false,
+      "params": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "road_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "road_id"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "road_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "road_class": {
+            "type": "string",
+            "enum": [
+              "Expressway",
+              "Class1"
+            ]
+          },
+          "design_speed_kmh": {
+            "type": "number"
+          },
+          "length_m": {
+            "type": "number",
+            "minimum": 0
+          },
+          "min_lane_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "max_lane_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "control_points": {
+            "minItems": 2,
+            "maxItems": 4096,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                },
+                "z": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "x",
+                "y",
+                "z"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "s_start_m": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "s_end_m": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "xs": {
+                  "type": "object",
+                  "properties": {
+                    "left": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "Driving",
+                              "Auxiliary",
+                              "Ramp",
+                              "HardShoulder",
+                              "SoftShoulder",
+                              "Median",
+                              "Curb"
+                            ]
+                          },
+                          "width_m": {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type",
+                          "width_m"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "right": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "Driving",
+                              "Auxiliary",
+                              "Ramp",
+                              "HardShoulder",
+                              "SoftShoulder",
+                              "Median",
+                              "Curb"
+                            ]
+                          },
+                          "width_m": {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type",
+                          "width_m"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "left",
+                    "right"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "s_start_m",
+                "s_end_m",
+                "xs"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "width_polys": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "lane_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "s0_m": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "a": {
+                  "type": "number"
+                },
+                "b": {
+                  "type": "number"
+                },
+                "c": {
+                  "type": "number"
+                },
+                "d": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "lane_id",
+                "s0_m",
+                "a",
+                "b",
+                "c",
+                "d"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "from_lane": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "to_lane": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "required": [
+                "from_lane",
+                "to_lane"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "link_coverage": {
+            "type": "string",
+            "enum": [
+              "lane_section_successors",
+              "editor_geometry"
+            ]
+          },
+          "template_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "ramp_connections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "ramp_road_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "native_station_m": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "ramp_road_id",
+                "native_station_m"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "road_id",
+          "road_class",
+          "design_speed_kmh",
+          "length_m",
+          "min_lane_count",
+          "max_lane_count",
+          "control_points",
+          "sections",
+          "width_polys",
+          "links"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "standards.get": {
+      "tool": "standards_get",
+      "write": false,
+      "params": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "road_class": {
+            "type": "string",
+            "enum": [
+              "Expressway",
+              "Class1"
+            ]
+          },
+          "design_speed_kmh": {
+            "anyOf": [
+              {
+                "type": "number",
+                "const": 120
+              },
+              {
+                "type": "number",
+                "const": 100
+              },
+              {
+                "type": "number",
+                "const": 80
+              },
+              {
+                "type": "number",
+                "const": 60
+              }
+            ]
+          }
+        },
+        "required": [
+          "road_class",
+          "design_speed_kmh"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "rules": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "source": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "clause": {
+                  "type": "string"
+                },
+                "verified": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "source",
+                "clause",
+                "verified"
+              ],
+              "additionalProperties": {}
+            }
+          }
+        },
+        "required": [
+          "rules"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "cross_section.templates": {
+      "tool": "cross_section_templates",
+      "write": false,
+      "params": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "result": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "templates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "lanes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "Driving",
+                          "Auxiliary",
+                          "Ramp",
+                          "HardShoulder",
+                          "SoftShoulder",
+                          "Median",
+                          "Curb"
+                        ]
+                      },
+                      "width_m": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "type",
+                      "width_m"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "total_width_m": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "native_class": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "design_speed_kmh": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "section_expr": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "key",
+                "lanes",
+                "total_width_m"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "templates"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "terrain.sample": {
+      "tool": "terrain_sample",
+      "write": false,
+      "params": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "points": {
+            "minItems": 1,
+            "maxItems": 4096,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "x",
+                "y"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "points"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                },
+                "z": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "x",
+                "y",
+                "z"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "points"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "traffic.verify": {
+      "tool": "traffic_verify",
+      "write": false,
+      "params": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "road_ids": {
+            "maxItems": 1000,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "lane_routes": {
+            "maxItems": 32,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "object",
+                  "properties": {
+                    "road_id": {
+                      "type": "string",
+                      "pattern": "^\\d{1,10}$"
+                    },
+                    "od_lane_id": {
+                      "type": "integer",
+                      "minimum": -2147483648,
+                      "maximum": 2147483647
+                    }
+                  },
+                  "required": [
+                    "road_id",
+                    "od_lane_id"
+                  ],
+                  "additionalProperties": false
+                },
+                "to": {
+                  "type": "object",
+                  "properties": {
+                    "road_id": {
+                      "type": "string",
+                      "pattern": "^\\d{1,10}$"
+                    },
+                    "od_lane_id": {
+                      "type": "integer",
+                      "minimum": -2147483648,
+                      "maximum": 2147483647
+                    }
+                  },
+                  "required": [
+                    "road_id",
+                    "od_lane_id"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "from",
+                "to"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "result": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "broken_lanes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lane_link_gaps": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stuck_vehicles": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "coverage": {
+            "type": "string",
+            "const": "native_lane_sections"
+          },
+          "checked_successors": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "local_link_gaps": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "roads": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "road_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "checked_successors": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "local_link_gaps": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "road_id",
+                "checked_successors",
+                "local_link_gaps"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "unavailable_road_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "runtime": {
+            "type": "object",
+            "properties": {
+              "scope": {
+                "type": "string",
+                "const": "loaded_world"
+              },
+              "pending_vehicles": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "stuck_threshold_s": {
+                "type": "number",
+                "const": 3
+              },
+              "lane_routes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "from": {
+                      "type": "object",
+                      "properties": {
+                        "road_id": {
+                          "type": "string",
+                          "pattern": "^\\d{1,10}$"
+                        },
+                        "od_lane_id": {
+                          "type": "integer",
+                          "minimum": -2147483648,
+                          "maximum": 2147483647
+                        }
+                      },
+                      "required": [
+                        "road_id",
+                        "od_lane_id"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "to": {
+                      "type": "object",
+                      "properties": {
+                        "road_id": {
+                          "type": "string",
+                          "pattern": "^\\d{1,10}$"
+                        },
+                        "od_lane_id": {
+                          "type": "integer",
+                          "minimum": -2147483648,
+                          "maximum": 2147483647
+                        }
+                      },
+                      "required": [
+                        "road_id",
+                        "od_lane_id"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "from_graph_lane": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "to_graph_lane": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "reachable": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "graph_path": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      }
+                    }
+                  },
+                  "required": [
+                    "from",
+                    "to",
+                    "from_graph_lane",
+                    "to_graph_lane",
+                    "reachable",
+                    "graph_path"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "network": {
+                "type": "object",
+                "properties": {
+                  "roads": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "road_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "length_m": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "driving_lane_ids": {
+                          "type": "array",
+                          "items": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "predecessor": {
+                          "type": "object",
+                          "properties": {
+                            "element_type": {
+                              "type": "string",
+                              "enum": [
+                                "road",
+                                "junction"
+                              ]
+                            },
+                            "element_id": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            },
+                            "contact": {
+                              "type": "string",
+                              "enum": [
+                                "start",
+                                "end",
+                                "unspecified"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "element_type",
+                            "element_id",
+                            "contact"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "successor": {
+                          "type": "object",
+                          "properties": {
+                            "element_type": {
+                              "type": "string",
+                              "enum": [
+                                "road",
+                                "junction"
+                              ]
+                            },
+                            "element_id": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            },
+                            "contact": {
+                              "type": "string",
+                              "enum": [
+                                "start",
+                                "end",
+                                "unspecified"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "element_type",
+                            "element_id",
+                            "contact"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "road_id",
+                        "length_m",
+                        "driving_lane_ids"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "junction_count": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "junction_links": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "junction_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "from_road_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "to_road_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "from_lane_id": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "to_lane_id": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "junction_id",
+                        "from_road_id",
+                        "to_road_id",
+                        "from_lane_id",
+                        "to_lane_id"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "missing_driving_lane_references": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "roads",
+                  "junction_count",
+                  "junction_links",
+                  "missing_driving_lane_references"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "scope"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "broken_lanes",
+          "lane_link_gaps",
+          "stuck_vehicles"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "road.validate": {
+      "tool": "road_validate",
+      "write": false,
+      "params": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "control_points": {
+                "minItems": 2,
+                "maxItems": 4096,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "x": {
+                      "type": "number"
+                    },
+                    "y": {
+                      "type": "number"
+                    },
+                    "z": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "x",
+                    "y",
+                    "z"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "road_class": {
+                "type": "string",
+                "enum": [
+                  "Expressway",
+                  "Class1"
+                ]
+              },
+              "design_speed_kmh": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "const": 120
+                  },
+                  {
+                    "type": "number",
+                    "const": 100
+                  },
+                  {
+                    "type": "number",
+                    "const": 80
+                  },
+                  {
+                    "type": "number",
+                    "const": 60
+                  }
+                ]
+              },
+              "cross_section": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "left": {
+                        "maxItems": 32,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            },
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "Driving",
+                                "Auxiliary",
+                                "Ramp",
+                                "HardShoulder",
+                                "SoftShoulder",
+                                "Median",
+                                "Curb"
+                              ]
+                            },
+                            "width_m": {
+                              "type": "number",
+                              "exclusiveMinimum": 0
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "type",
+                            "width_m"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "right": {
+                        "maxItems": 32,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            },
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "Driving",
+                                "Auxiliary",
+                                "Ramp",
+                                "HardShoulder",
+                                "SoftShoulder",
+                                "Median",
+                                "Curb"
+                              ]
+                            },
+                            "width_m": {
+                              "type": "number",
+                              "exclusiveMinimum": 0
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "type",
+                            "width_m"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "left",
+                      "right"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "elevation_mode": {
+                "type": "string",
+                "enum": [
+                  "Terrain",
+                  "LinearProfile"
+                ]
+              },
+              "extend_road_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "operation": {
+                "type": "string",
+                "const": "road_create"
+              },
+              "dry_run": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "control_points",
+              "road_class",
+              "design_speed_kmh",
+              "cross_section",
+              "operation"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "road_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "s_nose_m": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "n_before": {
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 32
+              },
+              "n_main_after": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 31
+              },
+              "n_ramp": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 31
+              },
+              "side": {
+                "type": "string",
+                "enum": [
+                  "Left",
+                  "Right"
+                ]
+              },
+              "exit_form": {
+                "type": "string",
+                "enum": [
+                  "Direct",
+                  "Parallel"
+                ]
+              },
+              "ramp_design_speed_kmh": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "ramp_control_points": {
+                "minItems": 2,
+                "maxItems": 4096,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "x": {
+                      "type": "number"
+                    },
+                    "y": {
+                      "type": "number"
+                    },
+                    "z": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "x",
+                    "y",
+                    "z"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "operation": {
+                "type": "string",
+                "const": "road_diverge"
+              },
+              "dry_run": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "road_id",
+              "s_nose_m",
+              "n_before",
+              "n_main_after",
+              "n_ramp",
+              "ramp_design_speed_kmh",
+              "ramp_control_points",
+              "operation"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "road_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "s_start_m": {
+                "type": "number",
+                "minimum": 0
+              },
+              "dropped_lane_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "shape": {
+                "type": "string",
+                "enum": [
+                  "Linear",
+                  "SCurve"
+                ]
+              },
+              "taper_length_m": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "operation": {
+                "type": "string",
+                "const": "road_lane_drop"
+              },
+              "dry_run": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "road_id",
+              "s_start_m",
+              "operation"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "result": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "violations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rule_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "clause": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "limit": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "actual": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "verified": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "rule_id",
+                "clause",
+                "message",
+                "limit",
+                "actual",
+                "verified"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "s_start_m": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "s_end_m": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "xs": {
+                  "type": "object",
+                  "properties": {
+                    "left": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "Driving",
+                              "Auxiliary",
+                              "Ramp",
+                              "HardShoulder",
+                              "SoftShoulder",
+                              "Median",
+                              "Curb"
+                            ]
+                          },
+                          "width_m": {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type",
+                          "width_m"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "right": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "Driving",
+                              "Auxiliary",
+                              "Ramp",
+                              "HardShoulder",
+                              "SoftShoulder",
+                              "Median",
+                              "Curb"
+                            ]
+                          },
+                          "width_m": {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type",
+                          "width_m"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "left",
+                    "right"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "s_start_m",
+                "s_end_m",
+                "xs"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "ramp_sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "s_start_m": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "s_end_m": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "xs": {
+                  "type": "object",
+                  "properties": {
+                    "left": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "Driving",
+                              "Auxiliary",
+                              "Ramp",
+                              "HardShoulder",
+                              "SoftShoulder",
+                              "Median",
+                              "Curb"
+                            ]
+                          },
+                          "width_m": {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type",
+                          "width_m"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "right": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "Driving",
+                              "Auxiliary",
+                              "Ramp",
+                              "HardShoulder",
+                              "SoftShoulder",
+                              "Median",
+                              "Curb"
+                            ]
+                          },
+                          "width_m": {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type",
+                          "width_m"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "left",
+                    "right"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "s_start_m",
+                "s_end_m",
+                "xs"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "from_lane": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "to_lane": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "required": [
+                "from_lane",
+                "to_lane"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "width_polys": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "lane_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "s0_m": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "a": {
+                  "type": "number"
+                },
+                "b": {
+                  "type": "number"
+                },
+                "c": {
+                  "type": "number"
+                },
+                "d": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "lane_id",
+                "s0_m",
+                "a",
+                "b",
+                "c",
+                "d"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "violations"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "road.create": {
+      "tool": "road_create",
+      "write": true,
+      "params": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "control_points": {
+            "minItems": 2,
+            "maxItems": 4096,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                },
+                "z": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "x",
+                "y",
+                "z"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "road_class": {
+            "type": "string",
+            "enum": [
+              "Expressway",
+              "Class1"
+            ]
+          },
+          "design_speed_kmh": {
+            "anyOf": [
+              {
+                "type": "number",
+                "const": 120
+              },
+              {
+                "type": "number",
+                "const": 100
+              },
+              {
+                "type": "number",
+                "const": 80
+              },
+              {
+                "type": "number",
+                "const": 60
+              }
+            ]
+          },
+          "cross_section": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "left": {
+                    "maxItems": 32,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "Driving",
+                            "Auxiliary",
+                            "Ramp",
+                            "HardShoulder",
+                            "SoftShoulder",
+                            "Median",
+                            "Curb"
+                          ]
+                        },
+                        "width_m": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "type",
+                        "width_m"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "right": {
+                    "maxItems": 32,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "Driving",
+                            "Auxiliary",
+                            "Ramp",
+                            "HardShoulder",
+                            "SoftShoulder",
+                            "Median",
+                            "Curb"
+                          ]
+                        },
+                        "width_m": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "type",
+                        "width_m"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "left",
+                  "right"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "elevation_mode": {
+            "type": "string",
+            "enum": [
+              "Terrain",
+              "LinearProfile"
+            ]
+          },
+          "extend_road_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "dry_run": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "control_points",
+          "road_class",
+          "design_speed_kmh",
+          "cross_section"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "violations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rule_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "clause": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "limit": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "actual": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "verified": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "rule_id",
+                "clause",
+                "message",
+                "limit",
+                "actual",
+                "verified"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "s_start_m": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "s_end_m": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "xs": {
+                  "type": "object",
+                  "properties": {
+                    "left": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "Driving",
+                              "Auxiliary",
+                              "Ramp",
+                              "HardShoulder",
+                              "SoftShoulder",
+                              "Median",
+                              "Curb"
+                            ]
+                          },
+                          "width_m": {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type",
+                          "width_m"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "right": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "Driving",
+                              "Auxiliary",
+                              "Ramp",
+                              "HardShoulder",
+                              "SoftShoulder",
+                              "Median",
+                              "Curb"
+                            ]
+                          },
+                          "width_m": {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type",
+                          "width_m"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "left",
+                    "right"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "s_start_m",
+                "s_end_m",
+                "xs"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "ramp_sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "s_start_m": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "s_end_m": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "xs": {
+                  "type": "object",
+                  "properties": {
+                    "left": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "Driving",
+                              "Auxiliary",
+                              "Ramp",
+                              "HardShoulder",
+                              "SoftShoulder",
+                              "Median",
+                              "Curb"
+                            ]
+                          },
+                          "width_m": {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type",
+                          "width_m"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "right": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "Driving",
+                              "Auxiliary",
+                              "Ramp",
+                              "HardShoulder",
+                              "SoftShoulder",
+                              "Median",
+                              "Curb"
+                            ]
+                          },
+                          "width_m": {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type",
+                          "width_m"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "left",
+                    "right"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "s_start_m",
+                "s_end_m",
+                "xs"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "from_lane": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "to_lane": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "required": [
+                "from_lane",
+                "to_lane"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "width_polys": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "lane_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "s0_m": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "a": {
+                  "type": "number"
+                },
+                "b": {
+                  "type": "number"
+                },
+                "c": {
+                  "type": "number"
+                },
+                "d": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "lane_id",
+                "s0_m",
+                "a",
+                "b",
+                "c",
+                "d"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "road_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "main_road_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "ramp_road_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "connector_road_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "native_taper_length_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "backup": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "downstream_road_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "saved_as": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "standard_reference": {
+            "type": "string",
+            "const": "demo_game"
+          },
+          "native_station_m": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "violations"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "road.diverge": {
+      "tool": "road_diverge",
+      "write": true,
+      "params": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "road_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "s_nose_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "n_before": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 32
+          },
+          "n_main_after": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 31
+          },
+          "n_ramp": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 31
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "Left",
+              "Right"
+            ]
+          },
+          "exit_form": {
+            "type": "string",
+            "enum": [
+              "Direct",
+              "Parallel"
+            ]
+          },
+          "ramp_design_speed_kmh": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "ramp_control_points": {
+            "minItems": 2,
+            "maxItems": 4096,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                },
+                "z": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "x",
+                "y",
+                "z"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "dry_run": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "road_id",
+          "s_nose_m",
+          "n_before",
+          "n_main_after",
+          "n_ramp",
+          "ramp_design_speed_kmh",
+          "ramp_control_points"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "violations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rule_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "clause": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "limit": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "actual": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "verified": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "rule_id",
+                "clause",
+                "message",
+                "limit",
+                "actual",
+                "verified"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "s_start_m": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "s_end_m": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "xs": {
+                  "type": "object",
+                  "properties": {
+                    "left": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "Driving",
+                              "Auxiliary",
+                              "Ramp",
+                              "HardShoulder",
+                              "SoftShoulder",
+                              "Median",
+                              "Curb"
+                            ]
+                          },
+                          "width_m": {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type",
+                          "width_m"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "right": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "Driving",
+                              "Auxiliary",
+                              "Ramp",
+                              "HardShoulder",
+                              "SoftShoulder",
+                              "Median",
+                              "Curb"
+                            ]
+                          },
+                          "width_m": {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type",
+                          "width_m"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "left",
+                    "right"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "s_start_m",
+                "s_end_m",
+                "xs"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "ramp_sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "s_start_m": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "s_end_m": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "xs": {
+                  "type": "object",
+                  "properties": {
+                    "left": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "Driving",
+                              "Auxiliary",
+                              "Ramp",
+                              "HardShoulder",
+                              "SoftShoulder",
+                              "Median",
+                              "Curb"
+                            ]
+                          },
+                          "width_m": {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type",
+                          "width_m"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "right": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "Driving",
+                              "Auxiliary",
+                              "Ramp",
+                              "HardShoulder",
+                              "SoftShoulder",
+                              "Median",
+                              "Curb"
+                            ]
+                          },
+                          "width_m": {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type",
+                          "width_m"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "left",
+                    "right"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "s_start_m",
+                "s_end_m",
+                "xs"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "from_lane": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "to_lane": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "required": [
+                "from_lane",
+                "to_lane"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "width_polys": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "lane_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "s0_m": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "a": {
+                  "type": "number"
+                },
+                "b": {
+                  "type": "number"
+                },
+                "c": {
+                  "type": "number"
+                },
+                "d": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "lane_id",
+                "s0_m",
+                "a",
+                "b",
+                "c",
+                "d"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "road_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "main_road_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "ramp_road_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "connector_road_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "native_taper_length_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "backup": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "downstream_road_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "saved_as": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "standard_reference": {
+            "type": "string",
+            "const": "demo_game"
+          },
+          "native_station_m": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "violations"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "road.lane_drop": {
+      "tool": "road_lane_drop",
+      "write": true,
+      "params": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "road_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "s_start_m": {
+            "type": "number",
+            "minimum": 0
+          },
+          "dropped_lane_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "shape": {
+            "type": "string",
+            "enum": [
+              "Linear",
+              "SCurve"
+            ]
+          },
+          "taper_length_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "connector_road_id": {
+            "type": "string",
+            "pattern": "^\\d{1,10}$"
+          },
+          "split_existing": {
+            "type": "boolean"
+          },
+          "dry_run": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "road_id",
+          "s_start_m"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "violations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rule_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "clause": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "limit": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "actual": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "verified": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "rule_id",
+                "clause",
+                "message",
+                "limit",
+                "actual",
+                "verified"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "s_start_m": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "s_end_m": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "xs": {
+                  "type": "object",
+                  "properties": {
+                    "left": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "Driving",
+                              "Auxiliary",
+                              "Ramp",
+                              "HardShoulder",
+                              "SoftShoulder",
+                              "Median",
+                              "Curb"
+                            ]
+                          },
+                          "width_m": {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type",
+                          "width_m"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "right": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "Driving",
+                              "Auxiliary",
+                              "Ramp",
+                              "HardShoulder",
+                              "SoftShoulder",
+                              "Median",
+                              "Curb"
+                            ]
+                          },
+                          "width_m": {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type",
+                          "width_m"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "left",
+                    "right"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "s_start_m",
+                "s_end_m",
+                "xs"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "ramp_sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "s_start_m": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "s_end_m": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "xs": {
+                  "type": "object",
+                  "properties": {
+                    "left": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "Driving",
+                              "Auxiliary",
+                              "Ramp",
+                              "HardShoulder",
+                              "SoftShoulder",
+                              "Median",
+                              "Curb"
+                            ]
+                          },
+                          "width_m": {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type",
+                          "width_m"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "right": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "Driving",
+                              "Auxiliary",
+                              "Ramp",
+                              "HardShoulder",
+                              "SoftShoulder",
+                              "Median",
+                              "Curb"
+                            ]
+                          },
+                          "width_m": {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type",
+                          "width_m"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "left",
+                    "right"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "s_start_m",
+                "s_end_m",
+                "xs"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "from_lane": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "to_lane": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "required": [
+                "from_lane",
+                "to_lane"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "width_polys": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "lane_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "s0_m": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "a": {
+                  "type": "number"
+                },
+                "b": {
+                  "type": "number"
+                },
+                "c": {
+                  "type": "number"
+                },
+                "d": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "lane_id",
+                "s0_m",
+                "a",
+                "b",
+                "c",
+                "d"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "road_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "main_road_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "ramp_road_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "connector_road_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "native_taper_length_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "backup": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "downstream_road_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "saved_as": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "standard_reference": {
+            "type": "string",
+            "const": "demo_game"
+          },
+          "native_station_m": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "violations"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "road.set_cross_section": {
+      "tool": "road_set_cross_section",
+      "write": true,
+      "params": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "road_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "s_start_m": {
+            "type": "number",
+            "minimum": 0
+          },
+          "s_end_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "cross_section": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "left": {
+                    "maxItems": 32,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "Driving",
+                            "Auxiliary",
+                            "Ramp",
+                            "HardShoulder",
+                            "SoftShoulder",
+                            "Median",
+                            "Curb"
+                          ]
+                        },
+                        "width_m": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "type",
+                        "width_m"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "right": {
+                    "maxItems": 32,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "Driving",
+                            "Auxiliary",
+                            "Ramp",
+                            "HardShoulder",
+                            "SoftShoulder",
+                            "Median",
+                            "Curb"
+                          ]
+                        },
+                        "width_m": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "type",
+                        "width_m"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "left",
+                  "right"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "transition": {
+            "type": "object",
+            "properties": {
+              "shape": {
+                "type": "string",
+                "enum": [
+                  "Linear",
+                  "SCurve"
+                ]
+              },
+              "taper_length_m": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "connector_road_id": {
+                "type": "string",
+                "pattern": "^\\d{1,10}$"
+              }
+            },
+            "additionalProperties": false
+          },
+          "dry_run": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "road_id",
+          "s_start_m",
+          "cross_section",
+          "transition"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "violations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rule_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "clause": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "limit": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "actual": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "verified": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "rule_id",
+                "clause",
+                "message",
+                "limit",
+                "actual",
+                "verified"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "s_start_m": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "s_end_m": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "xs": {
+                  "type": "object",
+                  "properties": {
+                    "left": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "Driving",
+                              "Auxiliary",
+                              "Ramp",
+                              "HardShoulder",
+                              "SoftShoulder",
+                              "Median",
+                              "Curb"
+                            ]
+                          },
+                          "width_m": {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type",
+                          "width_m"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "right": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "Driving",
+                              "Auxiliary",
+                              "Ramp",
+                              "HardShoulder",
+                              "SoftShoulder",
+                              "Median",
+                              "Curb"
+                            ]
+                          },
+                          "width_m": {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type",
+                          "width_m"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "left",
+                    "right"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "s_start_m",
+                "s_end_m",
+                "xs"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "ramp_sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "s_start_m": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "s_end_m": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "xs": {
+                  "type": "object",
+                  "properties": {
+                    "left": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "Driving",
+                              "Auxiliary",
+                              "Ramp",
+                              "HardShoulder",
+                              "SoftShoulder",
+                              "Median",
+                              "Curb"
+                            ]
+                          },
+                          "width_m": {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type",
+                          "width_m"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "right": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "Driving",
+                              "Auxiliary",
+                              "Ramp",
+                              "HardShoulder",
+                              "SoftShoulder",
+                              "Median",
+                              "Curb"
+                            ]
+                          },
+                          "width_m": {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type",
+                          "width_m"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "left",
+                    "right"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "s_start_m",
+                "s_end_m",
+                "xs"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "from_lane": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "to_lane": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "required": [
+                "from_lane",
+                "to_lane"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "width_polys": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "lane_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "s0_m": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "a": {
+                  "type": "number"
+                },
+                "b": {
+                  "type": "number"
+                },
+                "c": {
+                  "type": "number"
+                },
+                "d": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "lane_id",
+                "s0_m",
+                "a",
+                "b",
+                "c",
+                "d"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "road_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "main_road_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "ramp_road_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "connector_road_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "native_taper_length_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "backup": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "downstream_road_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "saved_as": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "standard_reference": {
+            "type": "string",
+            "const": "demo_game"
+          },
+          "native_station_m": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "violations"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "road.delete": {
+      "tool": "road_delete",
+      "write": true,
+      "params": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "road_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "dry_run": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "road_id"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "dry_run": {
+            "type": "boolean"
+          },
+          "backup": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "edit.undo": {
+      "tool": "edit_undo",
+      "write": true,
+      "params": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "dry_run": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "result": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "operation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "dry_run": {
+            "type": "boolean"
+          },
+          "backup": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "restored_from": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "game.save": {
+      "tool": "game_save",
+      "write": true,
+      "params": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "dry_run": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "result": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "dry_run": {
+            "type": "boolean"
+          },
+          "slot": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

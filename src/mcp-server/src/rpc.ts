@@ -1,0 +1,160 @@
+import { Socket, createConnection } from "node:net";
+import { TextDecoder } from "node:util";
+import { helloOutput } from "./tools.js";
+
+export const pipeName = "\\\\.\\pipe\\alignment-bridge-v1";
+export const maxBytes = 4 * 1024 * 1024;
+export const gameBuild = "5.8.4-58902052";
+export const errorCodes = [
+  "E_NOT_CONNECTED", "E_VERSION_MISMATCH", "E_WRITE_DISABLED", "E_BAD_PARAMS",
+  "E_NOT_FOUND", "E_STANDARD_VIOLATION", "E_NATIVE_REJECTED", "E_TIMEOUT",
+  "E_GAME_STATE", "E_INTERNAL",
+] as const;
+export type ErrorCode = typeof errorCodes[number];
+
+export class RpcError extends Error {
+  constructor(readonly code: ErrorCode, message: string, readonly data?: unknown) {
+    super(message);
+  }
+}
+export const disconnected = () => new RpcError("E_NOT_CONNECTED", "请先启动游戏并加载 AlignmentBridge");
+
+export class LineReader {
+  private parts: Buffer[] = [];
+  private bytes = 0;
+  private decoder = new TextDecoder("utf-8", { fatal: true });
+
+  feed(chunk: Buffer, receive: (value: unknown) => void) {
+    let start = 0;
+    while (start < chunk.length) {
+      const next = chunk.indexOf(10, start);
+      const part = chunk.subarray(start, next < 0 ? chunk.length : next);
+      this.bytes += part.length;
+      if (this.bytes > maxBytes) throw new Error("NDJSON exceeds 4 MiB");
+      if (part.length) this.parts.push(part);
+      if (next < 0) break;
+      const value: unknown = JSON.parse(this.decoder.decode(Buffer.concat(this.parts, this.bytes)));
+      this.parts = [];
+      this.bytes = 0;
+      receive(value);
+      start = next + 1;
+    }
+  }
+}
+
+export function line(value: unknown) {
+  const frame = JSON.stringify(value);
+  if (Buffer.byteLength(frame) > maxBytes) throw new RpcError("E_BAD_PARAMS", "请求或响应超过 4 MiB");
+  return frame + "\n";
+}
+
+type Pending = { resolve: (value: unknown) => void; reject: (error: Error) => void; timer: NodeJS.Timeout };
+
+export class BridgeClient {
+  private socket?: Socket;
+  private ready = false;
+  private connection?: Promise<void>;
+  private timer?: NodeJS.Timeout;
+  private disposed = false;
+  private delay = 200;
+  private nextId = 1;
+  private readonly pending = new Map<number, Pending>();
+
+  constructor(readonly path = pipeName) {}
+
+  private connect(): Promise<void> {
+    if (this.disposed) return Promise.reject(disconnected());
+    if (this.ready) return Promise.resolve();
+    if (this.connection) return this.connection;
+    if (this.timer) return Promise.reject(disconnected());
+    this.connection = new Promise<void>((resolve, reject) => {
+      const socket = createConnection({ path: this.path });
+      this.socket = socket;
+      const reader = new LineReader();
+      const deadline = setTimeout(() => socket.destroy(), 5000);
+      socket.on("error", () => socket.destroy());
+      socket.once("close", () => {
+        clearTimeout(deadline);
+        this.ready = false;
+        this.socket = undefined;
+        this.connection = undefined;
+        for (const request of this.pending.values()) {
+          clearTimeout(request.timer);
+          request.reject(disconnected());
+        }
+        this.pending.clear();
+        reject(disconnected());
+        if (!this.disposed) {
+          this.timer = setTimeout(() => {
+            this.timer = undefined;
+            void this.connect().catch(() => undefined);
+          }, this.delay);
+          this.timer.unref();
+          this.delay = Math.min(this.delay * 2, 10_000);
+        }
+      });
+      socket.on("data", chunk => {
+        try { reader.feed(chunk, value => this.receive(value)); }
+        catch { socket.destroy(); }
+      });
+      socket.once("connect", async () => {
+        try {
+          helloOutput.parse(await this.send(socket, "bridge.hello", { protocol_version: 1 }, 5000));
+          if (socket.destroyed) return;
+          clearTimeout(deadline);
+          this.delay = 200;
+          this.ready = true;
+          resolve();
+        } catch {
+          socket.destroy();
+        }
+      });
+    });
+    return this.connection;
+  }
+
+  private receive(value: unknown) {
+    if (typeof value !== "object" || value === null || Array.isArray(value)) throw new Error("invalid response");
+    const reply = value as Record<string, unknown>;
+    if (reply.jsonrpc !== "2.0" || typeof reply.id !== "number" || ("error" in reply) === ("result" in reply)) {
+      throw new Error("invalid response envelope");
+    }
+    const request = this.pending.get(reply.id);
+    if (!request) return;
+    clearTimeout(request.timer);
+    this.pending.delete(reply.id);
+    if ("error" in reply) {
+      const error = reply.error as { code?: ErrorCode; message?: unknown; data?: unknown } | null;
+      if (error?.code && errorCodes.includes(error.code) && typeof error.message === "string") {
+        request.reject(new RpcError(error.code, error.message, error.data));
+      } else request.reject(new RpcError("E_INTERNAL", "桥接返回了无效的错误对象"));
+    } else request.resolve(reply.result);
+  }
+
+  private send(socket: Socket, method: string, params: unknown, timeout: number) {
+    const id = this.nextId++;
+    const frame = line({ jsonrpc: "2.0", id, method, params });
+    return new Promise<unknown>((resolve, reject) => {
+      const timer = setTimeout(() => {
+        this.pending.delete(id);
+        reject(new RpcError("E_TIMEOUT", "桥接请求超时，提交状态未知"));
+        socket.destroy();
+      }, timeout);
+      this.pending.set(id, { resolve, reject, timer });
+      socket.write(frame);
+    });
+  }
+
+  async request(method: string, params: unknown, timeout = 5000) {
+    await this.connect();
+    if (!this.socket || !this.ready) throw disconnected();
+    return this.send(this.socket, method, params, timeout);
+  }
+
+  close() {
+    this.disposed = true;
+    clearTimeout(this.timer);
+    this.socket?.destroy();
+  }
+}
+

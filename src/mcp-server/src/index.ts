@@ -1,0 +1,73 @@
+import { Server } from "@modelcontextprotocol/sdk/server/index.js";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { CallToolRequestSchema, ListToolsRequestSchema, type CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { readFile, stat } from "node:fs/promises";
+import { isAbsolute } from "node:path";
+import { BridgeClient, RpcError, maxBytes, pipeName } from "./rpc.js";
+import { schemas, toolEntries } from "./tools.js";
+
+const screenshotRoot = process.env.ALIGNMENT_SCREENSHOT_ROOT;
+const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+const bridge = new BridgeClient(process.env.ALIGNMENT_PIPE ?? pipeName);
+const server = new Server({ name: "alignment-mcp", version: "0.1.0" }, { capabilities: { tools: {} } });
+
+function failure(error: RpcError): CallToolResult {
+  const details = { code: error.code, message: error.message, data: error.data };
+  return { content: [{ type: "text", text: JSON.stringify(details) }], isError: true, structuredContent: details };
+}
+
+async function readScreenshot(path: string) {
+  const { realpath } = await import("node:fs/promises");
+  const { relative, sep } = await import("node:path");
+  if (!isAbsolute(path) || !screenshotRoot) throw new RpcError("E_INTERNAL", "请设置 ALIGNMENT_SCREENSHOT_ROOT");
+  const file = await realpath(path);
+  const local = relative(await realpath(screenshotRoot), file);
+  if (local === ".." || local.startsWith(".." + sep) || isAbsolute(local) || !file.toLowerCase().endsWith(".png")) {
+    throw new RpcError("E_INTERNAL", "截图路径不在配置目录内");
+  }
+  const info = await stat(file);
+  if (!info.isFile() || info.size > maxBytes) throw new RpcError("E_INTERNAL", "截图超过 4 MiB 或不是普通文件");
+  const bytes = await readFile(file);
+  if (!bytes.subarray(0, 8).equals(pngSignature) || bytes.length > maxBytes) {
+    throw new RpcError("E_INTERNAL", "截图不是受支持的 PNG");
+  }
+  return bytes.toString("base64");
+}
+
+server.setRequestHandler(ListToolsRequestSchema, async () => ({
+  tools: toolEntries.map(([name, spec]) => ({
+    name,
+    description: spec.description + (spec.write ? "。写操作需要 allow_write，预览使用 dry_run。" : "。"),
+    inputSchema: { ...schemas(spec.input), type: "object" as const },
+    outputSchema: { ...schemas(spec.output), type: "object" as const },
+    annotations: { readOnlyHint: !spec.write && (!name.startsWith("camera_") || name === "camera_get") },
+  })),
+}));
+
+server.setRequestHandler(CallToolRequestSchema, async ({ params }) => {
+  const spec = toolEntries.find(([name]) => name === params.name)?.[1];
+  if (!spec) return failure(new RpcError("E_BAD_PARAMS", "未知工具"));
+  const input = spec.input.safeParse(params.arguments ?? {});
+  if (!input.success) return failure(new RpcError("E_BAD_PARAMS", "工具参数无效", input.error.issues));
+  try {
+    const longEdit = spec.method === "edit.undo" || spec.method === "road.lane_drop";
+    const timeout = longEdit ? 55_000 : spec.write || spec.method === "road.validate" ? 30_000 : 5000;
+    const response = await bridge.request(spec.method, input.data, timeout);
+    const output = spec.output.safeParse(response);
+    if (!output.success) return failure(new RpcError("E_INTERNAL", "桥接返回值不符合协议", output.error.issues));
+    const body = output.data as Record<string, unknown>;
+    const result: CallToolResult = { content: [{ type: "text", text: JSON.stringify(body) }], structuredContent: body };
+    if (params.name === "view_screenshot") {
+      result.content.push({ type: "image", data: await readScreenshot(body.path as string), mimeType: "image/png" });
+    }
+    return result;
+  } catch (error) {
+    return failure(error instanceof RpcError ? error : new RpcError("E_INTERNAL", error instanceof Error ? error.message : "桥接请求失败"));
+  }
+});
+
+const transport = new StdioServerTransport();
+process.stdin.once("end", () => bridge.close());
+server.onclose = () => bridge.close();
+await server.connect(transport);
+

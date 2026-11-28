@@ -1,0 +1,5 @@
+{
+  "enabled": true,
+  "allow_write": false,
+  "log_level": "info"
+}
