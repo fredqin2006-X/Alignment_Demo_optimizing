@@ -1,0 +1,5 @@
+bytes 4188095 4188095 differingSections [('.edata', '943dc3f394af1cb01b5a7e6d17f491e6c33ed0812dae959d9a5d81d1794fe413', 'dfd8616279be21e95214bf8eb5ca69d1758f03b472919b44feecf1c1d5af61ad')]
+PE timestamp 1795851522 1795852754 differing byte offsets [136, 137, 216, 217, 218, 2000900, 2000901]
+PE.TimeDateStamp offsets 136 139
+OptionalHeader.CheckSum offsets 216 219
+ExportDirectory.TimeDateStamp offsets 2000900 2000903

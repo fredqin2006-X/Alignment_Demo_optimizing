@@ -8,7 +8,9 @@ Steam Build 26976905，EXE SHA-256 `7ead11e2085c690d2c08554a4160d4857c1eb9d7cc86
 
 点模板前可比对 `GetEditAnchor():GetRoadId()` 与目标锚点，再核对 `GetEditRoadId()==目标ID`、`IsEditRoad(目标ID)` 和 `GetCrossSectionKey(目标ID)==原键`，保留当次读回。任一不符即停止。通过原生横断面面板点**具体模板行**，面板会发 `OnCrossSectionKeyChanged(InKey)`。校验器按编辑 ID 重新取整条道路。WP5 已实测的 `cross_section_select` 用于空闲编辑器，切换后已建道路 0 仍是原键；其回执不能证明这套整路选取步骤已跑通。[面板事件](../WP1/static/g1-cross-section/replay.txt) · [空闲选择回执](../WP5/live-select.jsonl)
 
-## 三个独立试验（均待实机）
+## 三个原生分支
+
+单向匝道改双向已实机复现。另一次试验在新建主线 0 上请求左侧分流，游戏生成了匝道 1。对主线发起单向模板切换后，原生界面发出“是否切换横断面”确认。桥接发现关联路 1，取消了超出单路范围的操作，随后读回原车道并成功保存。此次没有产生“主线左侧存在匝道”的拒绝回执。受保护道路的分支仍缺可选目标。[左侧请求及确认框回执](../WP4/run-brzCY2/receipts.jsonl)
 
 | 磁盘原文 | 原生校验器实际检查的条件 | 隔离场景与判读 |
 |---|---|---|

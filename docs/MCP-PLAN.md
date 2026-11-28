@@ -266,10 +266,11 @@ WP1 与 WP2 可以并行。WP5 与 WP6 可以并行，但同一时间只能有�
 | `cross_section_templates` | `{}` | `ResourceManage:GetCrossSections()`。按原生顺序返回模板、原生字段和表达式。 |
 | `cross_section_get` | `road_id` | 从当前世界的道路 Actor 读取模板键、全部车道参数，返回 `road_id`、`template_key`、`lanes`。 |
 | `cross_section_select` | `template_key`、可选 `dry_run` | 调用 `RoadBuildingActor:OnCrossSectionKeyChanged` 选择新建道路模板，返回原生键读回、前一键、写前存档和游戏提示。 |
+| `cross_section_apply` | `road_id`、`template_key`、可选 `dry_run` | 调用已选道路的原生换模板分支，核对原生确认、目标范围和提交结果，返回 `road`、`cross_section`、前后键、备份和提示。 |
 
-在新版实机上，切换至四车道模板后，已提交的六车道道路在切换前、切换后和重载后的模板键一致。给已有道路或里程区间应用模板，以及独立的横断面撤销，暂缓登记，待找到可验证的原生入口。[界面操作与原生事件](../evidence/mcp/WP1/trace.txt) · [切换后道路](../evidence/mcp/WP1/road-after-select.jsonl) · [重载后道路](../evidence/mcp/WP1/road-reload.jsonl)
+在新版实机上，切换至四车道模板后，已提交的六车道道路在切换前、切换后和重载后的模板键一致。此次操作验证了新建模板选择。整路替换在后续独立实验中验证。按里程区间套用模板和独立的横断面撤销仍待定位。[界面操作与原生事件](../evidence/mcp/WP1/trace.txt) · [切换后道路](../evidence/mcp/WP1/road-after-select.jsonl) · [重载后道路](../evidence/mcp/WP1/road-reload.jsonl)
 
-补充复核发现，选中既有道路后 `OnCrossSectionKeyChanged` 会进入整路换模板分支，包括游戏自己的校验、确认和快照。本轮追加验证候选操作 `cross_section_apply(road_id, template_key, dry_run?)`。返回需覆盖已提交的目标道路及车道读回、备份和原生提示。契约登记以实机验证为准。里程区间写入仍缺入口。[原生分支复核](../probe/NATIVE-API.md) · [开发与验收报告](DEVELOPMENT-REPORT-phase2.md)
+补充复核发现，选中既有道路后 `OnCrossSectionKeyChanged` 会进入整路换模板分支，包括游戏自己的校验、确认和快照。本轮追加并验证操作 `cross_section_apply(road_id, template_key, dry_run?)`。返回需覆盖已提交的目标道路及车道读回、备份和原生提示。已在本构建的 MapLevel05 登记。独立道路的六车道改四车道和单向匝道的原生拒绝均有[实机验收](DEVELOPMENT-REPORT-phase2.md)。里程区间写入仍缺入口。[原生分支复核](../probe/NATIVE-API.md) · [开发与验收报告](DEVELOPMENT-REPORT-phase2.md)
 
 **要求**：
 - 写入走原生函数；提交后用 `cross_section_get` 和 `road_get` 读回，结果返回读回数据。
@@ -348,16 +349,16 @@ WP1 与 WP2 可以并行。WP5 与 WP6 可以并行，但同一时间只能有�
 
 | WP | 状态 | 分支 / 提交 | 报告 |
 |---|---|---|---|
-| WP0 | 未开始 | | |
-| WP1 | 未开始 | | |
-| WP2 | 未开始 | | |
-| G1 | 未开始 | | |
-| WP3 | 未开始 | | |
-| WP4 | 未开始 | | |
-| WP5 | 未开始 | | |
-| WP6 | 未开始 | | |
-| WP7 | 未开始 | | |
-| WP8 | 未开始 | | |
+| WP0 | 通过。干净克隆构建、存档备份、主菜单连接与卸载核验完成。 | `mcp/wp0` | [环境与构建](../evidence/mcp/WP0/offline-build.md) · [菜单回执](../evidence/mcp/WP0/menu.jsonl) · [卸载](../evidence/mcp/WP0/uninstall.txt) |
+| WP1 | 原生接口、布局和选择分支已复核。三种原生拒绝仅取得一种实机证据，未达成。 | `mcp/wp1` · `5aad23f` | [原生接口报告](../probe/NATIVE-API.md) |
+| WP2 | 通过。已删除合规与规划分支，预检、构建和协议已更新。 | `mcp/wp2` · `cf12cc8` | [离线拆除与测试](../evidence/mcp/WP2/mcp-report.md) |
+| G1 | 通过。首批三项加上整路换模板，构建契约已登记。 | `8b7d181` | [静态复核](../evidence/mcp/WP1/static/g1-cross-section/replay.txt) · [实机选择](../evidence/mcp/WP5/live-select.jsonl) |
+| WP3 | 通过。已验证当前构建读取、未知构建降级、安装与卸载。 | `mcp/wp3` · `49e4e9e` | [实机读取](../evidence/mcp/WP3/live-reads.jsonl) · [道路详情](../evidence/mcp/WP1/road-before.jsonl) · [契约测试](../evidence/mcp/WP3/contract-test.txt) |
+| WP4 | 未达成。真实拒绝已逐字核对 1/3 种，静默未执行、后续保存及成功操作附原文均已验证。 | `mcp/wp4` · `1b8810c` | [拒绝回执](../evidence/mcp/WP4/run-rq3bXc/receipts.jsonl) · [静默未生效](../evidence/mcp/WP7/run-xpUMyU/receipts.jsonl) |
+| WP5 | 未达成逐工具拒绝标准。四个工具均实机成功，整路替换另有真实拒绝。其余三个工具缺少游戏拒绝回执。 | `mcp/wp5` · `44c63ea`，主线启用 `134d16c` | [原生工具与回执](../evidence/mcp/WP5/REPORT.md) · [阶段报告](DEVELOPMENT-REPORT-phase2.md) |
+| WP6 | 未达成建路和分流各一次原生拒绝的标准。五项写入均有成功回执。 | `mcp/wp6` · `ebd11df` | [编辑入口、范围与撤销](../evidence/mcp/WP6/REPORT.md) · [拒绝条件与实测](../evidence/mcp/WP6/showtip-reachability.md) |
+| WP7 | 已实现一键离线与隔离存档场景。整轮运行结果见阶段报告。 | `mcp/wp7` · `c5ab356` | [运行方法](../tests/scenarios/WP7/run.md) · [实机验收](DEVELOPMENT-REPORT-phase2.md) |
+| WP8 | 已交付安装、卸载、协议和用户手册。最终基线核验见阶段报告。 | `mcp/wp8` · `e77ec35` | [用户手册](USER-GUIDE.md) · [阶段报告](DEVELOPMENT-REPORT-phase2.md) |
 
 ## 8. 参考资料
 

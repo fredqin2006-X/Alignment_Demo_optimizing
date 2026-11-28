@@ -63,3 +63,9 @@ WP6 探针在上述试验中记录到 `SubmitDualRoads` 与 `SaveGameArchive`。
 ## 最终验收
 
 建路与分流的负向验收还缺可重复的原生拒绝场景。测试另在地形外选点，镜头可设置，但控制点未投影进可用视口，桥接返回 `E_GAME_STATE`，游戏没有收到建路点击。[越界采样与视口回执](../evidence/mcp/WP4/run-aodMVB/receipts.jsonl)
+
+在另一份新档中，对主线 0 发起左侧分流后，游戏创建匝道 1。随后尝试把主线切为单向模板，游戏给出“是否切换横断面”。桥接核对到关联匝道 1，取消确认并记录 `submitted=false`。再次查询主线车道与操作前一致，随后成功保存。该试验没有产生第二种原生拒绝。[左侧分流、确认框与操作后读回](../evidence/mcp/WP4/run-brzCY2/receipts.jsonl)
+
+另一次在同一鼻端、同一终点重复分流，命中了已有匝道。桥接在提交前返回 `E_GAME_STATE`，原生消息列表为空。主线 0 的连接仍为匝道 1，桩号 100.2702 m。随后重叠建路预检发现待同步编辑，未提交。[重复分流前后读回](../evidence/mcp/WP4/run-Lj5MAD/receipts.jsonl)
+
+一键离线构建通过了桥接 11 项、roadkit 1 项、MCP 40 项测试。实机安装的四个 Lua 文件与主线源码逐文件哈希一致。实机 DLL 与离线重建产物共有 7 个字节不同，全部位于 PE 链接时间、导出表时间和校验和字段。[一键测试日志](../evidence/mcp/WP8/offline.txt) · [运行时指纹](../evidence/mcp/WP8/runtime-sha256.txt) · [逐字节比较](../evidence/mcp/WP8/runtime-comparison.txt)

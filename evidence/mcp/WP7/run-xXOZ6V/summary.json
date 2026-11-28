@@ -1,0 +1,35 @@
+{
+  "status": "incomplete",
+  "fullScenarioVerified": false,
+  "rampRejectionVerified": false,
+  "rampTipFrames": [],
+  "tools": {
+    "game_status": "successful MCP call",
+    "camera_get": "successful MCP call",
+    "camera_set": "successful MCP call",
+    "camera_move": "successful MCP call",
+    "camera_orbit": "successful MCP call",
+    "camera_zoom": "successful MCP call",
+    "camera_focus": "successful MCP call",
+    "view_screenshot": "successful MCP call",
+    "road_list": "successful MCP call",
+    "road_get": "successful MCP call",
+    "cross_section_templates": "successful MCP call",
+    "cross_section_get": "successful MCP call",
+    "cross_section_select": "successful MCP call",
+    "cross_section_apply": "not exercised",
+    "terrain_sample": "successful MCP call",
+    "traffic_verify": "successful MCP call",
+    "road_create": "successful MCP call",
+    "road_diverge": "successful MCP call",
+    "road_delete": "not exercised",
+    "edit_undo": "not exercised",
+    "game_save": "successful MCP call"
+  },
+  "skipped": {},
+  "errors": [
+    "Isolated road apply: Error: Timed out waiting for level",
+    "Optional road scenarios: Error: Timed out waiting for level",
+    "AssertionError [ERR_ASSERTION]: Native editor did not confirm road 1: {\"code\":\"E_GAME_STATE\",\"message\":\"当前世界的原生编辑对象有歧义\"}"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "status": "ramp rejection verified",
+  "fullScenarioVerified": false,
+  "rampRejectionVerified": true,
+  "rampTipFrames": [
+    "tip-81a991e0-a7a7-4129-9410-c1be95f8c462-frame-639314501127857486.jpg",
+    "tip-81a991e0-a7a7-4129-9410-c1be95f8c462-frame-639314501130122571.jpg"
+  ],
+  "tools": {
+    "game_status": "successful MCP call",
+    "camera_get": "not exercised",
+    "camera_set": "successful MCP call",
+    "camera_move": "not exercised",
+    "camera_orbit": "not exercised",
+    "camera_zoom": "not exercised",
+    "camera_focus": "not exercised",
+    "view_screenshot": "not exercised",
+    "road_list": "successful MCP call",
+    "road_get": "successful MCP call",
+    "cross_section_templates": "successful MCP call",
+    "cross_section_get": "successful MCP call",
+    "cross_section_select": "not exercised",
+    "cross_section_apply": "dry run only",
+    "terrain_sample": "successful MCP call",
+    "traffic_verify": "not exercised",
+    "road_create": "successful MCP call",
+    "road_diverge": "successful MCP call",
+    "road_delete": "not exercised",
+    "edit_undo": "not exercised",
+    "game_save": "not exercised"
+  },
+  "skipped": {},
+  "errors": []
+}

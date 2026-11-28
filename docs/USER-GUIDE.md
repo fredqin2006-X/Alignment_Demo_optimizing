@@ -86,7 +86,7 @@ if ($LASTEXITCODE) { throw '游戏目录与基线不符，请核对上面的差�
 | --- | --- |
 | `E_NOT_CONNECTED` | 核对游戏已启动、安装核验通过、客户端与游戏属于同一 Windows 用户，其他客户端已释放桥接。 |
 | `E_WRITE_DISABLED` / `E_VERSION_MISMATCH` | 前者检查安装时的 `-AllowWrite`。后者比较实际 EXE 哈希与契约，Steam 更新后重新核对构建。 |
-| `E_GAME_STATE` | 读错误消息，检查目标能力、关卡、窗口、编辑器是否空闲及手动空槽。原生交通读取还要求相应构建的 ABI 检查通过。 |
+| `E_GAME_STATE` | 检查关卡、前台窗口、编辑器状态和手动空槽。若读档后出现“当前世界的原生编辑对象有歧义”，本次写入已停止，可用 `road_get` 与 `cross_section_get` 核对读档结果。原生交通读取还要求相应构建的 ABI 检查通过。 |
 | `E_GAME_REJECTED` / `E_NOT_APPLIED` | 前者保留游戏提示原文和来源，后者可查看 `data` 中的前后读回。超时后也应先查询路网和存档，再决定是否重试。 |
 | 截图返回 `E_INTERNAL` | 核对客户端的 `ALIGNMENT_SCREENSHOT_ROOT` 指向当前安装的 screenshots 目录。PNG 超过 4 MiB 时可指定较小的宽高重试。 |
 
