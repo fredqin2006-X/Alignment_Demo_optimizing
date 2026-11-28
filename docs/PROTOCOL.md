@@ -4,30 +4,34 @@
 
 每帧为 JSON-RPC 2.0 形状。请求使用整数 `id`、`method`、对象 `params` 和 `jsonrpc: "2.0"`。响应保留相同 `id`，附 `result` 或项目定义的字符串错误码对象 `error`。首帧是 `bridge.hello`，请求 `protocol_version: 1`，返回协议版本、桥接版本、游戏构建、可用 MCP 工具名数组 `capabilities`。按此数组判断真实服务支持的操作。
 
-所有方法的 params 和 result 见 [protocol-schemas.json](protocol-schemas.json)。定义与程序共用，运行 `node src/mcp-server/dist/protocol-schema.js` 可重新导出。MCP 工具输入由同一 schema 校验。MCP 错误同时填入文本、`structuredContent` 和 `isError: true`。
+所有方法的 params 和 result 见 [protocol-schemas.json](protocol-schemas.json)。定义与程序共用，运行 `node src/mcp-server/dist/protocol-schema.js` 可重新导出。MCP 工具输入由同一 schema 校验。`tools/list` 列出 MCP 能处理的 18 个工具。某项操作在当前游戏构建上是否可用，以桥接的能力列表和调用回执为准。
 
 ## 单位与参数
 
 - 三维坐标使用 `{x,y,z}`，单位 m，`UE_LEFT_HANDED_Z_UP_METERS`。水平范围用 `{min_x,min_y,max_x,max_y}`。桥接的坐标和航向换算在 `roadkit/coords.hpp`。
-- 镜头位姿给出支点位置、yaw、pitch、臂长和 FOV。俯视 pitch 为负。视角坐标移动以当前 yaw/pitch 为基准。真实游戏可能在后续帧按地表调整支点高度。
-- `road_validate` 使用 `operation` 指明 `road_create` 或 `road_diverge`，其余字段对应该操作。预览可携带不合规的段落，依据 `violations` 判断结果。
-- `road_get` 返回原生 `template_key` 和 `ramp_connections`。匝道记录来自关卡连接对象，含匝道 ID 和连接里程。 `link_coverage: "lane_section_successors"` 表示原生 OpenDRIVE 车道段后继关系。两幅使用相同全长但不同分段时，在共有里程上合并。两幅的全长不同则返回原生拒绝。
-- 原生 OpenDRIVE 等待刷新时，`link_coverage: "editor_geometry"` 采用编辑器几何与游戏道路对象的横断面。此时宽度多项式和后继关系返回空数组。
+- `camera_get`、`camera_set` 读取和设置位姿，`camera_move`、`camera_orbit`、`camera_zoom`、`camera_focus` 分别移动、旋转、缩放和聚焦。镜头位姿给出支点位置、yaw、pitch、臂长和 FOV。俯视 pitch 为负。视角坐标移动以当前 yaw/pitch 为基准。真实游戏可能在后续帧按地表调整支点高度。
+- `game_status` 返回游戏构建、当前关卡、模式、能力和写入开关。`road_list` 支持按平面范围和条数读取道路摘要。
+- `road_get` 返回原生 `template_key` 和 `ramp_connections`。匝道记录来自关卡连接对象，含匝道 ID 和连接里程。 `link_coverage: "lane_section_successors"` 表示原生 OpenDRIVE 车道段后继关系。两幅使用相同全长但不同分段时，在共有里程上合并。
+- 原生 OpenDRIVE 等待刷新时，`link_coverage: "editor_geometry"` 采用编辑器几何与游戏道路对象的横断面。此时宽度多项式和后继关系返回空数组。`road_get.width_polys` 表示从原生道路读取的宽度多项式。
 - `traffic_verify` 在 `coverage: "native_lane_sections"` 下核对原生 OpenDRIVE 中相邻车道段行车道的前驱和后继。可传入主线、一级公路和匝道的道路 ID。 `local_link_gaps` 表示核对范围内的冲突与缺项，`unavailable_road_ids` 标识无可用快照的请求。
-- 已验证构建的 `runtime.scope: "loaded_world"` 覆盖整个当前关卡。 `stuck_vehicles` 来自原生 `Traffic.DumpStuck` 的卡死三秒以上计数，`runtime.pending_vehicles` 是原生等待生成计数。 `runtime.network` 列出已烘焙的道路前驱、后继和交叉口车道连接，包括引擎生成的连接道路编号。 `missing_driving_lane_references` 统计已列出连接中找不到行车道编号的记录。 `broken_lanes` 和 `lane_link_gaps` 保留为 `null`，分别表示全网断链和车道端点几何缺口尚无完整测量。
+- 支持运行时交通读取的构建上，`runtime.scope: "loaded_world"` 覆盖整个当前关卡。 `stuck_vehicles` 来自原生 `Traffic.DumpStuck` 的卡死三秒以上计数，`runtime.pending_vehicles` 是原生等待生成计数。 `runtime.network` 列出已烘焙的道路前驱、后继和交叉口车道连接，包括引擎生成的连接道路编号。 `missing_driving_lane_references` 统计已列出连接中找不到行车道编号的记录。 `broken_lanes` 和 `lane_link_gaps` 保留为 `null`，分别表示全网断链和车道端点几何缺口尚无完整测量。
 - `traffic_verify.lane_routes` 每次可查询最多 32 组 `from` 和 `to`。每个端点使用原生 OpenDRIVE 道路编号 `road_id` 和整数 `od_lane_id`。结果 `runtime.lane_routes` 按请求顺序返回游戏交通图的 A* 路径。`reachable: null` 表示一个或两个端点未在当前交通图中解析，`false` 表示两端存在但寻路未到达。`graph_path` 与端点的图编号允许使用有符号整数。对向道路编号以运行时路网回执为准。
+- `cross_section_templates` 列出桥接可读取的原生模板。`terrain_sample` 按输入顺序返回采样点及地面高程。
 - `view_screenshot` 自定义宽高成对传入。真实视口上限为 4096×4096，当前截图入口隐藏 UI。MCP 只从已配置截图目录读 PNG，成功时同时返回路径和 MCP image。
 
-## 原生提交
+## 写入与接入前提
 
-- 安装默认 `allow_write: false`。原生写入要求版本及运行文件 SHA-256 一致，`game_status.executable_verified` 指示检查结果。经验证的百里坦途关卡支持 `road_create`、`road_diverge`、`road_delete`、`edit_undo` 和 `game_save`。写路前应在游戏道路面板选过模板，游戏保持前台。
-- `road_create` 使用模板 key。控制点经过屏幕坐标投影后交给原生工具。默认 `elevation_mode: "Terrain"`，由游戏决定落地高程。 `elevation_mode: "LinearProfile"` 接受两个控制点，以各自的 `z`（米）设置独立直路的起终点设计高程。原生吸附后按实际线形长度复核纵坡上限，提交后读回路面高程。首次存档后可复核原生 OpenDRIVE。已能算出的规范违规会在提交前返回。 `dry_run: true` 提供详细规范与缺项。
-- `road_create` 也接受 `extend_road_id`。使用相同等级、设计速度和模板的两个控制点，从独立直路末端接续，采用 `Terrain` 高程模式。起点允许距现有末端最多 5 m。成功回执保留既有道路编号。提交前复核预览的终点、纵坡和受影响道路。接续拒绝时可在错误的 `data.rolled_back` 检查预览恢复结果。已提交的接续可以从写前存档恢复。
-- `road_diverge` 使用右侧、单车道、直接式，原生出口保留主线车道数。鼻端依据 `road_id` 与 `s_nose_m` 计算，终点来自 `ramp_control_points` 的末点。原生返回实际连接里程。
-- 横断面编辑与车道缩减（原 `road_set_cross_section`、`road_lane_drop`）已于 2026-11-28 移除，改由游戏原生横断面系统承担，后续经 MCP 接入。
-- `road_delete` 删除独立道路，带前后连接、匝道、交叉口、分幅连接的道路被拒绝。支持 `dry_run` 检查。实际操作沿用原生线形编辑和删除确认回调。
-- `edit_undo` 可撤销当前关卡最近一次独立道路自动建路或右侧出口。目标道路须匹配提交后的状态。匝道撤销限原本无匝道的主线，需两个空槽保存撤销前后，随后自动重载并核对，回执的 `restored_from` 是重载档名。独立道路删除后的恢复与跨会话恢复可使用写前存档。
-- 成功写路返回 `standard_reference: "demo_game"` 与 `backup`。标记表示采用游戏原生提交条件。空槽原生保存使用游戏生成的名称，`game_save` 返回实际名称和从 1 起算的槽号。
+以下五个工具都支持 `dry_run: true`。桥接检查版本契约、`allow_write`、关卡、编辑器状态及请求引用的目标。检查通过时只返回 `{"dry_run":true,"ready":true}`，不提交道路、建立撤销记录或占用存档槽。实际提交时，游戏仍可拒绝该请求。MCP 服务只校验参数格式，游戏决定操作能否生效。
+
+| 工具 | 提交请求及回执 |
+|---|---|
+| `road_create` | 传控制点、等级、设计速度、横断面及可选高程模式。用 `extend_road_id` 指定接续目标。成功返回 `road_id`。 |
+| `road_diverge` | 传主线编号、鼻端里程、车道数、匝道设计速度和控制点，可指定侧向与形式。返回主线及匝道编号，桥接读到连接里程时附 `native_station_m`。 |
+| `road_delete` | 按 `road_id` 删除，成功返回 `ok: true`。 |
+| `edit_undo` | 撤销最近一次可撤销操作，返回 `operation`，如经存档恢复则可附 `restored_from`。 |
+| `game_save` | 使用空槽保存，可传 `name`，回执以游戏实际存档名为准，槽号 `slot` 从 1 起算。 |
+
+`backup` 记录写前备份的实际存档名。支持提示捕获的桥接在提交回执中附 `game_messages`，按发生时间排列。新版游戏的可写构建与原生操作仍需按开发计划复验。 [开发计划](MCP-PLAN.md)
 
 ## 错误与超时
 
@@ -38,13 +42,17 @@
 | `E_WRITE_DISABLED` | 道路写入关闭 |
 | `E_BAD_PARAMS` | 参数或请求帧无效 |
 | `E_NOT_FOUND` | 当前关卡找不到目标 |
-| `E_STANDARD_VIOLATION` | 写操作被适用规范拒绝。预览在结果中返回违规明细 |
-| `E_NATIVE_REJECTED` | 原生数据或原生调用不满足适配条件 |
+| `E_GAME_REJECTED` | 游戏拒绝，`message` 为游戏原文 |
+| `E_NOT_APPLIED` | 读回显示操作没有生效，且游戏没有给出提示 |
 | `E_TIMEOUT` | 连接、游戏线程或请求处理超时 |
-| `E_GAME_STATE` | 当前模式不支持该操作，或真实桥接本版尚未通过该能力验证 |
+| `E_GAME_STATE` | 当前模式不支持该操作，或桥接未适配该能力 |
 | `E_INTERNAL` | 返回格式或桥接内部错误 |
 
-MCP 读取与镜头超时 5 s，规划和普通写入超时 30 s。`edit_undo` 的 MCP 超时为 55 s，真实桥接可等待 50 s。真实 Lua 普通派发等待 4.5 s，其他原生写入可等待 24 s。关卡加载期间可能暂时无法响应。客户端请求超时后断开并重新握手。
+MCP 错误设置 `isError: true`，`structuredContent` 保留桥接的 `code`、`message` 和可选的 `data`。对 `E_GAME_REJECTED`，唯一文本块直接包含最后一条拒绝提示原文，包括空格和换行。来源在 `data.source`，原始标题、类型、确认方式和按时间排列的全部提示随 `data` 透传。桥接因帧长截断时可附 `data.truncated`。其他错误的文本块包含错误对象的 JSON。
+
+`E_NOT_APPLIED` 的消息固定为“游戏未执行该操作，也没有给出提示”，`data` 附操作前后的读回差异。
+
+MCP 读取与镜头超时 5 s，普通写入超时 30 s。`edit_undo` 的 MCP 超时为 55 s，真实桥接可等待 50 s。真实 Lua 普通派发等待 4.5 s，其他原生写入可等待 24 s。关卡加载期间可能暂时无法响应。客户端请求超时后断开并重新握手。
 
 ## MCP 配置
 
@@ -62,4 +70,4 @@ MCP 读取与镜头超时 5 s，规划和普通写入超时 30 s。`edit_undo` �
 }
 ```
 
-模拟服务支持 `--pipe` 或 `ALIGNMENT_PIPE`。真实桥接固定使用 v1 管道。
+模拟服务支持 `--pipe` 或 `ALIGNMENT_PIPE`。离线测试为每组测试创建独立管道及截图目录。单独启动模拟服务时，可用 `--allow-write` 开启模拟提交，用 `--unverified-build`、`--outside-level`、`--editor-busy` 模拟接入条件。将模拟进程的 `ALIGNMENT_MOCK_REJECT_METHOD` 或 `ALIGNMENT_MOCK_NOT_APPLIED_METHOD` 设为管道方法名（如 `road.create`），可分别复现带原文的拒绝或无提示未生效。

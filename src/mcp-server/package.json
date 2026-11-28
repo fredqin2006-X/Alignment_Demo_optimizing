@@ -10,7 +10,8 @@
     "build": "tsc",
     "start": "node dist/index.js",
     "mock": "node dist/mock/index.js",
-    "test": "vitest run"
+    "test": "vitest run",
+    "prebuild": "node -e \"const {rmSync}=require('node:fs'); for (const file of ['dist/scenario.js','dist/write-scenario.js']) rmSync(file,{force:true})\""
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",

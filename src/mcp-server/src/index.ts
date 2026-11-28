@@ -13,7 +13,7 @@ const server = new Server({ name: "alignment-mcp", version: "0.1.0" }, { capabil
 
 function failure(error: RpcError): CallToolResult {
   const details = { code: error.code, message: error.message, data: error.data };
-  return { content: [{ type: "text", text: JSON.stringify(details) }], isError: true, structuredContent: details };
+  return { content: [{ type: "text", text: error.code === "E_GAME_REJECTED" ? error.message : JSON.stringify(details) }], isError: true, structuredContent: details };
 }
 
 async function readScreenshot(path: string) {
@@ -37,7 +37,7 @@ async function readScreenshot(path: string) {
 server.setRequestHandler(ListToolsRequestSchema, async () => ({
   tools: toolEntries.map(([name, spec]) => ({
     name,
-    description: spec.description + (spec.write ? "。写操作需要 allow_write，预览使用 dry_run。" : "。"),
+    description: spec.description + (spec.write ? "。写操作需要 allow_write，dry_run 只检查接入前提。" : "。"),
     inputSchema: { ...schemas(spec.input), type: "object" as const },
     outputSchema: { ...schemas(spec.output), type: "object" as const },
     annotations: { readOnlyHint: !spec.write && (!name.startsWith("camera_") || name === "camera_get") },
@@ -50,11 +50,14 @@ server.setRequestHandler(CallToolRequestSchema, async ({ params }) => {
   const input = spec.input.safeParse(params.arguments ?? {});
   if (!input.success) return failure(new RpcError("E_BAD_PARAMS", "工具参数无效", input.error.issues));
   try {
-    const timeout = spec.method === "edit.undo" ? 55_000 : spec.write || spec.method === "road.validate" ? 30_000 : 5000;
+    const timeout = spec.method === "edit.undo" ? 55_000 : spec.write ? 30_000 : 5000;
     const response = await bridge.request(spec.method, input.data, timeout);
     const output = spec.output.safeParse(response);
     if (!output.success) return failure(new RpcError("E_INTERNAL", "桥接返回值不符合协议", output.error.issues));
     const body = output.data as Record<string, unknown>;
+    if (spec.write && (params.arguments?.dry_run === true) !== (body.dry_run === true)) {
+      return failure(new RpcError("E_INTERNAL", "桥接回执与请求的 dry_run 状态不符"));
+    }
     const result: CallToolResult = { content: [{ type: "text", text: JSON.stringify(body) }], structuredContent: body };
     if (params.name === "view_screenshot") {
       result.content.push({ type: "image", data: await readScreenshot(body.path as string), mimeType: "image/png" });

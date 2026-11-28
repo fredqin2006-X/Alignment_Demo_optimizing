@@ -13,53 +13,64 @@ import Ajv from "ajv";
 const pipe = () => process.platform === "win32"
   ? "\\\\.\\pipe\\alignment-test-" + randomUUID()
   : join(tmpdir(), "alignment-" + randomUUID() + ".sock");
-async function setup(start: boolean, write = false) {
+async function setup(start: boolean, flags: string[] = [], mockEnv: Record<string, string> = {}) {
   const root = await mkdtemp(join(tmpdir(), "alignment-test-"));
   const env = { ...process.env, ALIGNMENT_PIPE: pipe(), ALIGNMENT_SCREENSHOT_ROOT: root } as Record<string, string>;
+  const mockEnvironment = { ...env, ALIGNMENT_MOCK_REJECT_METHOD: "", ALIGNMENT_MOCK_NOT_APPLIED_METHOD: "", ...mockEnv };
   let mock: ChildProcessWithoutNullStreams | undefined;
   const client = new Client({ name: "alignment-tests", version: "1" });
   const transport = new StdioClientTransport({ command: process.execPath, args: ["dist/index.js"], env });
-  const close = async () => {
-    await client.close();
+  const stopMock = async () => {
     if (mock && mock.exitCode === null && mock.signalCode === null) {
       const exited = once(mock, "exit");
       mock.kill();
       await exited;
+      if (process.platform !== "win32") await rm(env.ALIGNMENT_PIPE, { force: true });
     }
+  };
+  const startMock = async () => {
+    mock = spawn(process.execPath, ["dist/mock/index.js", ...flags], { env: mockEnvironment });
+    await Promise.race([
+      once(mock.stdout, "data"),
+      once(mock, "exit").then(([code]) => { throw new Error("mock exited with " + code); }),
+    ]);
+  };
+  const close = async () => {
+    await client.close();
+    await stopMock();
     await rm(root, { recursive: true, force: true });
   };
   try {
-    if (start) {
-      mock = spawn(process.execPath, ["dist/mock/index.js", ...(write ? ["--allow-write"] : [])], { env });
-      await Promise.race([
-        once(mock.stdout, "data"),
-        once(mock, "exit").then(([code]) => { throw new Error("mock exited with " + code); }),
-      ]);
-    }
+    if (start) await startMock();
     await client.connect(transport);
   } catch (error) { await close(); throw error; }
-  return { client, close };
+  return { client, close, startMock, stopMock };
 }
 
 const create = {
   control_points: [{ x: 0, y: 0, z: 0 }, { x: 1000, y: 0, z: 0 }],
-  road_class: "Expressway", design_speed_kmh: 120, cross_section: "MOCK_3L",
+  road_class: "Expressway", design_speed_kmh: 97, cross_section: "MOCK_3L",
 };
 
-test("published schema validates and covers its source references", async () => {
-  const [schema, table] = await Promise.all(["schema", "cn-road-standards"].map(async file =>
-    JSON.parse(await readFile(new URL("../../../standards/" + file + ".json", import.meta.url), "utf8")),
-  ));
-  const validate = new Ajv().compile(schema);
-  expect(validate(table)).toBe(true);
-  const sources = table.sources.map((source: { id: string }) => source.id);
-  expect(table.rules.every((rule: { source: string }) => sources.includes(rule.source))).toBe(true);
-  expect(table.rules.filter((rule: { verified: boolean }) => !rule.verified)
-    .map((rule: { id: string }) => rule.id)).toEqual(["LD-SIDE", "LA-TAPER"]);
+test("published schemas match every advertised MCP tool", async () => {
+  const { client, close } = await setup(false);
+  try {
+    const doc = JSON.parse(await readFile(new URL("../../../docs/protocol-schemas.json", import.meta.url), "utf8"));
+    const { tools } = await client.listTools();
+    expect(Object.keys(doc.methods)).toHaveLength(tools.length + 1);
+    expect(doc.methods["bridge.hello"]).toBeDefined();
+    for (const tool of tools) {
+      const spec = Object.values<{ tool?: string; params: object; result: object }>(doc.methods)
+        .find(entry => entry.tool === tool.name)!;
+      expect(spec.tool).toBe(tool.name);
+      expect(tool.inputSchema).toEqual({ ...spec.params, type: "object" });
+      expect(tool.outputSchema).toEqual({ ...spec.result, type: "object" });
+    }
+  } finally { await close(); }
 });
 
-test("MCP SDK client invokes all 20 tools over the mock pipe", async () => {
-  const { client, close } = await setup(true, true);
+test("MCP SDK client invokes all 18 tools over the mock pipe", async () => {
+  const { client, close } = await setup(true, ["--allow-write"]);
   try {
     const listing = await client.listTools();
     const called = new Set<string>();
@@ -82,45 +93,102 @@ test("MCP SDK client invokes all 20 tools over the mock pipe", async () => {
     expect((await call("view_screenshot")).content.some(x => x.type === "image")).toBe(true);
     await call("cross_section_templates");
     await call("terrain_sample", { points: [{ x: 1, y: 2 }] });
-    await call("standards_get", { road_class: "Expressway", design_speed_kmh: 120 });
-    await call("road_validate", { operation: "road_create", ...create });
     expect((await call("road_list")).structuredContent?.roads).toEqual([]);
-    const preview = (await call("road_create", { ...create, dry_run: true })).structuredContent;
+    const ready = { dry_run: true, ready: true };
+    const dry = async (name: string, args = {}) =>
+      expect((await call(name, { ...args, dry_run: true })).structuredContent).toEqual(ready);
+    await dry("road_create", create);
+    expect((await call("road_list")).structuredContent).toEqual({ roads: [] });
     const created = (await call("road_create", create)).structuredContent;
     const road_id = created?.road_id;
     expect(road_id).toBeTypeOf("string");
-    expect((await call("road_get", { road_id })).structuredContent?.sections).toEqual(preview?.sections);
-    await call("road_diverge", {
-      road_id, s_nose_m: 600, n_before: 3, n_main_after: 2, n_ramp: 1, ramp_design_speed_kmh: 60,
+    const original = (await call("road_get", { road_id })).structuredContent;
+    expect(original?.design_speed_kmh).toBe(97);
+    const diverge = {
+      road_id, s_nose_m: 600, n_before: 8, n_main_after: 2, n_ramp: 1, ramp_design_speed_kmh: 60,
       ramp_control_points: [{ x: 600, y: 10, z: 0 }, { x: 810, y: 80, z: 0 }],
-    });
+    };
+    await dry("road_diverge", diverge);
+    await dry("road_delete", { road_id });
+    await dry("edit_undo");
+    await dry("game_save");
+    expect((await call("road_get", { road_id })).structuredContent).toEqual(original);
+    expect((await call("road_list")).structuredContent?.roads).toHaveLength(1);
+    expect((await call("road_diverge", diverge)).structuredContent?.ramp_road_id).toBe("mock-2");
     await call("traffic_verify", { road_ids: [road_id] });
-    await call("game_save");
+    expect((await call("game_save")).structuredContent?.name).toBe("Mock_Save_1");
     await call("road_delete", { road_id });
     expect((await call("edit_undo")).structuredContent?.operation).toBe("road_delete");
     expect([...called].sort()).toEqual(listing.tools.map(t => t.name).sort());
-    expect(listing.tools).toHaveLength(20);
+    expect(listing.tools).toHaveLength(18);
   } finally { await close(); }
 }, 15_000);
 
-test("reports a disconnected bridge", async () => {
-  const { client, close } = await setup(false);
+test("same MCP session reconnects after the mock bridge disappears and restarts", async () => {
+  const { client, startMock, stopMock, close } = await setup(true);
   try {
-    const result = await client.callTool({ name: "game_status" });
-    expect(result.isError).toBe(true);
-    expect(result.structuredContent).toMatchObject({ code: "E_NOT_CONNECTED" });
+    const status = () => client.callTool({ name: "game_status" });
+    expect((await status()).structuredContent?.mode).toBe("mock");
+    await stopMock();
+    expect((await status()).structuredContent?.code).toBe("E_NOT_CONNECTED");
+    await startMock();
+    await expect.poll(async () => (await status()).structuredContent?.mode, { timeout: 4000 }).toBe("mock");
   } finally { await close(); }
-});
+}, 10_000);
 
-test("disables committed writes and preserves dry run", async () => {
-  const { client, close } = await setup(true);
+test.each([
+  [[], "E_WRITE_DISABLED"],
+  [["--allow-write", "--unverified-build"], "E_VERSION_MISMATCH"],
+  [["--allow-write", "--editor-busy"], "E_GAME_STATE"],
+  [["--allow-write", "--outside-level"], "E_GAME_STATE"],
+] as const)("gates committed writes and dry runs with flags %j", async (flags, code) => {
+  const { client, close } = await setup(true, [...flags]);
   try {
-    const result = await client.callTool({ name: "road_create", arguments: create });
-    expect(result.structuredContent).toMatchObject({ code: "E_WRITE_DISABLED" });
-    const preview = await client.callTool({ name: "road_create", arguments: { ...create, dry_run: true } });
-    expect(preview.isError).not.toBe(true);
-    expect(preview.structuredContent).toMatchObject({ violations: [] });
+    for (const dry_run of [true, false]) {
+      const result = await client.callTool({ name: "road_create", arguments: { ...create, dry_run } });
+      expect(result.isError).toBe(true);
+      expect(result.structuredContent?.code).toBe(code);
+    }
     expect((await client.callTool({ name: "road_list" })).structuredContent).toEqual({ roads: [] });
   } finally { await close(); }
 });
 
+test("rejects malformed input and checks dry-run targets", async () => {
+  const { client, close } = await setup(true, ["--allow-write"]);
+  try {
+    const check = async (name: string, args: Record<string, unknown>, code: string) => {
+      const result = await client.callTool({ name, arguments: { ...args, dry_run: true } });
+      expect(result.isError).toBe(true);
+      expect(result.structuredContent?.code).toBe(code);
+    };
+    await check("road_create", { ...create, design_speed_kmh: "97" }, "E_BAD_PARAMS");
+    await check("road_create", { ...create, extend_road_id: "absent" }, "E_NOT_FOUND");
+    await check("road_create", { ...create, cross_section: "absent" }, "E_NOT_FOUND");
+    await check("road_delete", { road_id: "absent" }, "E_NOT_FOUND");
+    await check("edit_undo", {}, "E_NOT_FOUND");
+  } finally { await close(); }
+});
+
+test("preserves the exact game rejection in both MCP representations and all source fields", async () => {
+  const { client, close } = await setup(true, ["--allow-write"], {
+    ALIGNMENT_MOCK_REJECT_METHOD: "road.create", ALIGNMENT_MOCK_NOT_APPLIED_METHOD: "game.save",
+  });
+  try {
+    const dry = await client.callTool({ name: "road_create", arguments: { ...create, dry_run: true } });
+    expect(dry.structuredContent).toEqual({ dry_run: true, ready: true });
+    const result = await client.callTool({ name: "road_create", arguments: create });
+    const message = "  道路“出口”无法连接。\n请重新选择位置！  ";
+    const last = { source: "message_box", message, title: "道路编辑", ok_cancel: false, time: 2 };
+    expect(result.isError).toBe(true);
+    expect(result.content).toEqual([{ type: "text", text: message }]);
+    expect(result.structuredContent).toEqual({ code: "E_GAME_REJECTED", message, data: {
+      ...last, messages: [{ source: "tips_warning", message: "请选择连接点", type: 1, time: 1 }, last],
+    } });
+    const noChange = await client.callTool({ name: "game_save" });
+    expect(noChange.isError).toBe(true);
+    expect(noChange.structuredContent).toEqual({
+      code: "E_NOT_APPLIED", message: "游戏未执行该操作，也没有给出提示", data: { before: { roads: [] }, after: { roads: [] } },
+    });
+    expect((await client.callTool({ name: "road_list" })).structuredContent).toEqual({ roads: [] });
+  } finally { await close(); }
+});
