@@ -126,18 +126,114 @@ local function matches_scope(actor, map, world)
     return actor:GetFullName():find(map .. ".", 1, true)
 end
 
-function M.road_actors(map, world)
-    local candidates, seen, duplicates = {}, {}, {}
-    if not map and not world then return candidates end
+local function visible_road_actors(map, world)
+    local candidates, seen, duplicates = {}, {}, false
+    if not map and not world then return candidates, duplicates end
     for _, actor in ipairs(FindAllOf("DualRoadGeom") or {}) do
         if live(actor) and actor.m_RightRoadID >= 0 and matches_scope(actor, map, world) then
             local id = actor.m_RightRoadID
-            if seen[id] then duplicates[id] = true end
+            duplicates = duplicates or seen[id] == true
             seen[id] = true
             candidates[#candidates + 1] = actor
         end
     end
-    if not next(duplicates) then return candidates end
+    return candidates, duplicates
+end
+
+local function actor_scope_error(reason, id)
+    local suffix = id and ("（道路 " .. tostring(id) .. "）") or ""
+    fail("E_GAME_STATE", "活动道路核心、OpenDRIVE 注册表或可见道路未同步" .. suffix .. "：" .. reason,
+        {field = "actor_scope", road_id = id and tostring(id), reason = reason})
+end
+
+local function core_road_ids(editor)
+    local ids = {}
+    editor.m_Core.Map_Road:ForEach(function(key, entry)
+        local id = entry:get().RoadId
+        local map_id = type(key) == "number" and key or key:get()
+        if id ~= map_id or ids[id] then actor_scope_error("core_id_conflict", id) end
+        ids[id] = true
+    end)
+    return ids
+end
+
+local function active_road_registry(world)
+    local engine = FindFirstOf("GameEngine")
+    local registry = FindFirstOf("OpenDRIVE_AccessCtrl")
+    local class = StaticFindObject("/Script/DSGame.DualRoadGeom")
+    if not live(engine) or not live(registry) or not live(class) or not same_object(registry:GetOuter(), engine) then
+        actor_scope_error("registry_owner_unavailable")
+    end
+    local by_address, by_id = {}, {}
+    registry.m_GameRoad:ForEach(function(_, entry)
+        local actor = entry:get()
+        if live(actor) and actor:IsA(class) and matches_scope(actor, nil, world) then
+            local id, address = actor.m_RightRoadID, actor:GetAddress()
+            if math.type(id) ~= "integer" or id < 0 then actor_scope_error("registered_id_unavailable") end
+            if by_id[id] and by_id[id] ~= address then actor_scope_error("registered_id_conflict", id) end
+            by_address[address], by_id[id] = true, address
+        end
+    end)
+    return by_address, by_id
+end
+
+local function same_world_reload_scope(world, editor)
+    local scope = last_reload and last_reload.actor_scope
+    if not scope or not world or tostring(world:GetAddress()) ~= last_reload.old_world then return end
+    editor = editor or M.editor_in_world(world)
+    local address = tostring(editor:GetAddress())
+    if address == last_reload.old_editor or (scope.editor and scope.editor ~= address) then return end
+    return scope, editor
+end
+
+local function scoped_road_actors(candidates, world, scope, editor, committed)
+    local ok, core, registered, by_id = pcall(function()
+        local addresses, roads = active_road_registry(world)
+        return core_road_ids(editor), addresses, roads
+    end)
+    if not ok then
+        if type(core) == "table" then error(core, 0) end
+        actor_scope_error("scope_source_unavailable")
+    end
+    local visible, result, retired = {}, {}, {}
+    for _, actor in ipairs(candidates) do
+        local id, address = actor.m_RightRoadID, actor:GetAddress()
+        local before = scope.roads[address]
+        local known = not registered[address] and before and before.id == id and before.name == actor:GetFullName()
+        local replaced = by_id[id] and by_id[id] ~= address
+        -- Preserve registered actors and core IDs without a proved
+        -- replacement, even when a visible object predates the load.
+        if not (known and (not core[id] or replaced)) then
+            result[#result + 1] = actor
+            visible[address] = true
+            if committed and (not core[id] or not registered[address]) then
+                actor_scope_error(registered[address] and "registered_actor_missing_core"
+                    or "visible_actor_unregistered", id)
+            end
+        end
+    end
+    if committed then
+        for id, address in pairs(by_id) do
+            if not visible[address] then actor_scope_error("registered_actor_not_visible", id) end
+        end
+        for id in pairs(core) do
+            if not by_id[id] then actor_scope_error("core_road_unregistered", id) end
+        end
+    end
+    for _, before in pairs(scope.roads) do
+        if not core[before.id] and not by_id[before.id] then
+            retired[before.id] = true
+            if before.left then retired[before.left] = true end
+        end
+    end
+    return result, {retired = retired, ramps = scope.ramps}
+end
+
+function M.road_actors(map, world, committed)
+    local candidates, duplicates = visible_road_actors(map, world)
+    local scope, editor = same_world_reload_scope(world)
+    if scope then return scoped_road_actors(candidates, world, scope, editor, committed ~= false) end
+    if not duplicates then return candidates end
     -- A same-map reload can leave a valid old actor alongside the registered one.
     local registered = {}
     local subsystem = FindFirstOf("OpenDRIVE_AccessCtrl")
@@ -159,9 +255,9 @@ function M.road_actors(map, world)
     return result
 end
 
-local function actor_index(map, world)
+local function actor_index(map, world, committed)
     local roads = {}
-    for _, actor in ipairs(M.road_actors(map, world)) do
+    for _, actor in ipairs(M.road_actors(map, world, committed == true)) do
         local id = actor.m_RightRoadID
         if roads[id] then
             fail("E_GAME_STATE", "原生道路编号重复")
@@ -169,6 +265,53 @@ local function actor_index(map, world)
         roads[id] = actor
     end
     return roads
+end
+
+local function preload_actor_scope(state)
+    local roads, ramps, native_ids = {}, {}, {}
+    local core = core_road_ids(state.builder)
+    local previous = same_world_reload_scope(state.world, state.builder)
+    if previous then
+        for _, actor in ipairs(visible_road_actors(state.map, state.world)) do
+            local address = actor:GetAddress()
+            local before = previous.roads[address]
+            if before and before.id == actor.m_RightRoadID and before.name == actor:GetFullName() then
+                roads[address] = before
+            end
+        end
+    end
+    for id, actor in pairs(actor_index(state.map, state.world, true)) do
+        if core[id] then
+            local left = actor.m_LeftRoadID
+            if type(left) ~= "number" or left < 0 then left = nil end
+            roads[actor:GetAddress()] = {id = id, left = left, name = actor:GetFullName()}
+            native_ids[id] = true
+            if left then native_ids[left] = true end
+        end
+    end
+    local retained_endpoints = {}
+    for _, object in ipairs(FindAllOf("BaseRampObject") or {}) do
+        if live(object) and matches_scope(object, state.map, state.world) then
+            local connection = object.m_ConnetData
+            local main, ramp = connection.MainRoadId.RoadId, connection.SubRoadID.RoadId
+            local address, name = object:GetAddress(), object:GetFullName()
+            local before = previous and previous.ramps[address]
+            if native_ids[main] and native_ids[ramp] then
+                ramps[address] = {main = main, ramp = ramp, name = name}
+            elseif before and before.main == main and before.ramp == ramp and before.name == name then
+                ramps[address] = before
+                retained_endpoints[main], retained_endpoints[ramp] = true, true
+            end
+        end
+    end
+    if previous then
+        for address, before in pairs(previous.roads) do
+            if not roads[address] and (retained_endpoints[before.id] or retained_endpoints[before.left]) then
+                roads[address] = before
+            end
+        end
+    end
+    return {roads = roads, ramps = ramps}
 end
 
 local function verify_selection(level, builder, world)
@@ -256,7 +399,8 @@ end
 
 function M.connections(map, with_side, world, builder)
     local result, canonical = {}, {}
-    for _, actor in ipairs(M.road_actors(map, world)) do
+    local actors, scope = M.road_actors(map, world, false)
+    for _, actor in ipairs(actors) do
         local right, left = actor.m_RightRoadID, actor.m_LeftRoadID
         canonical[right] = {id = right, side = "Right"}
         if left and left >= 0 and left ~= right then canonical[left] = {id = right, side = "Left"} end
@@ -264,7 +408,13 @@ function M.connections(map, with_side, world, builder)
     for _, object in ipairs(FindAllOf("BaseRampObject") or {}) do
         if live(object) and matches_scope(object, map, world) then
             local c = object.m_ConnetData
-            if c.MainRoadId.RoadId >= 0 and c.SubRoadID.RoadId >= 0 then
+            local main_id, ramp_id = c.MainRoadId.RoadId, c.SubRoadID.RoadId
+            local before = scope and scope.ramps[object:GetAddress()]
+            local retired = before and before.main == main_id and before.ramp == ramp_id
+                and before.name == object:GetFullName()
+                and ((scope.retired[main_id] and not canonical[main_id]) or
+                    (scope.retired[ramp_id] and not canonical[ramp_id]))
+            if main_id >= 0 and ramp_id >= 0 and not retired then
                 local main, sub = canonical[c.MainRoadId.RoadId], canonical[c.SubRoadID.RoadId]
                 local id = tostring(main and main.id or c.MainRoadId.RoadId)
                 result[id] = result[id] or {}
@@ -809,7 +959,7 @@ end
 local function read_roads(pawn)
     local world = pawn:GetWorld()
     local editor = M.editor_in_world(world)
-    local actors = actor_index(nil, world)
+    local actors = actor_index(nil, world, true)
     local rows, incomplete = {}, nil
     editor.m_Core.Map_Road:ForEach(function(_, entry)
         local road = entry:get()
@@ -844,7 +994,9 @@ local function active_editor(state, verify)
     local editor, count = M.editor_in_world(state.world)
     if not same_object(editor, state.builder) or not same_object(world_level(state.world), state.level) then return false end
     verify_selection(state.level, editor, state.world)
-    if verify and count > 1 then verify_reloaded_core(editor, actor_index(state.map, state.world)) end
+    if verify and (count > 1 or same_world_reload_scope(state.world, editor)) then
+        verify_reloaded_core(editor, actor_index(state.map, state.world, true))
+    end
     return true
 end
 
@@ -980,7 +1132,7 @@ local function topology_snapshot(read, world, editor, include_lanes)
         local road = item:get()
         core[road.RoadId] = road
     end)
-    local actors = actor_index(read.level, world)
+    local actors = actor_index(read.level, world, true)
     for _, row in ipairs(read.roads) do
         local id = row.road_id
         local actor = actors[tonumber(id)]
@@ -1133,16 +1285,22 @@ local function reload_observation(state, pawn, read)
     local topology, differences = "unverified", {}
     local ok, snapshot = pcall(function()
         match_slot(cp, level)
-        verify_reloaded_core(editor, actor_index(cp.map, world))
+        verify_reloaded_core(editor, actor_index(cp.map, world, true))
         return topology_snapshot(read or read_roads(pawn), world, editor, true)
     end)
     if ok then topology, differences = checkpoints_topology(cp.topology, snapshot)
-    else difference(differences, "unavailable", "checkpoint_readback", nil, error_text(snapshot)) end
+    else
+        local data = type(snapshot) == "table" and snapshot.data
+        difference(differences, "unavailable", data and data.field == "actor_scope" and "actor_scope" or "checkpoint_readback",
+            data and data.road_id and tostring(data.road_id), error_text(snapshot))
+    end
     return level, editor, topology, differences
 end
 
 local function verify_context(state, pawn, editor)
-    state.verified_context = tostring(pawn:GetWorld():GetAddress()) .. "/" .. tostring(editor:GetAddress())
+    local world, address = tostring(pawn:GetWorld():GetAddress()), tostring(editor:GetAddress())
+    state.verified_context = world .. "/" .. address
+    if state.actor_scope and world == state.old_world then state.actor_scope.editor = address end
     state.pending = false
 end
 
@@ -1205,10 +1363,11 @@ end
 
 local function advance_reload(state, api)
     if state.phase == "load" then
-        local ok, archive, item = pcall(function()
+        local ok, archive, item, actor_scope = pcall(function()
             if not active_editor(state, true) then fail("E_GAME_STATE", "读档前活动编辑器已变化") end
             require_editor_idle(state.builder, "reload", state.world)
-            return match_slot(state.checkpoint, state.level)
+            local archive, item = match_slot(state.checkpoint, state.level)
+            return archive, item, preload_actor_scope(state)
         end)
         if not ok then
             if type(archive) == "table" then error(archive, 0) end
@@ -1218,7 +1377,7 @@ local function advance_reload(state, api)
         state.load_attempted = true
         local previous = last_reload
         last_reload = {id = state.id, save_id = state.save_id, checkpoint = state.checkpoint,
-            old_editor = state.old_editor, old_world = state.old_world, pending = true}
+            old_editor = state.old_editor, old_world = state.old_world, actor_scope = actor_scope, pending = true}
         local accepted, value = pcall(function() return archive:LoadGameArchive(item) end)
         if not accepted or value ~= true then
             if accepted and value == false then
@@ -1556,7 +1715,9 @@ function M.begin(job, pawn, api)
     local level = world_level(world)
     local builder, count = M.editor_in_world(world)
     verify_selection(level, builder, world)
-    if count > 1 then verify_reloaded_core(builder, actor_index(map, world)) end
+    if count > 1 or same_world_reload_scope(world, builder) then
+        verify_reloaded_core(builder, actor_index(map, world, true))
+    end
     if last_reload and last_reload.pending then
         -- Only an explicit recovery read or another confirmed load can clear
         -- the gate. An unrelated write must not authorize its own recovery.
