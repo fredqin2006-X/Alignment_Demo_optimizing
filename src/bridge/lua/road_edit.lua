@@ -286,6 +286,7 @@ local function check_scope(state, actors, target, main)
     for id in pairs(after) do
         if not state.stamps[id] then fail("E_GAME_STATE", "出现请求范围外的道路", {road_id = tostring(id)}) end
     end
+    return after
 end
 
 -- Undo restores the relationship and pending-update managers with the roads.
@@ -893,11 +894,35 @@ local function created_readback(state, api)
     return info
 end
 
-local function commit_preview(state, api)
-    local p, pawn, builder = state.params, state.pawn, state.builder
-    local before, map, profile = state.before, state.map, state.profile
-    pawn:BroadcastMouseRightPressed({})
-    pawn:BroadcastMouseRightReleased({})
+local function road_ids(stamps)
+    local ids = {}
+    for id in pairs(stamps) do ids[#ids+1] = tostring(id) end
+    table.sort(ids)
+    return ids
+end
+
+local function unchanged_preview(state)
+    -- check_scope independently reads the core and live actors, including the parent.
+    local actors = actor_index(state.map)
+    local after_stamps = check_scope(state, actors)
+    local before, after = {road_ids = road_ids(state.stamps)}, {road_ids = road_ids(after_stamps)}
+    if state.branch then
+        local id = state.params.parent
+        before.main_road_id, after.main_road_id = tostring(id), tostring(id)
+        before.ramp_connections = state.parent_before.connections
+        after.ramp_connections = connection_stamp(state.map, id)
+        before.lane_sections = state.parent_before.sections
+        after.lane_sections = lane_section_count(actors[id])
+        if before.ramp_connections ~= after.ramp_connections or before.lane_sections ~= after.lane_sections then
+            fail("E_GAME_STATE", "未生成道路预览，但主线连接或车道段已变化", {before = before, after = after})
+        end
+    end
+    return before, after
+end
+
+local function preview_readback(state, api)
+    local p, builder = state.params, state.builder
+    local before, profile = state.before, state.profile
     local created
     builder.m_Core.Map_Road:ForEach(function(_, value)
         local road = value:get()
@@ -910,8 +935,10 @@ local function commit_preview(state, api)
         end
     end)
     if created == nil then
-        check_scope(state, actor_index(map))
-        not_applied({matching_preview = false}, {matching_preview = false})
+        if api.clock() < state.ready then return end
+        local pre, post = unchanged_preview(state)
+        state.verify_missing_preview = true
+        not_applied(pre, post)
     end
     state.preview_id = created
     state.grade = p.elevation_mode == "LinearProfile" and apply_linear_profile(state, created, api)
@@ -1042,6 +1069,7 @@ function M.advance(state, api)
     if state.uses_pointer and not api.foreground() then
         fail("E_GAME_STATE", "编辑过程中失去游戏焦点或关卡")
     end
+    if state.phase == "preview_readback" then return preview_readback(state, api) end
     if state.phase == "editor" then
         if builder:GetEditRoadId() >= 0 or builder.m_CreateParams.bFirst_Click or dialog_in_view() then
             fail("E_GAME_STATE", "保存期间编辑器状态已变化")
@@ -1085,7 +1113,10 @@ function M.advance(state, api)
     if state.index == 1 then
         local hit = builder.m_CreateParams
         if first_before == false and hit.bFirst_Click == false then
-            not_applied({first_click = first_before}, {first_click = hit.bFirst_Click})
+            local pre, post = unchanged_preview(state)
+            pre.first_click, post.first_click = first_before, hit.bFirst_Click
+            state.verify_missing_preview = true
+            not_applied(pre, post)
         end
         if not hit.bFirst_Click or hit.bCreateRamp ~= state.branch then
             fail("E_GAME_STATE", "原生工具未按请求吸附起点")
@@ -1099,7 +1130,12 @@ function M.advance(state, api)
         state.preview_id = edited
     end
     state.index = state.index + 1
-    if state.index > #state.params.points then return commit_preview(state, api) end
+    if state.index > #state.params.points then
+        state.pawn:BroadcastMouseRightPressed({})
+        state.pawn:BroadcastMouseRightReleased({})
+        state.phase, state.ready = "preview_readback", api.clock() + 1000
+        return preview_readback(state, api)
+    end
     state.phase = "position"
 end
 
@@ -1119,7 +1155,7 @@ function M.complete(state, ok, details)
     end
     if not ok then
         if state.deleting and state.did_submit then pcall(clear_delete_selection, state) end
-        local restored
+        local restored, cleaned
         if state.has_started and not state.did_submit and live(state.builder) then
             local b = state.builder
             local rollback_ok, result = pcall(function()
@@ -1130,11 +1166,24 @@ function M.complete(state, ok, details)
                 local preview = state.preview_history
                 if preview and owns_step(b, state.map, id, preview) then b:Undo() end
                 b:CancelOperate()
-                if not state.extension then return end
+                if not state.extension then return true end
                 local geometry = single_straight(core_road(b, id))
                 return geometry ~= nil and geometry.ES == state.extension_base
             end)
-            if state.extension then restored = rollback_ok and result == true end
+            cleaned = rollback_ok and result == true
+            if state.extension then restored = cleaned end
+        end
+        if state.verify_missing_preview and type(details) == "table" then
+            if cleaned then
+                local verified, err = pcall(unchanged_preview, state)
+                if not verified then
+                    details.code = "E_GAME_STATE"
+                    details.message = type(err) == "table" and err.message or "无法读回清理后的道路状态"
+                    details.data = type(err) == "table" and err.data or nil
+                end
+            else
+                details.code, details.message = "E_GAME_STATE", "无法确认预览清理后的道路状态"
+            end
         end
         if type(details) == "table" and state.backup then
             details.data = details.data or {}
