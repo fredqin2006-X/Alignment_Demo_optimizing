@@ -46,11 +46,27 @@ public static class WP7Window {
     [DllImport("user32")] public static extern bool SetCursorPos(int x, int y);
     [DllImport("user32")] public static extern IntPtr GetForegroundWindow();
     [DllImport("user32")] public static extern bool SetForegroundWindow(IntPtr h);
+    [DllImport("user32")] private static extern bool BringWindowToTop(IntPtr h);
+    [DllImport("user32")] private static extern bool AttachThreadInput(uint from, uint to, bool attach);
+    [DllImport("kernel32")] private static extern uint GetCurrentThreadId();
     [DllImport("user32")] public static extern void SwitchToThisWindow(IntPtr h, bool altTab);
     [DllImport("user32")] public static extern bool IsIconic(IntPtr h);
     [DllImport("user32")] public static extern bool ShowWindowAsync(IntPtr h, int command);
     [DllImport("user32")] public static extern bool PostMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
     [DllImport("user32")] public static extern bool SetProcessDPIAware();
+
+    public static void ActivateGame(IntPtr game) {
+        if (SetForegroundWindow(game)) return;
+        uint caller = GetCurrentThreadId();
+        uint foreground = GetWindowThreadProcessId(GetForegroundWindow(), out _);
+        bool attached = foreground != 0 && foreground != caller && AttachThreadInput(caller, foreground, true);
+        try {
+            BringWindowToTop(game);
+            SetForegroundWindow(game);
+        } finally {
+            if (attached) AttachThreadInput(caller, foreground, false);
+        }
+    }
 }
 '@
 if ($Action -eq 'relay') {
@@ -71,14 +87,18 @@ function Click-Game([double]$X,[double]$Y,[switch]$Right) {
             throw 'Game window changed owner'
         }
         if ([WP7Window]::IsIconic($h)) { [void][WP7Window]::ShowWindowAsync($h,9) }
-        [void][WP7Window]::SetForegroundWindow($h)
+        [WP7Window]::ActivateGame($h)
         if ([WP7Window]::GetForegroundWindow() -ne $h) { [WP7Window]::SwitchToThisWindow($h,$true) }
         $activation = [Diagnostics.Stopwatch]::StartNew()
         while (!$game.HasExited -and [WP7Window]::GetForegroundWindow() -ne $h -and $activation.ElapsedMilliseconds -lt 3000) {
             Start-Sleep -Milliseconds 100
         }
     }
-    if ($game.HasExited -or [WP7Window]::GetForegroundWindow() -ne $h) {throw 'Game window is not in foreground'}
+    if ($game.HasExited -or [WP7Window]::GetForegroundWindow() -ne $h) {
+        [uint32]$foregroundPid = 0
+        [void][WP7Window]::GetWindowThreadProcessId([WP7Window]::GetForegroundWindow(),[ref]$foregroundPid)
+        throw "Game window is not in foreground (foreground PID $foregroundPid, game PID $GamePid)"
+    }
     $p = [WP7Window+Point]::new()
     $p.x = [int]($X*$r.r)
     $p.y = [int]($Y*$r.b)

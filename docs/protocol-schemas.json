@@ -91,8 +91,7 @@
             "type": "string",
             "enum": [
               "issues",
-              "not_evaluated",
-              "passed"
+              "not_evaluated"
             ]
           },
           "issues": {
@@ -466,7 +465,8 @@
                 "const": "evaluation"
               },
               "positive_evidence": {
-                "type": "boolean"
+                "type": "boolean",
+                "const": false
               },
               "native_reads": {
                 "type": "array",
@@ -490,11 +490,24 @@
                         }
                       ]
                     },
+                    "tracked_road_version": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "status": {
                       "type": "string",
                       "enum": [
                         "read",
-                        "unavailable"
+                        "unavailable",
+                        "not_observed"
                       ]
                     },
                     "design_standard_logs": {
@@ -514,6 +527,7 @@
                   "required": [
                     "road_id",
                     "road_version",
+                    "tracked_road_version",
                     "status",
                     "design_standard_logs"
                   ],
@@ -522,58 +536,41 @@
               },
               "vehicle_passes": {
                 "type": "array",
+                "items": [],
+                "additionalItems": false,
+                "maxItems": 0
+              },
+              "missing_evidence": {
+                "type": "array",
                 "items": {
                   "type": "object",
                   "properties": {
                     "road_id": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 128
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
-                    "road_version": {
+                    "kind": {
                       "type": "string",
-                      "minLength": 1,
-                      "maxLength": 128
-                    },
-                    "run_id": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 128
-                    },
-                    "route_id": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 128
-                    },
-                    "route_version": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 128
-                    },
-                    "evaluator": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 128
-                    },
-                    "phase": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 128
-                    },
-                    "native_result": {
-                      "type": "string",
-                      "const": "Passed"
+                      "enum": [
+                        "no_target_roads",
+                        "design_standard_log_read",
+                        "version_bound_native_pass",
+                        "truncated_feedback",
+                        "unattributed_feedback"
+                      ]
                     }
                   },
                   "required": [
                     "road_id",
-                    "road_version",
-                    "run_id",
-                    "route_id",
-                    "route_version",
-                    "evaluator",
-                    "phase",
-                    "native_result"
+                    "kind"
                   ],
                   "additionalProperties": false
                 }
@@ -750,6 +747,7 @@
               "positive_evidence",
               "native_reads",
               "vehicle_passes",
+              "missing_evidence",
               "truncated",
               "unattributed"
             ],
@@ -965,9 +963,16 @@
                               "minLength": 1,
                               "maxLength": 128
                             },
+                            "ramp_road_id": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            },
                             "detail": {
                               "type": "string"
-                            }
+                            },
+                            "expected": {},
+                            "observed": {}
                           },
                           "required": [
                             "kind",
@@ -1888,6 +1893,22 @@
           "road_id": {
             "type": "string"
           },
+          "road_version": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "observed_at_utc": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
           "dual_id": {
             "type": "integer",
             "minimum": -9007199254740991,
@@ -2013,6 +2034,14 @@
                         },
                         "Score": {
                           "type": "number"
+                        },
+                        "comparison_granularity": {
+                          "type": "string",
+                          "enum": [
+                            "same_road_ui",
+                            "map_wide_ui_only",
+                            "native_read_only"
+                          ]
                         }
                       },
                       "required": [
@@ -2020,7 +2049,8 @@
                         "Description",
                         "Unit",
                         "Value",
-                        "Score"
+                        "Score",
+                        "comparison_granularity"
                       ],
                       "additionalProperties": false
                     }
@@ -2308,6 +2338,40 @@
               }
             ]
           },
+          "quantity_items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field_path": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "unit": {
+                  "type": "null"
+                },
+                "unit_source": {
+                  "type": "string",
+                  "const": "not_reported"
+                },
+                "comparison_granularity": {
+                  "type": "string",
+                  "enum": [
+                    "same_road_ui",
+                    "map_wide_ui_only",
+                    "native_read_only"
+                  ]
+                }
+              },
+              "required": [
+                "field_path",
+                "unit",
+                "unit_source",
+                "comparison_granularity"
+              ],
+              "additionalProperties": false
+            }
+          },
           "coverage": {
             "type": "object",
             "properties": {
@@ -2334,13 +2398,16 @@
                 "minItems": 1,
                 "maxItems": 1
               },
+              "quantity_source": {
+                "type": "string",
+                "const": "RoadQualityBPLib.CalcRoadQuantityReport"
+              },
               "quantity_attribution": {
                 "type": "string",
                 "const": "unknown"
               },
               "road_version_known": {
-                "type": "boolean",
-                "const": false
+                "type": "boolean"
               },
               "verdict": {
                 "type": "string",
@@ -2352,6 +2419,7 @@
               "actor",
               "phase",
               "dual_ids",
+              "quantity_source",
               "quantity_attribution",
               "road_version_known",
               "verdict"
@@ -2361,10 +2429,13 @@
         },
         "required": [
           "road_id",
+          "road_version",
+          "observed_at_utc",
           "dual_id",
           "design_standard_logs",
           "quality_items",
           "quantity_report",
+          "quantity_items",
           "coverage"
         ],
         "additionalProperties": false
@@ -10690,9 +10761,16 @@
                       "minLength": 1,
                       "maxLength": 128
                     },
+                    "ramp_road_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
                     "detail": {
                       "type": "string"
-                    }
+                    },
+                    "expected": {},
+                    "observed": {}
                   },
                   "required": [
                     "kind",
@@ -10888,9 +10966,16 @@
                   "minLength": 1,
                   "maxLength": 128
                 },
+                "ramp_road_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
                 "detail": {
                   "type": "string"
-                }
+                },
+                "expected": {},
+                "observed": {}
               },
               "required": [
                 "kind",
