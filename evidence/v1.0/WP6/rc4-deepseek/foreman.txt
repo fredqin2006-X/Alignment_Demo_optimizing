@@ -1,0 +1,1 @@
+foreman: 没有系统沙箱的执行必须先拍改动快照，不能用 --no-snapshot
