@@ -56,9 +56,14 @@ local function record(fields)
 end
 
 local logs = array_of(text)
-local quality = array_of(record({
+local quality_fields = record({
     Name = text, Description = text, Unit = text, Value = number, Score = number,
-}))
+})
+local quality = array_of(function(item)
+    local copy = quality_fields(item)
+    copy.comparison_granularity = "native_read_only"
+    return copy
+end)
 local quantity = record({
     Earthwork = record({
         CutVolume = number, FillVolume = number, Balance = number,
@@ -80,6 +85,27 @@ local quantity = record({
     }),
     ProtectionArea = number, LandUseArea = number,
 })
+
+-- One selector covers all entries of a repeated native field. Only include
+-- numeric fields actually present in the observation.
+local function quantity_items(report)
+    local paths, items = {}, {}
+    local function collect(value, path)
+        if type(value) == "number" then paths[path] = true end
+        if type(value) ~= "table" then return end
+        for key, child in pairs(value) do
+            local field = type(key) == "number" and path .. "[]" or
+                (path == "" and key or path .. "." .. key)
+            collect(child, field)
+        end
+    end
+    collect(report, "")
+    for path in pairs(paths) do
+        items[#items+1] = {field_path = path, unit_source = "not_reported", comparison_granularity = "native_read_only"}
+    end
+    table.sort(items, function(a, b) return a.field_path < b.field_path end)
+    return items
+end
 
 local function observed(read)
     local ok, value = pcall(read)
@@ -121,6 +147,7 @@ local function read_road(actor, world, editor, editor_error)
         assert(road.RoadId == id, "Map_Road key and RoadId disagree")
         return road
     end
+    local observed_at_utc = os.date("!%Y-%m-%dT%H:%M:%SZ")
     local property = observed(function() return logs(core_road().Logs_DesignStandard) end)
     local getter = observed(function()
         core_road()
@@ -135,11 +162,14 @@ local function read_road(actor, world, editor, editor_error)
         return quantity(cdo("RoadQualityBPLib"):CalcRoadQuantityReport({dual}))
     end)
     return {
-        road_id = tostring(id), dual_id = dual,
+        road_id = tostring(id), dual_id = dual, observed_at_utc = observed_at_utc,
+        _feedback_context = (property.ok or getter.ok) and
+            (tostring(world:GetAddress()) .. "/" .. tostring(editor:GetAddress())) or nil,
         design_standard_logs = {property = property, getter = getter},
-        quality_items = items, quantity_report = report,
+        quality_items = items, quantity_report = report, quantity_items = quantity_items(report.value),
         coverage = {world = string.format("0x%x", world:GetAddress()), actor = actor:GetFullName(),
             phase = "evaluation", dual_ids = {dual},
+            quantity_source = "RoadQualityBPLib.CalcRoadQuantityReport",
             quantity_attribution = "unknown", road_version_known = false, verdict = "not_evaluated"},
     }
 end
