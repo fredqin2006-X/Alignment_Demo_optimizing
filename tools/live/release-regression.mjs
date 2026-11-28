@@ -66,9 +66,9 @@ try {
     await run.status("menu");
     await window("new-map");
     assert.equal((await run.status("level")).allow_write, true);
+    const tools = await list();
     await run.terrainReady();
     await run.roadEditor();
-    const tools = await list();
     assert.deepEqual([...tools].sort(), [...run.caps].sort());
     const started = performance.now();
     await record({ session_started_utc: new Date().toISOString(), frozen_tools: tools });
