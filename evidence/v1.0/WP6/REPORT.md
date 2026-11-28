@@ -28,3 +28,12 @@ RC3 上的 Foreman 首次派发因请求档位不含所选模型而未执行独�
 同世界重复原生记录的修复已通过开发复验。修改涉及发布桥接，需在新候选上重跑本包。[问题与复验](../WP2/REPORT.md#实机发现与改动)
 
 RC4 的第一次 OpenAI 运行反复取得 `topology: verified`，含两条匝道的存档也已验证。模型把重载后续写理解为接长已有道路。主线和匝道均触发已有匝道连接的接续限制，模型只更改了当前模板，未取得实际建路回执。验收提示随后明确重载后用 `road_create` 新建独立道路。首次 CodeBuddy 派发因为该执行器需要默认改动快照而在调用模型前停止，重试使用默认快照。两处调整均在验收驱动。[OpenAI 回执](rc4-openai/agent-receipts.jsonl) · [CodeBuddy 调度](rc4-deepseek/foreman.txt)
+
+### RC4 独立场景
+
+| 提供方 / 模型 | 核对结果 | 证据 |
+|---|---|---|
+| DeepSeek `deepseek-v4.1-flash` | Foreman `20261129-013829-d1mh`。50 次公开调用，记录原生“匝道长度不足”，修正后的右侧出口、入口读回均为 `verified`。两条匝道同档保存并重载，随后实际新增道路 3。道路 0、1、2、3 均复评，最后 `not_evaluated` 且待处理项为空。宿主收到地形未就绪后重读，缺失道路的工具调用返回 `E_NOT_FOUND`。 | [任务说明](rc4-deepseek2/CASE.md) · [模型汇报](rc4-deepseek2/foreman.txt) · [原始回执](rc4-deepseek2/agent-receipts.jsonl) · [主机复核](rc4-deepseek2/acceptance.json) · [卸载结果](rc4-deepseek2/clean-after.txt) |
+| OpenAI `gpt-6.2-sol` | Foreman `20261129-014820-blit`。44 次公开调用，记录原生“匝道长度不足”和审查工具 `E_DESIGN_REVIEW_PENDING`。修正右侧出口并建成入口后，重载两条匝道同存的检查点，原生拓扑为 `verified`。接着在同档新增道路 3 并逐路评估，最终集合 0、1、2、3，审查为 `not_evaluated` 且待处理项为空。 | [任务说明](rc4-openai2/CASE.md) · [模型汇报](rc4-openai2/foreman.txt) · [原始回执](rc4-openai2/agent-receipts.jsonl) · [主机复核](rc4-openai2/acceptance.json) · [卸载结果](rc4-openai2/clean-after.txt) |
+
+RC4 调整了 WP6 内的复验顺序，两个提供方先独立复验，再启动单会话一小时回归，以便在稳定性计时前验证 RC3 的实机缺陷确已修正。两次独立运行使用同一清单和各自新档，期间均未遇到超时。超时处理由同一制品的长会话单独覆盖。

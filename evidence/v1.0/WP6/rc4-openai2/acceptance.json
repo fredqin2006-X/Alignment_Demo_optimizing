@@ -1,0 +1,63 @@
+{
+  "artifact_manifest_sha256": "259cc2ea8501a83aa0bb60dd4857f85b5411dabc8aa86ba8434d6d62668663e1",
+  "tools": 44,
+  "parent": "0",
+  "exit": "1",
+  "entry": "2",
+  "warning": [
+    "匝道长度不足"
+  ],
+  "operation_ids": {
+    "warning": "op-32188913-19EA-438A-BEC9-2F6A39E803D2-2",
+    "exit": "op-298F0655-B593-4498-B603-BE3E71C05C68-2",
+    "entry": "op-D38EBBB8-A599-4237-81C6-D708D7571B21-2",
+    "save": "op-8CA9F7C1-A578-476E-B47C-DBC3450AA890-2",
+    "reload": "op-77A4EC41-409F-48EE-BF14-743B56A70A10-2",
+    "after_reload": "op-C781F8AF-F241-45D4-A8F1-3D49A1F46F7D-2"
+  },
+  "checkpoint": "op-8CA9F7C1-A578-476E-B47C-DBC3450AA890-2",
+  "topology": "verified",
+  "later_write": "road_create",
+  "tool_errors": [
+    {
+      "name": "design_review",
+      "code": "E_DESIGN_REVIEW_PENDING",
+      "index": 14
+    },
+    {
+      "name": "terrain_sample",
+      "code": "E_GAME_STATE",
+      "index": 20
+    },
+    {
+      "name": "terrain_sample",
+      "code": "E_GAME_STATE",
+      "index": 21
+    },
+    {
+      "name": "terrain_sample",
+      "code": "E_GAME_STATE",
+      "index": 30
+    },
+    {
+      "name": "terrain_sample",
+      "code": "E_GAME_STATE",
+      "index": 32
+    }
+  ],
+  "timeouts": [],
+  "host_errors": [],
+  "evaluated_road_ids": [
+    "0",
+    "1",
+    "2",
+    "3"
+  ],
+  "final_road_ids": [
+    "0",
+    "1",
+    "2",
+    "3"
+  ],
+  "final_review": "not_evaluated"
+}
