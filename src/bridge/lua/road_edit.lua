@@ -2412,17 +2412,25 @@ local function connection_record_matches(info, state, connector)
 end
 
 local function has_connector_records(state, id)
-    local from, to, head, tail
+    local from, to, head, tail, evidence = nil, nil, nil, nil, {}
+    local function observe(owner, side, info)
+        evidence[#evidence + 1] = {road_id = tostring(owner), side = side, connector = info.ConnectRoadId,
+            predecessor = info.PredecessorDualId, predecessor_head = info.PredecessorIsHead,
+            successor = info.SuccessorDualId, successor_head = info.SuccessorIsHead}
+        return connection_record_matches(info, state, id)
+    end
     state.builder.m_Core.ConnectRoadManager.Map_ConnectRoads:ForEach(function(key, entry)
         local row = entry:get()
-        if key == state.source then from = connection_record_matches(state.source_head and row.HeadConnect or row.TailConnect, state, id)
-        elseif key == state.target then to = connection_record_matches(state.target_head and row.HeadConnect or row.TailConnect, state, id)
+        if key == state.source then
+            from = observe(key, state.source_head and "head" or "tail", state.source_head and row.HeadConnect or row.TailConnect)
+        elseif key == state.target then
+            to = observe(key, state.target_head and "head" or "tail", state.target_head and row.HeadConnect or row.TailConnect)
         elseif key == id then
-            head = connection_record_matches(row.HeadConnect, state, id)
-            tail = connection_record_matches(row.TailConnect, state, id)
+            head = observe(key, "head", row.HeadConnect)
+            tail = observe(key, "tail", row.TailConnect)
         end
     end)
-    return from and to and head and tail
+    return from and to and head and tail, evidence
 end
 
 local function preview_connector(state)
@@ -2485,22 +2493,28 @@ local function advance_connect(state, api)
     if state.phase == "connect_preview" then
         local connector = preview_connector(state)
         if connector then state.preview_id = connector end
-        if connector and has_connector_records(state, connector) then
+        -- The exact widget selects the two endpoints. Core reciprocal records
+        -- are a committed readback, even when native sync flags are already ready.
+        if connector and b:GetEditRoadId() == connector and b:IsCanPushRoads() then
             submit(state, connector, state.source, state.target)
             state.phase, state.ready = "connect_readback", api.clock() + 5500
             return
         end
         if api.clock() < state.ready then return end
-        fail("E_GAME_STATE", "未读到原生端点连接预览的双向记录", {preview_road_id = connector and tostring(connector)})
+        fail("E_GAME_STATE", "原生端点连接预览未准备好提交", {preview_road_id = connector and tostring(connector),
+            edit_road_id = b:GetEditRoadId(), can_push = b:IsCanPushRoads()})
     end
     local actors = actor_index(state.map, state.world)
     local connector = state.preview_id
-    if live(actors[connector]) and has_connector_records(state, connector) then
+    local verified, evidence = has_connector_records(state, connector)
+    if live(actors[connector]) and verified then
         check_scope(state, actors, connector, state.source, state.target)
         return {road_id = tostring(connector), from_road_id = tostring(state.source), to_road_id = tostring(state.target),
             affected_road_ids = {tostring(state.source), tostring(state.target), tostring(connector)}}
     end
-    if api.clock() >= state.ready then fail("E_GAME_STATE", "未读到原生端点连接的双向记录", {submitted = true}) end
+    if api.clock() >= state.ready then fail("E_GAME_STATE", "未读到原生端点连接的双向记录", {
+        submitted = true, connector_road_id = tostring(connector), road_visible = live(actors[connector]) == true,
+        observed_connections = evidence}) end
 end
 
 function M.advance(state, api)
