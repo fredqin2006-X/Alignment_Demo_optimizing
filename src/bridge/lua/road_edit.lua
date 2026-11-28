@@ -426,12 +426,17 @@ end
 
 local function begin_save(level)
     local receipt = available_save(level)
-    if not receipt.archive:SaveGameArchive(false, true, receipt.slot, nil) then
+    local saved = receipt.archive:SaveGameArchive(false, true, receipt.slot, nil)
+    if not saved then
         local item = receipt.archive:GetGameArchive(false, receipt.level_id, receipt.slot)
         if live(item) and item.bValid == false then
             not_applied({slot = receipt.slot + 1, valid = false}, {slot = receipt.slot + 1, valid = item.bValid})
         end
-        fail("E_GAME_STATE", "原生保存调用返回 false，存档槽读回状态不一致")
+        if saved == false and not live(item) then
+            fail("E_GAME_STATE", "原生保存调用返回 false，存档槽无法读回",
+                {native_return = {method = "SaveGameArchive", value = saved}, slot = receipt.slot + 1})
+        end
+        fail("E_GAME_STATE", "原生保存结果与存档槽读回状态不一致")
     end
     return receipt
 end
@@ -1296,7 +1301,9 @@ function M.advance(state, api)
     if state.phase == "extend_click" then return commit_extension(state, api) end
     local first_before = builder.m_CreateParams.bFirst_Click
     state.has_started = true
-    builder:CreateGeo(true)
+    -- Steam's creation gesture runs through the pawn's press and release handlers.
+    state.pawn:BroadcastMouseLeftPressed({})
+    state.pawn:BroadcastMouseLeftReleased({})
     if state.index == 1 then
         local hit = builder.m_CreateParams
         if first_before == false and hit.bFirst_Click == false then

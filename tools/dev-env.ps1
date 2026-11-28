@@ -94,15 +94,16 @@ try {
         }
         $env:LIBRARY_PATH = (@($shortLib, $originalLibraryPath) | Where-Object { $_ }) -join ';'
     }
-    $config = @('-G', 'MinGW Makefiles', '-DCMAKE_BUILD_TYPE=Release',
-        "-DCMAKE_CXX_COMPILER=$toolchain/mingw64/bin/g++.exe")
+    $cmakeTools = $toolchain.Replace('\','/')
+    $config = @('--fresh', '-G', 'MinGW Makefiles', '-DCMAKE_BUILD_TYPE=Release',
+        "-DCMAKE_CXX_COMPILER=$cmakeTools/mingw64/bin/g++.exe")
     Invoke-Checked cmake.exe (@('-S', 'src/bridge', '-B', 'build/bridge') + $config +
-        @('-DBUILD_TESTING=ON', "-DCMAKE_C_COMPILER=$toolchain/mingw64/bin/gcc.exe", "-DUE4SS_LUA_RAW=$source/LuaRaw"))
+        @('-DBUILD_TESTING=ON', "-DCMAKE_C_COMPILER=$cmakeTools/mingw64/bin/gcc.exe", "-DUE4SS_LUA_RAW=$source/LuaRaw"))
     Invoke-Checked cmake.exe @('--build', 'build/bridge', '--parallel', $Jobs)
     Invoke-Checked ctest.exe @('--test-dir', 'build/bridge', '--no-tests=error', '--output-on-failure')
 
     Invoke-Checked cmake.exe (@('-S', 'src/roadkit', '-B', 'build/roadkit') + $config +
-        @('-DBUILD_TESTING=ON', '-DCMAKE_REQUIRE_FIND_PACKAGE_Python3=TRUE'))
+        @('-DBUILD_TESTING=ON'))
     Invoke-Checked cmake.exe @('--build', 'build/roadkit', '--parallel', $Jobs)
     Invoke-Checked ctest.exe @('--test-dir', 'build/roadkit', '--no-tests=error', '--output-on-failure')
 

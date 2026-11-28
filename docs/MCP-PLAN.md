@@ -259,14 +259,17 @@ WP1 与 WP2 可以并行。WP5 与 WP6 可以并行，但同一时间只能有�
 
 ### WP5 原生横断面 MCP 工具（需要游戏）
 
-**目标**：按 G1 写定的清单实现横断面工具。G1 之前先按下列草案准备，名称和参数以 G1 为准：
+**G1 首批清单（2026-11-28）**
 
-| 草案工具 | 作用 |
-|---|---|
-| `cross_section_templates` | 列出新版原生模板及其原生字段，不做筛选 |
-| `cross_section_get` | 读取指定道路当前的原生横断面（含里程区间，若新版支持） |
-| `cross_section_apply` | 调用原生横断面编辑，把指定道路（或里程区间）设为指定模板或原生参数 |
-| `cross_section_undo` | 若原生有独立的横断面撤销，接入它；否则并入 `edit_undo` |
+| 工具 | 参数 | 原生操作及返回 |
+|---|---|---|
+| `cross_section_templates` | `{}` | `ResourceManage:GetCrossSections()`。按原生顺序返回模板、原生字段和表达式。 |
+| `cross_section_get` | `road_id` | 从当前世界的道路 Actor 读取模板键、全部车道参数，返回 `road_id`、`template_key`、`lanes`。 |
+| `cross_section_select` | `template_key`、可选 `dry_run` | 调用 `RoadBuildingActor:OnCrossSectionKeyChanged` 选择新建道路模板，返回原生键读回、前一键、写前存档和游戏提示。 |
+
+在新版实机上，切换至四车道模板后，已提交的六车道道路在切换前、切换后和重载后的模板键一致。给已有道路或里程区间应用模板，以及独立的横断面撤销，暂缓登记，待找到可验证的原生入口。[界面操作与原生事件](../evidence/mcp/WP1/trace.txt) · [切换后道路](../evidence/mcp/WP1/road-after-select.jsonl) · [重载后道路](../evidence/mcp/WP1/road-reload.jsonl)
+
+补充复核发现，选中既有道路后 `OnCrossSectionKeyChanged` 会进入整路换模板分支，包括游戏自己的校验、确认和快照。本轮追加验证候选操作 `cross_section_apply(road_id, template_key, dry_run?)`。返回需覆盖已提交的目标道路及车道读回、备份和原生提示。契约登记以实机验证为准。里程区间写入仍缺入口。[原生分支复核](../probe/NATIVE-API.md) · [开发与验收报告](DEVELOPMENT-REPORT-phase2.md)
 
 **要求**：
 - 写入走原生函数；提交后用 `cross_section_get` 和 `road_get` 读回，结果返回读回数据。

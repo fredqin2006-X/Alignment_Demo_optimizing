@@ -25,7 +25,7 @@ local actor = {IsValid = yes, GetAddress = function() return 7 end, GetFullName 
     m_RoadGeomDrawPoints_Right = {RoadGeomDrawPoints_R = array({{Point = {Z = 0}}, end_point})}}
 local submitted = false
 local builder = {
-    GetEditRoadId = function() return -1 end, m_CreateParams = {}, CreateGeo = nop, IsValid = yes, IsCanPushRoads = yes, m_Core = {Map_Road = array({road})},
+    GetEditRoadId = function() return -1 end, m_CreateParams = {}, IsValid = yes, IsCanPushRoads = yes, m_Core = {Map_Road = array({road})},
     GetRoadsNeedSync = function(_, id, out) out[1] = {get = function() return {X = id, Y = 1} end} end,
     SubmitDualRoads = function() submitted = true end,
 }

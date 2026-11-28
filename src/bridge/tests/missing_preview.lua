@@ -21,6 +21,7 @@ end
 
 local function trial(mode)
     local clock, clicks, releases, cancels = 0, 0, 0, 0
+    local moved_at, pressed, foreground = nil, false, true
     local actors, roads, ramps = {}, array({}), {}
     local key = str("EXPWY")
     for id = 0, 2 do
@@ -35,19 +36,25 @@ local function trial(mode)
         BroadcastMouseRightReleased = function() releases = releases + 1 end,
         Controller = {GetViewportSize = function(_, x, y) x[1], y[1] = 1000, 800 end,
             ProjectWorldLocationToScreen = function(_, _, xy) xy.X, xy.Y = 400, 300; return true end,
-            SetMouseLocation = noop}})
+            SetMouseLocation = function() moved_at = clock end}})
     local builder = obj(6, {m_Core = {Map_Road = roads}, m_CreateParams = {bFirst_Click = false}, op = 1,
         GetEditRoadId = function() return -1 end, GetOperateType = function(b) return b.op end,
         OnCrossSectionKeyChanged = function(b) b.op = 2 end,
-        CreateGeo = function(b)
-            clicks = clicks + 1
-            b.m_CreateParams.bFirst_Click = mode ~= "first_click"
-            b.m_CreateParams.bCreateRamp = mode ~= "create"
-        end,
         CancelOperate = function()
             cancels = cancels + 1
             if mode == "cleanup_changed" then actors[1].m_SuccessorRoadIds = 1 end
         end})
+    function pawn:BroadcastMouseLeftPressed()
+        assert(foreground and not pressed and moved_at and clock - moved_at >= 240)
+        pressed = true
+    end
+    function pawn:BroadcastMouseLeftReleased()
+        assert(pressed)
+        pressed, moved_at = false, nil
+        clicks = clicks + 1
+        builder.m_CreateParams.bFirst_Click = mode ~= "first_click"
+        builder.m_CreateParams.bCreateRamp = mode ~= "create"
+    end
     local template = obj(7, {GetCrossSections = function() return {{TypeCode = str("RAMP"),
         SectionExpr = str("(T3.5)"), RoadClass = 5, DesignSpeed = 70}} end})
     local ui = widgets.widget({m_TipsWidget = widgets.tips()})
@@ -59,7 +66,7 @@ local function trial(mode)
             DualRoadGeom = actors, BaseRampObject = ramps})[name] or {}
     end
     local api = {clock = function() return clock end, level_supported = yes,
-        foreground = yes, cm = function(m) return m * 100 end}
+        foreground = function() return foreground end, cm = function(m) return m * 100 end}
     local messages = capture(noop, api.clock, yes, 4096)
     messages.begin(1)
     local method = mode == "create" and "road.create" or "road.diverge"
@@ -74,6 +81,7 @@ local function trial(mode)
         ok, err = pcall(edit.advance, state, api)
         if not ok then break end
         assert(err == nil)
+        if mode == "lost_focus" and state.phase == "click" then foreground = false end
         if state.phase == "preview_readback" then
             if mode == "tip" and #ui.m_TipsWidget.CanvasPanel.items == 0 then
                 ui.m_TipsWidget.CanvasPanel.items[1] = widgets.widget({Text_Info = widgets.label("原文")})
@@ -90,6 +98,11 @@ local function trial(mode)
     messages.drain()
     local result = assert(messages.finish(1, ok, err).error)
     assert(result.data.backup == "slot7" and result.data.submitted == false and cancels == 1)
+    assert(not pressed)
+    if mode == "lost_focus" then
+        assert(clicks == 0 and releases == 0 and result.code == "E_GAME_STATE")
+        return
+    end
     assert(clicks == (mode == "first_click" and 1 or 2))
     assert(releases == (mode == "first_click" and 0 or 1))
     if mode == "silent" or mode == "first_click" or mode == "tip" or mode == "create" then
@@ -107,6 +120,6 @@ local function trial(mode)
         if mode == "tip" then assert(result.data.messages[1].message == "原文") end
     end
 end
-for _, mode in ipairs({"silent", "tip", "connection", "geometry", "cleanup_changed", "first_click", "create"}) do
+for _, mode in ipairs({"silent", "tip", "connection", "geometry", "cleanup_changed", "first_click", "create", "lost_focus"}) do
     trial(mode)
 end

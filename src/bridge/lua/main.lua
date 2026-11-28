@@ -14,7 +14,8 @@ local traffic_runtime = bind("traffic_runtime")
 local road_edit = assert(loadfile(scripts .. "road_edit.lua"))()
 local pending_edit
 local edit_api = {clock = clock_ms, cm = to_cm, metres = to_m, foreground = is_foreground,
-    level_supported = bind("level_supported"), remove_element = messages.remove_element}
+    level_supported = bind("level_supported"), remove_element = messages.remove_element,
+    scoped_operation = messages.scoped_operation}
 local pending_shot
 local pending_camera
 local shot_count = 0
@@ -194,7 +195,7 @@ local function dispatch(job)
         method == "edit.undo" or method == "game.save" or method == "cross_section.select" or method == "cross_section.apply" then
         if not pawn then fail("E_GAME_STATE", "当前没有自由建造关卡") end
         local deadline = clock_ms() + (method == "edit.undo" and 46000 or 20000)
-        if not p.dry_run then messages.begin(job.generation) end
+        if not p.dry_run then messages.begin(job.generation, method, p.road_id) end
         local state = road_edit.begin(job, pawn, edit_api)
         if state.dry_run then return state end
         pending_edit = {generation = job.generation, deadline = deadline, state = state}

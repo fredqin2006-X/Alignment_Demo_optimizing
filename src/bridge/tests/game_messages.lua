@@ -15,7 +15,7 @@ local ui = make.widget({m_TipsWidget = make.tips()})
 function FindFirstOf(name) assert(name == "DSGameInstanceSubsystem"); return ui end
 local capture = new(register, function() clock = clock + 1; return clock end,
     function(id) return id == generation end, 4096)
-local function begin() generation = generation + 1; capture.begin(generation) end
+local function begin(method, road) generation = generation + 1; capture.begin(generation, method, road) end
 local function finish(ok, value)
     capture.drain()
     return capture.finish(generation, ok, value or {})
@@ -71,7 +71,8 @@ assert(unreadable.answer and #audited.game_messages == 0)
 assert(audited.data.dialog_actions[1].text_readback == "unavailable")
 begin()
 local changed = make.box(title, raw, true)
-remove(changed, nil, 8)
+remove(changed, function() builder.GetEditRoadId = function() return 8 end end)
+builder.GetEditRoadId = function() return 7 end
 assert(changed.answer == false and finish(true).result.game_messages[1].dialog_action == "cancelled")
 
 -- No failure classification follows just from a visible tip or a one-button layout.
@@ -81,7 +82,7 @@ ui.m_MessageBoxWidget.attached = true
 local error_receipt = finish(false, {code = "E_TIMEOUT", message = "timeout"}).error
 assert(error_receipt.code == "E_TIMEOUT" and error_receipt.message == "timeout")
 assert(error_receipt.data.messages[1].dialog_action == "acknowledged")
-assert(not hooks["/Script/DSGame.DSTools:Warning"])
+local warning = assert(hooks["/Script/DSGame.DSTools:Warning"])
 
 bp_supported = true
 begin()
@@ -122,3 +123,141 @@ assert(stale.answer == nil)
 begin()
 assert(#finish(true).result.game_messages == 0 and stale.answer == nil)
 print("visible widget capture, scoped dialog readback, presentation hooks and conservative errors passed")
+
+-- Positive native evidence requires both exact user-visible text and a measured
+-- no-op (or an explicit failing native return). Hook and UI may arrive in either order.
+local function warn(raw_message, tag)
+    local function argument(s)
+        return {get = function() return {ToString = function() return s end} end}
+    end
+    warning(nil, argument(raw_message), argument(tag))
+end
+local function show(text)
+    items[5] = tip(text)
+    hooks[tip_path]()
+end
+local function unchanged(id, before_key, after_key)
+    return {code = "E_NOT_APPLIED", data = {before = {road_id = id, template_key = before_key or "A"},
+        after = {road_id = id, template_key = after_key or "A"}}}
+end
+stale.attached = false
+begin()
+warn(raw, " \t类型 ")
+show(raw)
+show("other")
+local one = make.box("  标题 ", "end\0 ", false)
+ui.m_MessageBoxWidget = one
+one.attached = true
+capture.drain()
+warn("end\0 ", "type2")
+warn("unseen", "hidden")
+local err = finish(false, unchanged("7")).error
+assert(err.code == "E_GAME_REJECTED" and err.message == "end\0 ")
+assert(err.data.source == "message_box" and err.data.title == "  标题 " and err.data.ok_cancel == false)
+assert(err.data.type == "type2" and err.data.dialog_action == "acknowledged" and err.data.before.template_key == "A")
+local history = err.data.messages
+assert(#history == 5 and history[1].source == "tips_warning" and history[1].type == " \t类型 ")
+assert(history[1].message == raw and history[2].message == raw and history[3].message == "other")
+assert(history[4].source == "message_box" and history[5].source == "tips_warning")
+for i = 2, #history do assert(history[i].time >= history[i-1].time) end
+begin()
+warn(raw, "first")
+warn(raw, "second")
+show(raw)
+show(raw)
+show("unrelated last tip")
+local repeated = finish(false, unchanged("7")).error
+assert(repeated.message == raw and repeated.data.type == "second" and #repeated.data.messages == 5)
+assert(repeated.data.messages[1].type == "first" and repeated.data.messages[2].type == "second")
+
+for _, failure in ipairs({{code = "E_TIMEOUT"}, {code = "E_INTERNAL"}, {code = "E_GAME_STATE"},
+    {code = "E_NOT_APPLIED"}, {code = "E_GAME_STATE", data = {native_return = {method="SaveGameArchive", value=true}}}}) do
+    begin()
+    warn(raw, "type")
+    show(raw)
+    local e = finish(false, failure).error
+    assert(e.code ~= "E_GAME_REJECTED" and #e.data.messages == 1)
+end
+begin()
+warn(raw, "type")
+show(raw)
+assert(#finish(true).result.game_messages == 1)
+begin()
+warn(raw, "type")
+local baseline_only = finish(false, unchanged("7")).error
+assert(baseline_only.code == "E_NOT_APPLIED" and #baseline_only.data.messages == 0)
+begin()
+show(raw)
+assert(finish(false, unchanged("7")).error.code ~= "E_GAME_REJECTED")
+begin()
+warn(raw, "")
+show(raw .. " ")
+assert(finish(false, unchanged("7")).error.code ~= "E_GAME_REJECTED")
+begin()
+warn(raw, "stale")
+show(raw)
+local ended = generation
+generation = generation + 1
+assert(capture.finish(ended, false, unchanged("7")).error.code ~= "E_GAME_REJECTED")
+begin()
+local prompt = make.box(title, raw, true)
+warn(raw, "type")
+remove(prompt)
+assert(finish(false, unchanged("7")).error.code ~= "E_GAME_REJECTED")
+begin()
+local prefix = string.rep("x", 4096)
+warn(prefix, "type")
+show(prefix .. "y")
+assert(finish(false, unchanged("7")).error.code ~= "E_GAME_REJECTED")
+
+local known = {"该道路无法切换横断面", "匝道不能单向切换双向", "主线左侧存在匝道"}
+local function scoped(invoke, id, target_matches)
+    capture.scoped_operation(id or 7, target_matches or function() return true end, modal, invoke)
+end
+begin("cross_section.apply", "7")
+local apply_box = make.box(title, raw, true)
+local checks = 0
+scoped(function() ui.m_MessageBoxWidget = apply_box; apply_box.attached = true end, 7, function()
+    checks = checks + 1
+    return checks == 1 or modal() == apply_box
+end)
+assert(checks == 2 and apply_box.answer and finish(true).result.game_messages[1].dialog_action == "confirmed")
+begin("cross_section.apply", "7")
+local lost_target = make.box(title, raw, true)
+scoped(function() ui.m_MessageBoxWidget = lost_target; lost_target.attached = true end, 7, function()
+    return modal() == nil
+end)
+assert(lost_target.answer == false and finish(true).result.game_messages[1].dialog_action == "cancelled")
+for _, text in ipairs(known) do
+    begin("cross_section.apply", "7")
+    scoped(function() show(text) end)
+    local e = finish(false, unchanged(7)).error
+    assert(e.code == "E_GAME_REJECTED" and e.message == text and e.data.source == "show_tip")
+    assert(#e.data.messages == 1 and e.message == e.data.messages[1].message)
+end
+begin("cross_section.apply", "7")
+scoped(function() hooks[tools_path](nil, known[1]) end)
+show(known[1]) -- actual widget appears next tick, following the scoped native ShowTip
+assert(finish(false, unchanged("7")).error.code == "E_GAME_REJECTED")
+begin("cross_section.apply", "7")
+scoped(function() hooks[tools_path](nil, known[1]) end)
+assert(finish(false, unchanged("7")).error.code == "E_NOT_APPLIED")
+begin("cross_section.apply", "7")
+scoped(function() end)
+show(known[1]) -- no scoped call or presentation for this text
+assert(finish(false, unchanged("7")).error.code ~= "E_GAME_REJECTED")
+begin("cross_section.select")
+scoped(function() show(known[1]) end)
+assert(finish(false, unchanged("7")).error.code ~= "E_GAME_REJECTED")
+for _, failure in ipairs({unchanged("8"), unchanged("7", "A", "B"), {code = "E_TIMEOUT"}}) do
+    begin("cross_section.apply", "7")
+    scoped(function() show(known[1]) end)
+    assert(finish(false, failure).error.code ~= "E_GAME_REJECTED")
+end
+begin("cross_section.apply", "7")
+local invoked = false
+assert(not pcall(scoped, function() invoked = true end, 8))
+assert(not pcall(scoped, function() invoked = true end, 7, function() return false end))
+assert(not invoked)
+finish(true)
+print("exact warning corroboration, chronological receipts and scoped key-change refusals passed")
