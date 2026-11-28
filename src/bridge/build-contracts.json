@@ -25,7 +25,9 @@
       "game_save",
       "cross_section_select",
       "cross_section_apply",
-      "game_reload_checkpoint"
+      "game_reload_checkpoint",
+      "design_review",
+      "feedback_ack"
     ]
   }
 }

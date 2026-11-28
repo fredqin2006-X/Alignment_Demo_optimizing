@@ -833,7 +833,16 @@ function M.verify_reload(state, pawn, readback)
     verify_selection(level, editor, world)
     verify_reloaded_core(editor, actor_index(cp.map, world))
     require_editor_idle(editor, "reload", world)
+    if last_reload and last_reload.id == state.id then
+        last_reload.verified_context = tostring(world:GetAddress()) .. "/" .. tostring(editor:GetAddress())
+    end
     return level, editor
+end
+
+function M.checkpoint_origin(context)
+    if last_reload and last_reload.verified_context == context then
+        return {save_id = last_reload.save_id, reload_id = last_reload.id}
+    end
 end
 
 local function advance_reload(state, api)
@@ -844,7 +853,7 @@ local function advance_reload(state, api)
         state.phase = "verify_load"
         state.load_attempted = true
         last_edit = nil
-        last_reload = {id = state.id, checkpoint = state.checkpoint, old_editor = state.old_editor, pending = true}
+        last_reload = {id = state.id, save_id = state.save_id, checkpoint = state.checkpoint, old_editor = state.old_editor, pending = true}
         local accepted = archive:LoadGameArchive(item)
         if accepted ~= true then
             if accepted == false then last_reload = nil end
@@ -1176,6 +1185,9 @@ function M.begin(job, pawn, api)
         end
         verify_reloaded_core(builder, actor_index(map, world))
         require_editor_idle(builder, "reload", world)
+        if not last_reload.verified_context then
+            M.operation_readback(pawn, false, last_reload.id)
+        end
         last_reload.pending = false
     end
     local needs_slot = method == "game.save" or p.backup == "slot"

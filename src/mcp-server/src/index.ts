@@ -44,10 +44,10 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
   const entries = toolEntries.filter(([name]) => name !== "game_reload_checkpoint" || reload);
   return { tools: entries.map(([name, spec]) => ({
     name,
-    description: spec.description + (spec.write && name !== "game_reload_checkpoint" ? "。写操作需要 allow_write，dry_run 只检查接入前提。" : "。"),
+    description: spec.description + (spec.write && name !== "game_reload_checkpoint" ? "。写操作需要 allow_write，dry_run 只检查接入前提。review_state 为 pending 时先读回并修正，勿原地重建。交付前必须调用 design_review。" : "。"),
     inputSchema: { ...schemas(spec.input), type: "object" as const },
     outputSchema: { type: "object" as const, anyOf: [schemas(spec.output), errorSchema] },
-    annotations: { readOnlyHint: !spec.write && (!name.startsWith("camera_") || name === "camera_get") },
+    annotations: { readOnlyHint: name !== "feedback_ack" && !spec.write && (!name.startsWith("camera_") || name === "camera_get") },
   })) };
 });
 
@@ -70,7 +70,15 @@ server.setRequestHandler(CallToolRequestSchema, async ({ params }) => {
     if (spec.write && (params.arguments?.dry_run === true) !== (body.dry_run === true)) {
       return failure(new RpcError("E_INTERNAL", "桥接回执与请求的 dry_run 状态不符"));
     }
-    const result: CallToolResult = { content: [{ type: "text", text: JSON.stringify(body) }], structuredContent: body };
+    let text = JSON.stringify(body);
+    if (body.review_state === "pending" && Array.isArray(body.feedback)) {
+      const alerts = body.feedback.filter(row => row.actionable).map(row => {
+        const ids = row.road_id ?? Object.keys(row.road_versions).join("、");
+        return (ids ? "道路 " + ids + "　" : "") + row.message;
+      });
+      text = ["游戏反馈（已生效，待处理）：", ...alerts, text].join("\n");
+    }
+    const result: CallToolResult = { content: [{ type: "text", text }], structuredContent: body };
     if (params.name === "view_screenshot") {
       result.content.push({ type: "image", data: await readScreenshot(body.path as string), mimeType: "image/png" });
     }

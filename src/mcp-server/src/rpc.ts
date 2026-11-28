@@ -7,7 +7,7 @@ export const maxBytes = 4 * 1024 * 1024;
 export const gameBuild = "5.8.4-58902052";
 export const errorCodes = [
   "E_NOT_CONNECTED", "E_VERSION_MISMATCH", "E_WRITE_DISABLED", "E_BAD_PARAMS",
-  "E_NOT_FOUND", "E_GAME_REJECTED", "E_NOT_APPLIED", "E_TIMEOUT",
+  "E_DESIGN_REVIEW_PENDING", "E_NOT_FOUND", "E_GAME_REJECTED", "E_NOT_APPLIED", "E_TIMEOUT",
   "E_GAME_STATE", "E_INTERNAL",
 ] as const;
 export type ErrorCode = typeof errorCodes[number];
