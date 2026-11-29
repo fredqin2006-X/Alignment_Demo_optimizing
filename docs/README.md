@@ -5,7 +5,7 @@
 ## 当前版本
 | 版本 | 开发计划 | 发布报告与审查 |
 |---|---|---|
-| v1.1（开发中） | [MCP-PLAN v1.1](v1.1/MCP-PLAN.md) | — |
+| v1.1（开发中） | [MCP-PLAN v1.1](v1.1/MCP-PLAN.md)（开发） · [ACCEPTANCE-PLAN v1.1](v1.1/ACCEPTANCE-PLAN.md)（验收） | — |
 | v1.0.0 | [MCP-PLAN v1.0](v1.0/MCP-PLAN.md) | [开发与验收报告](v1.0/RELEASE-REPORT.md) · [验收审查](v1.0/ACCEPTANCE-REVIEW.md) |
 
 讨论与决策：[v1.0 计划议题](../briefs/06-v1.0-discussion.md) · [决策记录](../briefs/06-v1.0-decision.md)
