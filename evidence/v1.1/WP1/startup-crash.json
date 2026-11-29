@@ -1,0 +1,11 @@
+{
+  "CrashType": "Assert",
+  "ErrorMessage": "LowLevelFatalError [File:D:\\build\\++UE5\\Sync\\Engine\\Source\\Runtime\\D3D12RHI\\Private\\D3D12Util.cpp] [Line: 1062] \nhr failed \n at D:\\build\\++UE5\\Sync\\Engine\\Source\\Runtime\\D3D12RHI\\Private\\Windows\\WindowsD3D12Viewport.cpp:162 \n with error DXGI_ERROR_NOT_CURRENTLY_AVAILABLE\n\n\n\n",
+  "SecondsSinceStart": "0",
+  "GameName": "UE-DSGame",
+  "ExecutableName": "DSGame-Win64-Shipping",
+  "EngineVersion": "5.8.4-58902052+++UE5+Release-5.8",
+  "CrashGUID": "UECC-Windows-D03DC702486B36DDB7ECE995268FFAEC_0000",
+  "IsAssert": "true",
+  "IsEnsure": "false"
+}

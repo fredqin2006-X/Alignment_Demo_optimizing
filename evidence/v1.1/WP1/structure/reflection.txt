@@ -1,0 +1,403 @@
+EXE SHA-256 7EAD11E2085C690D2C08554A4160D4857C1EB9D7CC866B7BC2A436A44B042F6D
+
+DSGame.hpp SHA-256 78EED97C7CDC792B46B03F4D90129717FDBA9E4B51FD889104722C9A31A4C400
+
+4560	class UBridgePageWidget : public UBridgeTunnelBaseWidget
+4561	{
+4562	    class UUserWidget* WT_Bt_NewViaduct;                                              // 0x0328 (size: 0x8)
+4563	    class UUserWidget* WT_Bt_NewBridge;                                               // 0x0330 (size: 0x8)
+4564	    class UUserWidget* WT_Bt_AddPier;                                                 // 0x0338 (size: 0x8)
+4565	    class UUserWidget* WT_Bt_DelPier;                                                 // 0x0340 (size: 0x8)
+4566	    class UUserWidget* WT_Bt_B_Span_0;                                                // 0x0348 (size: 0x8)
+4567	    class UUserWidget* WT_Bt_B_Span_1;                                                // 0x0350 (size: 0x8)
+4568	    class UUserWidget* WT_Bt_B_Span_2;                                                // 0x0358 (size: 0x8)
+4569	    class UUserWidget* WT_Bt_B_Span_3;                                                // 0x0360 (size: 0x8)
+4570	    class UUserWidget* WT_Bt_B_Span_4;                                                // 0x0368 (size: 0x8)
+4571	    class UUserWidget* WT_Slider_Angle;                                               // 0x0370 (size: 0x8)
+4572	    class UUserWidget* WT_Bt_Merge;                                                   // 0x0378 (size: 0x8)
+4573	    class UUserWidget* WT_Bt_Split;                                                   // 0x0380 (size: 0x8)
+4574	
+4575	    void SetUpdateButtonState(bool bEnabled);
+4576	    void SetSliderAngle(double Angle);
+4577	    void SetButtonsState(bool bEnabled, bool bInitColor);
+4578	    void InitBridgePierButton();
+4579	    void HandleSplitClicked();
+4580	    void Get();
+4581	    void ApplyUniformSkewAngle(double Angle, bool MouseCaptureEnd);
+4582	    void ApplySplitBridge();
+4583	    void ApplyNewViaduct(bool IsState);
+4584	    void ApplyNewBridgePier(bool IsState);
+4585	    void ApplyNewBridge(bool IsState, FName PresetKey);
+4586	    void ApplyDelBridgePier(bool IsState);
+4587	}; // Size: 0x388
+
+6166	class UTunnelPageWidget : public UBridgeTunnelBaseWidget
+6167	{
+6168	    class UUserWidget* WT_Bt_NewUnderpass;                                            // 0x0328 (size: 0x8)
+6169	    class UUserWidget* WT_Bt_NewTunnel;                                               // 0x0330 (size: 0x8)
+6170	
+6171	    void SetButtonsState(bool bEnabled, bool bInitColor);
+6172	    void Get();
+6173	    void ApplyNewUnderpass(bool IsState);
+6174	    void ApplyNewTunnel(bool IsState);
+6175	}; // Size: 0x338
+
+3001	class ABriderTunnelManagerActor : public AActor
+3002	{
+3003	    TArray<AOpTunnelActor*> m_OpTunnel;                                               // 0x02B0 (size: 0x10)
+3004	    TArray<AOpBridgeActor*> m_OpBridge;                                               // 0x02C0 (size: 0x10)
+3005	    TArray<AOpCulvertActor*> m_OpCulvert;                                             // 0x02D0 (size: 0x10)
+3006	    TArray<AOpViaductActor*> m_OpViaduct;                                             // 0x02E0 (size: 0x10)
+3007	    TArray<AOpUnderpassActor*> m_OpUnderpass;                                         // 0x02F0 (size: 0x10)
+3008	    TArray<AOpIntersectActor*> m_OpIntersect;                                         // 0x0300 (size: 0x10)
+3009	    class UBridgeTunnelManagerAsset* m_pDA;                                           // 0x03C8 (size: 0x8)
+3010	
+3011	    void SubmitTunnelList();
+3012	    void SubmitBridgeList(int32 DualID);
+3013	    void SetBridgePierSpace(double BridgePierSpace);
+3014	    void SetActiveGhostPage(bool bShowBridge);
+3015	    void MouseLeftClick();
+3016	    void GetSelectActor();
+3017	    void Get();
+3018	    void DeleteSelectObject();
+3019	    void CreateNewViaduct();
+3020	    void CreateNewUnderpass();
+3021	    void CreateNewTunnel();
+3022	    void CreateNewCulvert();
+3023	    void CreateNewBridge(FName PresetKey);
+3024	    void ApplyUniformSkewAngleToSelectedCulvert(double Angle, bool IsMouseCaptureEnd);
+3025	    void ApplyUniformSkewAngleToSelectedBridge(double Angle, bool IsMouseCaptureEnd);
+3026	    void ApplyRightBuriedRatioToSelectedCulvert(double Ratio, bool IsMouseCaptureEnd);
+3027	    void ApplyNewViaduct(bool IsState);
+3028	    void ApplyNewUnderpass(bool IsState);
+3029	    void ApplyNewTunnel(bool IsState);
+3030	    void ApplyNewCulvert(bool IsState);
+3031	    void ApplyNewBridgePier(bool IsState);
+3032	    void ApplyNewBridge(bool IsState, FName PresetKey);
+3033	    void ApplyLeftBuriedRatioToSelectedCulvert(double Ratio, bool IsMouseCaptureEnd);
+3034	    void ApplyHoleWidthToSelectedCulvert(double HoleWidth, bool IsMouseCaptureEnd);
+3035	    void ApplyDelBridgePier(bool IsState);
+3036	    void ApplyBuriedRatioToSelectedCulvert(double LeftRatio, double RightRatio, bool IsMouseCaptureEnd);
+3037	    void ApplyAliformValueToSelectedCulvert(double Aliform);
+3038	}; // Size: 0x3D0
+
+72	struct FBridgeData
+73	{
+74	    FString Name;                                                                     // 0x0000 (size: 0x10)
+75	    bool IsCulvert;                                                                   // 0x0010 (size: 0x1)
+76	    double Start_K;                                                                   // 0x0018 (size: 0x8)
+77	    double End_K;                                                                     // 0x0020 (size: 0x8)
+78	    double Center_K;                                                                  // 0x0028 (size: 0x8)
+79	    double Angle;                                                                     // 0x0030 (size: 0x8)
+80	    TArray<double> DataRowsSpace;                                                     // 0x0038 (size: 0x10)
+81	    TArray<int32> DataRowsSpaceType;                                                  // 0x0048 (size: 0x10)
+82	    FString DataSpaceFormula;                                                         // 0x0058 (size: 0x10)
+83	    FString BeamTypeName;                                                             // 0x0068 (size: 0x10)
+84	    FString PierTypeName;                                                             // 0x0078 (size: 0x10)
+85	    FString ExtendParam;                                                              // 0x0088 (size: 0x10)
+86	    double MaxFillHeight;                                                             // 0x0098 (size: 0x8)
+87	    double StartEdgeFillHeight;                                                       // 0x00A0 (size: 0x8)
+88	    double EndEdgeFillHeight;                                                         // 0x00A8 (size: 0x8)
+89	    double StartAbutmentLength;                                                       // 0x00B0 (size: 0x8)
+90	    double EndAbutmentLength;                                                         // 0x00B8 (size: 0x8)
+91	    FName PresetKey;                                                                  // 0x00C0 (size: 0x8)
+92	
+93	}; // Size: 0xC8
+
+2726	struct FTunnelData
+2727	{
+2728	    int32 TunnelType;                                                                 // 0x0000 (size: 0x4)
+2729	    double Start_K;                                                                   // 0x0008 (size: 0x8)
+2730	    double End_K;                                                                     // 0x0010 (size: 0x8)
+2731	    int32 DoorType;                                                                   // 0x0018 (size: 0x4)
+2732	    FString Name;                                                                     // 0x0020 (size: 0x10)
+2733	    FString ExtendParam;                                                              // 0x0030 (size: 0x10)
+2734	
+2735	}; // Size: 0x40
+
+2204	struct FRoadCtrParser
+2205	{
+2206	    TArray<FBridgeData> DataRows_Bridge_L;                                            // 0x0000 (size: 0x10)
+2207	    TArray<FBridgeData> DataRows_Bridge_R;                                            // 0x0010 (size: 0x10)
+2208	    TArray<FCulvertManageData> DataRows_Culvert;                                      // 0x0020 (size: 0x10)
+2209	    TArray<FVector2D> DataRows_Subgrade_L;                                            // 0x0030 (size: 0x10)
+2210	    TArray<FVector2D> DataRows_Subgrade_R;                                            // 0x0040 (size: 0x10)
+2211	    TArray<FTunnelData> DataRows_Tunnel;                                              // 0x0050 (size: 0x10)
+2212	
+2213	}; // Size: 0x60
+
+3429	class ADualRoadGeom : public ARoadGeomActor
+3430	{
+3431	    ERoadGeometryType m_RoadGeometryType;                                             // 0x03C0 (size: 0x1)
+3432	    FRSDLElementData m_RSDLElementData;                                               // 0x03C8 (size: 0x100)
+3433	    TArray<FRoadSectionLaneParam> m_CrossSectionLaneParam;                            // 0x04C8 (size: 0x10)
+3434	    bool m_IsLaneGuardrail;                                                           // 0x04D8 (size: 0x1)
+3435	    FString m_CrossSectionKey;                                                        // 0x04E0 (size: 0x10)
+3436	    int32 m_DualID;                                                                   // 0x04F0 (size: 0x4)
+3437	    bool m_IsDual;                                                                    // 0x04F4 (size: 0x1)
+3438	    int32 m_LeftRoadID;                                                               // 0x04F8 (size: 0x4)
+3439	    int32 m_RightRoadID;                                                              // 0x04FC (size: 0x4)
+3440	    ERoadCustomType m_eRoadCustomType;                                                // 0x0500 (size: 0x1)
+3441	    FString m_strOpenDRIVE_Left;                                                      // 0x0508 (size: 0x10)
+3442	    FString m_strOpenDRIVE_Right;                                                     // 0x0518 (size: 0x10)
+3443	    bool m_bOpenDrivePersistedByOwner;                                                // 0x0528 (size: 0x1)
+3444	    FRoadCtrParser m_RoadCtrParser;                                                   // 0x0530 (size: 0x60)
+3445	    TMap<ERoadMarkColor, FDSProceduralMeshSectionData> m_RoadMarkDraw;                // 0x0590 (size: 0x50)
+3446	    TMap<ELaneType, FDSProceduralMeshSectionData> m_MergedRoadDataSection;            // 0x05E0 (size: 0x50)
+3447	    FDSProceduralMeshSectionData m_RoadEdgeDrawInfo;                                  // 0x0630 (size: 0x78)
+3448	    FArrayRoadGeomDrawPoint m_RoadGeomDrawPoints_Left;                                // 0x06A8 (size: 0x30)
+3449	    FArrayRoadGeomDrawPoint m_RoadGeomDrawPoints_Right;                               // 0x06D8 (size: 0x30)
+3450	    FPolygon m_RoadGeomPolygon_Left;                                                  // 0x0708 (size: 0x10)
+3451	    FPolygon m_RoadGeomPolygon_Right;                                                 // 0x0718 (size: 0x10)
+3452	    FPolygon m_RoadGeomPolygon_Whole;                                                 // 0x0728 (size: 0x10)
+3453	    bool m_IsRoadOverlap;                                                             // 0x0738 (size: 0x1)
+3454	    FWBMergeLineSec m_IgnoreLeftGuardrailData;                                        // 0x0740 (size: 0x60)
+3455	    FWBMergeLineSec m_IgnoreRightGuardrailData;                                       // 0x07A0 (size: 0x60)
+3456	    FWBMergeLineSec m_IgnoreRenderData;                                               // 0x0800 (size: 0x60)
+3457	    FWBMergeLineSec m_IgnoreRenderLeft;                                               // 0x0860 (size: 0x60)
+3458	    FWBMergeLineSec m_IgnoreRenderRight;                                              // 0x08C0 (size: 0x60)
+3459	    FGuid m_OtherRoot;                                                                // 0x0920 (size: 0x10)
+3460	    FGuid m_BridgeRoot;                                                               // 0x0930 (size: 0x10)
+3461	    FGuid m_TunnelRoot;                                                               // 0x0940 (size: 0x10)
+3462	    FGuid m_GreenBeltRoot;                                                            // 0x0950 (size: 0x10)
+3463	    int32 m_PredecessorRoadIds;                                                       // 0x0960 (size: 0x4)
+3464	    int32 m_SuccessorRoadIds;                                                         // 0x0964 (size: 0x4)
+3465	    FRoadConnectionInfo m_RoadConnectionInfo;                                         // 0x0968 (size: 0x14)
+3466	    FRoadSlopeEndData m_RoadSlopeEndData;                                             // 0x0980 (size: 0x20)
+3467	    TArray<FCachedDeformLower> m_CachedSubgradeDeformLowers;                          // 0x09A0 (size: 0x10)
+3468	    TArray<FCachedDeformLower> m_CachedBridgeDeformLowers;                            // 0x09B0 (size: 0x10)
+3469	    TArray<FVector2D> m_CachedTunnelMeshRanges;                                       // 0x09C0 (size: 0x10)
+3470	    double m_DeformLowerMaxLength;                                                    // 0x09D0 (size: 0x8)
+3471	    TMap<FString, FVector2D> m_ViaductGreenBeltGaps;                                  // 0x09D8 (size: 0x50)
+3472	    TMap<FString, FVector2D> m_CenterBarrierGaps;                                     // 0x0A28 (size: 0x50)
+3473	    class AWBBaseObject* m_pOtherRoot;                                                // 0x0A78 (size: 0x8)
+3474	    class AWBBaseObject* m_pBridgeRoot;                                               // 0x0A80 (size: 0x8)
+3475	    class AWBBaseObject* m_pTunnelRoot;                                               // 0x0A88 (size: 0x8)
+3476	    class AWBBaseObject* m_pGreenBeltRoot;                                            // 0x0A90 (size: 0x8)
+3477	
+3478	}; // Size: 0xAF0
+
+4417	class ATunnelObject : public ATunnelGeomActor
+4418	{
+4419	    ETunnelMashType m_typeTunnel;                                                     // 0x03C0 (size: 0x1)
+4420	    int32 m_RoadID;                                                                   // 0x03C4 (size: 0x4)
+4421	    FTunnelData m_TunnelData;                                                         // 0x03C8 (size: 0x40)
+4422	    double m_Width;                                                                   // 0x0408 (size: 0x8)
+4423	    double m_Heigth;                                                                  // 0x0410 (size: 0x8)
+4424	    FVector m_JumpPos;                                                                // 0x0418 (size: 0x18)
+4425	    bool m_WholeTunnel;                                                               // 0x0430 (size: 0x1)
+4426	    int32 m_Index;                                                                    // 0x0434 (size: 0x4)
+4427	    class UBoxComponent* m_FrontPortalBox;                                            // 0x0438 (size: 0x8)
+4428	    class UBoxComponent* m_BackPortalBox;                                             // 0x0440 (size: 0x8)
+4429	
+4430	    void SetDriveMode(bool InEnterDriveMode);
+4431	    void OnPortalBoxEndOverlap(class UPrimitiveComponent* OverlappedComponent, class AActor* OtherActor, class UPrimitiveComponent* OtherComp, int32 OtherBodyIndex);
+4432	    void OnPortalBoxBeginOverlap(class UPrimitiveComponent* OverlappedComponent, class AActor* OtherActor, class UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
+4433	}; // Size: 0x450
+
+3892	class ARoadBedSegmentManagerActor : public ADSActor
+3893	{
+3894	    TMap<FGuid, ARoadEdgeLineActor*> m_Map_RoadEdgeLine;                              // 0x02D0 (size: 0x50)
+3895	    TMap<FGuid, ARoadBedSegmentActor*> m_Map_RoadBedSegment;                          // 0x0320 (size: 0x50)
+3896	    ERBS_ManagerOperateType m_OperationType;                                          // 0x0370 (size: 0x1)
+3897	    FRadBedSegmentCreateParams m_CreateParams;                                        // 0x0378 (size: 0x50)
+3898	    class URoadBedSegmentDataAsset* pDA;                                              // 0x04B0 (size: 0x8)
+3899	    class UScreenPointWidgetComponent* m_WC_BeginPoint;                               // 0x04B8 (size: 0x8)
+3900	    class UScreenPointWidgetComponent* m_WC_EndPoint;                                 // 0x04C0 (size: 0x8)
+3901	    class UProceduralMeshComponent* m_PMC_RadBedSegmentPreview;                       // 0x04C8 (size: 0x8)
+3902	    TSubclassOf<class ARoadEdgeLineActor> Class_EdgeLineActor;                        // 0x04D0 (size: 0x8)
+3903	    FRoadBedSegmentManagerActorOnFinishCreateRoadBedSegment OnFinishCreateRoadBedSegment; // 0x04D8 (size: 0x10)
+3904	    void OnFinishCreateRoadBedSegment();
+3905	    FEdgeLineCellManager m_EdgeLineCellManager;                                       // 0x04E8 (size: 0xF0)
+3906	
+3907	    void TestNatureSlopePolygon();
+3908	    void TestBVH();
+3909	    void Test();
+3910	    void TempCreateSlope();
+3911	    void SetOperateType(ERBS_ManagerOperateType InType);
+3912	    void SetCreateParams(const FRadBedSegmentCreateParams& InParams);
+3913	    void RemoveRoadBedSegment(class ARoadBedSegmentActor* pRoadBedSegment);
+3914	    void OnFinishCreateRoadBedSegment__DelegateSignature();
+3915	    void GetSingleton();
+3916	    void GetRoadBedSegmentKey();
+3917	    void GetOperateType();
+3918	    void GetEditWBSlope();
+3919	    void GetEditRoadBedSegment();
+3920	    void GetEditEdgeLine();
+3921	    void GetCreateParams();
+3922	    void EditSegmentRange_Triggered();
+3923	    void EditSegmentRange_Started(class UScreenPointWidgetComponent* pComponent);
+3924	    void EditSegmentRange_Completed(class UScreenPointWidgetComponent* pComponent);
+3925	    void CreateRoadBedSegment(bool bClick);
+3926	    void ClickedSwitchEditRoadBedSegment();
+3927	    void CancelCreateRoadBedSegment();
+3928	}; // Size: 0x5D8
+
+4085	class ARoadEdgeLineActor : public ADSActor
+4086	{
+4087	    FRBS_EdgeLine m_Line;                                                             // 0x02C8 (size: 0x70)
+4088	    class UProceduralMeshComponent* m_PMC_Area;                                       // 0x0338 (size: 0x8)
+4089	    class URoadBedSegmentDataAsset* pDA;                                              // 0x0340 (size: 0x8)
+4090	    int32 Version;                                                                    // 0x0348 (size: 0x4)
+4091	
+4092	    void ShowSections();
+4093	    void ShowLine();
+4094	    void CalcWidth();
+4095	}; // Size: 0x350
+
+3883	class ARoadBedSegmentActor : public AWBBaseObject
+3884	{
+3885	    FGuid m_EdgeLineGuid;                                                             // 0x0308 (size: 0x10)
+3886	    bool m_bNeedUpdate;                                                               // 0x0318 (size: 0x1)
+3887	    TArray<FRBS_EdgePos> m_EdgePositions;                                             // 0x0320 (size: 0x10)
+3888	
+3889	    void GetRoadBedType();
+3890	}; // Size: 0x330
+
+2121	struct FRadBedSegmentCreateParams
+2122	{
+2123	    int32 CreateStep;                                                                 // 0x0000 (size: 0x4)
+2124	    FVector Point_First;                                                              // 0x0008 (size: 0x18)
+2125	    FVector Point_Second;                                                             // 0x0020 (size: 0x18)
+2126	    double BS;                                                                        // 0x0038 (size: 0x8)
+2127	    double ES;                                                                        // 0x0040 (size: 0x8)
+2128	    bool bOneEdge;                                                                    // 0x0048 (size: 0x1)
+2129	    ERoadBedType RoadBedType;                                                         // 0x0049 (size: 0x1)
+2130	    bool bCreating;                                                                   // 0x004A (size: 0x1)
+2131	
+2132	}; // Size: 0x50
+
+2040	struct FRBS_EdgeLine
+2041	{
+2042	    int32 ID;                                                                         // 0x0000 (size: 0x4)
+2043	    TArray<FRBS_EdgePos> EdgePositions;                                               // 0x0008 (size: 0x10)
+2044	    bool bLoop;                                                                       // 0x0018 (size: 0x1)
+2045	    bool bRight;                                                                      // 0x0019 (size: 0x1)
+2046	    TArray<FRBS_EdgeSection> Sections;                                                // 0x0020 (size: 0x10)
+2047	    TArray<double> DisList;                                                           // 0x0030 (size: 0x10)
+2048	    TArray<int32> Existed_odRoads;                                                    // 0x0040 (size: 0x10)
+2049	    FStar_BVH BVH;                                                                    // 0x0050 (size: 0x20)
+2050	
+2051	}; // Size: 0x70
+
+2053	struct FRBS_EdgePos
+2054	{
+2055	    bool bCanSlope;                                                                   // 0x0000 (size: 0x1)
+2056	    ERoadBedType RoadBedType;                                                         // 0x0001 (size: 0x1)
+2057	    FVector Loc;                                                                      // 0x0008 (size: 0x18)
+2058	    double DirRadians;                                                                // 0x0020 (size: 0x8)
+2059	    int32 RoadId;                                                                     // 0x0028 (size: 0x4)
+2060	    double S;                                                                         // 0x0030 (size: 0x8)
+2061	    double T;                                                                         // 0x0038 (size: 0x8)
+2062	    double NaturalSlope_W;                                                            // 0x0040 (size: 0x8)
+2063	    int32 TempFlag;                                                                   // 0x0048 (size: 0x4)
+2064	    FRBS_EBridgeTunnleData BridgeTunnelData;                                          // 0x0050 (size: 0x18)
+2065	    FVector LeftPoint;                                                                // 0x0068 (size: 0x18)
+2066	    FVector RightPoint;                                                               // 0x0080 (size: 0x18)
+2067	
+2068	}; // Size: 0x98
+
+2070	struct FRBS_EdgeSection
+2071	{
+2072	    double BS;                                                                        // 0x0000 (size: 0x8)
+2073	    double Length;                                                                    // 0x0008 (size: 0x8)
+2074	    ERoadBedType RoadBedType;                                                         // 0x0010 (size: 0x1)
+2075	    FGuid RBS_Guid;                                                                   // 0x0014 (size: 0x10)
+2076	
+2077	}; // Size: 0x28
+
+4320	class ASlopePart : public ASlopeBaseActor
+4321	{
+4322	    int32 m_Index;                                                                    // 0x0598 (size: 0x4)
+4323	    int32 m_SelectIndex;                                                              // 0x059C (size: 0x4)
+4324	    double m_SlopeLength2D;                                                           // 0x05A0 (size: 0x8)
+4325	    EWBSlopeType m_SlopeType;                                                         // 0x05A8 (size: 0x1)
+4326	    EWBSlopeSideType m_SlopeSideType;                                                 // 0x05A9 (size: 0x1)
+4327	    EAccessType m_AccessType;                                                         // 0x05AA (size: 0x1)
+4328	    TArray<FString> m_SlopeRatio;                                                     // 0x05B0 (size: 0x10)
+4329	    TArray<FString> m_HeightRatio;                                                    // 0x05C0 (size: 0x10)
+4330	    TArray<FString> m_WidthRatio;                                                     // 0x05D0 (size: 0x10)
+4331	    TMap<int32, FName> m_LevelMaterialKeys;                                           // 0x05E0 (size: 0x50)
+4332	    TArray<FSlopePartSegment> m_SlopeSegments;                                        // 0x0630 (size: 0x10)
+4333	    TArray<FArtificialSlopeSegment> m_ArtificialSlopeSegments;                        // 0x0640 (size: 0x10)
+4334	    TArray<FGuid> m_NaturalSlopeDeformationGuids;                                     // 0x0650 (size: 0x10)
+4335	    TArray<FVector> m_PatchPoint;                                                     // 0x0660 (size: 0x10)
+4336	    TArray<FPolygon> m_SlopePatchRuns;                                                // 0x0670 (size: 0x10)
+4337	    TArray<FVector> m_UpTopPoint;                                                     // 0x0690 (size: 0x10)
+4338	    TArray<FPolygon> m_RawDitchDataRef;                                               // 0x06C8 (size: 0x10)
+4339	    TArray<FPolygon> m_RawGridDataRef;                                                // 0x06D8 (size: 0x10)
+4340	    FBox2D m_BoundingBox2D;                                                           // 0x06E8 (size: 0x28)
+4341	    bool m_IsSlopeIntersect;                                                          // 0x0710 (size: 0x1)
+4342	    EDitchType m_SideDitchType;                                                       // 0x0711 (size: 0x1)
+4343	    FString m_SideDitchInfo;                                                          // 0x0718 (size: 0x10)
+4344	    int32 m_ShowSlopLevel;                                                            // 0x0728 (size: 0x4)
+4345	    int32 m_CutSlopeFirstHitLevel;                                                    // 0x072C (size: 0x4)
+4346	    FPolygon m_RawSlopeDataRef;                                                       // 0x0730 (size: 0x10)
+4347	    FPolygon m_UnclippedRawSlopeDataRef;                                              // 0x0740 (size: 0x10)
+4348	    TArray<FSkewSlopeClipRecord> m_SkewSlopeClipRecords;                              // 0x0750 (size: 0x10)
+4349	    FGuid m_ConicalSlopeObject_Front;                                                 // 0x0760 (size: 0x10)
+4350	    FGuid m_ConicalSlopeObject_Back;                                                  // 0x0770 (size: 0x10)
+4351	    bool m_bHasConflictDerivedClip;                                                   // 0x07E0 (size: 0x1)
+4352	    TArray<FDSProceduralMeshSectionData> m_BaseSlopeDrawInfo;                         // 0x07E8 (size: 0x10)
+4353	    FDSProceduralMeshSectionData m_BaseSlopeDrawInfoEx;                               // 0x07F8 (size: 0x78)
+4354	    FDSProceduralMeshSectionData m_BaseChamferDrawInfo;                               // 0x0870 (size: 0x78)
+4355	    TArray<FCulvertHoleRecord> m_CulvertHoles;                                        // 0x08E8 (size: 0x10)
+4356	
+4357	    void SetSlopeSegments(const TArray<FSlopePartSegment>& SlopeSegments, bool bRefreshCulverts);
+4358	    void PrintDebugLog();
+4359	    void GetSlopeSegments();
+4360	    void GetArtificialSlopeSegments(bool bIncludeChamferRows);
+4361	}; // Size: 0x900
+
+14	struct FArtificialSlopeSegment
+15	{
+16	    FSlopePartSegment SlopeType;                                                      // 0x0000 (size: 0x10)
+17	    int32 SlopeIndex;                                                                 // 0x0010 (size: 0x4)
+18	    TArray<FPolygon> SlopePolygons;                                                   // 0x0018 (size: 0x10)
+19	
+20	}; // Size: 0x28
+
+1981	struct FPolygon
+1982	{
+1983	    TArray<FVector> ArrayPoint;                                                       // 0x0000 (size: 0x10)
+1984	
+1985	}; // Size: 0x10
+
+634	struct FCloRoad_OverlapSpan
+635	{
+636	    int32 SourceRoadId;                                                               // 0x0000 (size: 0x4)
+637	    int32 Overlapping_RoadId;                                                         // 0x0004 (size: 0x4)
+638	    int32 BeginIndex_DrawPos;                                                         // 0x0008 (size: 0x4)
+639	    int32 EndIndex_DrawPos;                                                           // 0x000C (size: 0x4)
+640	    TArray<FVector> Polygon;                                                          // 0x0010 (size: 0x10)
+641	    FBox Bounds;                                                                      // 0x0020 (size: 0x38)
+642	
+643	}; // Size: 0x58
+
+1987	struct FPolygonOverlapPoint
+1988	{
+1989	    FVector Loc;                                                                      // 0x0000 (size: 0x18)
+1990	    double ZA;                                                                        // 0x0018 (size: 0x8)
+1991	    double ZB;                                                                        // 0x0020 (size: 0x8)
+1992	    double ZDiff;                                                                     // 0x0028 (size: 0x8)
+1993	
+1994	}; // Size: 0x30
+
+
+DSGame_enums.hpp SHA-256 92FD2EB54B8194F57CB23730C40C6EA1FB028A7CC47A5A839622E1EE9D6516FE
+
+565	enum class ERoadBedType {
+566	    None = 0,
+567	    Slope = 1,
+568	    Bridge = 2,
+569	    Tunnel = 3,
+570	    Culvert = 4,
+571	    ERoadBedType_MAX = 5,
+572	};
+
+558	enum class ERBS_ManagerOperateType {
+559	    None = 0,
+560	    CreateSegment = 1,
+561	    EditSegment = 2,
+562	    ERBS_MAX = 3,
+563	};

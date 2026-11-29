@@ -1,0 +1,48 @@
+
+F:\SteamLibrary\steamapps\common\ALIGNMENT_Demo\DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe:     file format pei-x86-64
+
+
+Disassembly of section .text:
+
+00000001458a99bb <.text+0x58a89bb>:
+   1458a99bb:	48 8d 4c 24 50       	lea    rcx,[rsp+0x50]
+   1458a99c0:	e8 2b 57 80 fc       	call   0x1420af0f0
+   1458a99c5:	41 0f 28 db          	movaps xmm3,xmm11
+   1458a99c9:	0f 28 d7             	movaps xmm2,xmm7
+   1458a99cc:	48 8d 54 24 50       	lea    rdx,[rsp+0x50]
+   1458a99d1:	49 8b cd             	mov    rcx,r13
+   1458a99d4:	e8 b7 d0 15 00       	call   0x145a06a90
+   1458a99d9:	0f b6 d8             	movzx  ebx,al
+   1458a99dc:	48 8b 8d 10 02 00 00 	mov    rcx,QWORD PTR [rbp+0x210]
+   1458a99e3:	48 85 c9             	test   rcx,rcx
+   1458a99e6:	74 06                	je     0x1458a99ee
+   1458a99e8:	e8 e3 b5 a7 fb       	call   0x141324fd0
+   1458a99ed:	90                   	nop
+   1458a99ee:	84 db                	test   bl,bl
+   1458a99f0:	74 0c                	je     0x1458a99fe
+   1458a99f2:	48 8d 15 57 f7 b9 03 	lea    rdx,[rip+0x3b9f757]        # 0x149449150
+   1458a99f9:	e9 50 11 00 00       	jmp    0x1458aab4e
+   1458a99fe:	f2 0f 10 9e 48 07 00 	movsd  xmm3,QWORD PTR [rsi+0x748]
+   1458a9a05:	00 
+   1458a9a06:	f2 0f 10 96 50 07 00 	movsd  xmm2,QWORD PTR [rsi+0x750]
+   1458a9a0d:	00 
+   1458a9a0e:	8b 96 d4 04 00 00    	mov    edx,DWORD PTR [rsi+0x4d4]
+   1458a9a14:	48 8b ce             	mov    rcx,rsi
+   1458a9a17:	e8 04 2a 01 00       	call   0x1458bc420
+   1458a9a1c:	84 c0                	test   al,al
+   1458a9a1e:	74 0c                	je     0x1458a9a2c
+   1458a9a20:	48 8d 15 71 f7 b9 03 	lea    rdx,[rip+0x3b9f771]        # 0x149449198
+   1458a9a27:	e9 22 11 00 00       	jmp    0x1458aab4e
+   1458a9a2c:	f2 0f 10 96 48 07 00 	movsd  xmm2,QWORD PTR [rsi+0x748]
+   1458a9a33:	00 
+   1458a9a34:	f2 0f 10 8e 50 07 00 	movsd  xmm1,QWORD PTR [rsi+0x750]
+   1458a9a3b:	00 
+   1458a9a3c:	49 8b cd             	mov    rcx,r13
+   1458a9a3f:	e8 ac ef 15 00       	call   0x145a089f0
+   1458a9a44:	41 b1 01             	mov    r9b,0x1
+   1458a9a47:	4d 8b c6             	mov    r8,r14
+   1458a9a4a:	f2 0f 10 8e 48 07 00 	movsd  xmm1,QWORD PTR [rsi+0x748]
+   1458a9a51:	00 
+   1458a9a52:	8b                   	.byte 0x8b
+   1458a9a53:	8e d4                	mov    ss,esp
+   1458a9a55:	04 00                	add    al,0x0

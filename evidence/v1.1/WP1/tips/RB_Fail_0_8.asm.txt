@@ -1,0 +1,34 @@
+
+F:\SteamLibrary\steamapps\common\ALIGNMENT_Demo\DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe:     file format pei-x86-64
+
+
+Disassembly of section .text:
+
+00000001458079d5 <.text+0x58069d5>:
+   1458079d5:	48 8d 84 24 e0 01 00 	lea    rax,[rsp+0x1e0]
+   1458079dc:	00 
+   1458079dd:	48 89 84 24 60 01 00 	mov    QWORD PTR [rsp+0x160],rax
+   1458079e4:	00 
+   1458079e5:	48 8d 15 64 ef c3 03 	lea    rdx,[rip+0x3c3ef64]        # 0x149446950
+   1458079ec:	48 8d 8c 24 58 01 00 	lea    rcx,[rsp+0x158]
+   1458079f3:	00 
+   1458079f4:	e8 47 49 c6 fb       	call   0x14146c340
+   1458079f9:	48 8d 94 24 58 01 00 	lea    rdx,[rsp+0x158]
+   145807a00:	00 
+   145807a01:	48 8b 8c 24 60 01 00 	mov    rcx,QWORD PTR [rsp+0x160]
+   145807a08:	00 
+   145807a09:	e8 22 9e ee fe       	call   0x1446f1830
+   145807a0e:	48 89 84 24 68 01 00 	mov    QWORD PTR [rsp+0x168],rax
+   145807a15:	00 
+   145807a16:	f3 0f 10 0d 1e 41 03 	movss  xmm1,DWORD PTR [rip+0x303411e]        # 0x14883bb3c
+   145807a1d:	03 
+   145807a1e:	48 8b 8c 24 68 01 00 	mov    rcx,QWORD PTR [rsp+0x168]
+   145807a25:	00 
+   145807a26:	e8 25 05 da ff       	call   0x1455a7f50
+   145807a2b:	90                   	nop
+   145807a2c:	c6 44 24 20 00       	mov    BYTE PTR [rsp+0x20],0x0
+   145807a31:	48 8d 8c 24 f0 01 00 	lea    rcx,[rsp+0x1f0]
+   145807a38:	00 
+   145807a39:	e8 b2 95 cf ff       	call   0x145500ff0
+   145807a3e:	90                   	nop
+   145807a3f:	e9 b6 00 00 00       	jmp    0x145807afa

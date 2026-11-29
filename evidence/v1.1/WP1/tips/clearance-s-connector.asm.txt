@@ -1,0 +1,54 @@
+
+F:\SteamLibrary\steamapps\common\ALIGNMENT_Demo\DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe:     file format pei-x86-64
+
+
+Disassembly of section .text:
+
+0000000145673a97 <.text+0x5672a97>:
+   145673a97:	48 8d 15 b2 a0 2d 04 	lea    rdx,[rip+0x42da0b2]        # 0x14994db50
+   145673a9e:	e8 0d c1 c4 fb       	call   0x1412bfbb0
+   145673aa3:	8b c7                	mov    eax,edi
+   145673aa5:	eb 05                	jmp    0x145673aac
+   145673aa7:	b8 ff ff ff ff       	mov    eax,0xffffffff
+   145673aac:	0f 28 b4 24 d0 00 00 	movaps xmm6,XMMWORD PTR [rsp+0xd0]
+   145673ab3:	00 
+   145673ab4:	48 81 c4 e8 00 00 00 	add    rsp,0xe8
+   145673abb:	5f                   	pop    rdi
+   145673abc:	5e                   	pop    rsi
+   145673abd:	5d                   	pop    rbp
+   145673abe:	5b                   	pop    rbx
+   145673abf:	c3                   	ret
+   145673ac0:	48 8b c4             	mov    rax,rsp
+   145673ac3:	48 89 58 08          	mov    QWORD PTR [rax+0x8],rbx
+   145673ac7:	55                   	push   rbp
+   145673ac8:	56                   	push   rsi
+   145673ac9:	57                   	push   rdi
+   145673aca:	41 54                	push   r12
+   145673acc:	41 55                	push   r13
+   145673ace:	41 56                	push   r14
+   145673ad0:	41 57                	push   r15
+   145673ad2:	48 8d a8 a8 fe ff ff 	lea    rbp,[rax-0x158]
+   145673ad9:	48 81 ec 20 02 00 00 	sub    rsp,0x220
+   145673ae0:	0f 29 70 b8          	movaps XMMWORD PTR [rax-0x48],xmm6
+   145673ae4:	0f 29 78 a8          	movaps XMMWORD PTR [rax-0x58],xmm7
+   145673ae8:	44 0f 29 40 98       	movaps XMMWORD PTR [rax-0x68],xmm8
+   145673aed:	44 0f 29 48 88       	movaps XMMWORD PTR [rax-0x78],xmm9
+   145673af2:	44 0f 29 90 78 ff ff 	movaps XMMWORD PTR [rax-0x88],xmm10
+   145673af9:	ff 
+   145673afa:	44 0f 29 98 68 ff ff 	movaps XMMWORD PTR [rax-0x98],xmm11
+   145673b01:	ff 
+   145673b02:	44 0f 29 a0 58 ff ff 	movaps XMMWORD PTR [rax-0xa8],xmm12
+   145673b09:	ff 
+   145673b0a:	44 0f 29 a8 48 ff ff 	movaps XMMWORD PTR [rax-0xb8],xmm13
+   145673b11:	ff 
+   145673b12:	44 0f 29 b0 38 ff ff 	movaps XMMWORD PTR [rax-0xc8],xmm14
+   145673b19:	ff 
+   145673b1a:	44 0f 29 b8 28 ff ff 	movaps XMMWORD PTR [rax-0xd8],xmm15
+   145673b21:	ff 
+   145673b22:	49 8b d9             	mov    rbx,r9
+   145673b25:	4d 8b e8             	mov    r13,r8
+   145673b28:	4c 8b e2             	mov    r12,rdx
+   145673b2b:	48 8b f9             	mov    rdi,rcx
+   145673b2e:	f2 44 0f 10 22       	movsd  xmm12,QWORD PTR [rdx]
+   145673b33:	f2                   	repnz
+   145673b34:	45                   	rex.RB

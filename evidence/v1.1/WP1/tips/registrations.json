@@ -1,0 +1,1338 @@
+{
+  "gamePath": "F:\\SteamLibrary\\steamapps\\common\\ALIGNMENT_Demo\\DSGame\\Binaries\\Win64\\DSGame-Win64-Shipping.exe",
+  "digest": "7EAD11E2085C690D2C08554A4160D4857C1EB9D7CC866B7BC2A436A44B042F6D",
+  "registrations": 198,
+  "clearanceLiterals": [
+    {
+      "literal": "净空",
+      "first_rdata_file_offset": {
+        "utf8": null,
+        "utf16le": "0x994d2b0"
+      }
+    },
+    {
+      "literal": "净高",
+      "first_rdata_file_offset": {
+        "utf8": null,
+        "utf16le": null
+      }
+    },
+    {
+      "literal": "净距",
+      "first_rdata_file_offset": {
+        "utf8": null,
+        "utf16le": "0x994d172"
+      }
+    },
+    {
+      "literal": "桥下高度",
+      "first_rdata_file_offset": {
+        "utf8": null,
+        "utf16le": null
+      }
+    },
+    {
+      "literal": "边坡冲突",
+      "first_rdata_file_offset": {
+        "utf8": null,
+        "utf16le": null
+      }
+    },
+    {
+      "literal": "边坡压占",
+      "first_rdata_file_offset": {
+        "utf8": null,
+        "utf16le": null
+      }
+    }
+  ],
+  "unregisteredLiterals": [
+    {
+      "message": "净空 %.1fm%s",
+      "text_rva": "0x994dcb0",
+      "refs": [
+        {
+          "rva": "0x5691dca",
+          "offset": "0x56913ca",
+          "bytes": "488d15dfbe2b04"
+        }
+      ]
+    },
+    {
+      "message": "S 大半径连接求解失败（请检查双线净距与桩号范围）",
+      "text_rva": "0x994db50",
+      "refs": [
+        {
+          "rva": "0x5673a97",
+          "offset": "0x5673097",
+          "bytes": "488d15b2a02d04"
+        }
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "key": "RB_Fail_0_0",
+      "message": "无效点击",
+      "registration": "0x46ed237",
+      "key_rva": "0x9446720",
+      "text_rva": "0x9446710",
+      "refs": [
+        {
+          "rva": "0x57d16de",
+          "offset": "0x57d0cde",
+          "bytes": "488d155350c703"
+        },
+        {
+          "rva": "0x57ed6b1",
+          "offset": "0x57eccb1",
+          "bytes": "488d158090c503"
+        },
+        {
+          "rva": "0x582b6d2",
+          "offset": "0x582acd2",
+          "bytes": "488d155fb0c103"
+        },
+        {
+          "rva": "0x582b755",
+          "offset": "0x582ad55",
+          "bytes": "488d15dcafc103"
+        },
+        {
+          "rva": "0x582c536",
+          "offset": "0x582bb36",
+          "bytes": "488d15fba1c103"
+        }
+      ],
+      "lookup_rva": "0x9446738",
+      "lookup": "RB_Fail_0_0",
+      "lookup_registration_ref": "0x46ed255"
+    },
+    {
+      "key": "RB_Fail_0_1",
+      "message": "未选中有效道路",
+      "registration": "0x46ed2a0",
+      "key_rva": "0x9446758",
+      "text_rva": "0x9446748",
+      "refs": [
+        {
+          "rva": "0x575e54c",
+          "offset": "0x575db4c",
+          "bytes": "488d151d82ce03"
+        },
+        {
+          "rva": "0x57d08e6",
+          "offset": "0x57cfee6",
+          "bytes": "488d15835ec703"
+        },
+        {
+          "rva": "0x57e2cd6",
+          "offset": "0x57e22d6",
+          "bytes": "488d15933ac603"
+        },
+        {
+          "rva": "0x57ea4df",
+          "offset": "0x57e9adf",
+          "bytes": "488d158ac2c503"
+        },
+        {
+          "rva": "0x580078a",
+          "offset": "0x57ffd8a",
+          "bytes": "488d15df5fc403"
+        },
+        {
+          "rva": "0x582c44b",
+          "offset": "0x582ba4b",
+          "bytes": "488d151ea3c103"
+        },
+        {
+          "rva": "0x584111b",
+          "offset": "0x584071b",
+          "bytes": "488d154e56c003"
+        },
+        {
+          "rva": "0x58416fd",
+          "offset": "0x5840cfd",
+          "bytes": "488d156c50c003"
+        }
+      ],
+      "lookup_rva": "0x9446770",
+      "lookup": "RB_Fail_0_1",
+      "lookup_registration_ref": "0x46ed2be"
+    },
+    {
+      "key": "RB_Fail_0_2",
+      "message": "不能选择相同的道路",
+      "registration": "0x46ed309",
+      "key_rva": "0x9446798",
+      "text_rva": "0x9446780",
+      "refs": [
+        {
+          "rva": "0x582c4bb",
+          "offset": "0x582babb",
+          "bytes": "488d15eea2c103"
+        }
+      ],
+      "lookup_rva": "0x94467b0",
+      "lookup": "RB_Fail_0_2",
+      "lookup_registration_ref": "0x46ed327"
+    },
+    {
+      "key": "RB_Fail_0_3",
+      "message": "不能连接该道路",
+      "registration": "0x46ed372",
+      "key_rva": "0x94467d0",
+      "text_rva": "0x94467c0",
+      "refs": [
+        {
+          "rva": "0x57ce40e",
+          "offset": "0x57cda0e",
+          "bytes": "488d15d383c703"
+        }
+      ],
+      "lookup_rva": "0x94467e8",
+      "lookup": "RB_Fail_0_3",
+      "lookup_registration_ref": "0x46ed390"
+    },
+    {
+      "key": "RB_Fail_0_4",
+      "message": "该道路已连接其他道路",
+      "registration": "0x46ed3db",
+      "key_rva": "0x9446810",
+      "text_rva": "0x94467f8",
+      "refs": [
+        {
+          "rva": "0x575e29e",
+          "offset": "0x575d89e",
+          "bytes": "488d158385ce03"
+        },
+        {
+          "rva": "0x57cb5dd",
+          "offset": "0x57cabdd",
+          "bytes": "488d1544b2c703"
+        },
+        {
+          "rva": "0x57e2465",
+          "offset": "0x57e1a65",
+          "bytes": "488d15bc43c603"
+        }
+      ],
+      "lookup_rva": "0x9446828",
+      "lookup": "RB_Fail_0_4",
+      "lookup_registration_ref": "0x46ed3f9"
+    },
+    {
+      "key": "RB_Fail_0_5",
+      "message": "暂时无法生成直接式匝道",
+      "registration": "0x46ed444",
+      "key_rva": "0x9446850",
+      "text_rva": "0x9446838",
+      "refs": [],
+      "lookup_rva": "0x9446868",
+      "lookup": "RB_Fail_0_5",
+      "lookup_registration_ref": "0x46ed462"
+    },
+    {
+      "key": "RB_Fail_0_6",
+      "message": "道路存在不连续线元",
+      "registration": "0x46ed4ad",
+      "key_rva": "0x9446890",
+      "text_rva": "0x9446878",
+      "refs": [
+        {
+          "rva": "0x57fc251",
+          "offset": "0x57fb851",
+          "bytes": "488d1550a6c403"
+        }
+      ],
+      "lookup_rva": "0x94468a8",
+      "lookup": "道路存在不连续线元",
+      "lookup_registration_ref": "0x46ed4cb"
+    },
+    {
+      "key": "RB_Fail_0_7",
+      "message": "该道路无法切换横断面",
+      "registration": "0x46ed516",
+      "key_rva": "0x94468e0",
+      "text_rva": "0x94468c8",
+      "refs": [
+        {
+          "rva": "0x57ea57b",
+          "offset": "0x57e9b7b",
+          "bytes": "488d1576c3c503"
+        }
+      ],
+      "lookup_rva": "0x94468f8",
+      "lookup": "该道路无法切换横断面",
+      "lookup_registration_ref": "0x46ed534"
+    },
+    {
+      "key": "RB_Fail_0_8",
+      "message": "封闭式道路禁止设置平面交叉路口",
+      "registration": "0x46ed57f",
+      "key_rva": "0x9446938",
+      "text_rva": "0x9446918",
+      "refs": [
+        {
+          "rva": "0x58079e5",
+          "offset": "0x5806fe5",
+          "bytes": "488d1564efc303"
+        }
+      ],
+      "lookup_rva": "0x9446950",
+      "lookup": "封闭式道路禁止设置平面交叉路口",
+      "lookup_registration_ref": "0x46ed59d"
+    },
+    {
+      "key": "RB_Fail_0_9",
+      "message": "道路[{0}]位于禁区",
+      "registration": "0x46ed5e8",
+      "key_rva": "0x9446998",
+      "text_rva": "0x9446980",
+      "refs": []
+    },
+    {
+      "key": "RB_Fail_0_10",
+      "message": "更新警告",
+      "registration": "0x46ed651",
+      "key_rva": "0x94469d8",
+      "text_rva": "0x94469c8",
+      "refs": [
+        {
+          "rva": "0x57d99f1",
+          "offset": "0x57d8ff1",
+          "bytes": "488d1500d0c603"
+        }
+      ],
+      "lookup_rva": "0x94469f8",
+      "lookup": "更新警告",
+      "lookup_registration_ref": "0x46ed66f"
+    },
+    {
+      "key": "RB_Fail_0_11",
+      "message": "当前道路不支持自动拉坡",
+      "registration": "0x46ed6ba",
+      "key_rva": "0x9446a20",
+      "text_rva": "0x9446a08",
+      "refs": []
+    },
+    {
+      "key": "RB_Fail_1_0",
+      "message": "该道路不允许创建匝道",
+      "registration": "0x46ed723",
+      "key_rva": "0x9446a78",
+      "text_rva": "0x9446a60",
+      "refs": [
+        {
+          "rva": "0x57d097e",
+          "offset": "0x57cff7e",
+          "bytes": "488d150b61c703"
+        },
+        {
+          "rva": "0x582c5b7",
+          "offset": "0x582bbb7",
+          "bytes": "488d15d2a4c103"
+        }
+      ],
+      "lookup_rva": "0x9446a90",
+      "lookup": "RB_Fail_1_0",
+      "lookup_registration_ref": "0x46ed741"
+    },
+    {
+      "key": "RB_Fail_1_1",
+      "message": "该道路尚未提交，请先同步道路",
+      "registration": "0x46ed78c",
+      "key_rva": "0x9446ac0",
+      "text_rva": "0x9446aa0",
+      "refs": [],
+      "lookup_rva": "0x9446ad8",
+      "lookup": "RB_Fail_1_1",
+      "lookup_registration_ref": "0x46ed7aa"
+    },
+    {
+      "key": "RB_Fail_1_2",
+      "message": "匝道偏转角超过45°",
+      "registration": "0x46ed7f5",
+      "key_rva": "0x9446b00",
+      "text_rva": "0x9446ae8",
+      "refs": [],
+      "lookup_rva": "0x9446b18",
+      "lookup": "RB_Fail_1_2",
+      "lookup_registration_ref": "0x46ed813"
+    },
+    {
+      "key": "RB_Fail_1_3",
+      "message": "匝道类型不明确",
+      "registration": "0x46ed85e",
+      "key_rva": "0x9446b38",
+      "text_rva": "0x9446b28",
+      "refs": [],
+      "lookup_rva": "0x9446b50",
+      "lookup": "RB_Fail_1_3",
+      "lookup_registration_ref": "0x46ed87c"
+    },
+    {
+      "key": "RB_Fail_1_4",
+      "message": "拖动主线更新匝道",
+      "registration": "0x46ed8c7",
+      "key_rva": "0x9446b78",
+      "text_rva": "0x9446b60",
+      "refs": [
+        {
+          "rva": "0x57d99a0",
+          "offset": "0x57d8fa0",
+          "bytes": "488d15e9d1c603"
+        }
+      ],
+      "lookup_rva": "0x9446b90",
+      "lookup": "拖动主线更新匝道",
+      "lookup_registration_ref": "0x46ed8e5"
+    },
+    {
+      "key": "RB_Fail_1_5",
+      "message": "端头被其他道路占用",
+      "registration": "0x46ed930",
+      "key_rva": "0x9446bc8",
+      "text_rva": "0x9446bb0",
+      "refs": [
+        {
+          "rva": "0x5827950",
+          "offset": "0x5826f50",
+          "bytes": "488d1589f2c103"
+        }
+      ],
+      "lookup_rva": "0x9446be0",
+      "lookup": "端头被其他道路占用",
+      "lookup_registration_ref": "0x46ed94e"
+    },
+    {
+      "key": "RB_Fail_1_6",
+      "message": "双向车道只能放在中间",
+      "registration": "0x46ed999",
+      "key_rva": "0x9446c18",
+      "text_rva": "0x9446c00",
+      "refs": [
+        {
+          "rva": "0x5827a53",
+          "offset": "0x5827053",
+          "bytes": "488d15d6f1c103"
+        }
+      ],
+      "lookup_rva": "0x9446c30",
+      "lookup": "双向车道只能放在中间",
+      "lookup_registration_ref": "0x46ed9b7"
+    },
+    {
+      "key": "RB_Fail_1_7",
+      "message": "车道被占据",
+      "registration": "0x46eda02",
+      "key_rva": "0x9446c60",
+      "text_rva": "0x9446c50",
+      "refs": [
+        {
+          "rva": "0x57bc4b7",
+          "offset": "0x57bbab7",
+          "bytes": "488d15baa7c803"
+        },
+        {
+          "rva": "0x5827b0d",
+          "offset": "0x582710d",
+          "bytes": "488d1564f1c103"
+        }
+      ],
+      "lookup_rva": "0x9446c78",
+      "lookup": "车道被占据",
+      "lookup_registration_ref": "0x46eda20"
+    },
+    {
+      "key": "RB_Fail_1_8",
+      "message": "车道数量不够",
+      "registration": "0x46eda6b",
+      "key_rva": "0x9446c98",
+      "text_rva": "0x9446c88",
+      "refs": [
+        {
+          "rva": "0x57bbb28",
+          "offset": "0x57bb128",
+          "bytes": "488d1581b1c803"
+        },
+        {
+          "rva": "0x57bc3d2",
+          "offset": "0x57bb9d2",
+          "bytes": "488d15d7a8c803"
+        },
+        {
+          "rva": "0x5828183",
+          "offset": "0x5827783",
+          "bytes": "488d1526ebc103"
+        }
+      ],
+      "lookup_rva": "0x9446cb0",
+      "lookup": "车道数量不够",
+      "lookup_registration_ref": "0x46eda89"
+    },
+    {
+      "key": "RB_Fail_1_9",
+      "message": "分离式朝向不匹配",
+      "registration": "0x46edad4",
+      "key_rva": "0x9446ce0",
+      "text_rva": "0x9446cc8",
+      "refs": [
+        {
+          "rva": "0x584143c",
+          "offset": "0x5840a3c",
+          "bytes": "488d15b558c003"
+        }
+      ],
+      "lookup_rva": "0x9446cf8",
+      "lookup": "分离式朝向不匹配",
+      "lookup_registration_ref": "0x46edaf2"
+    },
+    {
+      "key": "RB_Fail_1_10",
+      "message": "匝道类型错误",
+      "registration": "0x46edb3d",
+      "key_rva": "0x9446d28",
+      "text_rva": "0x9446d18",
+      "refs": [
+        {
+          "rva": "0x57d1474",
+          "offset": "0x57d0a74",
+          "bytes": "488d15cd58c703"
+        },
+        {
+          "rva": "0x584180e",
+          "offset": "0x5840e0e",
+          "bytes": "488d153355c003"
+        }
+      ],
+      "lookup_rva": "0x9446d48",
+      "lookup": "匝道类型错误",
+      "lookup_registration_ref": "0x46edb5b"
+    },
+    {
+      "key": "RB_Fail_1_11",
+      "message": "匝道不能单向切换双向",
+      "registration": "0x46edba6",
+      "key_rva": "0x9446d78",
+      "text_rva": "0x9446d60",
+      "refs": [
+        {
+          "rva": "0x57ea7d1",
+          "offset": "0x57e9dd1",
+          "bytes": "488d15c0c5c503"
+        }
+      ],
+      "lookup_rva": "0x9446d98",
+      "lookup": "匝道不能单向切换双向",
+      "lookup_registration_ref": "0x46edbc4"
+    },
+    {
+      "key": "RB_Fail_1_12",
+      "message": "主线左侧存在匝道",
+      "registration": "0x46edc0f",
+      "key_rva": "0x9446dd0",
+      "text_rva": "0x9446db8",
+      "refs": [
+        {
+          "rva": "0x57ea97e",
+          "offset": "0x57e9f7e",
+          "bytes": "488d156bc4c503"
+        }
+      ],
+      "lookup_rva": "0x9446df0",
+      "lookup": "主线左侧存在匝道",
+      "lookup_registration_ref": "0x46edc2d"
+    },
+    {
+      "key": "RB_Fail_1_13",
+      "message": "分离式子线不能单向切换双向",
+      "registration": "0x46edc78",
+      "key_rva": "0x9446e30",
+      "text_rva": "0x9446e10",
+      "refs": [
+        {
+          "rva": "0x57bbc25",
+          "offset": "0x57bb225",
+          "bytes": "488d1524b2c803"
+        }
+      ],
+      "lookup_rva": "0x9446e50",
+      "lookup": "分离式子线不能单向切换双向",
+      "lookup_registration_ref": "0x46edc96"
+    },
+    {
+      "key": "RB_Fail_2_0",
+      "message": "无法计算出缓和曲线",
+      "registration": "0x46edce1",
+      "key_rva": "0x9446e90",
+      "text_rva": "0x9446e78",
+      "refs": [],
+      "lookup_rva": "0x9446ea8",
+      "lookup": "RB_Fail_2_0",
+      "lookup_registration_ref": "0x46edcff"
+    },
+    {
+      "key": "RB_Fail_2_1",
+      "message": "圆弧转角超过180°",
+      "registration": "0x46edd4a",
+      "key_rva": "0x9446ed0",
+      "text_rva": "0x9446eb8",
+      "refs": [],
+      "lookup_rva": "0x9446ee8",
+      "lookup": "RB_Fail_2_1",
+      "lookup_registration_ref": "0x46edd68"
+    },
+    {
+      "key": "RB_Fail_2_2",
+      "message": "缓和曲线构建失败",
+      "registration": "0x46eddb3",
+      "key_rva": "0x9446f10",
+      "text_rva": "0x9446ef8",
+      "refs": [
+        {
+          "rva": "0x57ce7db",
+          "offset": "0x57cdddb",
+          "bytes": "488d154687c703"
+        },
+        {
+          "rva": "0x57d0cf9",
+          "offset": "0x57d02f9",
+          "bytes": "488d152862c703"
+        },
+        {
+          "rva": "0x582c686",
+          "offset": "0x582bc86",
+          "bytes": "488d159ba8c103"
+        },
+        {
+          "rva": "0x584165f",
+          "offset": "0x5840c5f",
+          "bytes": "488d15c258c003"
+        }
+      ],
+      "lookup_rva": "0x9446f28",
+      "lookup": "RB_Fail_2_2",
+      "lookup_registration_ref": "0x46eddd1"
+    },
+    {
+      "key": "RB_Fail_2_3",
+      "message": "缓和曲线起点溢出",
+      "registration": "0x46ede1c",
+      "key_rva": "0x9446f50",
+      "text_rva": "0x9446f38",
+      "refs": [],
+      "lookup_rva": "0x9446f68",
+      "lookup": "RB_Fail_2_3",
+      "lookup_registration_ref": "0x46ede3a"
+    },
+    {
+      "key": "RB_Fail_2_4",
+      "message": "补全的直线长度不够",
+      "registration": "0x46ede85",
+      "key_rva": "0x9446f90",
+      "text_rva": "0x9446f78",
+      "refs": [],
+      "lookup_rva": "0x9446fa8",
+      "lookup": "RB_Fail_2_4",
+      "lookup_registration_ref": "0x46edea3"
+    },
+    {
+      "key": "RB_Fail_2_5",
+      "message": "补全的圆曲线长度不够",
+      "registration": "0x46edeee",
+      "key_rva": "0x9446fd0",
+      "text_rva": "0x9446fb8",
+      "refs": [],
+      "lookup_rva": "0x9446fe8",
+      "lookup": "RB_Fail_2_5",
+      "lookup_registration_ref": "0x46edf0c"
+    },
+    {
+      "key": "RB_Fail_2_6",
+      "message": "侵占了场景默认道路",
+      "registration": "0x46edf57",
+      "key_rva": "0x9447010",
+      "text_rva": "0x9446ff8",
+      "refs": [
+        {
+          "rva": "0x57ce87f",
+          "offset": "0x57cde7f",
+          "bytes": "488d15a287c703"
+        },
+        {
+          "rva": "0x57ce990",
+          "offset": "0x57cdf90",
+          "bytes": "488d159186c703"
+        }
+      ],
+      "lookup_rva": "0x9447028",
+      "lookup": "RB_Fail_2_6",
+      "lookup_registration_ref": "0x46edf75"
+    },
+    {
+      "key": "RB_Fail_3_0",
+      "message": "删除警告",
+      "registration": "0x46edfc0",
+      "key_rva": "0x9447048",
+      "text_rva": "0x9447038",
+      "refs": [
+        {
+          "rva": "0x578d95c",
+          "offset": "0x578cf5c",
+          "bytes": "488d15fd96cb03"
+        },
+        {
+          "rva": "0x57f9e99",
+          "offset": "0x57f9499",
+          "bytes": "488d15c0d1c403"
+        },
+        {
+          "rva": "0x580fe0d",
+          "offset": "0x580f40d",
+          "bytes": "488d154c72c303"
+        }
+      ],
+      "lookup_rva": "0x9447060",
+      "lookup": "删除警告",
+      "lookup_registration_ref": "0x46edfde"
+    },
+    {
+      "key": "RB_Fail_3_1",
+      "message": "本次删除会影响关联道路，需要更新并提交",
+      "registration": "0x46ee029",
+      "key_rva": "0x9447098",
+      "text_rva": "0x9447070",
+      "refs": []
+    },
+    {
+      "key": "RB_Fail_3_2",
+      "message": "切换横断面",
+      "registration": "0x46ee092",
+      "key_rva": "0x94470f8",
+      "text_rva": "0x94470e8",
+      "refs": [
+        {
+          "rva": "0x57ee8fa",
+          "offset": "0x57edefa",
+          "bytes": "488d150f88c503"
+        }
+      ],
+      "lookup_rva": "0x9447110",
+      "lookup": "切换横断面",
+      "lookup_registration_ref": "0x46ee0b0"
+    },
+    {
+      "key": "RB_Fail_3_3",
+      "message": "是否切换横断面",
+      "registration": "0x46ee0fb",
+      "key_rva": "0x9447130",
+      "text_rva": "0x9447120",
+      "refs": [
+        {
+          "rva": "0x57ee8a9",
+          "offset": "0x57edea9",
+          "bytes": "488d159888c503"
+        }
+      ],
+      "lookup_rva": "0x9447148",
+      "lookup": "是否切换横断面",
+      "lookup_registration_ref": "0x46ee119"
+    },
+    {
+      "key": "RB_Fail_3_4",
+      "message": "该操作会删除整条道路",
+      "registration": "0x46ee164",
+      "key_rva": "0x9447178",
+      "text_rva": "0x9447160",
+      "refs": [
+        {
+          "rva": "0x578d920",
+          "offset": "0x578cf20",
+          "bytes": "488d156998cb03"
+        }
+      ],
+      "lookup_rva": "0x9447190",
+      "lookup": "该操作会删除整条道路",
+      "lookup_registration_ref": "0x46ee182"
+    },
+    {
+      "key": "RB_Fail_3_5",
+      "message": "自动拉坡",
+      "registration": "0x46ee1cd",
+      "key_rva": "0x94471c0",
+      "text_rva": "0x94471b0",
+      "refs": []
+    },
+    {
+      "key": "RB_Fail_3_6",
+      "message": "将根据地形重新生成整条纵断面并覆盖现有变坡点，是否继续？",
+      "registration": "0x46ee236",
+      "key_rva": "0x9447230",
+      "text_rva": "0x94471f0",
+      "refs": []
+    },
+    {
+      "key": "RB_Fail_4_0",
+      "message": "未绑定设计规范",
+      "registration": "0x46ee29f",
+      "key_rva": "0x9447278",
+      "text_rva": "0x9447268",
+      "refs": [],
+      "lookup_rva": "0x9447290",
+      "lookup": "未绑定设计规范",
+      "lookup_registration_ref": "0x46ee2bd"
+    },
+    {
+      "key": "RB_Fail_4_1",
+      "message": "{0}m-{1}m段半径{2}m小于设计规范{3}m",
+      "registration": "0x46ee308",
+      "key_rva": "0x94472e0",
+      "text_rva": "0x94472a8",
+      "refs": []
+    },
+    {
+      "key": "RB_Fail_4_2",
+      "message": "{0}m-{1}m段半径{2}m严重小于设计规范{3}m",
+      "registration": "0x46ee371",
+      "key_rva": "0x9447358",
+      "text_rva": "0x9447318",
+      "refs": []
+    },
+    {
+      "key": "RB_Fail_4_3",
+      "message": "{0}m-{1}m段纵坡{2}%大于设计规范{3}%",
+      "registration": "0x46ee3da",
+      "key_rva": "0x94473c8",
+      "text_rva": "0x9447390",
+      "refs": []
+    },
+    {
+      "key": "RB_Fail_5_0",
+      "message": "解锁 平面特殊操作",
+      "registration": "0x46ee443",
+      "key_rva": "0x9447418",
+      "text_rva": "0x9447400",
+      "refs": []
+    },
+    {
+      "key": "Metric_002_Desc",
+      "message": "边坡与支护的总面积",
+      "registration": "0x46ef2c6",
+      "key_rva": "0x9447e18",
+      "text_rva": "0x9447e00",
+      "refs": [
+        {
+          "rva": "0x560ca30",
+          "offset": "0x560c030",
+          "bytes": "488d1501b4e303"
+        }
+      ],
+      "lookup_rva": "0x9447e38",
+      "lookup": "边坡与支护的总面积",
+      "lookup_registration_ref": "0x46ef2e5"
+    },
+    {
+      "key": "Ramp_001",
+      "message": "缺少道路数据，无法创建匝道",
+      "registration": "0x46f0352",
+      "key_rva": "0x9448cb8",
+      "text_rva": "0x9448c98",
+      "refs": [
+        {
+          "rva": "0x58d06c0",
+          "offset": "0x58cfcc0",
+          "bytes": "488d150986b703"
+        }
+      ],
+      "lookup_rva": "0x9448cd0",
+      "lookup": "Ramp_001",
+      "lookup_registration_ref": "0x46f0371"
+    },
+    {
+      "key": "Ramp_002",
+      "message": "匝道长度不足",
+      "registration": "0x46f0395",
+      "key_rva": "0x9448cf0",
+      "text_rva": "0x9448ce0",
+      "refs": []
+    },
+    {
+      "key": "Ramp_003",
+      "message": "匝道不在主线上",
+      "registration": "0x46f03d8",
+      "key_rva": "0x9448d30",
+      "text_rva": "0x9448d20",
+      "refs": []
+    },
+    {
+      "key": "Ramp_004",
+      "message": "左出左入匝道要求主线无对向行车道",
+      "registration": "0x46f041a",
+      "key_rva": "0x9448d90",
+      "text_rva": "0x9448d68",
+      "refs": [
+        {
+          "rva": "0x58cfde2",
+          "offset": "0x58cf3e2",
+          "bytes": "488d15bf8fb703"
+        }
+      ],
+      "lookup_rva": "0x9448da8",
+      "lookup": "Ramp_004",
+      "lookup_registration_ref": "0x46f0438"
+    },
+    {
+      "key": "Ramp_005",
+      "message": "创建失败：请勿重复创建",
+      "registration": "0x46f045c",
+      "key_rva": "0x9448dd0",
+      "text_rva": "0x9448db8",
+      "refs": []
+    },
+    {
+      "key": "Ramp_006",
+      "message": "匝道必须在主线上",
+      "registration": "0x46f049e",
+      "key_rva": "0x9448e20",
+      "text_rva": "0x9448e08",
+      "refs": [
+        {
+          "rva": "0x58d00ad",
+          "offset": "0x58cf6ad",
+          "bytes": "488d15848db703"
+        }
+      ],
+      "lookup_rva": "0x9448e38",
+      "lookup": "Ramp_006",
+      "lookup_registration_ref": "0x46f04bc"
+    },
+    {
+      "key": "Ramp_007",
+      "message": "匝道必须是单幅道路",
+      "registration": "0x46f04e0",
+      "key_rva": "0x9448e60",
+      "text_rva": "0x9448e48",
+      "refs": [
+        {
+          "rva": "0x58d026d",
+          "offset": "0x58cf86d",
+          "bytes": "488d15048cb703"
+        }
+      ],
+      "lookup_rva": "0x9448e78",
+      "lookup": "匝道必须是单幅道路",
+      "lookup_registration_ref": "0x46f04fe"
+    },
+    {
+      "key": "Ramp_008",
+      "message": "未找到变速车道长度",
+      "registration": "0x46f0522",
+      "key_rva": "0x9448eb0",
+      "text_rva": "0x9448e98",
+      "refs": [
+        {
+          "rva": "0x58d03c5",
+          "offset": "0x58cf9c5",
+          "bytes": "488d15fc8ab703"
+        }
+      ],
+      "lookup_rva": "0x9448ec8",
+      "lookup": "未找到变速车道长度",
+      "lookup_registration_ref": "0x46f0540"
+    },
+    {
+      "key": "Ramp_009",
+      "message": "匝道变速车道长度获取失败",
+      "registration": "0x46f0564",
+      "key_rva": "0x9448f08",
+      "text_rva": "0x9448ee8",
+      "refs": []
+    },
+    {
+      "key": "Ramp_010",
+      "message": "匝道右侧第一条车道必须是行车道",
+      "registration": "0x46f05a6",
+      "key_rva": "0x9448f68",
+      "text_rva": "0x9448f48",
+      "refs": []
+    },
+    {
+      "key": "Ramp_011",
+      "message": "匝道车道数超过主线行车道：{0} - {1}",
+      "registration": "0x46f05e8",
+      "key_rva": "0x9448fe0",
+      "text_rva": "0x9448fb0",
+      "refs": []
+    },
+    {
+      "key": "Ramp_012",
+      "message": "剩余长度不足，生成失败：{0} - {1}",
+      "registration": "0x46f062a",
+      "key_rva": "0x9449060",
+      "text_rva": "0x9449030",
+      "refs": []
+    },
+    {
+      "key": "Ramp_013",
+      "message": "前方长度不足：{0} - {1}",
+      "registration": "0x46f066c",
+      "key_rva": "0x94490d0",
+      "text_rva": "0x94490a8",
+      "refs": []
+    },
+    {
+      "key": "Ramp_014",
+      "message": "连续分合流位置过近，请调整鼻端间距",
+      "registration": "0x46f06ae",
+      "key_rva": "0x9449138",
+      "text_rva": "0x9449110",
+      "refs": [
+        {
+          "rva": "0x58a99f2",
+          "offset": "0x58a8ff2",
+          "bytes": "488d1557f7b903"
+        },
+        {
+          "rva": "0x58a9b75",
+          "offset": "0x58a9175",
+          "bytes": "488d15d4f5b903"
+        },
+        {
+          "rva": "0x58aa4ad",
+          "offset": "0x58a9aad",
+          "bytes": "488d159cecb903"
+        },
+        {
+          "rva": "0x58aa634",
+          "offset": "0x58a9c34",
+          "bytes": "488d1515ebb903"
+        },
+        {
+          "rva": "0x58ab4e9",
+          "offset": "0x58aaae9",
+          "bytes": "488d1560dcb903"
+        },
+        {
+          "rva": "0x58ab5e6",
+          "offset": "0x58aabe6",
+          "bytes": "488d1563dbb903"
+        },
+        {
+          "rva": "0x58ac4ea",
+          "offset": "0x58abaea",
+          "bytes": "488d155fccb903"
+        },
+        {
+          "rva": "0x58ac5f3",
+          "offset": "0x58abbf3",
+          "bytes": "488d1556cbb903"
+        }
+      ],
+      "lookup_rva": "0x9449150",
+      "lookup": "Ramp_014",
+      "lookup_registration_ref": "0x46f06cc"
+    },
+    {
+      "key": "Ramp_015",
+      "message": "道路长度不足，立交生成失败",
+      "registration": "0x46f06f0",
+      "key_rva": "0x9449180",
+      "text_rva": "0x9449160",
+      "refs": [
+        {
+          "rva": "0x58a9a20",
+          "offset": "0x58a9020",
+          "bytes": "488d1571f7b903"
+        },
+        {
+          "rva": "0x58a9b9f",
+          "offset": "0x58a919f",
+          "bytes": "488d15f2f5b903"
+        },
+        {
+          "rva": "0x58aa4db",
+          "offset": "0x58a9adb",
+          "bytes": "488d15b6ecb903"
+        },
+        {
+          "rva": "0x58aa65e",
+          "offset": "0x58a9c5e",
+          "bytes": "488d1533ebb903"
+        },
+        {
+          "rva": "0x58ab524",
+          "offset": "0x58aab24",
+          "bytes": "488d156ddcb903"
+        },
+        {
+          "rva": "0x58ab61d",
+          "offset": "0x58aac1d",
+          "bytes": "488d1574dbb903"
+        },
+        {
+          "rva": "0x58ac518",
+          "offset": "0x58abb18",
+          "bytes": "488d1579ccb903"
+        },
+        {
+          "rva": "0x58ac61d",
+          "offset": "0x58abc1d",
+          "bytes": "488d1574cbb903"
+        }
+      ],
+      "lookup_rva": "0x9449198",
+      "lookup": "道路长度不足，立交生成失败",
+      "lookup_registration_ref": "0x46f070e"
+    },
+    {
+      "key": "Ramp_016",
+      "message": "切线长度计算错误",
+      "registration": "0x46f0732",
+      "key_rva": "0x94491d8",
+      "text_rva": "0x94491c0",
+      "refs": [
+        {
+          "rva": "0x58aab47",
+          "offset": "0x58aa147",
+          "bytes": "488d15a2e6b903"
+        },
+        {
+          "rva": "0x58ad184",
+          "offset": "0x58ac784",
+          "bytes": "488d1565c0b903"
+        }
+      ],
+      "lookup_rva": "0x94491f0",
+      "lookup": "切线长度计算错误",
+      "lookup_registration_ref": "0x46f0750"
+    },
+    {
+      "key": "Ramp_017",
+      "message": "前方长度不足，生成失败：{0} - {1}",
+      "registration": "0x46f0774",
+      "key_rva": "0x9449240",
+      "text_rva": "0x9449210",
+      "refs": []
+    },
+    {
+      "key": "Ramp_018",
+      "message": "剩余长度不足，超出道路末端：{0} - {1}",
+      "registration": "0x46f07b6",
+      "key_rva": "0x94492b8",
+      "text_rva": "0x9449288",
+      "refs": [
+        {
+          "rva": "0x58ac3c5",
+          "offset": "0x58ab9c5",
+          "bytes": "488d1504cfb903"
+        }
+      ],
+      "lookup_rva": "0x94492d0",
+      "lookup": "Ramp_018",
+      "lookup_registration_ref": "0x46f07d4"
+    },
+    {
+      "key": "Ramp_019",
+      "message": "匝道行车道数量不足",
+      "registration": "0x46f07f8",
+      "key_rva": "0x94492f8",
+      "text_rva": "0x94492e0",
+      "refs": [
+        {
+          "rva": "0x58a9c29",
+          "offset": "0x58a9229",
+          "bytes": "488d15e0f6b903"
+        },
+        {
+          "rva": "0x58aa6e8",
+          "offset": "0x58a9ce8",
+          "bytes": "488d1521ecb903"
+        },
+        {
+          "rva": "0x58ab6ba",
+          "offset": "0x58aacba",
+          "bytes": "488d154fdcb903"
+        },
+        {
+          "rva": "0x58ac6a6",
+          "offset": "0x58abca6",
+          "bytes": "488d1563ccb903"
+        }
+      ],
+      "lookup_rva": "0x9449310",
+      "lookup": "匝道行车道数量不足",
+      "lookup_registration_ref": "0x46f0819"
+    },
+    {
+      "key": "Ramp_020",
+      "message": "匝道第一条车道必须是行车道",
+      "registration": "0x46f083d",
+      "key_rva": "0x9449350",
+      "text_rva": "0x9449330",
+      "refs": []
+    },
+    {
+      "key": "Ramp_021",
+      "message": "匝道车道数超过主线，生成失败：{0} - {1}",
+      "registration": "0x46f0882",
+      "key_rva": "0x94493d0",
+      "text_rva": "0x9449398",
+      "refs": []
+    },
+    {
+      "key": "Ramp_022",
+      "message": "后方长度不足，生成失败：{0} - {1}",
+      "registration": "0x46f08c7",
+      "key_rva": "0x9449450",
+      "text_rva": "0x9449420",
+      "refs": []
+    },
+    {
+      "key": "GradeDeny_SingleCarriageway",
+      "message": "单幅路",
+      "registration": "0x46f0f84",
+      "key_rva": "0x9449ca8",
+      "text_rva": "0x9449ca0",
+      "refs": [
+        {
+          "rva": "0x56d8f47",
+          "offset": "0x56d8547",
+          "bytes": "488d15920dd703"
+        }
+      ],
+      "lookup_rva": "0x9449ce0",
+      "lookup": "GradeDeny_SingleCarriageway",
+      "lookup_registration_ref": "0x46f0fa5"
+    },
+    {
+      "key": "GradeDeny_TypeAndSingle_{0}",
+      "message": "{0} · 单幅",
+      "registration": "0x46f0fc9",
+      "key_rva": "0x9449d18",
+      "text_rva": "0x9449d00",
+      "refs": [
+        {
+          "rva": "0x56d8edd",
+          "offset": "0x56d84dd",
+          "bytes": "488d156c0ed703"
+        }
+      ],
+      "lookup_rva": "0x9449d50",
+      "lookup": "GradeDeny_TypeAndSingle_{0}",
+      "lookup_registration_ref": "0x46f0fea"
+    },
+    {
+      "key": "GradeDeny_TooShort",
+      "message": "路不够长",
+      "registration": "0x46f100e",
+      "key_rva": "0x9449d80",
+      "text_rva": "0x9449d70",
+      "refs": [
+        {
+          "rva": "0x56d8e3b",
+          "offset": "0x56d843b",
+          "bytes": "488d15660fd703"
+        }
+      ],
+      "lookup_rva": "0x9449da8",
+      "lookup": "GradeDeny_TooShort",
+      "lookup_registration_ref": "0x46f102f"
+    },
+    {
+      "key": "GradeDeny_TooShortHint",
+      "message": "前后放不下这段长度",
+      "registration": "0x46f1053",
+      "key_rva": "0x9449dd8",
+      "text_rva": "0x9449dc0",
+      "refs": [
+        {
+          "rva": "0x56d8e81",
+          "offset": "0x56d8481",
+          "bytes": "488d15800fd703"
+        }
+      ],
+      "lookup_rva": "0x9449e08",
+      "lookup": "GradeDeny_TooShortHint",
+      "lookup_registration_ref": "0x46f1074"
+    },
+    {
+      "key": "GradeDeny_Overlap",
+      "message": "位置重叠",
+      "registration": "0x46f1098",
+      "key_rva": "0x9449e30",
+      "text_rva": "0x9449e20",
+      "refs": [
+        {
+          "rva": "0x56d8dc0",
+          "offset": "0x56d83c0",
+          "bytes": "488d159110d703"
+        }
+      ],
+      "lookup_rva": "0x9449e58",
+      "lookup": "GradeDeny_Overlap",
+      "lookup_registration_ref": "0x46f10b9"
+    },
+    {
+      "key": "GradeDeny_OverlapHint",
+      "message": "和已有的桥、隧道、涵洞、高架或下穿重叠",
+      "registration": "0x46f10dd",
+      "key_rva": "0x9449e98",
+      "text_rva": "0x9449e70",
+      "refs": [
+        {
+          "rva": "0x56d8e06",
+          "offset": "0x56d8406",
+          "bytes": "488d15bb10d703"
+        }
+      ],
+      "lookup_rva": "0x9449ec8",
+      "lookup": "GradeDeny_OverlapHint",
+      "lookup_registration_ref": "0x46f10fe"
+    },
+    {
+      "key": "GradeReverse_NoRoom",
+      "message": "另一侧放不下这段长度",
+      "registration": "0x46f15b7",
+      "key_rva": "0x944a5a8",
+      "text_rva": "0x944a590",
+      "refs": [
+        {
+          "rva": "0x5704e99",
+          "offset": "0x5704499",
+          "bytes": "488d153057d403"
+        },
+        {
+          "rva": "0x5705189",
+          "offset": "0x5704789",
+          "bytes": "488d154054d403"
+        }
+      ],
+      "lookup_rva": "0x944a5d0",
+      "lookup": "GradeReverse_NoRoom",
+      "lookup_registration_ref": "0x46f15d8"
+    },
+    {
+      "key": "GradeReverse_Overlap",
+      "message": "另一侧和已有对象重叠",
+      "registration": "0x46f15fc",
+      "key_rva": "0x944a600",
+      "text_rva": "0x944a5e8",
+      "refs": [
+        {
+          "rva": "0x5704fa6",
+          "offset": "0x57045a6",
+          "bytes": "488d158356d403"
+        },
+        {
+          "rva": "0x5705296",
+          "offset": "0x5704896",
+          "bytes": "488d159353d403"
+        }
+      ],
+      "lookup_rva": "0x944a630",
+      "lookup": "GradeReverse_Overlap",
+      "lookup_registration_ref": "0x46f161d"
+    }
+  ]
+}

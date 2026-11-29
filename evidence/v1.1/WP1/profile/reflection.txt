@@ -1,0 +1,225 @@
+EXE SHA-256 7EAD11E2085C690D2C08554A4160D4857C1EB9D7CC866B7BC2A436A44B042F6D
+
+DSGame.hpp SHA-256 78EED97C7CDC792B46B03F4D90129717FDBA9E4B51FD889104722C9A31A4C400
+
+355	struct FCloRoad
+356	{
+357	    FText CustomRoadName;                                                             // 0x0000 (size: 0x10)
+358	    int32 RoadId;                                                                     // 0x0010 (size: 0x4)
+359	    TArray<FCloRoadGeometry> Geometries;                                              // 0x0018 (size: 0x10)
+360	    FRoadElevationList Elevations;                                                    // 0x0028 (size: 0xB0)
+361	    FString CrossSectionKey;                                                          // 0x00D8 (size: 0x10)
+362	    FCloRoadAlignmentIntent AlignmentIntent;                                          // 0x00E8 (size: 0x90)
+363	    FCloRoadWidthInfo WidthInfo;                                                      // 0x0178 (size: 0x78)
+364	    FCloRoadPrimaryData PrimaryData;                                                  // 0x01F0 (size: 0x10)
+365	    bool bSync_od;                                                                    // 0x0200 (size: 0x1)
+366	    TArray<FText> Logs_DesignStandard;                                                // 0x0208 (size: 0x10)
+367	    TArray<int32> S_Finder;                                                           // 0x0218 (size: 0x10)
+368	    double Find_Step;                                                                 // 0x0228 (size: 0x8)
+369	    FCloRoad_BVH BVH;                                                                 // 0x0230 (size: 0x20)
+370	    TArray<int32> GeoBegins;                                                          // 0x0250 (size: 0x10)
+371	    TArray<FCloRoad_OverlapSpan> KnotSpans;                                           // 0x0260 (size: 0x10)
+372	    TArray<FCloRoad_OverlapSpan> SelfOverlaps;                                        // 0x0270 (size: 0x10)
+373	
+374	}; // Size: 0x288
+
+2260	struct FRoadElevationList
+2261	{
+2262	    bool bUseHermite;                                                                 // 0x0000 (size: 0x1)
+2263	    TArray<FRoadElevationPoint> ControlPoints;                                        // 0x0008 (size: 0x10)
+2264	    TArray<FRoadElevationCurve> Curves;                                               // 0x0018 (size: 0x10)
+2265	    TArray<int32> S_Finder;                                                           // 0x0028 (size: 0x10)
+2266	    double Step;                                                                      // 0x0038 (size: 0x8)
+2267	    FRoadElevation_ForbiddenZone HeadForbiddenZone;                                   // 0x0040 (size: 0x38)
+2268	    FRoadElevation_ForbiddenZone TailForbiddenZone;                                   // 0x0078 (size: 0x38)
+2269	
+2270	}; // Size: 0xB0
+
+2272	struct FRoadElevationPoint
+2273	{
+2274	    double S;                                                                         // 0x0000 (size: 0x8)
+2275	    double Z;                                                                         // 0x0008 (size: 0x8)
+2276	    FVector2D Tangent;                                                                // 0x0010 (size: 0x10)
+2277	
+2278	}; // Size: 0x20
+
+2250	struct FRoadElevationCurve
+2251	{
+2252	    double S;                                                                         // 0x0000 (size: 0x8)
+2253	    double A;                                                                         // 0x0008 (size: 0x8)
+2254	    double B;                                                                         // 0x0010 (size: 0x8)
+2255	    double C;                                                                         // 0x0018 (size: 0x8)
+2256	    double D;                                                                         // 0x0020 (size: 0x8)
+2257	
+2258	}; // Size: 0x28
+
+3930	class ARoadBuildingActor : public ADSActor
+3931	{
+3932	    ERoadBuildingOperateType m_OperationType;                                         // 0x02D8 (size: 0x1)
+3933	    FRoadBuildingHitResult m_Hit;                                                     // 0x02E0 (size: 0x250)
+3934	    class ACloGeoActor* m_pTempAnchor;                                                // 0x08C8 (size: 0x8)
+3935	    FCloRoad m_TempRoad;                                                              // 0x08D0 (size: 0x288)
+3936	    TArray<ACloGeoActor*> m_GeoAnchors;                                               // 0x0B58 (size: 0x10)
+3937	    FCloRoad_JunctionManager m_JunctionManager;                                       // 0x0B68 (size: 0x108)
+3938	    FCloRoad_RampManager m_RampManager;                                               // 0x0C70 (size: 0x60)
+3939	    FCloRoad_ConnectRoadManager m_ConnectRoadManager;                                 // 0x0CD0 (size: 0x50)
+3940	    FCloRoad_SeparateManager m_SeparateManager;                                       // 0x0D20 (size: 0x60)
+3941	    class URoadGeoEditComponent* m_GeoEdit;                                           // 0x0D80 (size: 0x8)
+3942	    class URoadElevationEditComponent* m_ElevationEdit;                               // 0x0D88 (size: 0x8)
+3943	    class UAlignmentLabRoadEditComponent* m_AlignmentLabEdit;                         // 0x0D90 (size: 0x8)
+3944	    bool bUseAlignmentLabSolver;                                                      // 0x0D98 (size: 0x1)
+3945	    TWeakObjectPtr<class AActor> m_ForcedInteraction;                                 // 0x0D9C (size: 0x8)
+3946	    TWeakObjectPtr<class UDSMissionProgress> m_pTutorialMission;                      // 0x0DA4 (size: 0x8)
+3947	    class URoadSelectViewComponent* m_SelectView;                                     // 0x0DB0 (size: 0x8)
+3948	    class UDebugLineComponent* m_PreviewGeoLine;                                      // 0x0DB8 (size: 0x8)
+3949	    class UProceduralMeshComponent* m_PMC_LanePreview;                                // 0x0DC0 (size: 0x8)
+3950	    class UStaticMeshComponent* m_SMC_DirPreview;                                     // 0x0DC8 (size: 0x8)
+3951	    class UStaticMeshComponent* m_SMC_IsValidCreate;                                  // 0x0DD0 (size: 0x8)
+3952	    class UStaticMeshComponent* m_SMC_IsValidCreate2;                                 // 0x0DD8 (size: 0x8)
+3953	    class UDecalComponent* m_DC_Slope;                                                // 0x0DE0 (size: 0x8)
+3954	    class UWidgetComponent* m_WC_FailInfo;                                            // 0x0DE8 (size: 0x8)
+3955	    class URoadBuildingDataAsset* m_pDA;                                              // 0x0DF0 (size: 0x8)
+3956	    TSubclassOf<class ACloGeoActor> Class_GeoActor;                                   // 0x0DF8 (size: 0x8)
+3957	    TSubclassOf<class ARoadGeoEditActor> Class_GeoEditActor;                          // 0x0E00 (size: 0x8)
+3958	    FRoadBuilding_CreateParams m_CreateParams;                                        // 0x0E08 (size: 0xE8)
+3959	    FRBCore m_Core;                                                                   // 0x0F00 (size: 0x3D8)
+3960	    TArray<FRBCore> m_Snapshots;                                                      // 0x12D8 (size: 0x10)
+3961	    int32 m_SnapshotCursor;                                                           // 0x12E8 (size: 0x4)
+3962	    FRBRules m_Rules;                                                                 // 0x12F0 (size: 0x10)
+3963	    int32 RoadHashCode;                                                               // 0x1300 (size: 0x4)
+3964	    TArray<int32> RecycledIds;                                                        // 0x1308 (size: 0x10)
+3965	    FRoadBuildingActorOnOperateTypeChanged OnOperateTypeChanged;                      // 0x1358 (size: 0x10)
+3966	    void OnOperateTypeChanged(ERoadBuildingOperateType NewValue);
+3967	    FRoadBuildingActorOnCreatedAnchor OnCreatedAnchor;                                // 0x1368 (size: 0x10)
+3968	    void OnCreatedAnchor(int32 RoadId);
+3969	    FRoadBuildingActorOnEditRoad OnEditRoad;                                          // 0x1378 (size: 0x10)
+3970	    void OnEditRoad(int32 RoadId);
+3971	    FRoadBuildingActorOnEditElevationIndexChanged OnEditElevationIndexChanged;        // 0x1388 (size: 0x10)
+3972	    void OnEditElevationIndexChanged(int32 Idx);
+3973	
+3974	    void Undo();
+3975	    void TryValidHit(bool bClicked);
+3976	    void TestTrumpetRamp();
+3977	    void TestSlopeMesh();
+3978	    void TestJDList();
+3979	    void TestFunc();
+3980	    void TestCall();
+3981	    void Test5();
+3982	    void Test2();
+3983	    void TempHiddenRoadBuilding(bool InbHidden);
+3984	    void SwitchEditAnchor();
+3985	    void SubmitDualRoads(const TArray<FVector2D>& Roads_Flag);
+3986	    void SetUseAlignmentLabSolver(bool bEnable);
+3987	    void SetTutorialMission(class UDSMissionProgress* pMission);
+3988	    void SetOperateType(ERoadBuildingOperateType InType);
+3989	    void SetForcedInteraction(class AActor* pActor);
+3990	    void SetElevationPoint_R(int32 InRoadId, double InR, bool bCollision);
+3991	    void SampleSplinePoints(TArray<FVector>& OutPoints);
+3992	    void RoadIsUpdate2od(int32 InRoadId);
+3993	    void RoadBuilding(ESuccessOrFail& Result);
+3994	    void RemoveElevationPoint(bool bClicked);
+3995	    void RemoveElement();
+3996	    void RemoveEditAnchor();
+3997	    void Redo();
+3998	    void OnOperateTypeChanged__DelegateSignature(ERoadBuildingOperateType NewValue);
+3999	    void OnGeoTransformLoadGamePre(bool bIsEditor);
+4000	    void OnEditRoad__DelegateSignature(int32 RoadId);
+4001	    void OnEditElevationIndexChanged__DelegateSignature(int32 Idx);
+4002	    void OnCrossSectionTypeChanged(FString InType);
+4003	    void OnCrossSectionKeyChanged(FString InKey);
+4004	    void OnCreatedAnchor__DelegateSignature(int32 RoadId);
+4005	    void MarkZ();
+4006	    void LaneOffsetRoad(bool bClicked, bool bHead);
+4007	    void IsUsingAlignmentLabSolver();
+4008	    void IsOperateType(ERoadBuildingOperateType InOperateType);
+4009	    void IsOnElevation();
+4010	    void IsOnDirectConnect();
+4011	    void IsOnCreating();
+4012	    void IsOnConsecutive();
+4013	    void IsEditRoad(int32 InRoadId);
+4014	    void IsEditGeometry();
+4015	    void IsEditElevation();
+4016	    void IsDragging();
+4017	    void IsCanUndo();
+4018	    void IsCanRedo();
+4019	    void IsCanPushRoads();
+4020	    void HasRoad(int32 InRoadId);
+4021	    void HasEditRoad();
+4022	    void GetRoadsNeedSync(int32 InRoadId, TArray<FVector2D>& OutRoads);
+4023	    void GetOperateType();
+4024	    void GetElevationPointByComponent(class UWidgetComponent* pComponent);
+4025	    void GetElevationPoint_R(int32 InRoadId, int32 Index, double& OutR, FVector2D& OutR_Range);
+4026	    void GetEditRoadId();
+4027	    void GetEditGeoIndex();
+4028	    void GetEditAnchor();
+4029	    void GetCrossSectionKey(int32 InRoadId);
+4030	    void GetCloRoadAnchor(int32 RoadId);
+4031	    void GetAutoDrivePoint(FVector& OutBP, FVector& OutEP);
+4032	    void GeoTransform(bool bClicked);
+4033	    void ExecuteTabToolAction(FString InAction);
+4034	    void ExecuteAutoElevation(int32 InRoadId, EAutoElevationPreset Preset);
+4035	    void EditGeo_Unhovered(class UScreenPointWidgetComponent* pComponent);
+4036	    void EditGeo_Triggered();
+4037	    void EditGeo_Started(class UScreenPointWidgetComponent* pComponent);
+4038	    void EditGeo_Hovered(class UScreenPointWidgetComponent* pComponent);
+4039	    void EditGeo_Completed(class UScreenPointWidgetComponent* pComponent);
+4040	    void EditElevation_Triggered();
+4041	    void EditElevation_Started(class UScreenPointWidgetComponent* pComponent);
+4042	    void EditElevation_Completed(class UScreenPointWidgetComponent* pComponent);
+4043	    void DirectConnectRoad(bool bClicked, bool bHead);
+4044	    void CreateGeo(bool bClicked);
+4045	    void ConsecutiveGeo(bool bClicked, bool bHead, bool bLine);
+4046	    void CaptureAutoDrive();
+4047	    void CanOperate(ERoadBuildingOperateType InTye);
+4048	    void CancelOperate();
+4049	    void CanAutoElevation(int32 InRoadId);
+4050	    void BeforeShowActions(class UUI_QuickToolBar* pToolBar);
+4051	    void AutoElevation();
+4052	    void AnalysisValidOperate();
+4053	    void AdjustRampPointDir(double Value);
+4054	    void AddElevationPoint(bool bClicked);
+4055	}; // Size: 0x1450
+
+5892	class URoadElevationEditComponent : public USceneComponent
+5893	{
+5894	    class UScreenPointWidgetComponent* m_WC_FrontT;                                   // 0x0250 (size: 0x8)
+5895	    class UScreenPointWidgetComponent* m_WC_TailT;                                    // 0x0258 (size: 0x8)
+5896	    TSubclassOf<class UUserWidget> m_Class_UIElevationInfo;                           // 0x0260 (size: 0x8)
+5897	    TArray<UScreenPointWidgetComponent*> m_WCs_Elevation;                             // 0x0280 (size: 0x10)
+5898	    TArray<UWidgetComponent*> m_WCs_ElevationInfo;                                    // 0x0290 (size: 0x10)
+5899	    class UWidgetComponent* m_WC_Add;                                                 // 0x02A0 (size: 0x8)
+5900	    class UProceduralMeshComponent* m_PMC_ElevationCurtain;                           // 0x02A8 (size: 0x8)
+5901	    class UDebugLineComponent* m_DLC_Ref;                                             // 0x02B0 (size: 0x8)
+5902	    class UDebugLineComponent* m_DLC_DragTipLine;                                     // 0x02B8 (size: 0x8)
+5903	    class UDebugLineComponent* m_DLC_SnapTipLine;                                     // 0x02C0 (size: 0x8)
+5904	    class UDebugLineComponent* m_DLC_ClosetS;                                         // 0x02C8 (size: 0x8)
+5905	    TSubclassOf<class UUserWidget> m_UIClass_Add;                                     // 0x02D0 (size: 0x8)
+5906	    TSubclassOf<class UUserWidget> m_UIClass_Elevation;                               // 0x02D8 (size: 0x8)
+5907	    class UMaterialInterface* m_MI_Color1;                                            // 0x02E0 (size: 0x8)
+5908	    class UMaterialInterface* m_MI_Color2;                                            // 0x02E8 (size: 0x8)
+5909	    class UMaterialInterface* m_MI_Color3;                                            // 0x02F0 (size: 0x8)
+5910	
+5911	}; // Size: 0x300
+
+
+DSGame_enums.hpp SHA-256 92FD2EB54B8194F57CB23730C40C6EA1FB028A7CC47A5A839622E1EE9D6516FE
+
+586	enum class ERoadBuildingOperateType {
+587	    None = 0,
+588	    EditGeo = 1,
+589	    Create = 2,
+590	    ConsecutiveHeadLine = 3,
+591	    ConsecutiveHeadArc = 4,
+592	    ConsecutiveLine = 5,
+593	    ConsecutiveArc = 6,
+594	    LaneOffsetHead = 7,
+595	    LaneOffsetTail = 8,
+596	    DirectConnectHead = 9,
+597	    DirectConnectTail = 10,
+598	    GeoOffset = 11,
+599	    GeoRotate = 12,
+600	    EditElevation = 13,
+601	    AddElevationPoint = 14,
+602	    RemoveElevationPoint = 15,
+603	    ERoadBuildingOperateType_MAX = 16,
+604	};

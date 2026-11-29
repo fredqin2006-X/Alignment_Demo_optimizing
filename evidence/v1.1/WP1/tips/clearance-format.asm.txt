@@ -1,0 +1,42 @@
+
+F:\SteamLibrary\steamapps\common\ALIGNMENT_Demo\DSGame\Binaries\Win64\DSGame-Win64-Shipping.exe:     file format pei-x86-64
+
+
+Disassembly of section .text:
+
+0000000145691dca <.text+0x5690dca>:
+   145691dca:	48 8d 15 df be 2b 04 	lea    rdx,[rip+0x42bbedf]        # 0x14994dcb0
+   145691dd1:	48 8d 4d 88          	lea    rcx,[rbp-0x78]
+   145691dd5:	e8 06 41 c4 fb       	call   0x1412d5ee0
+   145691dda:	41 83 cc 20          	or     r12d,0x20
+   145691dde:	8b 45 a0             	mov    eax,DWORD PTR [rbp-0x60]
+   145691de1:	3b 45 a4             	cmp    eax,DWORD PTR [rbp-0x5c]
+   145691de4:	75 12                	jne    0x145691df8
+   145691de6:	b9 48 08 00 00       	mov    ecx,0x848
+   145691deb:	4c 8d 45 a4          	lea    r8,[rbp-0x5c]
+   145691def:	48 8d 55 98          	lea    rdx,[rbp-0x68]
+   145691df3:	e8 a8 ce c0 fb       	call   0x14129eca0
+   145691df8:	8d 48 01             	lea    ecx,[rax+0x1]
+   145691dfb:	89 4d a0             	mov    DWORD PTR [rbp-0x60],ecx
+   145691dfe:	48 98                	cdqe
+   145691e00:	48 8d 14 c0          	lea    rdx,[rax+rax*8]
+   145691e04:	48 8b 4d 98          	mov    rcx,QWORD PTR [rbp-0x68]
+   145691e08:	f2 0f 10 44 24 50    	movsd  xmm0,QWORD PTR [rsp+0x50]
+   145691e0e:	f2 0f 11 04 d1       	movsd  QWORD PTR [rcx+rdx*8],xmm0
+   145691e13:	f2 0f 10 4c 24 58    	movsd  xmm1,QWORD PTR [rsp+0x58]
+   145691e19:	f2 0f 11 4c d1 08    	movsd  QWORD PTR [rcx+rdx*8+0x8],xmm1
+   145691e1f:	f2 0f 10 44 24 60    	movsd  xmm0,QWORD PTR [rsp+0x60]
+   145691e25:	f2 0f 11 44 d1 10    	movsd  QWORD PTR [rcx+rdx*8+0x10],xmm0
+   145691e2b:	f3 0f 10 4c 24 68    	movss  xmm1,DWORD PTR [rsp+0x68]
+   145691e31:	f3 0f 11 4c d1 18    	movss  DWORD PTR [rcx+rdx*8+0x18],xmm1
+   145691e37:	0f 10 44 24 6c       	movups xmm0,XMMWORD PTR [rsp+0x6c]
+   145691e3c:	0f 11 44 d1 1c       	movups XMMWORD PTR [rcx+rdx*8+0x1c],xmm0
+   145691e41:	0f b6 44 24 7c       	movzx  eax,BYTE PTR [rsp+0x7c]
+   145691e46:	88 44 d1 2c          	mov    BYTE PTR [rcx+rdx*8+0x2c],al
+   145691e4a:	0f b6 44 24 7d       	movzx  eax,BYTE PTR [rsp+0x7d]
+   145691e4f:	88 44 d1 2d          	mov    BYTE PTR [rcx+rdx*8+0x2d],al
+   145691e53:	0f b6 44 24 7e       	movzx  eax,BYTE PTR [rsp+0x7e]
+   145691e58:	88 44 d1 2e          	mov    BYTE PTR [rcx+rdx*8+0x2e],al
+   145691e5c:	0f b6 44 24 7f       	movzx  eax,BYTE PTR [rsp+0x7f]
+   145691e61:	88 44 d1 2f          	mov    BYTE PTR [rcx+rdx*8+0x2f],al
+   145691e65:	0f b6 45 80          	movzx  eax,BYTE PTR [rbp-0x80]

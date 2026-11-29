@@ -1,0 +1,15 @@
+UTOC SHA-256	48A683EB229405178705949D7CB436CCCCFACE3EB51F689123643DCA9FA69E66
+leaf_file_offset	leaf_verified_in_utoc	path_from_previous_inventory
+0x15da64	T_RoadMetric_Bridge.uasset	../../../DSGame/Content/Art/Icons/UI/Road/Metric/T_RoadMetric_Bridge.uasset
+0x146651	T_BridgeSplitting_Colored.uasset	../../../DSGame/Content/Art/Icons/UI/Road/T_BridgeSplitting_Colored.uasset
+0x148c73	T_BridgeSplitting_Mask.uasset	../../../DSGame/Content/Art/Icons/UI/Road/T_BridgeSplitting_Mask.uasset
+0x167bf5	MAT_BridgeSegmentPreview.uasset	../../../DSGame/Content/Art/Materials/Road/BriderTunnelManager/MAT_BridgeSegmentPreview.uasset
+0x15339a	MI_BridgeAbutment.uasset	../../../DSGame/Content/Art/Materials/Road/BriderTunnelManager/MI_BridgeAbutment.uasset
+0x144221	MI_EmptySelectBridge.uasset	../../../DSGame/Content/Art/Materials/Road/BriderTunnelManager/MI_EmptySelectBridge.uasset
+0x15549c	MI_HoveredBridge.uasset	../../../DSGame/Content/Art/Materials/Road/BriderTunnelManager/MI_HoveredBridge.uasset
+0x1553a6	MI_HoveredTunnel.uasset	../../../DSGame/Content/Art/Materials/Road/BriderTunnelManager/MI_HoveredTunnel.uasset
+0x15798a	MI_SelectBridge.uasset	../../../DSGame/Content/Art/Materials/Road/BriderTunnelManager/MI_SelectBridge.uasset
+0x147e48	MI_SelectTunnelRange.uasset	../../../DSGame/Content/Art/Materials/Road/BriderTunnelManager/MI_SelectTunnelRange.uasset
+0x143bf9	M_TunnelModifyPlane.uasset	../../../DSGame/Content/Art/Materials/Road/BriderTunnelManager/M_TunnelModifyPlane.uasset
+0x14dffc	TunnelValidRange.uasset	../../../DSGame/Content/Art/Materials/Road/BriderTunnelManager/TunnelValidRange.uasset
+0x14c717	MI_RoadBedRange_Bridge.uasset	../../../DSGame/Content/Art/Materials/Road/RoadBuilding/Slope/MI_RoadBedRange_Bridge.uasset
