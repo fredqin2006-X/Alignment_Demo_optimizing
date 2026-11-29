@@ -45,7 +45,10 @@ local function trial(method, sample, mode, expected)
     local id = data.SubRoadID.RoadId
     native.GetWorld = owner
     local main, ramp = actor(0), actor(id)
+    local two_main = mode == "two_main" or mode == "two_wrong_direction" or mode == "two_missing"
+    local destination = two_main and actor(17) or nil
     objects.DualRoadGeom = {main, ramp}
+    if destination then objects.DualRoadGeom[3] = destination end
     objects.BaseRampObject = {native}
     if mode == "stale" then native.GetWorld = function() return old end end
     if mode == "ambiguous" or mode == "outside_reload_duplicate" then objects.BaseRampObject[2] = native end
@@ -62,8 +65,26 @@ local function trial(method, sample, mode, expected)
             visit(id, {get = function() return {Ramps = array({}), RampIn = none, RampOut = exit} end})
         end}
     end
+    if two_main then
+        local exit = {MainRoadId = 0, RampRoadId = id, bAsOut = true}
+        local entry = {MainRoadId = 17, RampRoadId = id, bAsOut = false}
+        local none = {MainRoadId = -1, RampRoadId = -1}
+        local finish = mode ~= "two_missing"
+        if finish then
+            local wrong = mode == "two_wrong_direction"
+            objects.BaseRampObject[2] = obj(31, {GetWorld = owner, m_RoadOut = wrong, m_ConnetData = {
+                MainRoadId = {RoadId = 17}, SubRoadID = {RoadId = id}, outMainRoadS = 201.125, outIsSubHead = wrong}})
+        end
+        builder.m_Core.RampManager.Map_Ramps = {ForEach = function(_, visit)
+            visit(0, {get = function() return {Ramps = array({exit}), RampIn = none, RampOut = none} end})
+            visit(id, {get = function() return {Ramps = array({}), RampIn = finish and entry or none, RampOut = exit} end})
+            if finish then
+                visit(17, {get = function() return {Ramps = array({entry}), RampIn = none, RampOut = none} end})
+            end
+        end}
+    end
     local core = {}
-    for _, road_id in ipairs({0, id}) do
+    for _, road_id in ipairs({0, id, destination and 17 or nil}) do
         core[#core+1] = {RoadId = road_id, CrossSectionKey = key, Geometries = array({}),
             Elevations = {ControlPoints = array({}), Curves = array({})}}
     end
@@ -73,6 +94,10 @@ local function trial(method, sample, mode, expected)
         world = world, pawn = pawn, level = level, builder = builder, method = method, branch = true,
         before = {[0] = main}, stamps = {}, ready = 5500, preview_id = id, profile = {key = "ramp"},
         params = {parent = 0, side = (mode == "wrong_side" or mode == "left_alias") and "Left" or "Right"}}
+    if destination then
+        state.before[17] = destination
+        state.params.destination_id, state.params.destination = 17, {road_id = "17", side = "Right"}
+    end
     local api = {clock = function() return clock end}
     local r = edit.advance(state, api)
     if expected ~= "verified" then
@@ -82,7 +107,10 @@ local function trial(method, sample, mode, expected)
     end
     assert(r.connection_status == expected and r.effect == (expected == "verified" and "applied" or "partial"))
     assert(r.ramp_road_id == tostring(id) and r.requested_main_road_id == "0")
-    if mode == "left_alias" then
+    if two_main then
+        assert(r.requested_destination_road_id == "17" and r.main_road_id == "0" and r.native_station_m == data.outMainRoadS)
+        assert(r.native_destination_station_m == (mode ~= "two_missing" and 201.125 or nil))
+    elseif mode == "left_alias" then
         assert(r.native_station_m == data.outMainRoadS and r.main_road_id == "0")
         local link = r.observed_connections[1]
         assert(#r.observed_connections == 1 and link.native_main_id == 100000 and link.side == "Left")
@@ -102,14 +130,18 @@ local function trial(method, sample, mode, expected)
         local started, failure = pcall(edit.begin,
             {method = "edit.undo", params = {dry_run = dry_run, backup = "slot"}}, pawn, api)
         assert(not started and failure.code == "E_GAME_STATE" and failure.message:find("检查点", 1, true))
-        assert(objects.BaseRampObject == native_objects and objects.DualRoadGeom == road_objects and #road_objects == 2)
-        assert(builder.m_Core.Map_Road == core_roads and #core_roads == 2)
+        local count = two_main and 3 or 2
+        assert(objects.BaseRampObject == native_objects and objects.DualRoadGeom == road_objects and #road_objects == count)
+        assert(builder.m_Core.Map_Road == core_roads and #core_roads == count)
     end
 end
 trial("road.merge", "entry", nil, "verified")
 trial("road.diverge", "exit", nil, "verified")
 trial("road.diverge", "exit", "left_alias", "verified")
 trial("road.diverge", "exit", "outside_reload_duplicate", "ambiguous")
+trial("road.diverge", "exit", "two_main", "verified")
+trial("road.diverge", "exit", "two_wrong_direction", "direction_unverified")
+trial("road.diverge", "exit", "two_missing", "missing")
 trial("road.merge", "exit", nil, "opposite_direction")
 trial("road.diverge", "entry", nil, "opposite_direction")
 for mode, status in pairs({stale = "missing", wrong_side = "side_unverified", conflict = "direction_unverified",
@@ -183,3 +215,36 @@ for _, snapshot in ipairs(reloads) do
     end
 end
 print("WP1 entry/exit and active-editor reloads at source lines 636 and 878 passed")
+
+-- Native cancel can leave a selected source in EditGeo even with no preview.
+objects.RoadBuildingActor, objects.DualRoadGeom, objects.BaseRampObject = {builder}, {}, {}
+function StaticFindObject() return {RoadBuilding = function(_, out) out.Result = 0; return builder end} end
+pawn.IsLocallyControlled = function() return true end
+builder.m_Core.Map_Road = array({})
+builder.m_CreateParams = {}
+builder.IsDragging = function() return false end
+builder.GetEditRoadId = function(self) return self.m_Core.EditRoadId end
+builder.GetEditGeoIndex = function(self) return self.m_Core.EditGeoIndex end
+local cancelled = 0
+local mode = 10
+builder.GetOperateType = function() return mode end
+builder.CancelOperate = function() cancelled = cancelled + 1; mode = 1 end
+local state = {method = "road.connect", selected = true, source = 0, world = world, level = level,
+    pawn = pawn, builder = builder, current_pawn = function() return pawn end, map = map,
+    original_id = -1, original_geo = -1, before = {}, stamps = {}}
+local anchor = obj(200, {GetWorld = owner})
+local selected = anchor
+builder.GetCloRoadAnchor = function(_, id) if id == 0 then return anchor end end
+level.GetSelectedActor = function() return selected end
+level.ClearSelectedActor = function() selected = nil end
+builder.m_Core.EditRoadId, builder.m_Core.EditGeoIndex = 0, 2
+local outcome = {}
+edit.complete(state, false, outcome)
+assert(cancelled == 1 and mode == 1 and builder:GetEditRoadId() == -1 and builder:GetEditGeoIndex() == -1)
+assert(selected == nil and outcome.data.cleanup_verified and outcome.data.submitted == false)
+
+builder.m_Core.EditRoadId, builder.m_Core.EditGeoIndex = 99, 2
+outcome = {}
+edit.complete(state, false, outcome)
+assert(cancelled == 1 and builder:GetEditRoadId() == 99 and builder:GetEditGeoIndex() == 2)
+assert(outcome.data.cleanup_verified == false and outcome.data.submitted == false)

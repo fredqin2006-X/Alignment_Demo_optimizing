@@ -11,13 +11,18 @@ local job_active = bind("job_active")
 local messages = assert(loadfile(scripts .. "game_messages.lua"))()(RegisterHook, clock_ms, job_active, 4 * 1024 * 1024)
 local is_foreground = bind("is_foreground")
 local traffic_runtime = bind("traffic_runtime")
+local direct_connect_candidate = bind("direct_connect_candidate")
 local road_edit = assert(loadfile(scripts .. "road_edit.lua"))()
 local evaluate = assert(loadfile(scripts .. "road_evaluation.lua"))()
 local trial, poll_trial = assert(loadfile(scripts .. "vehicle_trial.lua"))()(clock_ms, bind("trial_token"))
 local pending_edit
 local edit_api = {clock = clock_ms, cm = to_cm, metres = to_m, foreground = is_foreground,
     level_supported = bind("level_supported"), remove_element = messages.remove_element,
-    scoped_operation = messages.scoped_operation}
+    scoped_operation = messages.scoped_operation, direct_connect_candidate = direct_connect_candidate,
+    connector_paths = function(routes)
+        local captured = traffic_runtime(json.encode(routes))
+        return captured and json.decode(captured) or nil
+    end}
 local pending_shot
 local pending_camera
 local shot_count = 0
@@ -287,7 +292,7 @@ local function dispatch(job)
     end
     if method == "cross_section.templates" then return road_edit.read_templates() end
     if method == "cross_section.get" then return road_edit.read_section(pawn, p.road_id) end
-    if method == "road.create" or method == "road.diverge" or method == "road.merge" or method == "road.delete" or
+    if method == "road.create" or method == "road.diverge" or method == "road.merge" or method == "road.delete" or method == "road.connect" or
         method == "edit.undo" or method == "game.save" or method == "game.reload_checkpoint" or method == "cross_section.select" or method == "cross_section.apply" then
         if not pawn then fail("E_GAME_STATE", "当前没有自由建造关卡",
             method == "game.reload_checkpoint" and {load_attempted = false} or nil) end

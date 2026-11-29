@@ -594,26 +594,28 @@ local function road_stamp(builder, actor, id, geometry_only)
     return actor_stamp(core_road(builder, id), actor, geometry_only)
 end
 
-local function capture_stamps(builder, actors, target, main)
+local function capture_stamps(builder, actors, target, main, destination)
     local result = {}
     builder.m_Core.Map_Road:ForEach(function(_, entry)
         local road = entry:get()
         local id = road.RoadId
-        if id ~= target and id ~= main then
+        if id ~= target and id ~= main and id ~= destination then
             result[id] = actor_stamp(road, actors[id])
             if not result[id] then fail("E_GAME_STATE", "原生道路集合与编辑器核心不同步") end
         end
     end)
     for id in pairs(actors) do
-        if id ~= target and id ~= main and not result[id] then fail("E_GAME_STATE", "原生道路缺少核心线形") end
+        if id ~= target and id ~= main and id ~= destination and not result[id] then
+            fail("E_GAME_STATE", "原生道路缺少核心线形")
+        end
     end
     return result
 end
 
-local function check_scope(state, actors, target, main)
-    local after = capture_stamps(state.builder, actors, target, main)
+local function check_scope(state, actors, target, main, destination)
+    local after = capture_stamps(state.builder, actors, target, main, destination)
     for id, expected in pairs(state.stamps) do
-        if id ~= target and id ~= main and after[id] ~= expected then
+        if id ~= target and id ~= main and id ~= destination and after[id] ~= expected then
             fail("E_GAME_STATE", "请求范围外的道路已变化", {road_id = tostring(id)})
         end
     end
@@ -828,8 +830,9 @@ local function mouse(pawn, points, index, api)
     pawn.Controller:SetMouseLocation(math.floor(viewport.X + 0.5), math.floor(viewport.Y + 0.5))
 end
 
-local function submit(state, id, parent)
+local function submit(state, id, parent, destination)
     local builder, map = state.builder, state.map
+    destination = destination or state.params.destination_id
     if not builder:IsCanPushRoads() then
         fail("E_GAME_STATE", "原生编辑器尚不能提交预览", {road_id = tostring(id), can_push = false})
     end
@@ -838,13 +841,13 @@ local function submit(state, id, parent)
     local flags = {}
     for _, item in ipairs(out) do
         local value = item:get()
-        if value.X ~= id and value.X ~= parent then
+        if value.X ~= id and value.X ~= parent and value.X ~= destination then
             fail("E_GAME_STATE", "提交将影响请求范围外的道路")
         end
         flags[#flags + 1] = {X = value.X, Y = value.Y}
     end
     if #flags == 0 then fail("E_GAME_STATE", "原生预览没有提交标志") end
-    check_scope(state, actor_index(map, state.world), id, parent)
+    check_scope(state, actor_index(map, state.world), id, parent, destination)
     verify_selection(state.level, builder, state.world)
     state.did_submit = true
     builder:SubmitDualRoads(flags)
@@ -1798,6 +1801,17 @@ local function advance_apply(state, api)
     end)
 end
 
+local function connect_endpoint(value)
+    if value ~= "head" and value ~= "tail" then fail("E_BAD_PARAMS", "道路端点无效") end
+    return value == "head"
+end
+
+local function connect_road_id(value, actors)
+    local id = type(value) == "string" and tonumber(value)
+    if not id or tostring(id) ~= value or not live(actors[id]) then fail("E_NOT_FOUND", "未找到请求连接的道路") end
+    return id
+end
+
 function M.begin(job, pawn, api)
     local p, method = job.params, job.method
     local map = pawn:GetFullName():match("/Game/[%w_/%-]+")
@@ -1854,6 +1868,20 @@ function M.begin(job, pawn, api)
             key = p.template_key, before = selected_keys(builder), ready = api.clock() + 3000}
     end
     local editor = require_editor_idle(builder, "preflight", world)
+    if method == "road.connect" then
+        if not api.foreground() then fail("E_GAME_STATE", "游戏窗口需要保持前台") end
+        local actors = actor_index(map, world)
+        local source, target = connect_road_id(p.from_road_id, actors), connect_road_id(p.to_road_id, actors)
+        local source_head, target_head = connect_endpoint(p.from_end), connect_endpoint(p.to_end)
+        if source == target then fail("E_BAD_PARAMS", "连接需要两条道路") end
+        if p.dry_run then return {dry_run = true, ready = true} end
+        return {method = method, phase = "connect_prepare", builder = builder, world = world, level = level,
+            map = map, pawn = pawn, current_pawn = api.current_pawn, params = p,
+            before = actors, stamps = capture_stamps(builder, actors),
+            source = source, target = target, source_head = source_head, target_head = target_head,
+            original_id = builder:GetEditRoadId(), original_geo = builder:GetEditGeoIndex(),
+            mode = source_head and 9 or 10}
+    end
     if method == "game.reload_checkpoint" then
         if p.checkpoint.map ~= map then fail("E_GAME_STATE", "检查点属于其他地图") end
         return {method = method, phase = "load", checkpoint = p.checkpoint, save_id = p.save_operation_id,
@@ -1891,6 +1919,18 @@ function M.begin(job, pawn, api)
         p.parent = tonumber(id)
         if not p.parent or tostring(p.parent) ~= id or not live(before[p.parent]) then
             fail("E_NOT_FOUND", "道路不存在")
+        end
+    end
+    if method == "road.diverge" and p.destination ~= nil then
+        local target = p.destination
+        if type(target) ~= "table" or type(target.road_id) ~= "string" or
+            (target.side ~= "Right" and target.side ~= "Left") then
+            fail("E_BAD_PARAMS", "匝道目的道路参数无效")
+        end
+        p.destination_id = tonumber(target.road_id)
+        if p.destination_id == p.parent then fail("E_BAD_PARAMS", "匝道目的道路必须与出发道路不同") end
+        if not p.destination_id or tostring(p.destination_id) ~= target.road_id or not live(before[p.destination_id]) then
+            fail("E_NOT_FOUND", "当前关卡未找到目的道路")
         end
     end
     local use_native = undo and owns_step(builder, map, undo.id, undo.history)
@@ -2123,9 +2163,20 @@ local function commit_extension(state, api)
     state.extension_length, state.ready, state.phase = expected, api.clock() + 5500, "extend_readback"
 end
 
+local function ramp_status(link, main, direction, side)
+    if not link then return "missing" end
+    if link.main_road_id ~= tostring(main) then return "different_parent" end
+    if link.direction == "unknown" then return "direction_unverified" end
+    if link.direction ~= direction then return "opposite_direction" end
+    if link.native_station_m == nil then return "station_unverified" end
+    if link.side ~= side then return "side_unverified" end
+    return "verified"
+end
+
 local function ramp_readback(state, current, actor, api)
     local receipt = state.ramp_receipt
-    local parent, id = state.params.parent, state.preview_id
+    local p, id = state.params, state.preview_id
+    local parent = p.parent
     local matches = {}
     for main, ramps in pairs(M.connections(state.map, true, state.world, state.builder)) do
         for _, connection in ipairs(ramps) do
@@ -2136,17 +2187,36 @@ local function ramp_readback(state, current, actor, api)
         end
     end
     receipt.observed_connections = matches
-    local link = #matches == 1 and matches[1]
+    local link, status
+    if p.destination_id then
+        local finish, duplicate
+        for _, observed in ipairs(matches) do
+            if observed.main_road_id == tostring(parent) then
+                duplicate = duplicate or link ~= nil
+                link = observed
+            elseif observed.main_road_id == tostring(p.destination_id) then
+                duplicate = duplicate or finish ~= nil
+                finish = observed
+            end
+        end
+        if duplicate or #matches > 2 then status = "ambiguous"
+        elseif #matches > (link and 1 or 0) + (finish and 1 or 0) then status = "different_parent"
+        else
+            status = ramp_status(link, parent, receipt.requested_direction, p.side)
+            if status == "verified" then status = ramp_status(finish, p.destination_id, "entry", p.destination.side) end
+            if status == "verified" and (link.core_direction ~= "exit" or finish.core_direction ~= "entry") then
+                status = "direction_unverified"
+            end
+        end
+        if finish then receipt.native_destination_station_m = finish.native_station_m end
+    elseif #matches > 1 then status = "ambiguous"
+    else
+        link = matches[1]
+        status = ramp_status(link, parent, receipt.requested_direction, p.side)
+    end
     receipt.main_road_id = link and link.main_road_id or nil
     receipt.native_station_m = link and link.native_station_m or nil
-    if #matches == 0 then receipt.connection_status = "missing"
-    elseif #matches > 1 then receipt.connection_status = "ambiguous"
-    elseif link.main_road_id ~= tostring(parent) then receipt.connection_status = "different_parent"
-    elseif link.direction == "unknown" then receipt.connection_status = "direction_unverified"
-    elseif link.direction ~= receipt.requested_direction then receipt.connection_status = "opposite_direction"
-    elseif link.native_station_m == nil then receipt.connection_status = "station_unverified"
-    elseif link.side ~= state.params.side then receipt.connection_status = "side_unverified"
-    else receipt.connection_status = "verified" end
+    receipt.connection_status = status
 
     local affected, seen = {receipt.ramp_road_id}, {[receipt.ramp_road_id] = true}
     for _, observed in ipairs(matches) do
@@ -2175,12 +2245,13 @@ local function created_readback(state, api)
         -- Positive evidence of a write survives a later scope, connection or cleanup failure.
         state.ramp_receipt = {effect = "partial", backup = state.backup_name, ramp_road_id = tostring(created),
             requested_main_road_id = tostring(p.parent), requested_direction = state.method == "road.merge" and "entry" or "exit",
+            requested_destination_road_id = p.destination_id and tostring(p.destination_id) or nil,
             affected_road_ids = {tostring(created)}, connection_status = "unverified",
             connection_coverage = "live_native_objects"}
     end
-    check_scope(state, current, created, p.parent)
+    check_scope(state, current, created, p.parent, p.destination_id)
     if not live(actor) or actor.m_CrossSectionKey:ToString() ~= state.profile.key or
-        (p.parent and not live(current[p.parent])) then
+        (p.parent and not live(current[p.parent])) or (p.destination_id and not live(current[p.destination_id])) then
         if api.clock() >= state.ready then
             fail("E_GAME_STATE", "提交后未读回目标道路、主线或模板", {road_id = tostring(created), present = live(actor) == true})
         end
@@ -2335,11 +2406,186 @@ local function advance_save(state, api)
     state.phase = "editor"
 end
 
+local function connection_record_matches(info, state, connector)
+    return info.ConnectRoadId == connector and info.PredecessorDualId == state.source
+        and info.SuccessorDualId == state.target and info.PredecessorIsHead == state.source_head
+        and info.SuccessorIsHead == state.target_head
+end
+
+local function has_connector_records(state, id, manager)
+    local from, to, head, tail, evidence = nil, nil, nil, nil, {}
+    local function observe(owner, side, info)
+        evidence[#evidence + 1] = {road_id = tostring(owner), side = side, connector = info.ConnectRoadId,
+            predecessor = info.PredecessorDualId, predecessor_head = info.PredecessorIsHead,
+            successor = info.SuccessorDualId, successor_head = info.SuccessorIsHead}
+        return connection_record_matches(info, state, id)
+    end
+    manager.Map_ConnectRoads:ForEach(function(key, entry)
+        local row = entry:get()
+        if key == state.source then
+            from = observe(key, state.source_head and "head" or "tail", state.source_head and row.HeadConnect or row.TailConnect)
+        elseif key == state.target then
+            to = observe(key, state.target_head and "head" or "tail", state.target_head and row.HeadConnect or row.TailConnect)
+        elseif key == id then
+            head = observe(key, "head", row.HeadConnect)
+            tail = observe(key, "tail", row.TailConnect)
+        end
+    end)
+    return from and to and head and tail, evidence
+end
+
+local function connector_paths(state, connector, api)
+    -- The alternative readback is confined to the tested single-lane ramp
+    -- flow. The native candidate already proved the two physical end labels.
+    if state.source_head or not state.target_head then return end
+    local lane = function(id) return {road_id = tostring(id), od_lane_id = -1} end
+    local result = api.connector_paths({{from = lane(state.source), to = lane(connector)},
+        {from = lane(connector), to = lane(state.target)}})
+    local paths = result and result.lane_routes
+    if not paths or #paths ~= 2 then return nil, paths end
+    for _, route in ipairs(paths) do
+        if route.reachable ~= true or not route.graph_path or #route.graph_path ~= 2 or
+            route.graph_path[1] ~= route.from_graph_lane or route.graph_path[2] ~= route.to_graph_lane or
+            route.from_graph_lane == route.to_graph_lane then return nil, paths end
+    end
+    return paths[1].to_graph_lane == paths[2].from_graph_lane, paths
+end
+
+local function preview_connector(state)
+    local id
+    state.builder.m_Core.Map_Road:ForEach(function(_, entry)
+        local candidate = entry:get().RoadId
+        if not state.before[candidate] then
+            if id then fail("E_GAME_STATE", "原生端点连接出现多条新路") end
+            id = candidate
+        end
+    end)
+    return id
+end
+
+local function cancel_unsubmitted_connect(state)
+    local b = state.builder
+    if not live(state.pawn) or not state.pawn:IsLocallyControlled() or b:IsDragging() or dialog_in_view() then
+        return false
+    end
+    local function owns_selection(id)
+        return id == state.original_id or id == state.source or id == state.preview_id
+    end
+    if not owns_selection(b:GetEditRoadId()) then return false end
+    local selected_before = state.level:GetSelectedActor()
+    b:CancelOperate()
+    if not owns_selection(b:GetEditRoadId()) then return false end
+    local selected_after = state.level:GetSelectedActor()
+    if live(selected_after) then
+        if not same_object(selected_before, selected_after) then return false end
+        state.level:ClearSelectedActor()
+        if live(state.level:GetSelectedActor()) then return false end
+    end
+    -- CancelOperate may return to EditGeo and retain the source selection.
+    b.m_Core.EditRoadId = state.original_id
+    b.m_Core.EditGeoIndex = state.original_geo
+    if b:GetEditRoadId() ~= state.original_id or b:GetEditGeoIndex() ~= state.original_geo then return false end
+    verify_selection(state.level, b, state.world)
+    require_editor_idle(b, "connect_cleanup", state.world)
+    check_scope(state, actor_index(state.map, state.world))
+    return preview_connector(state) == nil
+end
+
+local function direct_connect_widget(state, api)
+    local component = state.builder.m_GeoEdit
+    local geo_class = StaticFindObject("/Script/DSGame.RoadGeoEditComponent")
+    local widget_class = StaticFindObject("/Script/DSGame.ScreenPointWidgetComponent")
+    if not live(component) or not live(geo_class) or not live(widget_class) then
+        fail("E_GAME_STATE", "无法读回原生端点连接组件")
+    end
+    local address = api.direct_connect_candidate(component:GetAddress(), geo_class:GetAddress(), widget_class:GetAddress(),
+        state.source, state.source_head, state.target, state.target_head)
+    if not address then return end
+    for _, widget in ipairs(FindAllOf("ScreenPointWidgetComponent") or {}) do
+        if live(widget) and widget:GetAddress() == address then return component, widget end
+    end
+end
+
+local function advance_connect(state, api)
+    local b = state.builder
+    if state.phase == "connect_prepare" then
+        require_editor_idle(b, "preflight", state.world)
+        check_scope(state, actor_index(state.map, state.world))
+        local road = core_road(b, state.source)
+        if not road or #road.Geometries < 1 then fail("E_GAME_STATE", "未读到可连接的原生道路线形") end
+        state.selected = true
+        b.m_Core.EditRoadId = state.source
+        b.m_Core.EditGeoIndex = state.source_head and 0 or (#road.Geometries - 1)
+        if not b:CanOperate(state.mode) then fail("E_GAME_STATE", "原生编辑器禁止当前端点连接") end
+        b:SetOperateType(state.mode)
+        if b:GetOperateType() ~= state.mode or b:GetEditRoadId() ~= state.source then
+            fail("E_GAME_STATE", "原生端点连接选区未就绪")
+        end
+        b:DirectConnectRoad(false, state.source_head)
+        state.phase, state.ready = "connect_candidate", api.clock() + 1500
+        return
+    end
+    if state.phase == "connect_candidate" then
+        check_scope(state, actor_index(state.map, state.world))
+        local component, widget = direct_connect_widget(state, api)
+        if not widget then
+            if api.clock() < state.ready then return end
+            fail("E_GAME_STATE", "原生编辑器没有生成与这两个端点匹配的连接候选")
+        end
+        component:OnDirectConnectPointReleased(widget)
+        state.phase, state.ready = "connect_preview", api.clock() + 1500
+        return
+    end
+    if state.phase == "connect_preview" then
+        local connector = preview_connector(state)
+        if connector then state.preview_id = connector end
+        -- The exact widget selects the two endpoints. Core reciprocal records
+        -- are a committed readback, even when native sync flags are already ready.
+        if connector and b:GetEditRoadId() == connector and b:IsCanPushRoads() then
+            submit(state, connector, state.source, state.target)
+            state.phase, state.ready = "connect_readback", api.clock() + 5500
+            return
+        end
+        if api.clock() < state.ready then return end
+        fail("E_GAME_STATE", "原生端点连接预览未准备好提交", {preview_road_id = connector and tostring(connector),
+            edit_road_id = b:GetEditRoadId(), can_push = b:IsCanPushRoads()})
+    end
+    local actors = actor_index(state.map, state.world)
+    local connector = state.preview_id
+    local verified, evidence = has_connector_records(state, connector, b.m_Core.ConnectRoadManager)
+    local live_verified, live_evidence = has_connector_records(state, connector, b.m_ConnectRoadManager)
+    local method, paths
+    if verified or live_verified then method = "native_records" end
+    if not method and live(actors[connector]) and M.class_name(actors[state.source].m_eRoadCustomType) == "Ramp"
+        and M.class_name(actors[state.target].m_eRoadCustomType) == "Ramp"
+        and M.class_name(actors[connector].m_eRoadCustomType) == "Ramp" then
+        local reachable
+        reachable, paths = connector_paths(state, connector, api)
+        if reachable then method = "native_lane_paths" end
+    end
+    if live(actors[connector]) and method then
+        check_scope(state, actors, connector, state.source, state.target)
+        return {road_id = tostring(connector), from_road_id = tostring(state.source), to_road_id = tostring(state.target),
+            affected_road_ids = {tostring(state.source), tostring(state.target), tostring(connector)}, verification = method}
+    end
+    if api.clock() >= state.ready then
+        if live(actors[connector]) then
+            check_scope(state, actors, connector, state.source, state.target)
+            return {effect = "partial", road_id = tostring(connector), from_road_id = tostring(state.source),
+                to_road_id = tostring(state.target), verification = "native_road_visible",
+                affected_road_ids = {tostring(state.source), tostring(state.target), tostring(connector)}}
+        end
+        fail("E_GAME_STATE", "未读到原生端点连接的双向记录", {submitted = true, connector_road_id = tostring(connector),
+            road_visible = false, observed_connections = evidence, observed_live_connections = live_evidence, observed_lane_paths = paths})
+    end
+end
+
 function M.advance(state, api)
     if state.method == "game.reload_checkpoint" then return advance_reload(state, api) end
     if state.phase == "editor" and state.backup_checkpoint then match_slot(state.backup_checkpoint, state.level) end
     local before_edit = state.phase == "editor" or state.phase == "save_ready"
     if not active_editor(state, before_edit) then fail("E_GAME_STATE", "操作期间活动关卡或编辑器已切换") end
+    if state.method == "road.connect" then return advance_connect(state, api) end
     if state.method == "cross_section.apply" then
         local phase = state.phase
         local result = advance_apply(state, api)
@@ -2509,15 +2755,18 @@ function M.advance(state, api)
             not_applied(pre, post)
         end
         if not hit.bFirst_Click or hit.bCreateRamp ~= state.branch then
-            fail("E_GAME_STATE", "原生工具未按请求吸附起点")
+            fail("E_GAME_STATE", "原生工具未按请求吸附起点", {
+                first_click = hit.bFirst_Click == true, create_ramp = hit.bCreateRamp == true,
+                expected_ramp = state.branch, edit_road_id = builder:GetEditRoadId(),
+                operation_mode = builder:GetOperateType()})
         end
     end
     local edited = builder:GetEditRoadId()
     if edited >= 0 then
-        if state.before[edited] and edited ~= state.params.parent then
+        if state.before[edited] and edited ~= state.params.parent and edited ~= state.params.destination_id then
             fail("E_GAME_STATE", "命中请求范围外的既有道路")
         end
-        state.preview_id = edited
+        if not state.before[edited] then state.preview_id = edited end
     end
     state.index = state.index + 1
     if state.index > #state.params.points then
@@ -2586,6 +2835,28 @@ function M.complete(state, ok, details)
         return
     end
     local verified, active = pcall(active_editor, state)
+    if state.method == "road.connect" then
+        local cleanup_verified
+        if verified and active and state.selected then
+            if not state.did_submit then
+                local cleaned, result = pcall(cancel_unsubmitted_connect, state)
+                cleanup_verified = cleaned and result == true
+            else
+                local b = state.builder
+                local id = b:GetEditRoadId()
+                if id == state.source or id == state.preview_id then pcall(function() b:CancelOperate() end) end
+            end
+        end
+        if state.did_submit then
+            last_edit = {blocked = true, builder = state.builder, pawn = state.pawn:GetFullName(), operation = state.method}
+        end
+        if not ok and type(details) == "table" then
+            details.data = details.data or {}
+            details.data.submitted = state.did_submit == true
+            if state.selected and not state.did_submit then details.data.cleanup_verified = cleanup_verified == true end
+        end
+        return
+    end
     if ok and (not verified or not active) then
         last_edit = nil
         fail("E_GAME_STATE", "写后活动编辑对象无法核对", {backup = state.backup_name})
@@ -2628,7 +2899,9 @@ function M.complete(state, ok, details)
                 local id = state.params.parent
                 if not live(state.pawn) or not state.pawn:IsLocallyControlled() then return false end
                 local selected = b:GetEditRoadId()
-                if selected >= 0 and selected ~= id and selected ~= state.preview_id then return false end
+                if selected >= 0 and selected ~= id and selected ~= state.params.destination_id and selected ~= state.preview_id then
+                    return false
+                end
                 local preview = state.preview_history
                 if preview and owns_step(b, state.map, id, preview) then b:Undo() end
                 b:CancelOperate()
