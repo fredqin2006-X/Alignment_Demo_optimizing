@@ -1,0 +1,204 @@
+Verified UE4SS_v4.0.0.zip SHA-256 251ad0d1381a241750e036f5918cbf2b5d7ec58ebc608cb2dd09d459d0c81e45
+Verified RE-UE4SS-30afe5fff94a94c2313e220b2002059a080da9a0.tar.gz SHA-256 4e9e9c3a1b3918a6743a3a6d2879d35f2f28d3ed9418bc532b42981ae0e63eb1
+Verified cmake-3.31.12-windows-x86_64.zip SHA-256 0c4baa40f28b3f8225eb3fdf6946c987b4fe901403b4eaf2fbbd9378100aaa0c
+Verified winlibs-x86_64-posix-seh-gcc-16.2.0-mingw-w64ucrt-14.0.0-r3.7z SHA-256 db014a73b71907c6c778fd1c938056cddcae9023f89f8dfff7783d9e45baf975
+-- The C compiler identification is GNU 16.2.0
+-- The CXX compiler identification is GNU 16.2.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: E:/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp0/build/toolchain/mingw64/bin/gcc.exe - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: E:/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp0/build/toolchain/mingw64/bin/g++.exe - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (2.8s)
+-- Generating done (0.5s)
+-- Build files have been written to: E:/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp0/build/bridge
+[  1%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp0/build/ue4ss-source/LuaRaw/src/lapi.c.obj
+[  3%] Building CXX object CMakeFiles/build_contract.dir/build_contract.cpp.obj
+[  5%] Building CXX object CMakeFiles/direct_connect_read_test.dir/tests/direct_connect_read.cpp.obj
+[  7%] Building CXX object CMakeFiles/bridge_response_frame.dir/tests/response_frame.cpp.obj
+[  9%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp0/build/ue4ss-source/LuaRaw/src/lauxlib.c.obj
+[ 10%] Building CXX object CMakeFiles/direct_connect_read_test.dir/direct_connect_read.cpp.obj
+[ 16%] Built target roadkit
+[ 18%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp0/build/ue4ss-source/LuaRaw/src/lbaselib.c.obj
+[ 20%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp0/build/ue4ss-source/LuaRaw/src/lcode.c.obj
+[ 21%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp0/build/ue4ss-source/LuaRaw/src/lcorolib.c.obj
+[ 23%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp0/build/ue4ss-source/LuaRaw/src/lctype.c.obj
+[ 25%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp0/build/ue4ss-source/LuaRaw/src/ldblib.c.obj
+[ 27%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp0/build/ue4ss-source/LuaRaw/src/ldebug.c.obj
+[ 29%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp0/build/ue4ss-source/LuaRaw/src/ldo.c.obj
+[ 30%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp0/build/ue4ss-source/LuaRaw/src/ldump.c.obj
+[ 32%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp0/build/ue4ss-source/LuaRaw/src/lfunc.c.obj
+[ 34%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp0/build/ue4ss-source/LuaRaw/src/lgc.c.obj
+[ 36%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp0/build/ue4ss-source/LuaRaw/src/linit.c.obj
+[ 38%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp0/build/ue4ss-source/LuaRaw/src/liolib.c.obj
+[ 40%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp0/build/ue4ss-source/LuaRaw/src/llex.c.obj
+[ 41%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp0/build/ue4ss-source/LuaRaw/src/lmathlib.c.obj
+[ 43%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp0/build/ue4ss-source/LuaRaw/src/lmem.c.obj
+[ 45%] Linking CXX executable direct_connect_read_test.exe
+[ 47%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp0/build/ue4ss-source/LuaRaw/src/loadlib.c.obj
+[ 49%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp0/build/ue4ss-source/LuaRaw/src/lobject.c.obj
+[ 50%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp0/build/ue4ss-source/LuaRaw/src/lopcodes.c.obj
+[ 52%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp0/build/ue4ss-source/LuaRaw/src/loslib.c.obj
+[ 54%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp0/build/ue4ss-source/LuaRaw/src/lparser.c.obj
+[ 56%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp0/build/ue4ss-source/LuaRaw/src/lstate.c.obj
+[ 56%] Built target direct_connect_read_test
+[ 58%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp0/build/ue4ss-source/LuaRaw/src/lstring.c.obj
+[ 60%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp0/build/ue4ss-source/LuaRaw/src/lstrlib.c.obj
+[ 61%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp0/build/ue4ss-source/LuaRaw/src/ltable.c.obj
+[ 63%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp0/build/ue4ss-source/LuaRaw/src/ltablib.c.obj
+[ 65%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp0/build/ue4ss-source/LuaRaw/src/ltm.c.obj
+[ 67%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp0/build/ue4ss-source/LuaRaw/src/luauser.c.obj
+[ 69%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp0/build/ue4ss-source/LuaRaw/src/lundump.c.obj
+[ 70%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp0/build/ue4ss-source/LuaRaw/src/lutf8lib.c.obj
+[ 72%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp0/build/ue4ss-source/LuaRaw/src/lvm.c.obj
+[ 74%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp0/build/ue4ss-source/LuaRaw/src/lzio.c.obj
+[ 76%] Linking C static library libbridge_lua.a
+[ 78%] Linking CXX static library libbuild_contract.a
+[ 78%] Built target bridge_lua
+[ 78%] Built target build_contract
+[ 80%] Building C object CMakeFiles/bridge_test_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp0/build/ue4ss-source/LuaRaw/src/lua.c.obj
+[ 81%] Building CXX object CMakeFiles/alignment_native.dir/native.cpp.obj
+[ 83%] Building CXX object CMakeFiles/feedback_ledger_test.dir/tests/feedback_ledger.cpp.obj
+[ 85%] Building CXX object CMakeFiles/build_contract_test.dir/tests/build_contract_test.cpp.obj
+[ 87%] Building CXX object CMakeFiles/alignment_native.dir/road_read.cpp.obj
+[ 89%] Building CXX object CMakeFiles/alignment_native.dir/traffic_read.cpp.obj
+[ 90%] Building CXX object CMakeFiles/alignment_native.dir/direct_connect_read.cpp.obj
+[ 92%] Linking C executable bridge_test_lua.exe
+[ 92%] Built target bridge_test_lua
+[ 94%] Linking CXX executable bridge_response_frame.exe
+[ 94%] Built target bridge_response_frame
+[ 96%] Linking CXX executable build_contract_test.exe
+[ 96%] Built target build_contract_test
+[ 98%] Linking CXX executable feedback_ledger_test.exe
+[ 98%] Built target feedback_ledger_test
+[100%] Linking CXX shared module alignment_native.dll
+[100%] Built target alignment_native
+Internal ctest changing into directory: E:/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp0/build/bridge
+Test project E:/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp0/build/bridge
+      Start  1: bridge_product_version
+ 1/17 Test  #1: bridge_product_version ...........   Passed    0.06 sec
+      Start  2: bridge_direct_connect_read
+ 2/17 Test  #2: bridge_direct_connect_read .......   Passed    0.01 sec
+      Start  3: bridge_feedback_ledger
+ 3/17 Test  #3: bridge_feedback_ledger ...........   Passed    0.01 sec
+      Start  4: bridge_build_contract
+ 4/17 Test  #4: bridge_build_contract ............   Passed    0.01 sec
+      Start  5: bridge_scoped_undo
+ 5/17 Test  #5: bridge_scoped_undo ...............   Passed    0.04 sec
+      Start  6: bridge_profile_readback
+ 6/17 Test  #6: bridge_profile_readback ..........   Passed    0.01 sec
+      Start  7: bridge_preflight
+ 7/17 Test  #7: bridge_preflight .................   Passed    0.02 sec
+      Start  8: bridge_apply_template
+ 8/17 Test  #8: bridge_apply_template ............   Passed    0.07 sec
+      Start  9: bridge_cross_sections
+ 9/17 Test  #9: bridge_cross_sections ............   Passed    0.01 sec
+      Start 10: bridge_select_template
+10/17 Test #10: bridge_select_template ...........   Passed    0.02 sec
+      Start 11: bridge_game_messages
+11/17 Test #11: bridge_game_messages .............   Passed    0.01 sec
+      Start 12: bridge_message_dispatch
+12/17 Test #12: bridge_message_dispatch ..........   Passed    0.01 sec
+      Start 13: bridge_missing_preview
+13/17 Test #13: bridge_missing_preview ...........   Passed    0.01 sec
+      Start 14: bridge_reload_checkpoint
+14/17 Test #14: bridge_reload_checkpoint .........   Passed    0.03 sec
+      Start 15: bridge_assessment
+15/17 Test #15: bridge_assessment ................   Passed    0.03 sec
+      Start 16: bridge_ramp_readback
+16/17 Test #16: bridge_ramp_readback .............   Passed    0.03 sec
+      Start 17: bridge_response_frame
+17/17 Test #17: bridge_response_frame ............   Passed    0.97 sec
+
+100% tests passed, 0 tests failed out of 17
+
+Total Test time (real) =   1.39 sec
+-- The CXX compiler identification is GNU 16.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: E:/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp0/build/toolchain/mingw64/bin/g++.exe - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (1.6s)
+-- Generating done (0.4s)
+-- Build files have been written to: E:/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp0/build/roadkit
+[ 20%] Building CXX object CMakeFiles/roadkit.dir/src/opendrive.cpp.obj
+[ 40%] Building CXX object CMakeFiles/roadkit.dir/third_party/tinyxml2.cpp.obj
+[ 60%] Linking CXX static library libroadkit.a
+[ 60%] Built target roadkit
+[ 80%] Building CXX object CMakeFiles/roadkit_tests.dir/tests/read_tests.cpp.obj
+[100%] Linking CXX executable roadkit_tests.exe
+[100%] Built target roadkit_tests
+Internal ctest changing into directory: E:/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp0/build/roadkit
+Test project E:/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp0/build/roadkit
+    Start 1: roadkit_tests
+1/1 Test #1: roadkit_tests ....................   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.02 sec
+
+added 143 packages in 7s
+
+> prebuild
+> node scripts/product-version.mjs
+
+
+> build
+> tsc
+
+
+> test
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90mE:/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp0/src/mcp-server[39m
+
+ [32m✓[39m tests/wp3-assessment.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m tests/checkpoints.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m tests/ramp.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m tests/apply.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32m✓[39m tests/wp4.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 200[2mms[22m[39m
+ [32m✓[39m tests/wp7-relay.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 1774[2mms[22m[39m
+   [33m[2m✓[22m[39m WP7 relay recovers from a timed-out client and upstream EOF, and rejects a replacement PID [33m 1773[2mms[22m[39m
+ [32m✓[39m tests/write-scenario.test.ts [2m([22m[2m24 tests[22m[2m)[22m[33m 9568[2mms[22m[39m
+   [33m[2m✓[22m[39m read-only fallback makes only read calls after the new-map menu [33m 1007[2mms[22m[39m
+   [33m[2m✓[22m[39m read-only fallback makes only read calls after the new-map menu [33m 1005[2mms[22m[39m
+   [33m[2m✓[22m[39m read-only fallback makes only read calls after the new-map menu [33m 1005[2mms[22m[39m
+   [33m[2m✓[22m[39m read-only fallback makes only read calls after the new-map menu [33m 1006[2mms[22m[39m
+   [33m[2m✓[22m[39m reload selects the verified manual row once and waits for the saved road, including on timeout [33m 678[2mms[22m[39m
+   [33m[2m✓[22m[39m terrain waits for the one observed loading error and immediately propagates other errors [33m 1304[2mms[22m[39m
+   [33m[2m✓[22m[39m only the exact transient native save precondition repeats dry_run; writes are submitted once [33m 1304[2mms[22m[39m
+   [33m[2m✓[22m[39m all writes use fresh maps, then both hashed checkpoints reload read-only [33m 2126[2mms[22m[39m
+ [32m✓[39m tests/mcp.test.ts [2m([22m[2m21 tests[22m[2m)[22m[33m 40074[2mms[22m[39m
+   [33m[2m✓[22m[39m product version injection accepts numeric versions and only the -dev suffix [33m 358[2mms[22m[39m
+   [33m[2m✓[22m[39m published schemas match every advertised MCP tool [33m 633[2mms[22m[39m
+   [33m[2m✓[22m[39m the teaching map is outside the publish contract, including with writes enabled [33m 450[2mms[22m[39m
+   [33m[2m✓[22m[39m MCP SDK client invokes every legacy-contract capability over the mock pipe [33m 829[2mms[22m[39m
+   [33m[2m✓[22m[39m public checkpoint reload and operation recovery, incomplete=false [33m 568[2mms[22m[39m
+   [33m[2m✓[22m[39m public checkpoint reload and operation recovery, incomplete=true [33m 515[2mms[22m[39m
+   [33m[2m✓[22m[39m selects only the active template on the new contract [33m 547[2mms[22m[39m
+   [33m[2m✓[22m[39m cross-section reads use distinct engine and world scopes with writes disabled [33m 423[2mms[22m[39m
+   [33m[2m✓[22m[39m same MCP session reconnects after the mock bridge disappears and restarts [33m 624[2mms[22m[39m
+   [33m[2m✓[22m[39m gates committed writes and dry runs with flags [] [33m 392[2mms[22m[39m
+   [33m[2m✓[22m[39m gates committed writes and dry runs with flags ["--allow-write","--unverified-build"] [33m 402[2mms[22m[39m
+   [33m[2m✓[22m[39m gates committed writes and dry runs with flags ["--allow-write","--editor-busy"] [33m 427[2mms[22m[39m
+   [33m[2m✓[22m[39m gates committed writes and dry runs with flags ["--allow-write","--outside-level"] [33m 394[2mms[22m[39m
+   [33m[2m✓[22m[39m reports and enforces the selected build contract with writing off (7ead11e2085c690d2c08554a4160d4857c1eb9d7cc866b7bc2a436a44b042f6d) [33m 379[2mms[22m[39m
+   [33m[2m✓[22m[39m reports and enforces the selected build contract with writing off (88f4b97770fdda3aa11859eb2d37fa1b301c2902a153ed147dae527c3b797402) [33m 405[2mms[22m[39m
+   [33m[2m✓[22m[39m reports and enforces the selected build contract with writing off (aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa) [33m 388[2mms[22m[39m
+   [33m[2m✓[22m[39m rejects malformed input and checks dry-run targets [33m 391[2mms[22m[39m
+   [33m[2m✓[22m[39m lost write reply times out, then MCP queries the committed road without replaying [33m 30596[2mms[22m[39m
+   [33m[2m✓[22m[39m WP4 candidate reads per-road sources and scopes trial writes over the mock pipe [33m 665[2mms[22m[39m
+   [33m[2m✓[22m[39m pending write, issues verdict, reconnect, scoped acknowledgement and confirmed retirement [33m 684[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m8 passed[39m[22m[90m (8)[39m
+[2m      Tests [22m [1m[32m68 passed[39m[22m[90m (68)[39m
+[2m   Start at [22m 10:31:18
+[2m   Duration [22m 40.71s[2m (transform 385ms, setup 0ms, import 2.33s, tests 51.69s, environment 1ms)[22m
+

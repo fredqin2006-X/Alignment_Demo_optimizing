@@ -236,7 +236,7 @@ v1.0.0 已于 G3 通过并打本地标签（`1824594`），[验收审查](../v1.
 | 编号 | 状态 | 分支 / 提交 | 报告 |
 |---|---|---|---|
 | G0 | 完成：用户 2026-11-29 确认 U11–U14（均按建议） | `49d7a58` 之后的本提交 | 本文 §6 |
-| WP0 | 第 1 步完成（合入 `v1.0/turbine-test`，离线 16/1/67）。第 2–5 步执行中，版本后缀已答复（§3.1） | `main` / `49d7a58`；`v1.1/wp0` | [离线记录](../../evidence/v1.1/WP0/merge-offline-test.txt) |
+| WP0 | 完成。`road_connect` 与目的端分流列入发布契约（29 项公开工具），版本 `1.1.0-dev`，主持方终验桥接 17/17、RoadKit 1/1、MCP 68/68、安装夹具通过 | `49d7a58`、`v1.1/wp0` / `139726d` | [报告](../../evidence/v1.1/WP0/REPORT.md) · [盘点](../../evidence/v1.1/WP0/inventory.md) · [主持方终验](../../evidence/v1.1/WP0/final-offline-test.txt) |
 | WP5 | v0 完成：工作流、回执语义、完成的定义；待下一个实机工作包试用。v1 待 WP2–WP4 | `v1.1/wp5` / `b3d9631` | [技能](../../.claude/skills/alignment-mcp/SKILL.md) · [报告](../../evidence/v1.1/WP5/REPORT.md) |
 | WP1–WP4、WP6、WP7、G1–G3 | 未开始 | — | — |
 
