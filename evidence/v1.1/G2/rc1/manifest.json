@@ -1,0 +1,362 @@
+{
+  "format": 1,
+  "product": "AlignmentBridge",
+  "version": "1.1.0",
+  "source_commit": "043111dc676f5344390f35b4c3f97e561349dede",
+  "build_contract_sha256": "445d7c66af45befc441112e3d54ca4aa76643e4e5c815a54557233868bc6d2dd",
+  "dependencies": {
+    "ue4ss": {
+      "version": "4.0.0",
+      "archive": "UE4SS_v4.0.0.zip",
+      "sha256": "251ad0d1381a241750e036f5918cbf2b5d7ec58ebc608cb2dd09d459d0c81e45",
+      "url": "https://github.com/UE4SS-RE/RE-UE4SS/releases/download/v4.0.0/UE4SS_v4.0.0.zip"
+    },
+    "node": {
+      "requirement": ">=20.19"
+    }
+  },
+  "artifacts": [
+    {
+      "path": "build/bridge/alignment_native.dll",
+      "sha256": "6924ec53d44a61ab5fb8f0def190b51ac26fc5c9e6ea2567a292fba80771d594"
+    },
+    {
+      "path": "src/bridge/build-contracts.json",
+      "sha256": "445d7c66af45befc441112e3d54ca4aa76643e4e5c815a54557233868bc6d2dd"
+    },
+    {
+      "path": "src/bridge/config.json",
+      "sha256": "418e87ea21c2fe27b46aff3dd3d50c6e7b004f867e3ff2169465c473cdc56608"
+    },
+    {
+      "path": "src/bridge/lua/game_messages.lua",
+      "sha256": "0b1857bb343e6a735cdbb30fb0d21163a7fc78e4d6dea2dc8315b18fa611189c"
+    },
+    {
+      "path": "src/bridge/lua/json.lua",
+      "sha256": "244ee6b15bfc947e90b187639feb0d14817a9de57dc429d7496f883d23c2bfb7"
+    },
+    {
+      "path": "src/bridge/lua/main.lua",
+      "sha256": "3ee604edebe7efb7a317282d4402d542b00db917c308d31e0c7d7fa8ec3c4ac2"
+    },
+    {
+      "path": "src/bridge/lua/road_crossings.lua",
+      "sha256": "20e71b35e390556ecfb9fe68cb2f0f2b9adb866888093c5afd475c37eaa3172e"
+    },
+    {
+      "path": "src/bridge/lua/road_edit.lua",
+      "sha256": "d71f3040fed5cfe7822abd8e87171a7ec947fd2c0ccef35cfcad9433743e69e9"
+    },
+    {
+      "path": "src/bridge/lua/road_evaluation.lua",
+      "sha256": "42c5bae76c435a125bf05dcfa42a8edc02e65913f5bf4fafb492016bdb38dce1"
+    },
+    {
+      "path": "src/bridge/lua/road_structure.lua",
+      "sha256": "ce2db9754a1c4b1580bf4b121ab1ed68ffb0672549f4fed1b452cbbc6ecc519a"
+    },
+    {
+      "path": "src/bridge/lua/vehicle_trial.lua",
+      "sha256": "4b95479167b5bfb45e57169d465727ad41267251b75c9bb366b8c07f0822a2e1"
+    },
+    {
+      "path": "src/mcp-server/dist/assessment.js",
+      "sha256": "89239f8743be1d60d744d2c18eca8d8c6b8e4d3457a2244eb33c9f88c37d7d01"
+    },
+    {
+      "path": "src/mcp-server/dist/index.js",
+      "sha256": "9631b976b132b3d5645507909b016c8adb69144027513cec5fdff4645f6ce825"
+    },
+    {
+      "path": "src/mcp-server/dist/mock/assessment.js",
+      "sha256": "ddaf5fde7d9b344cd4be5373e11adce3473dcc106edaa8c2cf3637ae130d6c22"
+    },
+    {
+      "path": "src/mcp-server/dist/mock/index.js",
+      "sha256": "86decefffcc0d01b629ac10529c5369b1bcc8c6931907e70505b5a42188be9db"
+    },
+    {
+      "path": "src/mcp-server/dist/mock/state.js",
+      "sha256": "cb908ef4e77e22068240e1fa71ddf7ad1ee415acb34f39e895146c191d3e70b9"
+    },
+    {
+      "path": "src/mcp-server/dist/mock/trial.js",
+      "sha256": "14ca10a4122605d6b3443cb7e6905dadbabafd7d6dd424a5bd497d5c2aed1246"
+    },
+    {
+      "path": "src/mcp-server/dist/product-version.js",
+      "sha256": "593f624a3ab862b51ca5a6353ad38e38c423b9cf729ecbf0d8978e232119e5b1"
+    },
+    {
+      "path": "src/mcp-server/dist/product-version.json",
+      "sha256": "6bca66258c763d3014e663fe6bf987d42d576692c5f36675f9ac7c5ccc84f78f"
+    },
+    {
+      "path": "src/mcp-server/dist/protocol-schema.js",
+      "sha256": "b86d5e0d8c939f8184937704912c69b5581ca6eaf243a0c9f903a5d3c3dd0fa9"
+    },
+    {
+      "path": "src/mcp-server/dist/rpc.js",
+      "sha256": "dd84834522c2b0afc00456cd6cb8476b0a9c88f2bbd8c7c6e90b3243fe38b4c4"
+    },
+    {
+      "path": "src/mcp-server/dist/tools.js",
+      "sha256": "c1d72ee53f70e6cb18e99a53dfc54f572cc8cc16fee257a8fc814f4ebb41d97e"
+    },
+    {
+      "path": "src/mcp-server/dist/wp7-session.js",
+      "sha256": "ea8b739dc7e321060c7f68e7a3ccec895fbb635729f92eb874be172c3c2b851c"
+    },
+    {
+      "path": "src/mcp-server/dist/write-scenario.js",
+      "sha256": "15caffca27ed2c0b93c4b5753e7465e6c336dc15b5dd94824ecaec76e7642ddf"
+    },
+    {
+      "path": "src/mcp-server/package-lock.json",
+      "sha256": "efb42df4c474c566ca6d0c9f0bb57eb6b55b8d84f6c857fe0c0735ff28977134"
+    },
+    {
+      "path": "src/mcp-server/package.json",
+      "sha256": "ff53f1f0834b2bd97610288087859a841eb5efb7e9b5c18d782ae2655f0aa458"
+    }
+  ],
+  "installed_files": {
+    "read_only": [
+      {
+        "path": "dwmapi.dll",
+        "sha256": "21fafb3e49958e2b16721d57d5c1af3efcaaae6d91a430bb6124a67e80f5fb42"
+      },
+      {
+        "path": "ue4ss/LICENSE",
+        "sha256": "99e1d8f8b7cb68e8b2313380ae3b0c8115e39dfbc443fcf21fd67ab74ce1d57e"
+      },
+      {
+        "path": "ue4ss/Mods/AlignmentBridge/alignment_native.dll",
+        "sha256": "6924ec53d44a61ab5fb8f0def190b51ac26fc5c9e6ea2567a292fba80771d594"
+      },
+      {
+        "path": "ue4ss/Mods/AlignmentBridge/config.json",
+        "sha256": "5d47ff64e84b6e732bf2fc92b37df8ceee3a9792e280f01c6327567c61970fc1"
+      },
+      {
+        "path": "ue4ss/Mods/AlignmentBridge/scripts/game_messages.lua",
+        "sha256": "0b1857bb343e6a735cdbb30fb0d21163a7fc78e4d6dea2dc8315b18fa611189c"
+      },
+      {
+        "path": "ue4ss/Mods/AlignmentBridge/scripts/json.lua",
+        "sha256": "244ee6b15bfc947e90b187639feb0d14817a9de57dc429d7496f883d23c2bfb7"
+      },
+      {
+        "path": "ue4ss/Mods/AlignmentBridge/scripts/main.lua",
+        "sha256": "3ee604edebe7efb7a317282d4402d542b00db917c308d31e0c7d7fa8ec3c4ac2"
+      },
+      {
+        "path": "ue4ss/Mods/AlignmentBridge/scripts/road_crossings.lua",
+        "sha256": "20e71b35e390556ecfb9fe68cb2f0f2b9adb866888093c5afd475c37eaa3172e"
+      },
+      {
+        "path": "ue4ss/Mods/AlignmentBridge/scripts/road_edit.lua",
+        "sha256": "d71f3040fed5cfe7822abd8e87171a7ec947fd2c0ccef35cfcad9433743e69e9"
+      },
+      {
+        "path": "ue4ss/Mods/AlignmentBridge/scripts/road_evaluation.lua",
+        "sha256": "42c5bae76c435a125bf05dcfa42a8edc02e65913f5bf4fafb492016bdb38dce1"
+      },
+      {
+        "path": "ue4ss/Mods/AlignmentBridge/scripts/road_structure.lua",
+        "sha256": "ce2db9754a1c4b1580bf4b121ab1ed68ffb0672549f4fed1b452cbbc6ecc519a"
+      },
+      {
+        "path": "ue4ss/Mods/AlignmentBridge/scripts/vehicle_trial.lua",
+        "sha256": "4b95479167b5bfb45e57169d465727ad41267251b75c9bb366b8c07f0822a2e1"
+      },
+      {
+        "path": "ue4ss/Mods/BPML_GenericFunctions/Scripts/main.lua",
+        "sha256": "df87c361cdfc231ac8017ff9b930c323fac09f436ca4c41d48e952ff4b38d38f"
+      },
+      {
+        "path": "ue4ss/Mods/BPModLoaderMod/Scripts/main.lua",
+        "sha256": "40d02e6ca9441913b6be5f3c9b78c10af5769ba62f35d77f76e8c1e56e77ebd7"
+      },
+      {
+        "path": "ue4ss/Mods/BPModLoaderMod/load_order.txt",
+        "sha256": "e260b9b0d8d472ee3ebab77204c838f3d2aad8a9d5f08b9b8cb6b42b7b5418b9"
+      },
+      {
+        "path": "ue4ss/Mods/CheatManagerEnablerMod/Scripts/main.lua",
+        "sha256": "15c7722168eb8966ed454e900e04de4b0ade42657905d8016c0e0660c119cd9e"
+      },
+      {
+        "path": "ue4ss/Mods/ConsoleCommandsMod/Scripts/dump_object.lua",
+        "sha256": "365b7e8a803f8ae917f54f6c852854c681e388227dd1f94b0ea3f6fb938b5086"
+      },
+      {
+        "path": "ue4ss/Mods/ConsoleCommandsMod/Scripts/main.lua",
+        "sha256": "5bf33cd4ef9f6a155fe5f7842218a6486c2c227858ffd99806e75d81d0da9f27"
+      },
+      {
+        "path": "ue4ss/Mods/ConsoleCommandsMod/Scripts/set.lua",
+        "sha256": "876e7de49f0e30a4329c081472bc7d5e1948459c774b7abbb8be4b6323f16ec8"
+      },
+      {
+        "path": "ue4ss/Mods/ConsoleCommandsMod/Scripts/summon_unloaded_assets.lua",
+        "sha256": "194b557404b6078767f8b57b836aa44d084cf6f3f2cbde71a6831857567f8103"
+      },
+      {
+        "path": "ue4ss/Mods/ConsoleEnablerMod/Scripts/main.lua",
+        "sha256": "4455bf19d498b74747ea17e61e118464fa3a010b8ecfebc9c92804ecb73357ab"
+      },
+      {
+        "path": "ue4ss/Mods/Keybinds/Scripts/main.lua",
+        "sha256": "297dd6f7f560e1cebc15cd4509ad481495d9179f5758a8034be4c417a369803a"
+      },
+      {
+        "path": "ue4ss/Mods/LineTraceMod/Scripts/main.lua",
+        "sha256": "05c181a5cc3cb24e0bd7496d6bbc14a1111d0a1e731a2526203b41b07d972dae"
+      },
+      {
+        "path": "ue4ss/Mods/SplitScreenMod/Scripts/main.lua",
+        "sha256": "05094ab61f016ebfcb651a0271a4c614884881b847090e6a74e6a51754e088db"
+      },
+      {
+        "path": "ue4ss/Mods/mods.txt",
+        "sha256": "ff491351e49fbfaa2fd36cb1cb80696f209d52714eedd3143b78c47964c83363"
+      },
+      {
+        "path": "ue4ss/Mods/shared/UEHelpers/UEHelpers.lua",
+        "sha256": "7476f02eef0c87bfeab169f2ffe2e704363faeaae4bf9f1bda574b1e34f4a0e9"
+      },
+      {
+        "path": "ue4ss/UE4SS-settings.ini",
+        "sha256": "c96a3b1ac2f29f4aca3c72198eb557075ee30fc1d1186c332a025a8d2e66bd48"
+      },
+      {
+        "path": "ue4ss/UE4SS.dll",
+        "sha256": "3843d81a8280096b0de3c750eebf15507e374c250dc551cbf07e7be7acc1e2ba"
+      },
+      {
+        "path": "ue4ss/UE4SS_SDK_Backends/UE4SS.json",
+        "sha256": "6b8c1725ff59a318b812d5952f63107778b4ceb22b882b297a3666ee9e06c8ff"
+      }
+    ],
+    "write": [
+      {
+        "path": "dwmapi.dll",
+        "sha256": "21fafb3e49958e2b16721d57d5c1af3efcaaae6d91a430bb6124a67e80f5fb42"
+      },
+      {
+        "path": "ue4ss/LICENSE",
+        "sha256": "99e1d8f8b7cb68e8b2313380ae3b0c8115e39dfbc443fcf21fd67ab74ce1d57e"
+      },
+      {
+        "path": "ue4ss/Mods/AlignmentBridge/alignment_native.dll",
+        "sha256": "6924ec53d44a61ab5fb8f0def190b51ac26fc5c9e6ea2567a292fba80771d594"
+      },
+      {
+        "path": "ue4ss/Mods/AlignmentBridge/config.json",
+        "sha256": "e389a7238e22c2dba0d8d9b29f107d68b636e4aa2e0f3dfcfff3984be88321b5"
+      },
+      {
+        "path": "ue4ss/Mods/AlignmentBridge/scripts/game_messages.lua",
+        "sha256": "0b1857bb343e6a735cdbb30fb0d21163a7fc78e4d6dea2dc8315b18fa611189c"
+      },
+      {
+        "path": "ue4ss/Mods/AlignmentBridge/scripts/json.lua",
+        "sha256": "244ee6b15bfc947e90b187639feb0d14817a9de57dc429d7496f883d23c2bfb7"
+      },
+      {
+        "path": "ue4ss/Mods/AlignmentBridge/scripts/main.lua",
+        "sha256": "3ee604edebe7efb7a317282d4402d542b00db917c308d31e0c7d7fa8ec3c4ac2"
+      },
+      {
+        "path": "ue4ss/Mods/AlignmentBridge/scripts/road_crossings.lua",
+        "sha256": "20e71b35e390556ecfb9fe68cb2f0f2b9adb866888093c5afd475c37eaa3172e"
+      },
+      {
+        "path": "ue4ss/Mods/AlignmentBridge/scripts/road_edit.lua",
+        "sha256": "d71f3040fed5cfe7822abd8e87171a7ec947fd2c0ccef35cfcad9433743e69e9"
+      },
+      {
+        "path": "ue4ss/Mods/AlignmentBridge/scripts/road_evaluation.lua",
+        "sha256": "42c5bae76c435a125bf05dcfa42a8edc02e65913f5bf4fafb492016bdb38dce1"
+      },
+      {
+        "path": "ue4ss/Mods/AlignmentBridge/scripts/road_structure.lua",
+        "sha256": "ce2db9754a1c4b1580bf4b121ab1ed68ffb0672549f4fed1b452cbbc6ecc519a"
+      },
+      {
+        "path": "ue4ss/Mods/AlignmentBridge/scripts/vehicle_trial.lua",
+        "sha256": "4b95479167b5bfb45e57169d465727ad41267251b75c9bb366b8c07f0822a2e1"
+      },
+      {
+        "path": "ue4ss/Mods/BPML_GenericFunctions/Scripts/main.lua",
+        "sha256": "df87c361cdfc231ac8017ff9b930c323fac09f436ca4c41d48e952ff4b38d38f"
+      },
+      {
+        "path": "ue4ss/Mods/BPModLoaderMod/Scripts/main.lua",
+        "sha256": "40d02e6ca9441913b6be5f3c9b78c10af5769ba62f35d77f76e8c1e56e77ebd7"
+      },
+      {
+        "path": "ue4ss/Mods/BPModLoaderMod/load_order.txt",
+        "sha256": "e260b9b0d8d472ee3ebab77204c838f3d2aad8a9d5f08b9b8cb6b42b7b5418b9"
+      },
+      {
+        "path": "ue4ss/Mods/CheatManagerEnablerMod/Scripts/main.lua",
+        "sha256": "15c7722168eb8966ed454e900e04de4b0ade42657905d8016c0e0660c119cd9e"
+      },
+      {
+        "path": "ue4ss/Mods/ConsoleCommandsMod/Scripts/dump_object.lua",
+        "sha256": "365b7e8a803f8ae917f54f6c852854c681e388227dd1f94b0ea3f6fb938b5086"
+      },
+      {
+        "path": "ue4ss/Mods/ConsoleCommandsMod/Scripts/main.lua",
+        "sha256": "5bf33cd4ef9f6a155fe5f7842218a6486c2c227858ffd99806e75d81d0da9f27"
+      },
+      {
+        "path": "ue4ss/Mods/ConsoleCommandsMod/Scripts/set.lua",
+        "sha256": "876e7de49f0e30a4329c081472bc7d5e1948459c774b7abbb8be4b6323f16ec8"
+      },
+      {
+        "path": "ue4ss/Mods/ConsoleCommandsMod/Scripts/summon_unloaded_assets.lua",
+        "sha256": "194b557404b6078767f8b57b836aa44d084cf6f3f2cbde71a6831857567f8103"
+      },
+      {
+        "path": "ue4ss/Mods/ConsoleEnablerMod/Scripts/main.lua",
+        "sha256": "4455bf19d498b74747ea17e61e118464fa3a010b8ecfebc9c92804ecb73357ab"
+      },
+      {
+        "path": "ue4ss/Mods/Keybinds/Scripts/main.lua",
+        "sha256": "297dd6f7f560e1cebc15cd4509ad481495d9179f5758a8034be4c417a369803a"
+      },
+      {
+        "path": "ue4ss/Mods/LineTraceMod/Scripts/main.lua",
+        "sha256": "05c181a5cc3cb24e0bd7496d6bbc14a1111d0a1e731a2526203b41b07d972dae"
+      },
+      {
+        "path": "ue4ss/Mods/SplitScreenMod/Scripts/main.lua",
+        "sha256": "05094ab61f016ebfcb651a0271a4c614884881b847090e6a74e6a51754e088db"
+      },
+      {
+        "path": "ue4ss/Mods/mods.txt",
+        "sha256": "ff491351e49fbfaa2fd36cb1cb80696f209d52714eedd3143b78c47964c83363"
+      },
+      {
+        "path": "ue4ss/Mods/shared/UEHelpers/UEHelpers.lua",
+        "sha256": "7476f02eef0c87bfeab169f2ffe2e704363faeaae4bf9f1bda574b1e34f4a0e9"
+      },
+      {
+        "path": "ue4ss/UE4SS-settings.ini",
+        "sha256": "c96a3b1ac2f29f4aca3c72198eb557075ee30fc1d1186c332a025a8d2e66bd48"
+      },
+      {
+        "path": "ue4ss/UE4SS.dll",
+        "sha256": "3843d81a8280096b0de3c750eebf15507e374c250dc551cbf07e7be7acc1e2ba"
+      },
+      {
+        "path": "ue4ss/UE4SS_SDK_Backends/UE4SS.json",
+        "sha256": "6b8c1725ff59a318b812d5952f63107778b4ceb22b882b297a3666ee9e06c8ff"
+      }
+    ]
+  }
+}
