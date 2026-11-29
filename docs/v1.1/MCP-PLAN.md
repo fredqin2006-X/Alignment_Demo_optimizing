@@ -1,6 +1,6 @@
 # ALIGNMENT Demo：游戏 MCP 接入 v1.1 开发计划
 
-> 计划版本 v1.1-r2 · 2026-11-29 · 作者 Claude（claude-opus-5-5）· 基线 `main` de075d3（`v1.0.0` 之后 15 个提交）
+> 计划版本 v1.1-r3 · 2026-11-29 · 作者 Claude（claude-opus-5-5）· 基线 `main` de075d3（`v1.0.0` 之后 15 个提交）
 > **本文是项目唯一的活动开发计划**，取代 [v1.0 计划](../v1.0/MCP-PLAN.md)（已冻结）。[v2.0 §1、§3](../phase3/MCP-PLAN-v2.0.md) 和 [v1.0 §1、§3](../v1.0/MCP-PLAN.md) 的原则与协议规则继续有效，本文只写变更。
 > 依据：[v1.0 开发与验收报告](../v1.0/RELEASE-REPORT.md)、[v1.0 验收审查](../v1.0/ACCEPTANCE-REVIEW.md)、[涡轮立交实机报告](../../evidence/v1.0/Turbine/REPORT.md)。
 > **G0 完成**：用户于 2026-11-29 按建议确认 U11–U14。`v1.0/turbine-test` 已合入 `main`（`49d7a58`，WP0 第 1 步），各工作包可按 §4 顺序派出。
@@ -47,11 +47,12 @@ v1.0.0 已于 G3 通过并打本地标签（`1824594`），[验收审查](../v1.
 
 ### 3.1 版本
 - 产品版本 `1.1.0`。新增工具时桥接协议号按 v1.0 §3.1 维护：字段只增不删时不变。开发期间 `main` 的版本标为 `1.1.0-dev`，以区分 `v1.0.0` 制品。
+- 版本格式只接受 `X.Y.Z` 和 `X.Y.Z-dev`。MCP 版本注入、桥接构建、安装脚本和制品清单都接受这两种形式；开发版可以安装到 Steam 本体做实机测试，也可以生成制品清单来绑定证据。G2 冻结和打标签只能用不带后缀的版本，由主持方执行，不加代码门禁（2026-11-29 主持方答复 WP0）。
 
 ### 3.2 端点连接与目的端分流（来自涡轮试验，WP0 集成）
 - `road_connect`：调用游戏原生端点连接按钮、预览和提交。按 `v1.0/turbine-test` 已有行为定义：源、目标道路与头尾标记精确匹配；没有匹配候选时 `submitted: false`，并核验已清除原生选区（`cleanup_verified`）；连接道路已写入但车道路径缺失时返回 `partial`，附原生告警和连接段 ID。
 - `road_diverge.destination`：指定出口的目的主线，回执附 `requested_destination_road_id` 与原生读回里程。
-- 两项都写入发布契约前，须在 WP7 用冻结制品实机验收。
+- 两项现在就列入 v1.1 发布契约（开发契约与发布契约一致，U14）。对外的发布声明以 WP7 冻结制品的实机验收为准。
 
 ### 3.3 纵断面（G1 定稿）
 - 草案：`road_profile_get` 返回原生纵断面（变坡点、坡度、竖曲线参数，或游戏实际使用的等价表示），附单位和读数时刻；`road_profile_set` 只调用原生纵断面编辑入口，回执给出原生读回，不做坡度或竖曲线合规检查。
@@ -158,7 +159,7 @@ v1.0.0 已于 G3 通过并打本地标签（`1824594`），[验收审查](../v1.
 技能面向调用 MCP 的 agent（Claude Code 与 Codex），不进 MCP 服务本身。
 
 **v0（G0 后即可离线做）**：
-1. 位置：`.claude/skills/alignment-mcp/SKILL.md`。执行方先确认 Codex 的项目级技能目录；Codex 不读该目录时，在 `Agents.md` 加一行指向同一文件，不维护两份内容。
+1. 位置：`.claude/skills/alignment-mcp/SKILL.md`。Codex 的项目级自动发现扫描 `.agents/skills`，不扫描 `.claude/skills`（WP5 报告）；`Agents.md` 已加一行指向同一文件，不维护两份内容。
 2. 内容：会话开场（`game_status`、能力交集、地图与写入前提）；写入循环（检查点 → 写入 → 读 `effect`/`feedback` → `road_get` 核对 → 修正 → `design_review`）；回执语义（`isError`、`partial`、`not_evaluated` 不等于通过、`E_DESIGN_REVIEW_PENDING` 等于没完成）；高风险编辑前先存检查点；七槽上限；禁止事项（不进 MapLevel04、不碰已有存档、不自行判合规）。**完成的定义写死**：原生审查无待处理项，并且按场景要求核对过几何事实和截图；“原生图可达”只是其中一项。
 3. 引用 `docs/USER-GUIDE.md` 和 `docs/PROTOCOL.md`，不复制其中的字段表。
 
@@ -235,8 +236,9 @@ v1.0.0 已于 G3 通过并打本地标签（`1824594`），[验收审查](../v1.
 | 编号 | 状态 | 分支 / 提交 | 报告 |
 |---|---|---|---|
 | G0 | 完成：用户 2026-11-29 确认 U11–U14（均按建议） | `49d7a58` 之后的本提交 | 本文 §6 |
-| WP0 | 第 1 步完成（合入 `v1.0/turbine-test`，离线 16/1/67）；第 2–5 步待派出 | `main` / `49d7a58` | [离线记录](../../evidence/v1.1/WP0/merge-offline-test.txt) |
-| WP1–WP7、G1–G3 | 未开始 | — | — |
+| WP0 | 第 1 步完成（合入 `v1.0/turbine-test`，离线 16/1/67）。第 2–5 步执行中，版本后缀已答复（§3.1） | `main` / `49d7a58`；`v1.1/wp0` | [离线记录](../../evidence/v1.1/WP0/merge-offline-test.txt) |
+| WP5 | v0 完成：工作流、回执语义、完成的定义；待下一个实机工作包试用。v1 待 WP2–WP4 | `v1.1/wp5` / `b3d9631` | [技能](../../.claude/skills/alignment-mcp/SKILL.md) · [报告](../../evidence/v1.1/WP5/REPORT.md) |
+| WP1–WP4、WP6、WP7、G1–G3 | 未开始 | — | — |
 
 ## 8. 参考资料
 
