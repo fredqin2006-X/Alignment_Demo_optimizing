@@ -292,6 +292,13 @@ local function dispatch(job)
     end
     if method == "cross_section.templates" then return road_edit.read_templates() end
     if method == "cross_section.get" then return road_edit.read_section(pawn, p.road_id) end
+    if method == "road.profile_get" then
+        local map = pawn and pawn:GetFullName():match("/Game/[%w_/%-]+")
+        if not map or not edit_api.level_supported(map) then
+            fail("E_GAME_STATE", "当前关卡未开放纵断面读取")
+        end
+        return road_edit.read_profile(pawn, p.road_id)
+    end
     if method == "road.create" or method == "road.diverge" or method == "road.merge" or method == "road.delete" or method == "road.connect" or
         method == "edit.undo" or method == "game.save" or method == "game.reload_checkpoint" or method == "cross_section.select" or method == "cross_section.apply" then
         if not pawn then fail("E_GAME_STATE", "当前没有自由建造关卡",

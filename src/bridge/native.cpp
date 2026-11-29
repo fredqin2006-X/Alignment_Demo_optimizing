@@ -483,14 +483,15 @@ json route(const json& request, bool& hello, const std::string& prefix, int64_t&
                 result["current_readback"] = {{"error", error("E_GAME_STATE", "当前读回与原操作回执合计超过帧长限制")}};
             }
         }
-    } else if (method == "road.evaluate" || method == "vehicle_trial.get") {
-        const bool road = method == "road.evaluate";
+    } else if (method == "road.evaluate" || method == "road.profile_get" || method == "vehicle_trial.get") {
+        const bool profile = method == "road.profile_get";
+        const bool road = profile || method == "road.evaluate";
         const char* key = road ? "road_id" : "run_id";
-        if (!contract().supports(road ? "road_evaluate" : "vehicle_trial_get"))
-            reply["error"] = error("E_GAME_STATE", "当前构建未开放此原生评估接口");
+        if (!contract().supports(profile ? "road_profile_get" : road ? "road_evaluate" : "vehicle_trial_get"))
+            reply["error"] = error("E_GAME_STATE", profile ? "当前构建未开放纵断面读取" : "当前构建未开放此原生评估接口");
         else if (params.size() != params.count(key) || (road && !params.contains(key)) ||
                 (params.contains(key) && (!params.at(key).is_string() || params.at(key).get_ref<const std::string&>().empty())))
-            reply["error"] = error("E_BAD_PARAMS", "评估参数无效");
+            reply["error"] = error("E_BAD_PARAMS", profile ? "纵断面读取参数无效" : "评估参数无效");
         else {
             reply.update(game_request(method, params));
             if (road && reply.contains("result")) {
@@ -499,9 +500,11 @@ json route(const json& request, bool& hello, const std::string& prefix, int64_t&
                 evaluation.erase("_feedback_context");
                 evaluation["road_version"] = context.empty() ? json(nullptr) :
                     json(ledger.observed_version(context, evaluation.at("road_id"), prefix + std::to_string(id.get<int64_t>())));
-                evaluation["coverage"]["road_version_known"] = !context.empty();
-                for (auto& item : evaluation.at("quantity_items"))
-                    if (!item.contains("unit")) item["unit"] = nullptr;
+                if (!profile) {
+                    evaluation["coverage"]["road_version_known"] = !context.empty();
+                    for (auto& item : evaluation.at("quantity_items"))
+                        if (!item.contains("unit")) item["unit"] = nullptr;
+                }
             }
         }
     } else if (method == "traffic.verify") {

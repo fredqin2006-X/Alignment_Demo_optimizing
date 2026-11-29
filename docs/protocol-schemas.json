@@ -4549,6 +4549,185 @@
         "additionalProperties": false
       }
     },
+    "road.profile_get": {
+      "tool": "road_profile_get",
+      "write": false,
+      "params": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "road_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "road_id"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "road_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "source": {
+            "type": "string",
+            "const": "FCloRoad.Elevations"
+          },
+          "observed_at_utc": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "road_version": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "profile": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "const": "unavailable"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "status",
+                  "reason"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "const": "available"
+                  },
+                  "use_hermite": {
+                    "type": "boolean"
+                  },
+                  "points": {
+                    "minItems": 2,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "s_cm": {
+                          "type": "number"
+                        },
+                        "z_cm": {
+                          "type": "number"
+                        },
+                        "tangent_x_cm": {
+                          "type": "number"
+                        },
+                        "tangent_y_cm": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "s_cm",
+                        "z_cm",
+                        "tangent_x_cm",
+                        "tangent_y_cm"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "curves": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "s_cm": {
+                          "type": "number"
+                        },
+                        "a_cm": {
+                          "type": "number"
+                        },
+                        "b": {
+                          "type": "number"
+                        },
+                        "c_per_cm": {
+                          "type": "number"
+                        },
+                        "d_per_cm2": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "s_cm",
+                        "a_cm",
+                        "b",
+                        "c_per_cm",
+                        "d_per_cm2"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "radius": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "string",
+                        "const": "unavailable"
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "status",
+                      "reason"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "status",
+                  "use_hermite",
+                  "points",
+                  "curves",
+                  "radius"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "required": [
+          "road_id",
+          "source",
+          "observed_at_utc",
+          "road_version",
+          "profile"
+        ],
+        "additionalProperties": false
+      }
+    },
     "cross_section.templates": {
       "tool": "cross_section_templates",
       "write": false,

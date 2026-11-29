@@ -77,7 +77,7 @@ export class MockGame {
     return toolEntries.filter(([name, tool]) => {
       if (["design.review","feedback.ack"].includes(tool.method)) return contract?.features.includes(name);
       if (tool.method === "traffic.verify") return contract?.features.includes(name);
-      if (tool.method === "road.evaluate" || tool.method === "vehicle_trial.get")
+      if (tool.method === "road.evaluate" || tool.method === "road.profile_get" || tool.method === "vehicle_trial.get")
         return !!contract?.features.includes(name) && (!checkLevel || this.levelSupported);
       if (!tool.write) return true;
       return this.allowWrite && contract?.features.includes(name) && contract.levels.length > 0 &&
@@ -552,6 +552,28 @@ export class MockGame {
           return connections.map(connection => ({ ramp_road_id: child.road_id, ...connection }));
         });
         return { ...this.summary(r), ...(r.template_key && { template_key: r.template_key }), sections: r.sections, control_points: r.control_points, links: r.links, width_polys: [], ramp_connections };
+      }
+      case "road.profile_get": {
+        if (!this.levelSupported || !this.options.contract?.features.includes("road_profile_get"))
+          throw new RpcError("E_GAME_STATE", "当前构建或关卡未开放纵断面读取");
+        const r = this.get(p.road_id);
+        const result = { road_id: r.road_id, source: "FCloRoad.Elevations", observed_at_utc: new Date().toISOString(),
+          road_version: this.versions[r.road_id] ?? null };
+        let station = 0;
+        const points = r.control_points.map((point, index, all) => {
+          if (index > 0) station += 100 * segment(all[index - 1], point);
+          return { s_cm: station, z_cm: 100 * point.z, tangent_x_cm: 0, tangent_y_cm: 0 };
+        });
+        const curves = points.slice(0, -1).map((point, index) => {
+          const next = points[index + 1];
+          return { s_cm: point.s_cm, a_cm: point.z_cm, b: (next.z_cm - point.z_cm) / (next.s_cm - point.s_cm),
+            c_per_cm: 0, d_per_cm2: 0 };
+        });
+        const profile = curves.length && curves.every(curve => Number.isFinite(curve.b))
+          ? { status: "available", use_hermite: false, points, curves,
+            radius: { status: "unavailable", reason: "no_independent_native_radius_readback" } }
+          : { status: "unavailable", reason: "missing_elevation_rows" };
+        return { ...result, profile };
       }
       case "cross_section.templates": return { templates: mockTemplates };
       case "cross_section.get": {

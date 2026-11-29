@@ -39,7 +39,10 @@ local function fixture(is_exit, main_only, duplicate_case)
         local pos = {X = id * 12, Y = 44}
         local geom = {Type = 1, BS = 0, ES = length_cm, BP = {Pos = pos}, EP = {Pos = pos}, DK = 0, DK2 = 0}
         roads[id] = {RoadId = id, CrossSectionKey = key, Geometries = entries({geom}),
-            Elevations = {ControlPoints = entries({}), Curves = entries({})}}
+            Elevations = {bUseHermite = false,
+                ControlPoints = entries({{S = 0, Z = 1000, Tangent = {X = 0, Y = 0}},
+                    {S = length_cm, Z = 1200, Tangent = {X = 0, Y = 0}}}),
+                Curves = entries({{S = 0, A = 1000, B = 200 / length_cm, C = 0, D = 0}})}}
         local points = entries({{S = 0, T = 0, Point = pos}, {S = length_cm / 100, T = 0, Point = pos}})
         actors[id] = obj(40 + id, {GetWorld = get_world, IsA = function() return true end,
             m_RightRoadID = id, m_LeftRoadID = -1, m_CrossSectionKey = key, m_CrossSectionLaneParam = entries({}),
@@ -134,6 +137,14 @@ local function fixture(is_exit, main_only, duplicate_case)
         return err
     end
     local function available() return edit.operation_readback(pawn, "only").available_save_slots end
+
+    local profile = edit.read_profile(pawn, "1").profile
+    assert(profile.status == "available" and profile.points[2].z_cm == 1200)
+    assert(profile.curves[1].b == 200 / length_cm and profile.radius.status == "unavailable")
+    local elevations = roads[1].Elevations
+    elevations.bUseHermite = nil
+    assert(edit.read_profile(pawn, "1").profile.status == "unavailable")
+    elevations.bUseHermite = false
 
     if main_only then
         -- WP2 Steam sequence: save only the main road, create an exit,
@@ -369,18 +380,21 @@ local function fixture(is_exit, main_only, duplicate_case)
     builder = editor(12)
     actors[1].m_strOpenDRIVE_Right = str((xodr:gsub('successor id="%-2"', 'successor id="-3"'):gsub('s="100"', 's="101"')))
     ramp.m_ConnetData.outMainRoadS = ramp_station + 5
+    elevations.ControlPoints[2].Tangent.X = 87
     assert(not advance(state, 500))
     done = advance(state, 4000)
     assert(done.reloaded and done.topology == "mismatch")
     local fields = {}
     for _, item in ipairs(done.topology_differences) do fields[item.field] = item.kind end
     assert(fields.lane_successors == "mismatch" and fields.cross_section_segments == "mismatch" and fields.ramp_station_m == "mismatch", dofile(lib .. "/json.lua").encode(done.topology_differences))
+    assert(fields.longitudinal_profile == "mismatch" and fields.geometry == nil)
     assert(edit.operation_readback(pawn, false, "mismatch").topology == "mismatch")
     assert(not pcall(begin, "game.save", {dry_run = true}))
 
     -- Recovery must be explicit, even after the native data becomes readable.
     actors[1].m_strOpenDRIVE_Right = str(xodr)
     ramp.m_ConnetData.outMainRoadS = ramp_station
+    elevations.ControlPoints[2].Tangent.X = 0
     assert(not pcall(begin, "game.save", {dry_run = true}))
     local recovered = edit.operation_readback(pawn, false, "mismatch")
     assert(recovered.topology == "verified" and recovered.reload_status == "verified")
@@ -391,11 +405,13 @@ local function fixture(is_exit, main_only, duplicate_case)
     builder = editor(13)
     physical = false -- reciprocal direction is still available; the station is not
     actors[1].m_strOpenDRIVE_Right = str("")
+    elevations.bUseHermite = nil
     done = advance(state, 4000)
     assert(done.reloaded and done.topology == "unverified")
     fields = {}
     for _, item in ipairs(done.topology_differences) do fields[item.field] = item.kind end
     assert(fields.ramp_station_m == "unavailable" and fields.opendrive == "unavailable")
+    assert(fields.longitudinal_profile == "unavailable")
     assert(edit.operation_readback(pawn, false, "missing").topology == "unverified")
 
     state = reload("retry")
@@ -403,6 +419,7 @@ local function fixture(is_exit, main_only, duplicate_case)
     builder = editor(14)
     physical = true
     actors[1].m_strOpenDRIVE_Right = str(xodr)
+    elevations.bUseHermite = false
     assert(advance(state, 500).topology == "verified")
 
     state = reload("opposite-direction")

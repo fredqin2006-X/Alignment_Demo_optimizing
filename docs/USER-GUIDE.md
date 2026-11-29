@@ -67,12 +67,12 @@ if ($LASTEXITCODE) { throw '游戏目录与基线不符，请核对上面的差�
 
 ## v1.1 开发版能力矩阵
 
-Steam build 26976905 的百里坦途自由建造（`MapLevel05`）在写入开启、运行时交通读取可用时公开 29 项工具。正式版 v1.0.0 的工具清单见其发布记录。[协议能力矩阵](PROTOCOL.md#发布能力矩阵) · [v1.0 发布报告](v1.0/RELEASE-REPORT.md)
+Steam build 26976905 的百里坦途自由建造（`MapLevel05`）在写入开启、运行时交通读取可用时公开 30 项工具。正式版 v1.0.0 的工具清单见其发布记录。[协议能力矩阵](PROTOCOL.md#发布能力矩阵) · [v1.0 发布报告](v1.0/RELEASE-REPORT.md)
 
 | 能力组 | 公开工具 |
 |---|---|
 | 基础能力（14） | `game_status`、`operation_get`、`camera_get`、`camera_set`、`camera_move`、`camera_orbit`、`camera_zoom`、`camera_focus`、`view_screenshot`、`road_list`、`road_get`、`terrain_sample`、`cross_section_templates`、`cross_section_get` |
-| 契约扩展（5） | `design_review`、`feedback_ack`、`traffic_verify`、`road_evaluate`、`vehicle_trial_get` |
+| 契约扩展（6） | `design_review`、`feedback_ack`、`traffic_verify`、`road_evaluate`、`road_profile_get`、`vehicle_trial_get` |
 | 写入（10） | `cross_section_select`、`cross_section_apply`、`road_create`、`road_diverge`（含 `destination`）、`road_merge`、`road_connect`、`road_delete`、`edit_undo`、`game_save`、`game_reload_checkpoint` |
 
 ## 在测试地图操作道路
@@ -80,6 +80,7 @@ Steam build 26976905 的百里坦途自由建造（`MapLevel05`）在写入开�
 先打开道路面板，选中原生模板，等待编辑器空闲，并使游戏窗口位于前台。调用 `game_save {}` 后，`saved` 表示原生存盘是否完成，`checkpoint.available` 表示能否通过 MCP 恢复。记下 `checkpoint.checkpoint_id`、游戏实际存档名（读到时）和槽号。手动档位于隔离用户目录的 `Saved/DSRecord/Archive/Level_5/Manual_<slot>.dsarchive`。
 
 - **建路与编辑。** 从模板目录取真实的键、道路等级和设计速度，在当前可见建造区选择控制点，坐标使用米。先以 `dry_run: true` 调用 `road_create`，准备提交时移除该字段。预检只检查接入前提。G2 关闭严格预览，`dry_run` 只接受布尔值。提交后用回执中的 `road_id` 读取结果。分流、删除及撤销也按 `capabilities` 和各自的请求 schema 调用。[工具参数](PROTOCOL.md)
+- **纵断面读回。** 在当前道路编辑已完成后调用 `road_profile_get {"road_id":"0"}`。点和段使用原生厘米坐标，段的坡度与系数单位见协议。保存重载后核对 `topology` 和 `topology_differences`，纵断面变动显示为 `longitudinal_profile`。[纵断面单位与字段](PROTOCOL.md#单位与参数)
 - **横断面。** `cross_section_get` 返回已建道路当前模板键及原生车道数组。`cross_section_select` 选择随后新建道路使用的活动模板。例如，若目录含该键且状态开放该能力，可先传 `{"template_key":"EXPWY_4L_26m_100","dry_run":true}`。提交后的回执给出 `selected_key`、`previous_key` 和可选的备份名。第二阶段 WP1 在原生界面切换模板后，道路 0 在存档重载后仍为 `EXPWY_6L_34.5m`。[界面调用记录](../evidence/mcp/WP1/trace.txt) · [重载读回](../evidence/mcp/WP1/road-reload.jsonl)
 - **给已有道路换模板。** 从 `cross_section_templates` 取游戏键，从 `road_list` 取目标 ID。对一条独立道路调用 `cross_section_apply`，例如 `{"road_id":"0","template_key":"EXPWY_4L_26m_100","dry_run":true}`。就绪后移除 `dry_run` 提交，从 `road`、`cross_section.lanes`、`previous_key` 和 `backup` 核对整路改动。若原生关联表中仍有其他道路的条目，范围守卫会取消确认并返回 `E_GAME_STATE`，删除其他道路后也可能遇到此情况。当前工具仅支持整路换模板。[成功回执](../evidence/mcp/WP5/run-KwE6Gv/receipts.jsonl) · [重载换模板与范围守卫实测](../evidence/mcp3/WP2/live/REPORT.md)
 - **备份与读回。** 默认 `backup: "none"`，普通编辑返回 `backup: null`。需要保留写前版本时，在该次请求里传 `backup: "slot"`。七个手动槽都满时，显式备份会在提交前报错，默认编辑仍可进行。用 `road_get` 和 `cross_section_get` 核对目标道路及相邻道路。[七槽实测](../evidence/mcp3/WP2/live/REPORT.md)

@@ -101,7 +101,7 @@ test("published schemas match every advertised MCP tool", async () => {
     expect(status).toMatchObject({ product_version: "1.1.0-dev", contract_hit: true, allow_write: true,
       level: "/Game/Maps/Levels/MapLevel05", contract_levels: ["MapLevel05"], contract_features: contract.features });
     expect(contract.features).toEqual(expect.arrayContaining(["road_connect", "road_diverge"]));
-    expect(tools).toHaveLength(29);
+    expect(tools).toHaveLength(30);
     expect(tools.map(entry => entry.name).sort()).toEqual([...(status?.capabilities as string[])].sort());
     expect(tools.find(entry => entry.name === "road_diverge")?.inputSchema.properties).toHaveProperty("destination");
     expect(tools.some(entry => ["vehicle_trial_start", "vehicle_trial_abort"].includes(entry.name))).toBe(false);
@@ -126,6 +126,11 @@ test("published schemas match every advertised MCP tool", async () => {
       return reply.structuredContent;
     };
     const from = await call("road_create", create);
+    expect(await call("road_profile_get", { road_id: from?.road_id })).toMatchObject({
+      road_id: from?.road_id, source: "FCloRoad.Elevations", profile: { status: "available",
+        points: [{ s_cm: 0, z_cm: 0 }, { s_cm: 100000, z_cm: 0 }],
+        curves: [{ s_cm: 0, b: 0 }], radius: { status: "unavailable" } },
+    });
     const to = await call("road_create", { ...create, control_points: [{ x: 1200, y: 0, z: 0 }, { x: 1800, y: 0, z: 0 }] });
     expect(await call("game_save")).toMatchObject({ checkpoint: { available: true } });
     const args = { from_road_id: from?.road_id, to_road_id: to?.road_id, from_end: "tail", to_end: "head" };
@@ -146,6 +151,7 @@ test("the teaching map is outside the publish contract, including with writes en
     expect(status).toMatchObject({ level: "/Game/Maps/Levels/MapLevel04", level_supported: false, allow_write: false });
     expect((await client.listTools()).tools.map(entry => entry.name).sort()).toEqual([...(status?.capabilities as string[])].sort());
     expect((await client.callTool({ name: "road_create", arguments: create })).structuredContent?.code).toBe("E_GAME_STATE");
+    expect((await client.callTool({ name: "road_profile_get", arguments: { road_id: "0" } })).structuredContent?.code).toBe("E_GAME_STATE");
   } finally { await close(); }
 });
 

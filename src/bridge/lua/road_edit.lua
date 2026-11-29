@@ -555,21 +555,23 @@ local function independent(builder, map, actor, id, permitted_main)
     if separated then fail("E_GAME_STATE", "该道路已有分幅连接") end
 end
 
-local function geometry_stamp(road)
+local function geometry_stamp(road, horizontal_only)
     local data = {road.CrossSectionKey:ToString()}
     road.Geometries:ForEach(function(_, entry)
         local g = entry:get()
         data[#data+1] = string.format("%d,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f",
             g.Type, g.BS, g.ES, g.BP.Pos.X, g.BP.Pos.Y, g.EP.Pos.X, g.EP.Pos.Y, g.DK, g.DK2)
     end)
-    road.Elevations.ControlPoints:ForEach(function(_, entry)
-        local e = entry:get()
-        data[#data+1] = string.format("%.6f,%.6f", e.S, e.Z)
-    end)
-    road.Elevations.Curves:ForEach(function(_, entry)
-        local c = entry:get()
-        data[#data+1] = string.format("%.12g,%.12g,%.12g,%.12g,%.12g", c.S, c.A, c.B, c.C, c.D)
-    end)
+    if not horizontal_only then
+        road.Elevations.ControlPoints:ForEach(function(_, entry)
+            local e = entry:get()
+            data[#data+1] = string.format("%.6f,%.6f", e.S, e.Z)
+        end)
+        road.Elevations.Curves:ForEach(function(_, entry)
+            local c = entry:get()
+            data[#data+1] = string.format("%.12g,%.12g,%.12g,%.12g,%.12g", c.S, c.A, c.B, c.C, c.D)
+        end)
+    end
     return table.concat(data, "|")
 end
 
@@ -1129,6 +1131,66 @@ local function finite(value)
     return type(value) == "number" and value == value and math.abs(value) < math.huge
 end
 
+local function profile_number(value)
+    assert(finite(value), "invalid_elevation_value")
+    return value
+end
+
+local function native_profile(road)
+    local elevation = road.Elevations
+    assert(type(elevation.bUseHermite) == "boolean", "missing_elevation_mode")
+    local points, curves = {}, {}
+    elevation.ControlPoints:ForEach(function(_, entry)
+        local point = entry:get()
+        points[#points + 1] = {s_cm = profile_number(point.S), z_cm = profile_number(point.Z),
+            tangent_x_cm = profile_number(point.Tangent.X), tangent_y_cm = profile_number(point.Tangent.Y)}
+    end)
+    elevation.Curves:ForEach(function(_, entry)
+        local curve = entry:get()
+        curves[#curves + 1] = {s_cm = profile_number(curve.S), a_cm = profile_number(curve.A),
+            b = profile_number(curve.B), c_per_cm = profile_number(curve.C), d_per_cm2 = profile_number(curve.D)}
+    end)
+    assert(#points >= 2 and #curves >= 1, "missing_elevation_rows")
+    return {status = "available", use_hermite = elevation.bUseHermite, points = points, curves = curves,
+        radius = {status = "unavailable", reason = "no_independent_native_radius_readback"}}
+end
+
+function M.read_profile(pawn, id)
+    local world = pawn and pawn:GetWorld()
+    if not live(world) then fail("E_GAME_STATE", "当前没有建造关卡") end
+    local native_id = tonumber(id)
+    local actor = actor_index(nil, world, true)[native_id]
+    if not actor or tostring(actor.m_RightRoadID) ~= id then
+        fail("E_NOT_FOUND", "当前世界中没有此道路")
+    end
+    local builder = M.editor_in_world(world)
+    require_editor_idle(builder, "profile_read", world)
+    local ok, profile = pcall(function()
+        local road = core_road(builder, native_id)
+        assert(road, "missing_core_road")
+        return native_profile(road)
+    end)
+    return {road_id = id, observed_at_utc = os.date("!%Y-%m-%dT%H:%M:%SZ"),
+        _feedback_context = tostring(world:GetAddress()) .. "/" .. tostring(builder:GetAddress()),
+        source = "FCloRoad.Elevations",
+        profile = ok and profile or {status = "unavailable", reason = error_text(profile)}}
+end
+
+local function profile_stamp(road)
+    local profile = native_profile(road)
+    local data = {tostring(profile.use_hermite)}
+    for _, point in ipairs(profile.points) do
+        data[#data + 1] = string.format("%.6f,%.6f,%.6f,%.6f",
+            point.s_cm, point.z_cm, point.tangent_x_cm, point.tangent_y_cm)
+    end
+    data[#data + 1] = "curves"
+    for _, curve in ipairs(profile.curves) do
+        data[#data + 1] = string.format("%.12g,%.12g,%.12g,%.12g,%.12g",
+            curve.s_cm, curve.a_cm, curve.b, curve.c_per_cm, curve.d_per_cm2)
+    end
+    return table.concat(data, "|")
+end
+
 local function difference(rows, kind, field, road, detail, ramp, expected, observed)
     rows[#rows+1] = {kind = kind, field = field, road_id = road,
         ramp_road_id = ramp, detail = detail, expected = expected, observed = observed}
@@ -1229,7 +1291,11 @@ local function topology_snapshot(read, world, editor, include_lanes)
     for _, row in ipairs(read.roads) do
         local id = row.road_id
         local actor = actors[tonumber(id)]
-        local data = {template_key = row.template_key, geometry = geometry_stamp(core[tonumber(id)]), sides = {}}
+        local road = core[tonumber(id)]
+        local data = {template_key = row.template_key, geometry = geometry_stamp(road, true), sides = {}}
+        local profile_ok, profile = pcall(profile_stamp, road)
+        if profile_ok then data.longitudinal_profile = profile
+        else difference(snapshot.missing, "unavailable", "longitudinal_profile", id, error_text(profile)) end
         snapshot.roads[id] = data
         for _, side in ipairs(include_lanes and {"Right", "Left"} or {}) do
             local ok, value = pcall(function()
@@ -1296,6 +1362,10 @@ local function checkpoints_topology(expected, current)
         else
             for _, field in ipairs({"template_key", "geometry"}) do
                 if road[field] ~= after[field] then add("mismatch", field, id, "changed") end
+            end
+            if road.longitudinal_profile and after.longitudinal_profile and
+                road.longitudinal_profile ~= after.longitudinal_profile then
+                add("mismatch", "longitudinal_profile", id, "changed")
             end
             for _, side in ipairs({"Right", "Left"}) do
                 local a, b = road.sides[side], after.sides[side]

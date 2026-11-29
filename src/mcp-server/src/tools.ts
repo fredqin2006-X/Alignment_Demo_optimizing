@@ -18,6 +18,16 @@ const crossSection = z.union([
   z.strictObject({ left: z.array(lane), right: z.array(lane) }),
 ]);
 const road = z.strictObject({ road_id: id });
+const unavailable = z.strictObject({ status: z.literal("unavailable"), reason: z.string().min(1) });
+const roadProfile = road.extend({
+  source: z.literal("FCloRoad.Elevations"), observed_at_utc: z.iso.datetime(), road_version: id.nullable(),
+  profile: z.discriminatedUnion("status", [unavailable, z.strictObject({
+    status: z.literal("available"), use_hermite: z.boolean(),
+    points: z.array(z.strictObject({ s_cm: num, z_cm: num, tangent_x_cm: num, tangent_y_cm: num })).min(2),
+    curves: z.array(z.strictObject({ s_cm: num, a_cm: num, b: num, c_per_cm: num, d_per_cm2: num })).min(1),
+    radius: unavailable,
+  })]),
+});
 const templateRow = z.strictObject({
   key: z.string(), native_class: z.int(), design_speed_kmh: num, total_width_m: num, section_expr: z.string(),
   TemplateName: z.string(), Standard: z.string(), RoadClass: z.int(), AccessType: z.int(), TypeCode: z.string(),
@@ -221,6 +231,7 @@ export const tools = {
   vehicle_trial_abort: define("vehicle_trial.abort", "中止指定世界及车辆的当前运行", z.strictObject({ run_id: id }),
     trialResult.extend(writeBase.shape), true),
   road_get: define("road.get", "读取道路、车道段和连接", road, roadDetail),
+  road_profile_get: define("road.profile_get", "读取已同步道路的原生变坡点、切线、分段纵断面系数和单位", road, roadProfile),
   cross_section_templates: define("cross_section.templates", "列出原生横断面模板", noop, z.strictObject({
     templates: z.array(templateRow),
   })),
@@ -301,7 +312,7 @@ export const tools = {
 };
 
 export const toolEntries = Object.entries(tools);
-const optionalReadTools = new Set(["design_review", "feedback_ack", "road_evaluate", "vehicle_trial_get", "traffic_verify"]);
+const optionalReadTools = new Set(["design_review", "feedback_ack", "road_evaluate", "road_profile_get", "vehicle_trial_get", "traffic_verify"]);
 export const baseToolNames = new Set(toolEntries.filter(([name, spec]) => !spec.write && !optionalReadTools.has(name)).map(([name]) => name));
 export const schemas = (schema: z.ZodType) => z.toJSONSchema(schema, { target: "draft-7" });
 
