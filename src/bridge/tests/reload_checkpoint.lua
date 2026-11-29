@@ -47,6 +47,9 @@ local function fixture(is_exit, main_only, duplicate_case)
         actors[id] = obj(40 + id, {GetWorld = get_world, IsA = function() return true end,
             m_RightRoadID = id, m_LeftRoadID = -1, m_CrossSectionKey = key, m_CrossSectionLaneParam = entries({}),
             m_strOpenDRIVE_Right = str(""), m_strOpenDRIVE_Left = str(""),
+            m_RoadCtrParser = {DataRows_Bridge_L = entries({}), DataRows_Bridge_R = entries({}),
+                DataRows_Subgrade_L = entries({}), DataRows_Subgrade_R = entries({{X = 0, Y = length_cm / 100}}),
+                DataRows_Tunnel = entries({})},
             m_RoadGeomDrawPoints_Right = {RoadGeomDrawPoints_L = points, RoadGeomDrawPoints_R = points}})
     end
     local indexed, busy, physical = true, false, true
@@ -392,6 +395,7 @@ local function fixture(is_exit, main_only, duplicate_case)
     actors[1].m_strOpenDRIVE_Right = str((xodr:gsub('successor id="%-2"', 'successor id="-3"'):gsub('s="100"', 's="101"')))
     ramp.m_ConnetData.outMainRoadS = ramp_station + 5
     elevations.ControlPoints[2].Tangent.X = 87
+    actors[1].m_RoadCtrParser.DataRows_Subgrade_R[1].Y = 27
     assert(not advance(state, 500))
     done = advance(state, 4000)
     assert(done.reloaded and done.topology == "mismatch")
@@ -399,6 +403,7 @@ local function fixture(is_exit, main_only, duplicate_case)
     for _, item in ipairs(done.topology_differences) do fields[item.field] = item.kind end
     assert(fields.lane_successors == "mismatch" and fields.cross_section_segments == "mismatch" and fields.ramp_station_m == "mismatch", dofile(lib .. "/json.lua").encode(done.topology_differences))
     assert(fields.longitudinal_profile == "mismatch" and fields.geometry == nil)
+    assert(fields.structures == "mismatch")
     assert(edit.operation_readback(pawn, false, "mismatch").topology == "mismatch")
     assert(not pcall(begin, "game.save", {dry_run = true}))
 
@@ -406,6 +411,7 @@ local function fixture(is_exit, main_only, duplicate_case)
     actors[1].m_strOpenDRIVE_Right = str(xodr)
     ramp.m_ConnetData.outMainRoadS = ramp_station
     elevations.ControlPoints[2].Tangent.X = 0
+    actors[1].m_RoadCtrParser.DataRows_Subgrade_R[1].Y = length_cm / 100
     assert(not pcall(begin, "game.save", {dry_run = true}))
     local recovered = edit.operation_readback(pawn, false, "mismatch")
     assert(recovered.topology == "verified" and recovered.reload_status == "verified")
@@ -417,12 +423,14 @@ local function fixture(is_exit, main_only, duplicate_case)
     physical = false -- reciprocal direction is still available; the station is not
     actors[1].m_strOpenDRIVE_Right = str("")
     elevations.bUseHermite = nil
+    actors[1].m_RoadCtrParser.DataRows_Tunnel = nil
     done = advance(state, 4000)
     assert(done.reloaded and done.topology == "unverified")
     fields = {}
     for _, item in ipairs(done.topology_differences) do fields[item.field] = item.kind end
     assert(fields.ramp_station_m == "unavailable" and fields.opendrive == "unavailable")
     assert(fields.longitudinal_profile == "unavailable")
+    assert(fields.structures == "unavailable")
     assert(edit.operation_readback(pawn, false, "missing").topology == "unverified")
 
     state = reload("retry")
@@ -431,6 +439,7 @@ local function fixture(is_exit, main_only, duplicate_case)
     physical = true
     actors[1].m_strOpenDRIVE_Right = str(xodr)
     elevations.bUseHermite = false
+    actors[1].m_RoadCtrParser.DataRows_Tunnel = entries({})
     assert(advance(state, 500).topology == "verified")
 
     state = reload("opposite-direction")

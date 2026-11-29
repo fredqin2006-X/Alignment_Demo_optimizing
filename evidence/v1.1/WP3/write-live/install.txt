@@ -1,0 +1,1 @@
+Installed AlignmentBridge 1.1.0-dev in F:\SteamLibrary\steamapps\common\ALIGNMENT_Demo\DSGame\Binaries\Win64

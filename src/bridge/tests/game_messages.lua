@@ -269,6 +269,12 @@ local profile_error = finish(false, {code = "E_NOT_APPLIED", data = {
     after = {points = {{s_cm = 12000, z_cm = 2000}}},
 }}).error
 assert(profile_error.code == "E_GAME_REJECTED" and profile_error.message == profile_refusal)
+local tunnel_refusal = "仅能在挖方超过10米的段落布设隧道"
+begin("road.structure_set", "7")
+capture.track({world = {GetAddress = function() return 10 end}, builder = {GetAddress = function() return 11 end}, has_started = true})
+show(tunnel_refusal)
+local tunnel_error = finish(false, {code = "E_NOT_APPLIED", data = {before = {}, after = {}}}).error
+assert(tunnel_error.code == "E_GAME_REJECTED" and tunnel_error.message == tunnel_refusal and tunnel_error.data.type == nil)
 begin("cross_section.apply", "7")
 local invoked = false
 assert(not pcall(scoped, function() invoked = true end, 8))

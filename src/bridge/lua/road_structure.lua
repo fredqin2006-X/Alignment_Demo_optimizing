@@ -1,5 +1,6 @@
 local M = {}
 local unavailable = "unavailable"
+local provenance = {}
 
 local function field(object, name)
     local ok, value = pcall(function() return object[name] end)
@@ -71,7 +72,7 @@ end
 -- samples establish that these parser stations are already in metres.
 -- An empty native array contributes no rows. Failed parser/array reads are
 -- listed in unavailable. Unreadable fields on a readable row use "unavailable".
-function M.read(actor)
+local function read_native(actor)
     local result = {source = "native", station_unit = "m", segments = {}, unavailable = {}}
     local parser = field(actor, "m_RoadCtrParser")
     if not parser then
@@ -87,6 +88,76 @@ function M.read(actor)
     read_array(result, parser, "DataRows_Subgrade_R", "right", subgrade)
     read_array(result, parser, "DataRows_Tunnel", "whole_road", tunnel)
     return result
+end
+
+function M.segment_key(segment)
+    local values = {segment.native_array, segment.side, segment.type}
+    if segment.type == unavailable then return nil, segment.native_array .. ".type" end
+    for _, key in ipairs({"start_m", "end_m", "center_m", "preset_key", "tunnel_type", "door_type"}) do
+        local value = segment[key]
+        if value == unavailable then return nil, segment.native_array .. "." .. key end
+        if type(value) == "number" then value = string.format("%.12g", value) end
+        if value then values[#values + 1] = key .. "=" .. #value .. ":" .. value end
+    end
+    return table.concat(values, "|")
+end
+
+local function stamp(read)
+    if #read.unavailable > 0 then return nil, table.concat(read.unavailable, ",") end
+    local rows = {}
+    for _, segment in ipairs(read.segments) do
+        local key, reason = M.segment_key(segment)
+        if not key then return nil, reason end
+        rows[#rows + 1] = key
+    end
+    -- Rebuilding a road can reorder rows. Preserve every row while ignoring
+    -- the iteration order of geometrically identical structure data.
+    table.sort(rows)
+    return table.concat(rows, "\n")
+end
+
+local function known_origins(actor, read)
+    if not actor then return nil end
+    local saved = provenance[actor.m_RightRoadID]
+    if saved and saved.name == actor:GetFullName() and saved.address == actor:GetAddress() and saved.stamp == stamp(read) then
+        return saved.origins
+    end
+end
+
+function M.read(actor)
+    local read = read_native(actor)
+    local origins = known_origins(actor, read)
+    if origins then
+        for _, row in ipairs(read.segments) do row.origin = origins[M.segment_key(row)] or unavailable end
+    end
+    return read
+end
+
+function M.topology(actor)
+    local read = read_native(actor)
+    local structure_stamp, reason = stamp(read)
+    return structure_stamp, reason, structure_stamp and known_origins(actor, read) or nil
+end
+
+function M.remember(actor, read, origins)
+    local structure_stamp = stamp(read)
+    local id = actor.m_RightRoadID
+    if structure_stamp and next(origins) then
+        provenance[id] = {name = actor:GetFullName(), address = actor:GetAddress(), stamp = structure_stamp, origins = origins}
+    else provenance[id] = nil end
+end
+
+function M.remember_automatic(actor)
+    local read, origins = read_native(actor), {}
+    for _, row in ipairs(read.segments) do
+        local key = M.segment_key(row)
+        if key then origins[key] = "native_auto" end
+    end
+    M.remember(actor, read, origins)
+end
+
+function M.clear_provenance()
+    provenance = {}
 end
 
 return M

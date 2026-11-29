@@ -249,6 +249,20 @@ RampPoint ramp_point(const RoadSnapshot& road, double s, bool left) {
 }
 
 json native_edit(const std::string& method, const json& params) {
+    if (method == "road.structure_set") {
+        const auto kind = params.value("kind", "");
+        const bool bridge = kind == "bridge";
+        if ((!bridge && kind != "tunnel") || !params.contains("road_id") || !params.at("road_id").is_string() ||
+            params.at("road_id").get_ref<const std::string&>().empty() ||
+            !params.contains("start_m") || !params.at("start_m").is_number() ||
+            !params.contains("end_m") || !params.at("end_m").is_number() ||
+            (bridge && (!params.contains("preset_key") || !params.at("preset_key").is_string() ||
+                params.at("preset_key").get_ref<const std::string&>().empty())) ||
+            (params.contains("dry_run") && !params.at("dry_run").is_boolean()) ||
+            params.size() != 4 + (bridge ? 1 : 0) + params.count("dry_run"))
+            return {{"error", error("E_BAD_PARAMS", "结构物编辑参数无效")}};
+        return game_request(method, params, !params.value("dry_run", false));
+    }
     if (method == "road.profile_set") {
         const auto action = params.value("action", "");
         const bool indexed = action == "move" || action == "remove" || action == "set_radius";
@@ -894,6 +908,38 @@ extern "C" __declspec(dllexport) int alignment_is_foreground(lua_State* state) {
     DWORD pid = 0;
     GetWindowThreadProcessId(GetForegroundWindow(), &pid);
     lua_pushboolean(state, pid == GetCurrentProcessId());
+    return 1;
+}
+extern "C" __declspec(dllexport) int alignment_game_pointer(lua_State* state) {
+    const auto action = luaL_checkinteger(state, 1);
+    const auto x = luaL_checkinteger(state, 2);
+    const auto y = luaL_checkinteger(state, 3);
+    const auto width = luaL_checkinteger(state, 4);
+    const auto height = luaL_checkinteger(state, 5);
+    const HWND window = action == 2
+        ? reinterpret_cast<HWND>(static_cast<intptr_t>(lua_tointeger(state, 6)))
+        : GetForegroundWindow();
+    DWORD pid = 0;
+    RECT rect{};
+    GetWindowThreadProcessId(window, &pid);
+    if (pid != GetCurrentProcessId() || !GetClientRect(window, &rect) || action < 0 || action > 2 ||
+        x < 0 || y < 0 || x > 32767 || y > 32767 ||
+        (action != 2 && (width != rect.right || height != rect.bottom || x >= width || y >= height))) {
+        lua_pushnil(state);
+        return 1;
+    }
+    const LPARAM client_point = MAKELPARAM(static_cast<short>(x), static_cast<short>(y));
+    if (action != 2) {
+        POINT screen{static_cast<LONG>(x), static_cast<LONG>(y)};
+        if (!ClientToScreen(window, &screen) || GetAncestor(WindowFromPoint(screen), GA_ROOT) != window ||
+            GetForegroundWindow() != window || !SetCursorPos(screen.x, screen.y)) {
+            lua_pushnil(state);
+            return 1;
+        }
+    }
+    const UINT message = action == 0 ? WM_MOUSEMOVE : action == 1 ? WM_LBUTTONDOWN : WM_LBUTTONUP;
+    if (!PostMessageW(window, message, action == 1 ? MK_LBUTTON : 0, client_point)) lua_pushnil(state);
+    else lua_pushinteger(state, static_cast<lua_Integer>(reinterpret_cast<intptr_t>(window)));
     return 1;
 }
 extern "C" __declspec(dllexport) int alignment_view_delta(lua_State* state) {

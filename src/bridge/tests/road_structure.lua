@@ -15,7 +15,8 @@ local function preset(key)
 end
 
 local function actor(left_bridges, right_bridges, left_subgrade, right_subgrade, tunnels)
-    return {m_LeftRoadID = -1, m_RoadCtrParser = {
+    return {m_RightRoadID = 0, m_LeftRoadID = -1, GetAddress = function(self) return self end,
+        GetFullName = function() return "fixture" end, m_RoadCtrParser = {
         DataRows_Bridge_L = array(left_bridges),
         DataRows_Bridge_R = array(right_bridges),
         DataRows_Subgrade_L = array(left_subgrade),
@@ -32,14 +33,24 @@ end
 
 -- WP1 live observations.jsonl lines 49 and 198/209. The report attributes
 -- these particular rows to automatic and manual actions using separate evidence.
-local automatic = structure.read(actor({}, {{
+local auto_actor = actor({}, {{
     Start_K = 0, End_K = 431.27914452223, Center_K = 215.63957226111,
     IsCulvert = false, PresetKey = preset("None"),
-}}, {}, {}, {}))
+}}, {}, {}, {})
+local automatic = structure.read(auto_actor)
 assert(automatic.station_unit == "m" and automatic.source == "native")
 assert(#automatic.unavailable == 0 and #automatic.segments == 1)
 segment(automatic.segments[1], "bridge", "right", 0, 431.27914452223, "DataRows_Bridge_R")
 assert(automatic.segments[1].preset_key == "None" and automatic.segments[1].center_m == 215.63957226111)
+structure.remember_automatic(auto_actor)
+assert(structure.read(auto_actor).segments[1].origin == "native_auto")
+local _, _, recorded_origins = structure.topology(auto_actor)
+assert(recorded_origins[structure.segment_key(automatic.segments[1])] == "native_auto")
+local another_actor = actor({}, {}, {}, {}, {})
+another_actor.m_RoadCtrParser = auto_actor.m_RoadCtrParser
+assert(structure.read(another_actor).segments[1].origin == "unavailable")
+structure.clear_provenance()
+assert(structure.read(auto_actor).segments[1].origin == "unavailable")
 
 local bridge = {
     Start_K = 95.056561206617, End_K = 308.78356120662, Center_K = 201.92006120662,

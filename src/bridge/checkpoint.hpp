@@ -20,7 +20,7 @@ struct Operation {
 inline bool changed_roads(const Operation& op) {
     if (op.method != "road.create" && op.method != "road.diverge" && op.method != "road.merge" &&
         op.method != "road.delete" && op.method != "edit.undo" && op.method != "cross_section.apply" &&
-        op.method != "road.profile_set") return false;
+        op.method != "road.profile_set" && op.method != "road.structure_set") return false;
     const auto result = op.receipt.find("result");
     const bool success = result != op.receipt.end();
     if (!success && (!op.receipt.contains("error") || !op.receipt.at("error").contains("data"))) return false;

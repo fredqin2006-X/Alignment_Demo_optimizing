@@ -16,6 +16,8 @@ type RampConnection = {
 };
 type Road = {
   profile?: ProfilePoint[];
+  structures?: Array<{ start_m: number; end_m: number; type: string; side: string;
+    native_array: string; origin: string; preset_key?: string; tunnel_type?: number; door_type?: number }>;
   parent?: string;
   ramp_side?: string;
   connection?: RampConnection;
@@ -53,7 +55,14 @@ function mockActorLane(lane: Lane, fallbackId: number) {
 const driveCount = (xs: CrossSection) => [...xs.left, ...xs.right].filter(l => ["Driving", "Auxiliary", "Ramp"].includes(l.type)).length;
 const segment = (a: Point, b: Point) => Math.hypot(b.x - a.x, b.y - a.y);
 const writes = new Set(toolEntries.filter(([, tool]) => tool.write).map(([, tool]) => tool.method));
-const roadEdits = new Set(["road.create", "road.diverge", "road.merge", "road.connect", "road.delete", "edit.undo", "cross_section.apply", "road.profile_set"]);
+const roadEdits = new Set(["road.create", "road.diverge", "road.merge", "road.connect", "road.delete", "edit.undo",
+  "cross_section.apply", "road.profile_set", "road.structure_set"]);
+
+function readStructures(road: Road) {
+  const segments = road.structures ?? [{ type: "subgrade", side: "right", native_array: "DataRows_Subgrade_R",
+    origin: "unavailable", start_m: 0, end_m: road.length_m }];
+  return { road_id: road.road_id, source: "native", station_unit: "m", unavailable: [], segments };
+}
 
 function profilePoints(road: Road): ProfilePoint[] {
   if (road.profile) return road.profile;
@@ -304,6 +313,11 @@ export class MockGame {
         throw new RpcError("E_BAD_PARAMS", "需要已读回的中间变坡点索引");
       }
     }
+    if (method === "road.structure_set") {
+      const road = this.get(p.road_id);
+      if (Number(p.start_m) >= Number(p.end_m) || Number(p.end_m) > road.length_m)
+        throw new RpcError("E_BAD_PARAMS", "需要有效的结构物起终里程");
+    }
     const destination = method === "road.diverge" ? p.destination as RampDestination | undefined : undefined;
     if (destination) this.get(destination.road_id);
     if (method === "road.create") this.section(p.cross_section);
@@ -339,6 +353,26 @@ export class MockGame {
       throw new RpcError("E_NOT_APPLIED", "游戏未执行该操作，也没有给出提示", { before: { roads }, after: { roads } });
     }
     switch (method) {
+      case "road.structure_set": {
+        const road = this.get(p.road_id);
+        const start_m = Number(p.start_m), end_m = Number(p.end_m);
+        const range = { start_m, end_m, origin: "native_manual" };
+        const added = p.kind === "bridge" ? ["L", "R"].map(side => ({ ...range,
+          type: "bridge", side: side === "L" ? "left" : "right", native_array: "DataRows_Bridge_" + side,
+          preset_key: String(p.preset_key) })) :
+          [{ ...range, type: "tunnel", side: "whole_road", native_array: "DataRows_Tunnel", tunnel_type: 0, door_type: 0 }];
+        const segments = readStructures(road).segments.flatMap(row => {
+          if (row.type !== "subgrade" || row.end_m <= start_m || row.start_m >= end_m) return [row];
+          return [
+            ...(row.start_m < start_m ? [{ ...row, end_m: start_m }] : []),
+            ...(row.end_m > end_m ? [{ ...row, start_m: end_m }] : []),
+          ];
+        });
+        road.structures = [...segments, ...added];
+        this.history.push({ blocked: true });
+        return { road_id: road.road_id, structure: readStructures(road), added, affected_road_ids: [road.road_id],
+          backup, game_messages: [] };
+      }
       case "road.profile_set": {
         const road = this.get(p.road_id);
         const rows = profilePoints(road).map(point => ({ ...point }));
@@ -620,10 +654,7 @@ export class MockGame {
       case "road.structure_get": {
         if (!this.levelSupported || !this.options.contract?.features.includes("road_structure_get"))
           throw new RpcError("E_GAME_STATE", "当前构建或关卡未开放结构物读取");
-        const r = this.get(p.road_id);
-        return { road_id: r.road_id, source: "native", station_unit: "m", unavailable: [],
-          segments: [{ type: "subgrade", side: "right", native_array: "DataRows_Subgrade_R",
-            origin: "unavailable", start_m: 0, end_m: r.length_m }] };
+        return readStructures(this.get(p.road_id));
       }
       case "cross_section.templates": return { templates: mockTemplates };
       case "cross_section.get": {

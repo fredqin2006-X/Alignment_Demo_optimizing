@@ -1,0 +1,42 @@
+Internal ctest changing into directory: E:/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp3/build/bridge
+Test project E:/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp3/build/bridge
+      Start  1: bridge_product_version
+ 1/18 Test  #1: bridge_product_version ...........   Passed    0.05 sec
+      Start  2: bridge_direct_connect_read
+ 2/18 Test  #2: bridge_direct_connect_read .......   Passed    0.01 sec
+      Start  3: bridge_feedback_ledger
+ 3/18 Test  #3: bridge_feedback_ledger ...........   Passed    0.01 sec
+      Start  4: bridge_build_contract
+ 4/18 Test  #4: bridge_build_contract ............   Passed    0.01 sec
+      Start  5: bridge_scoped_undo
+ 5/18 Test  #5: bridge_scoped_undo ...............   Passed    0.05 sec
+      Start  6: bridge_profile_readback
+ 6/18 Test  #6: bridge_profile_readback ..........   Passed    0.01 sec
+      Start  7: bridge_road_structure
+ 7/18 Test  #7: bridge_road_structure ............   Passed    0.01 sec
+      Start  8: bridge_preflight
+ 8/18 Test  #8: bridge_preflight .................   Passed    0.02 sec
+      Start  9: bridge_apply_template
+ 9/18 Test  #9: bridge_apply_template ............   Passed    0.09 sec
+      Start 10: bridge_cross_sections
+10/18 Test #10: bridge_cross_sections ............   Passed    0.01 sec
+      Start 11: bridge_select_template
+11/18 Test #11: bridge_select_template ...........   Passed    0.02 sec
+      Start 12: bridge_game_messages
+12/18 Test #12: bridge_game_messages .............   Passed    0.01 sec
+      Start 13: bridge_message_dispatch
+13/18 Test #13: bridge_message_dispatch ..........   Passed    0.01 sec
+      Start 14: bridge_missing_preview
+14/18 Test #14: bridge_missing_preview ...........   Passed    0.02 sec
+      Start 15: bridge_reload_checkpoint
+15/18 Test #15: bridge_reload_checkpoint .........   Passed    0.04 sec
+      Start 16: bridge_assessment
+16/18 Test #16: bridge_assessment ................   Passed    0.04 sec
+      Start 17: bridge_ramp_readback
+17/18 Test #17: bridge_ramp_readback .............   Passed    0.03 sec
+      Start 18: bridge_response_frame
+18/18 Test #18: bridge_response_frame ............   Passed    0.98 sec
+
+100% tests passed, 0 tests failed out of 18
+
+Total Test time (real) =   1.45 sec

@@ -1,4 +1,6 @@
 local M = {}
+local scripts = debug.getinfo(1, "S").source:sub(2):match("^(.*[/\\])")
+local road_structure = assert(loadfile(scripts .. "road_structure.lua"))()
 local last_edit
 local last_reload
 
@@ -1088,7 +1090,7 @@ local function active_editor(state, verify)
     if not same_object(pawn, state.pawn) or not same_object(pawn:GetWorld(), state.world) then return false end
     local editor, count = M.editor_in_world(state.world)
     if not same_object(editor, state.builder) or not same_object(world_level(state.world), state.level) then return false end
-    verify_selection(state.level, editor, state.world)
+    if state.method ~= "road.structure_set" then verify_selection(state.level, editor, state.world) end
     if verify and (count > 1 or same_world_reload_scope(state.world, editor)) then
         verify_reloaded_core(editor, actor_index(state.map, state.world, true))
     end
@@ -1193,6 +1195,16 @@ function M.read_profile(pawn, id)
         _feedback_context = tostring(world:GetAddress()) .. "/" .. tostring(builder:GetAddress()),
         source = "FCloRoad.Elevations",
         profile = ok and profile or {status = "unavailable", reason = error_text(profile)}}
+end
+
+function M.read_structure(pawn, id)
+    local world = pawn and pawn:GetWorld()
+    if not live(world) then fail("E_GAME_STATE", "当前没有建造关卡") end
+    local actor = actor_index(nil, world, true)[tonumber(id)]
+    if not actor or tostring(actor.m_RightRoadID) ~= id then fail("E_NOT_FOUND", "当前世界中没有此道路") end
+    local result = road_structure.read(actor)
+    result.road_id = id
+    return result
 end
 
 local function profile_stamp(road)
@@ -1451,6 +1463,235 @@ local function advance_profile(state, api)
     state.phase, state.ready = "profile_readback", api.clock() + 5000
 end
 
+local function structure_stamps(actors)
+    local result = {}
+    for id, actor in pairs(actors) do
+        local stamp, why = road_structure.topology(actor)
+        if not stamp then fail("E_GAME_STATE", "道路结构物区段读取不完整", {road_id = tostring(id), source = why}) end
+        result[id] = stamp
+    end
+    return result
+end
+
+local function structure_scope(state, allow_target)
+    local actors = actor_index(state.map, state.world, true)
+    check_scope(state, actors, allow_target and state.id or nil)
+    local stamps = structure_stamps(actors)
+    for id, stamp in pairs(state.structures) do
+        if (not allow_target or id ~= state.id) and stamps[id] ~= stamp then
+            fail("E_GAME_STATE", "请求范围外的原生结构物区段变化", {road_id = tostring(id)})
+        end
+    end
+    return actors
+end
+
+local function begin_structure_edit(p, builder, pawn, world, map, level, idle, api)
+    if not api.foreground() then fail("E_GAME_STATE", "游戏窗口需要保持前台") end
+    if level.m_OperationTypeFirst ~= 8 or idle.operation_mode == 0 then
+        fail("E_GAME_STATE", "请先在游戏道路面板选择一个模板，初始化原生编辑器")
+    end
+    local actors = actor_index(map, world, true)
+    local id = tonumber(p.road_id)
+    local target = id and tostring(id) == p.road_id and actors[id]
+    if not live(target) then fail("E_NOT_FOUND", "道路不存在") end
+    if not finite(p.start_m) or not finite(p.end_m) or p.start_m < 0 or p.start_m >= p.end_m then
+        fail("E_BAD_PARAMS", "需要有效的结构物起终里程")
+    end
+    if p.kind ~= "bridge" and p.kind ~= "tunnel" then fail("E_BAD_PARAMS", "未知结构物类型") end
+    if p.kind == "bridge" and (type(p.preset_key) ~= "string" or p.preset_key == "") then
+        fail("E_BAD_PARAMS", "需要原生桥梁预设键")
+    end
+    local points = {profile_position(target, p.start_m, api), profile_position(target, p.end_m, api)}
+    validate_pointer_points(pawn, points, false, api, "viewport_preflight")
+    local structures = structure_stamps(actors)
+    local manager
+    for _, actor in ipairs(FindAllOf("BriderTunnelManagerActor") or {}) do
+        if live(actor) and same_object(actor:GetWorld(), world) then
+            if manager then fail("E_GAME_STATE", "当前世界有多个桥隧管理器") end
+            manager = actor
+        end
+    end
+    if not manager then fail("E_GAME_STATE", "原生桥隧管理器未就绪") end
+    if p.dry_run then return {dry_run = true, ready = true} end
+    return {method = "road.structure_set", phase = "structure_open", params = p,
+        pawn = pawn, builder = builder, world = world, map = map, level = level, current_pawn = api.current_pawn,
+        manager = manager, id = id, points = points, stamps = capture_stamps(builder, actors),
+        structures = structures, initial = road_structure.read(target), original_mode = idle.operation_mode,
+        original_tab = level.m_OperationTypeSecond:ToString(), tab = p.kind == "bridge" and "Bridge" or "Tunnel",
+        game_pointer = api.game_pointer}
+end
+
+local function change_structure_page(state, enable)
+    if state.params.kind == "bridge" then
+        state.page:ApplyNewBridge(enable, FName(state.params.preset_key))
+    else state.page:ApplyNewTunnel(enable) end
+end
+
+local function structure_ghosts(state)
+    local output = {}
+    local source = state.params.kind == "bridge" and state.manager.m_OpBridge or state.manager.m_OpTunnel
+    source:ForEach(function(_, ref)
+        local actor = ref:get()
+        if live(actor) then output[actor:GetAddress()] = actor end
+    end)
+    return output
+end
+
+local function structure_pointer(state, event)
+    local viewport = state.viewport
+    return state.game_pointer(event, viewport.x, viewport.y, viewport.width, viewport.height, state.pressed_window)
+end
+
+local function close_structure_editor(state)
+    if state.pressed_window then
+        structure_pointer(state, 2)
+        state.pressed_window = nil
+    end
+    if state.armed and live(state.page) and state.level.m_OperationTypeFirst == 10 and
+        state.level.m_OperationTypeSecond:ToString() == state.tab then change_structure_page(state, false) end
+    if state.level.m_OperationTypeFirst == 10 then
+        state.level:SetOperationTypeFirst(8)
+        state.level:SetOperationTypeSecond(FName(state.original_tab))
+        state.builder:SetOperateType(state.original_mode)
+    end
+    state.closed = true
+end
+
+local function tunnel_start_matches(state, api)
+    -- During placement the native preview builds a strip across the road.
+    -- The first pair of vertices spans the road at its selected start station.
+    local edge = {}
+    state.ghost.m_DefaultDrawInfo.Vertices:ForEach(function(_, ref)
+        if #edge < 2 then
+            local p = ref:get()
+            edge[#edge + 1] = {x = api.metres(p.X), y = api.metres(p.Y), z = api.metres(p.Z)}
+        end
+    end)
+    if #edge ~= 2 then return false end
+    local a, b, aim = edge[1], edge[2], state.points[1]
+    local dx, dy = b.x - a.x, b.y - a.y
+    local length_squared = dx * dx + dy * dy
+    if length_squared == 0 then return false end
+    local t = math.max(0, math.min(1, ((aim.x - a.x) * dx + (aim.y - a.y) * dy) / length_squared))
+    return math.abs(a.x + t * dx - aim.x) <= 2 and math.abs(a.y + t * dy - aim.y) <= 2 and
+        math.abs(a.z + t * (b.z - a.z) - aim.z) <= 2
+end
+
+local function advance_structure(state, api)
+    local p, level = state.params, state.level
+    if api.clock() < (state.ready or 0) then return end
+    if state.phase == "structure_open" then
+        require_editor_idle(state.builder, "structure_open", state.world)
+        structure_scope(state, false)
+        state.selected = true
+        level:SetOperationTypeFirst(10)
+        level:SetOperationTypeSecond(FName(state.tab))
+        state.phase, state.ready = "structure_arm", api.clock() + 300
+        return
+    end
+    if level.m_OperationTypeFirst ~= 10 or level.m_OperationTypeSecond:ToString() ~= state.tab or not live(state.manager) then
+        fail("E_GAME_STATE", "原生桥隧面板或活动管理器已变化")
+    end
+    if state.phase == "structure_arm" then
+        for _, widget in ipairs(FindAllOf(state.tab .. "PageWidget") or {}) do
+            if live(widget) and widget:IsVisible() then
+                if state.page then fail("E_GAME_STATE", "当前有多个桥隧面板") end
+                state.page = widget
+            end
+        end
+        if not live(state.page) then fail("E_GAME_STATE", "原生桥隧面板未就绪") end
+        state.ghosts = structure_ghosts(state)
+        state.armed = true
+        change_structure_page(state, true)
+        state.phase, state.ready, state.index = "structure_position", api.clock() + 280, 1
+        return
+    end
+    if state.phase == "structure_position" then
+        structure_scope(state, false)
+        local ghost
+        for address, actor in pairs(structure_ghosts(state)) do
+            if not state.ghosts[address] then
+                if ghost then fail("E_GAME_STATE", "原生桥隧预览存在多个候选") end
+                ghost = actor
+            end
+        end
+        if not live(ghost) or (state.ghost and not same_object(ghost, state.ghost)) then
+            fail("E_GAME_STATE", "原生桥隧预览对象无法确认")
+        end
+        state.ghost = ghost
+        local position = pointer_position(state.pawn, state.points, state.index, api, "structure_position")
+        local sx, sy = {}, {}
+        state.pawn.Controller:GetViewportSize(sx, sy)
+        state.viewport = {x = math.floor(position.X + .5), y = math.floor(position.Y + .5),
+            width = sx.SizeX or sx[1], height = sy.SizeY or sy[1]}
+        if not structure_pointer(state, 0) then fail("E_GAME_STATE", "游戏主窗口无法接收结构物布点") end
+        state.phase, state.ready = "structure_down", api.clock() + 150
+        return
+    end
+    if state.phase == "structure_down" then
+        if state.index == 2 then
+            local actor = structure_scope(state, false)[state.id]
+            if p.kind == "bridge" then
+                local stake = state.ghost.m_CreationStartStakeNumberComponent
+                if not live(stake) then not_applied(state.initial, road_structure.read(actor)) end
+                local loc, aim = stake:K2_GetComponentLocation(), state.points[1]
+                if math.abs(api.metres(loc.X) - aim.x) > 2 or math.abs(api.metres(loc.Y) - aim.y) > 2 or
+                    math.abs(api.metres(loc.Z) - aim.z - 3.5) > 2 then
+                    not_applied(state.initial, road_structure.read(actor))
+                end
+            elseif not tunnel_start_matches(state, api) then not_applied(state.initial, road_structure.read(actor)) end
+        end
+        state.has_started = true
+        state.pressed_window = structure_pointer(state, 1)
+        if not state.pressed_window then fail("E_GAME_STATE", "游戏窗口未接收结构物布点") end
+        if state.index == 2 then state.did_submit = true end
+        state.phase, state.ready = "structure_up", api.clock() + 120
+        return
+    end
+    if state.phase == "structure_up" then
+        if not structure_pointer(state, 2) then fail("E_GAME_STATE", "游戏窗口未结束结构物布点") end
+        state.pressed_window = nil
+        if state.index == 1 then
+            state.phase, state.ready, state.index = "structure_position", api.clock() + 400, 2
+        else
+            state.phase, state.ready = "structure_readback", api.clock() + 550
+        end
+        return
+    end
+    local actors = structure_scope(state, true)
+    local target = actors[state.id]
+    if not live(target) then fail("E_GAME_STATE", "未读回目标道路", {road_id = tostring(state.id)}) end
+    local after = road_structure.read(target)
+    after.road_id = tostring(state.id)
+    if road_structure.topology(target) == state.structures[state.id] then not_applied(state.initial, after) end
+    local before, added, origins = {}, {}, {}
+    for _, row in ipairs(state.initial.segments) do
+        local key = road_structure.segment_key(row)
+        if key then before[key] = row.origin end
+    end
+    for _, row in ipairs(after.segments) do
+        local key = road_structure.segment_key(row)
+        if key then
+            if row.type == p.kind and not before[key] then
+                row.origin = "native_manual"
+                added[#added + 1] = row
+            else row.origin = before[key] or "unavailable" end
+            if row.origin ~= "unavailable" then origins[key] = row.origin end
+        end
+    end
+    road_structure.remember(target, after, origins)
+    close_structure_editor(state)
+    local matched = #added > 0
+    for _, row in ipairs(added) do
+        matched = matched and finite(row.start_m) and finite(row.end_m) and
+            math.abs(row.start_m - p.start_m) <= 1 and math.abs(row.end_m - p.end_m) <= 1 and
+            (p.kind ~= "bridge" or row.preset_key == p.preset_key)
+    end
+    return {effect = matched and "applied" or "partial", road_id = tostring(state.id),
+        affected_road_ids = {tostring(state.id)}, structure = after, added = added,
+        readback_error = not matched and {message = "原生结构物区段位置与请求存在差异"} or nil}
+end
+
 local function difference(rows, kind, field, road, detail, ramp, expected, observed)
     rows[#rows+1] = {kind = kind, field = field, road_id = road,
         ramp_road_id = ramp, detail = detail, expected = expected, observed = observed}
@@ -1556,6 +1797,10 @@ local function topology_snapshot(read, world, editor, include_lanes)
         local profile_ok, profile = pcall(profile_stamp, road)
         if profile_ok then data.longitudinal_profile = profile
         else difference(snapshot.missing, "unavailable", "longitudinal_profile", id, error_text(profile)) end
+        local structures, unavailable, origins = road_structure.topology(actor)
+        if structures then data.structures = structures
+        else difference(snapshot.missing, "unavailable", "structures", id, unavailable) end
+        data.structure_origins = origins
         snapshot.roads[id] = data
         for _, side in ipairs(include_lanes and {"Right", "Left"} or {}) do
             local ok, value = pcall(function()
@@ -1626,6 +1871,9 @@ local function checkpoints_topology(expected, current)
             if road.longitudinal_profile and after.longitudinal_profile and
                 road.longitudinal_profile ~= after.longitudinal_profile then
                 add("mismatch", "longitudinal_profile", id, "changed")
+            end
+            if road.structures and after.structures and road.structures ~= after.structures then
+                add("mismatch", "structures", id, "changed")
             end
             for _, side in ipairs({"Right", "Left"}) do
                 local a, b = road.sides[side], after.sides[side]
@@ -1721,6 +1969,7 @@ local function reload_observation(state, pawn, read)
 end
 
 local function verify_context(state, pawn, editor, proof)
+    local first_verified = not state.verified_context
     local world, address = tostring(pawn:GetWorld():GetAddress()), tostring(editor:GetAddress())
     state.verified_context = world .. "/" .. address
     if state.actor_scope and world == state.old_world then
@@ -1732,6 +1981,19 @@ local function verify_context(state, pawn, editor, proof)
         end
     end
     state.pending = false
+    if first_verified then
+        local has_origins = false
+        for _, road in pairs(state.checkpoint.topology.roads) do has_origins = has_origins or road.structure_origins ~= nil end
+        if has_origins then
+            local actors = actor_index(nil, pawn:GetWorld(), true)
+            for id, road in pairs(state.checkpoint.topology.roads) do
+                local actor = actors[tonumber(id)]
+                if actor and road.structure_origins and road.structures == road_structure.topology(actor) then
+                    road_structure.remember(actor, road_structure.read(actor), road.structure_origins)
+                end
+            end
+        end
+    end
 end
 
 function M.operation_readback(pawn, include_slots, reload_id)
@@ -1817,6 +2079,7 @@ local function advance_reload(state, api)
             fail("E_GAME_STATE", "原生读档未确认接受请求")
         end
         last_edit = nil
+        road_structure.clear_provenance()
         state.next_verify, state.settle_until = api.clock() + 500, api.clock() + 4000
         return
     end
@@ -2199,6 +2462,7 @@ function M.begin(job, pawn, api)
     end
     local editor = require_editor_idle(builder, "preflight", world)
     if method == "road.profile_set" then return begin_profile_edit(p, builder, pawn, world, map, level, editor, api) end
+    if method == "road.structure_set" then return begin_structure_edit(p, builder, pawn, world, map, level, editor, api) end
     if method == "road.connect" then
         if not api.foreground() then fail("E_GAME_STATE", "游戏窗口需要保持前台") end
         local actors = actor_index(map, world)
@@ -2558,6 +2822,7 @@ local function ramp_readback(state, current, actor, api)
     end
     receipt.affected_road_ids = affected
     if receipt.connection_status ~= "verified" and api.clock() < state.ready then return end
+    road_structure.remember_automatic(actor)
     if link and link.main_road_id == tostring(parent) then
         state.record = {id = id, stamp = road_stamp(state.builder, actor, id),
             main = parent, parent_before = state.parent_before,
@@ -2600,6 +2865,7 @@ local function created_readback(state, api)
         return
     end
     state.record = {id = created, stamp = road_stamp(builder, actor, created)}
+    road_structure.remember_automatic(actor)
     return info
 end
 
@@ -2917,6 +3183,7 @@ function M.advance(state, api)
     local before_edit = state.phase == "editor" or state.phase == "save_ready"
     if not active_editor(state, before_edit) then fail("E_GAME_STATE", "操作期间活动关卡或编辑器已切换") end
     if state.method == "road.profile_set" then return advance_profile(state, api) end
+    if state.method == "road.structure_set" then return advance_structure(state, api) end
     if state.method == "road.connect" then return advance_connect(state, api) end
     if state.method == "cross_section.apply" then
         local phase = state.phase
@@ -2988,6 +3255,7 @@ function M.advance(state, api)
         local actor = actors[id]
         if live(actor) and linear_profile_applied(actor, state.grade) then
             state.record = {id = id, stamp = road_stamp(state.builder, actor, id)}
+            road_structure.remember_automatic(actor)
             return state.grade_result
         end
         if api.clock() >= state.ready then fail("E_TIMEOUT", "原生道路未读回指定纵坡") end
@@ -3167,6 +3435,21 @@ function M.complete(state, ok, details)
         return
     end
     local verified, active = pcall(active_editor, state)
+    if state.method == "road.structure_set" then
+        if state.pressed_window then
+            structure_pointer(state, 2)
+            state.pressed_window = nil
+        end
+        if state.selected and verified and active and not state.closed then pcall(close_structure_editor, state) end
+        if state.did_submit then
+            last_edit = {blocked = true, builder = state.builder, pawn = state.pawn:GetFullName(), operation = state.method}
+        end
+        if not ok and type(details) == "table" then
+            details.data = details.data or {}
+            details.data.submitted = state.did_submit == true
+        end
+        return
+    end
     if state.method == "road.profile_set" then
         local cleanup_verified = false
         if state.selected and verified and active and not ok then

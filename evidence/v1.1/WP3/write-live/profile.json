@@ -1,0 +1,34 @@
+{
+  "user": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\v1.1-wp3\\build\\test-user-f35afb93-ee95-4deb-9d52-488ae908c282",
+  "pid": 15392,
+  "screenshots": [
+    {
+      "path": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\v1.1-wp3\\build\\test-user-f35afb93-ee95-4deb-9d52-488ae908c282\\map-selection-639315308229814589.jpg",
+      "sha256": "59d503e832c17f8d5354a90482a4f5ce4d7d6f4c7c36bf0f603db596cee12ebe"
+    },
+    {
+      "path": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\v1.1-wp3\\build\\test-user-f35afb93-ee95-4deb-9d52-488ae908c282\\maps-639315308212149895.jpg",
+      "sha256": "c9602f0736cd4c37dc8e6975a90d29a45762e1a0a1441a71346582783c618694"
+    },
+    {
+      "path": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\v1.1-wp3\\build\\test-user-f35afb93-ee95-4deb-9d52-488ae908c282\\menu-639315308183836079.jpg",
+      "sha256": "e2a004dd05c16bb4d3e4a659a4e436d434ea5c896fe50ac5d1968aac4e905fd5"
+    },
+    {
+      "path": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\v1.1-wp3\\build\\test-user-f35afb93-ee95-4deb-9d52-488ae908c282\\template-639315308431280432.jpg",
+      "sha256": "4000a6248501ab82365f930a31434331dfa4b5c00177661382ddd8ea9a9380b9"
+    }
+  ],
+  "saves": [
+    {
+      "path": "Saved/DSRecord/Archive/Level_5/Manual_1.dsarchive",
+      "bytes": 3814457,
+      "sha256": "9E0293E81DA79A9DC92E4DEDB05C8214A3F7E2784732AEF2A9E0FF1DC8CA1CB4"
+    },
+    {
+      "path": "Saved/DSRecord/Archive/Level_5/Manual_2.dsarchive",
+      "bytes": 3715464,
+      "sha256": "88974CF7AD81D0C7A61B6BC4A47AE737EA8AB67641D22472C3C434ADF4F4FB2A"
+    }
+  ]
+}

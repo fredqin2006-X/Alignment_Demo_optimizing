@@ -373,6 +373,10 @@ return function(register, clock, job_active, max_bytes)
                     and tostring(data.before.road_id) == entry.apply_road and tostring(data.after.road_id) == entry.apply_road
                     and type(data.before.template_key) == "string" and data.before.template_key == data.after.template_key then
                     selected, kind = msg, nil
+                elseif window.method == "road.structure_set" and msg.source == "show_tip" and
+                    (msg.phase == "preview" or msg.phase == "submit") and
+                    msg.message == "仅能在挖方超过10米的段落布设隧道" then
+                    selected, kind = msg, nil
                 end
             end
         end

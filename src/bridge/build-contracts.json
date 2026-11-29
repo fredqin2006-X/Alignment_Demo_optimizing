@@ -20,6 +20,7 @@
       "road_profile_get",
       "road_profile_set",
       "road_structure_get",
+      "road_structure_set",
       "vehicle_trial_get",
       "road_merge"
     ]

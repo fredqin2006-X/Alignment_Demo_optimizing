@@ -263,6 +263,14 @@ export const tools = {
       game_messages: gameMessages.unwrap(), readback_error: z.strictObject({ message: z.string() }).optional(),
     })]), true),
   road_structure_get: define("road.structure_get", "读取道路的原生路基、桥梁、涵洞和隧道里程区段及可用的类型信息", road, roadStructure),
+  road_structure_set: define("road.structure_set", "通过原生桥隧面板布置桥梁或隧道区段。写入前保存可用检查点并将两个布点位置放入建造视口",
+    z.discriminatedUnion("kind", [
+      road.extend({ kind: z.literal("bridge"), start_m: nonnegative, end_m: positive, preset_key: id, dry_run }),
+      road.extend({ kind: z.literal("tunnel"), start_m: nonnegative, end_m: positive, dry_run }),
+    ]), z.union([ready, backedUp.extend({
+      road_id: id, structure: roadStructure, added: z.array(structureSegment),
+      game_messages: gameMessages.unwrap(), readback_error: z.strictObject({ message: z.string() }).optional(),
+    })]), true),
   cross_section_templates: define("cross_section.templates", "列出原生横断面模板", noop, z.strictObject({
     templates: z.array(templateRow),
   })),

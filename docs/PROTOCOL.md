@@ -10,7 +10,7 @@
 
 ## 发布能力矩阵
 
-Steam build 26976905 的 `MapLevel05`（百里坦途）在写入开启且运行时交通读取可用时公开 32 项工具。构建以 EXE SHA-256 命中为准，实际列表以 `game_status.capabilities` 为准。[构建契约](../src/bridge/build-contracts.json)
+Steam build 26976905 的 `MapLevel05`（百里坦途）在写入开启且运行时交通读取可用时公开 33 项工具。构建以 EXE SHA-256 命中为准，实际列表以 `game_status.capabilities` 为准。[构建契约](../src/bridge/build-contracts.json)
 
 | 条件 | 工具 |
 |---|---|
@@ -18,11 +18,13 @@ Steam build 26976905 的 `MapLevel05`（百里坦途）在写入开启且运行�
 | 构建契约命中（2） | `design_review`、`feedback_ack`（调用时需支持的关卡） |
 | 构建契约命中且交通读取可用（1） | `traffic_verify` |
 | 构建、关卡均命中（4） | `road_evaluate`、`road_profile_get`、`road_structure_get`、`vehicle_trial_get` |
-| 构建、关卡均命中且开启写入（11） | `cross_section_select`、`cross_section_apply`、`road_create`、`road_diverge`（含 `destination`）、`road_merge`、`road_connect`、`road_delete`、`road_profile_set`、`edit_undo`、`game_save`、`game_reload_checkpoint` |
+| 构建、关卡均命中且开启写入（12） | `cross_section_select`、`cross_section_apply`、`road_create`、`road_diverge`（含 `destination`）、`road_merge`、`road_connect`、`road_delete`、`road_profile_set`、`road_structure_set`、`edit_undo`、`game_save`、`game_reload_checkpoint` |
 
 ## 单位与参数
 
-`road_structure_get {"road_id":"0"}` 返回该道路线形对象的原生区段，`station_unit` 为 `m`。每行保留原生数组 `native_array`、分侧 `side`、起终里程以及相应的预设或原生类型；隧道行属于全路。桥梁行的原生 `IsCulvert` 为真时返回涵洞类型，专用涵洞数组的分侧和里程仍待实机校准。`origin` 在原生生成路径无法确认时为 `unavailable`。缺失数组列入 `unavailable`，缺失的单项字段值同样标为 `unavailable`。
+`road_structure_get {"road_id":"0"}` 返回该道路线形对象的原生区段，`station_unit` 为 `m`。每行保留原生数组 `native_array`、分侧 `side`、起终里程以及相应的预设或原生类型。隧道行属于全路。桥梁行的原生 `IsCulvert` 为真时返回涵洞类型。专用涵洞数组的分侧和里程仍待实机校准。来源有同一次原生编辑证据时标为 `native_auto` 或 `native_manual`。经本会话检查点重载核实的相同区段保留来源，其他行标为 `unavailable`。缺失数组列入 `unavailable`，单项字段缺失也标为 `unavailable`。
+
+`road_structure_set` 使用 `road_id`、`kind: "bridge" | "tunnel"`、`start_m` 和 `end_m`。桥梁需要原生 `preset_key`。先用 `game_save` 取得可用检查点，再让目标区段完整进入前台游戏视口。`dry_run: true` 检查编辑前提。写入回执包含原生 `structure`、变更行 `added` 和 `affected_road_ids`。游戏可能调整区段端点。实际端点与请求相差超过 1 m 或桥梁预设不符时回报 `partial` 和原生读回。检查点核对原生结构物区段并以 `structures` 报告差异。需要撤销时载入写前检查点。
 
 - 三维坐标使用 `{x,y,z}`，单位 m，`UE_LEFT_HANDED_Z_UP_METERS`。水平范围用 `{min_x,min_y,max_x,max_y}`。桥接的坐标和航向换算在 `roadkit/coords.hpp`。
 - `camera_get`、`camera_set` 读取和设置位姿，`camera_move`、`camera_orbit`、`camera_zoom`、`camera_focus` 分别移动、旋转、缩放和聚焦。镜头位姿给出支点位置、yaw、pitch、臂长和 FOV。俯视 pitch 为负。视角坐标移动以当前 yaw/pitch 为基准。真实游戏可能在后续帧按地表调整支点高度。

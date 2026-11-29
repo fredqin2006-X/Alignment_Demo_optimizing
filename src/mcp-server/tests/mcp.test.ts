@@ -45,6 +45,19 @@ test("write output validation preserves a truncated native success receipt", () 
   expect(tools.game_save.output.parse(receipt)).toEqual(receipt);
 });
 
+test("structure output preserves native placement that differs from the request", () => {
+  const bridge = { type: "bridge", side: "left", native_array: "DataRows_Bridge_L", origin: "native_manual",
+    start_m: 90.014601962557, end_m: 312.59660196256, center_m: 201.30560196256, preset_key: "BRG_RAMP_STD" };
+  const receipt = {
+    operation_id: "op-structure", effect: "partial", affected_road_ids: ["0"], game_messages: [],
+    feedback: [], review_state: "not_evaluated", evaluation: { design_standard_logs: {}, coverage: [] },
+    road_id: "0", backup: null, added: [bridge],
+    structure: { road_id: "0", source: "native", station_unit: "m", segments: [bridge], unavailable: [] },
+    readback_error: { message: "原生结构物区段位置与请求存在差异" },
+  };
+  expect(tools.road_structure_set.output.parse(receipt)).toEqual(receipt);
+});
+
 const pipe = () => process.platform === "win32"
   ? "\\\\.\\pipe\\alignment-test-" + randomUUID()
   : join(tmpdir(), "alignment-" + randomUUID() + ".sock");
@@ -101,7 +114,7 @@ test("published schemas match every advertised MCP tool", async () => {
     expect(status).toMatchObject({ product_version: "1.1.0-dev", contract_hit: true, allow_write: true,
       level: "/Game/Maps/Levels/MapLevel05", contract_levels: ["MapLevel05"], contract_features: contract.features });
     expect(contract.features).toEqual(expect.arrayContaining(["road_connect", "road_diverge"]));
-    expect(tools).toHaveLength(32);
+    expect(tools).toHaveLength(33);
     expect(tools.map(entry => entry.name).sort()).toEqual([...(status?.capabilities as string[])].sort());
     expect(tools.find(entry => entry.name === "road_diverge")?.inputSchema.properties).toHaveProperty("destination");
     expect(tools.some(entry => ["vehicle_trial_start", "vehicle_trial_abort"].includes(entry.name))).toBe(false);
@@ -147,6 +160,9 @@ test("published schemas match every advertised MCP tool", async () => {
     expect((await client.callTool({ name: "edit_undo", arguments: { dry_run: true } })).structuredContent?.code).toBe("E_GAME_STATE");
     expect(await call("road_profile_set", { ...target, action: "remove", point_index: 1 }))
       .toMatchObject({ effect: "applied", profile: { points: [{ s_cm: 0 }, { s_cm: 100000 }] } });
+    expect(await call("road_structure_set", { ...target, kind: "bridge", start_m: 250, end_m: 410, preset_key: "BRG_RAMP_STD" }))
+      .toMatchObject({ effect: "applied", added: [{ type: "bridge", side: "left" }, { type: "bridge", side: "right" }],
+        structure: { road_id: from?.road_id, station_unit: "m" } });
     const to = await call("road_create", { ...create, control_points: [{ x: 1200, y: 0, z: 0 }, { x: 1800, y: 0, z: 0 }] });
     expect(await call("game_save")).toMatchObject({ checkpoint: { available: true } });
     const args = { from_road_id: from?.road_id, to_road_id: to?.road_id, from_end: "tail", to_end: "head" };
