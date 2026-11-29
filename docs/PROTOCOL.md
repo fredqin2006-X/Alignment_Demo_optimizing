@@ -4,7 +4,21 @@
 
 每帧为 JSON-RPC 2.0 形状。请求使用整数 `id`、`method`、对象 `params` 和 `jsonrpc: "2.0"`。响应保留相同 `id`，附 `result` 或项目定义的字符串错误码对象 `error`。首帧 `bridge.hello` 使用 `protocol_version: 1`，返回产品版本 `product_version`、桥接版本、游戏构建、连接的 `operation_prefix` 与构建及配置能力。产品版本也出现在 MCP `serverInfo.version`、`game_status.product_version` 与安装清单。连接游戏后，`tools/list` 采用当前关卡的 `game_status.capabilities`。
 
+产品版本使用 `X.Y.Z` 或 `X.Y.Z-dev`。开发版可安装并生成制品清单，冻结发布候选和打标签均使用无后缀的版本。
+
 方法的参数和结果使用与程序共用的发布 schema，可运行 `node src/mcp-server/dist/protocol-schema.js` 重新导出。该快照覆盖发布契约启用的工具。当前地图和读写模式决定当次可用的子集。[机器可读 schema](protocol-schemas.json)
+
+## 发布能力矩阵
+
+Steam build 26976905 的 `MapLevel05`（百里坦途）在写入开启且运行时交通读取可用时公开 29 项工具。构建以 EXE SHA-256 命中为准，实际列表以 `game_status.capabilities` 为准。[构建契约](../src/bridge/build-contracts.json)
+
+| 条件 | 工具 |
+|---|---|
+| 基础能力（14） | `game_status`、`operation_get`、`camera_get`、`camera_set`、`camera_move`、`camera_orbit`、`camera_zoom`、`camera_focus`、`view_screenshot`、`road_list`、`road_get`、`terrain_sample`、`cross_section_templates`、`cross_section_get` |
+| 构建契约命中（2） | `design_review`、`feedback_ack`（调用时需支持的关卡） |
+| 构建契约命中且交通读取可用（1） | `traffic_verify` |
+| 构建、关卡均命中（2） | `road_evaluate`、`vehicle_trial_get` |
+| 构建、关卡均命中且开启写入（10） | `cross_section_select`、`cross_section_apply`、`road_create`、`road_diverge`（含 `destination`）、`road_merge`、`road_connect`、`road_delete`、`edit_undo`、`game_save`、`game_reload_checkpoint` |
 
 ## 单位与参数
 
@@ -30,13 +44,14 @@
 | `cross_section_select` | 传 `template_key` 选择后续新建道路的活动模板。桥接在同一世界的空闲编辑器调用 `OnCrossSectionKeyChanged`。下一帧开始读取 `m_CreateParams.SelectedCrossSectionKey`，读到目标值才返回 `selected_key`、`previous_key`、`backup` 和 `game_messages`。调用期间编辑器变忙会中止提交。 |
 | `cross_section_apply` | 传 `road_id` 和 `template_key`，对该道路发起整路换模板。先核对原生选区和目标。原生确认框只有在可证明改动仅涉及目标时才确认；成功回执含 `road`、`cross_section`、前后键、备份与提示。能力由当前构建契约单独开启。 |
 | `road_create` | 传控制点、等级、设计速度、横断面及可选高程模式。用 `extend_road_id` 指定接续目标。成功返回 `road_id`。 |
-| `road_diverge` | 传主线编号、鼻端里程、车道数、匝道设计速度和控制点，可指定侧向与形式。核心或可见连接读回须核对驶出方向。 |
+| `road_diverge` | 传主线编号、鼻端里程、车道数、匝道设计速度和控制点，可指定侧向与形式。可选 `destination` 用 `road_id`、`s_nose_m`、`side` 指定另一条目的主线。回执附 `requested_destination_road_id`，读到目的端连接时附 `native_destination_station_m`。 |
 | `road_merge` | 与分流共用原生布点，省略出口形式。核对驶入方向、主线、侧别与原生连接里程后返回 `applied`。两种工具发现新路但未核对完整时返回 `partial`、`connection_status` 与实际读回。入口在当前构建的 MapLevel05 开放。[合流实机与重载信息](../evidence/mcp3/WP5/REPORT.md) |
+| `road_connect` | 传 `from_road_id`、`from_end`、`to_road_id`、`to_end`，端点取 `head` 或 `tail`。原生候选必须精确匹配这四项。无匹配候选时错误数据含 `submitted: false` 及 `cleanup_verified`。提交后核对原生连接记录或车道路径，返回连接段 `road_id` 和 `verification`。只读到已写入路段且路径缺失时返回 `effect: "partial"`、`verification: "native_road_visible"`，并保留捕获到的原生告警。 |
 | `road_delete` | 按 `road_id` 删除，成功返回 `ok: true`。 |
 | `edit_undo` | 撤销最近一次已支持撤销的道路编辑。分流、合流及整路换模板在预检返回 `E_GAME_STATE`，应在编辑前建立检查点。已发生的部分恢复仍报告 `effect: "partial"` 和读回。 |
 | `game_save` | 使用空槽保存，可传 `name`，回执给出 `saved`、`slot`、可读到的实际档名和 `checkpoint`。 |
 
-道路、横断面写入和撤销接受 `backup: "none" | "slot"`，缺省为 `none`，回执的 `backup` 为 null。`slot` 在变更前使用一个空手动槽，回执记录实际存档名。七槽均满时返回 `E_GAME_STATE`。独立检查点继续使用 `game_save`。支持提示捕获的桥接在提交回执中附 `game_messages`，按发生时间排列。[第三阶段开发与实机报告](phase3/DEVELOPMENT-REPORT.md)
+支持 `backup` 的编辑与撤销接受 `"none"` 或 `"slot"`，缺省为 `none`，回执的 `backup` 为 null。`slot` 在变更前使用一个空手动槽，回执记录实际存档名。七槽均满时返回 `E_GAME_STATE`。`road_connect` 的写前恢复依赖独立的 `game_save` 检查点。支持提示捕获的桥接在提交回执中附 `game_messages`，按发生时间排列。[第三阶段开发与实机报告](phase3/DEVELOPMENT-REPORT.md)
 
 整路应用允许空闲编辑器按 ID 临时选路，也允许线形编辑器已选中请求道路。其他活动选区会阻止提交。原生校验可在有连接的道路上运行。确认时只允许已证明在请求范围内的变化，范围拒绝的 `error.data.scope` 记录原生字段、道路 ID 和相关数量。成功要求道路核心、原生 getter 和可见道路对象的模板键一致，且目标同步队列为空。重复应用同一键返回当前读回。[WP2 重载续写实测](../evidence/mcp3/WP2/live/REPORT.md) · [WP3 原生拒绝](../evidence/mcp3/WP3/REPORT.md)
 

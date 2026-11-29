@@ -52,7 +52,8 @@ const diverge = road.extend({
   exit_form: z.enum(["Direct", "Parallel"]).optional(), ramp_design_speed_kmh: num,
   ramp_control_points: points,
 });
-const rampDestination = road.extend({ s_nose_m: num, side: z.enum(["Left", "Right"]) });
+const rampDestination = road.extend({ s_nose_m: num, side: z.enum(["Left", "Right"]) })
+  .describe("指定出口所连接的另一条主线及目的端鼻端里程和侧别");
 export type RampDestination = z.infer<typeof rampDestination>;
 const camera = z.strictObject({ location: point, yaw: num, pitch: num, arm_length_m: positive, fov: num.gt(0).lt(180) });
 const arm = z.strictObject({ arm_length_m: positive.optional() });
@@ -273,8 +274,10 @@ export const tools = {
   road_diverge: define("road.diverge", "为主线创建出口，按原生连接核对驶出方向。分流前先调用 game_save 并确认 checkpoint.available 为 true", diverge.extend({ backup, dry_run, destination: rampDestination.optional() }), divergeOutput, true),
   road_merge: define("road.merge", "为主线创建入口。首点吸附主线，后续控制点向上游布设，提交后核对驶入方向。合流前先调用 game_save 并确认 checkpoint.available 为 true",
     diverge.omit({ exit_form: true }).extend({ backup, dry_run }), rampOutput, true),
-  road_connect: define("road.connect", "调用游戏原生的端点连接。先保存检查点，核对两条指定道路及端点", z.strictObject({
-    from_road_id: id, to_road_id: id, from_end: z.enum(["head", "tail"]), to_end: z.enum(["head", "tail"]), dry_run,
+  road_connect: define("road.connect", "精确匹配原生端点连接候选。连接前先调用 game_save 并确认 checkpoint.available 为 true", z.strictObject({
+    from_road_id: id, to_road_id: id,
+    from_end: z.enum(["head", "tail"]).describe("源道路端点，head 为参考线起点，tail 为终点"),
+    to_end: z.enum(["head", "tail"]).describe("目标道路端点，head 为参考线起点，tail 为终点"), dry_run,
   }), z.union([ready, backedUp.extend({
     road_id: id, from_road_id: id, to_road_id: id, affected_road_ids: z.array(id),
     verification: z.enum(["native_records", "native_lane_paths", "native_road_visible"]),

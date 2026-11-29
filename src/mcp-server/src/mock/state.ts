@@ -51,7 +51,7 @@ function mockActorLane(lane: Lane, fallbackId: number) {
 const driveCount = (xs: CrossSection) => [...xs.left, ...xs.right].filter(l => ["Driving", "Auxiliary", "Ramp"].includes(l.type)).length;
 const segment = (a: Point, b: Point) => Math.hypot(b.x - a.x, b.y - a.y);
 const writes = new Set(toolEntries.filter(([, tool]) => tool.write).map(([, tool]) => tool.method));
-const roadEdits = new Set(["road.create", "road.diverge", "road.merge", "road.delete", "edit.undo", "cross_section.apply"]);
+const roadEdits = new Set(["road.create", "road.diverge", "road.merge", "road.connect", "road.delete", "edit.undo", "cross_section.apply"]);
 type Options = {
   digest: string;
   contract?: { features: string[]; levels: string[] };
@@ -111,7 +111,8 @@ export class MockGame {
     return result;
   }
   private recordFeedback(method:string, op:string, result:Request, before:Map<string,Road>) {
-    const ids=[...new Set([...before.keys(),...this.roads.keys()])].filter(id=>before.get(id)!==this.roads.get(id));
+    const ids = method === "road.connect" ? result.affected_road_ids as string[] :
+      [...new Set([...before.keys(), ...this.roads.keys()])].filter(id => before.get(id) !== this.roads.get(id));
     for(const id of [...ids]){
       const road = this.roads.get(id) ?? before.get(id);
       for (const connected of [road?.parent, road?.destination?.road_id]) {
@@ -263,6 +264,8 @@ export class MockGame {
     if (!this.levelSupported || this.options.editorBusy) throw new RpcError("E_GAME_STATE", "关卡或编辑器未就绪");
     if (p.road_id !== undefined) this.get(p.road_id);
     if (p.extend_road_id !== undefined) this.get(p.extend_road_id);
+    if (method === "road.connect" && this.get(p.from_road_id) === this.get(p.to_road_id))
+      throw new RpcError("E_BAD_PARAMS", "连接需要两条道路");
     const destination = method === "road.diverge" ? p.destination as RampDestination | undefined : undefined;
     if (destination) this.get(destination.road_id);
     if (method === "road.create") this.section(p.cross_section);
@@ -364,6 +367,15 @@ export class MockGame {
           ...(ramp.destination && { native_destination_station_m: ramp.destination.connection.native_station_m }),
           effect: connection_status === "verified" ? "applied" : "partial",
           affected_road_ids, connection_status, observed_connections };
+      }
+      case "road.connect": {
+        const from = this.get(p.from_road_id), to = this.get(p.to_road_id);
+        const start = from.control_points.at(p.from_end === "head" ? 0 : -1)!;
+        const end = to.control_points.at(p.to_end === "head" ? 0 : -1)!;
+        this.history.push({ blocked: true });
+        const road_id = this.addRoad([start, end], from.road_class, from.design_speed_kmh, from.sections[0].xs);
+        return { road_id, from_road_id: from.road_id, to_road_id: to.road_id,
+          affected_road_ids: [from.road_id, to.road_id, road_id], verification: "native_records", backup };
       }
       case "road.delete":
         this.saveUndo("road_delete");

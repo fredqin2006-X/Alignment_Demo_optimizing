@@ -7456,7 +7456,8 @@
               "s_nose_m",
               "side"
             ],
-            "additionalProperties": false
+            "additionalProperties": false,
+            "description": "指定出口所连接的另一条主线及目的端鼻端里程和侧别"
           }
         },
         "required": [
@@ -9763,14 +9764,16 @@
             "enum": [
               "head",
               "tail"
-            ]
+            ],
+            "description": "源道路端点，head 为参考线起点，tail 为终点"
           },
           "to_end": {
             "type": "string",
             "enum": [
               "head",
               "tail"
-            ]
+            ],
+            "description": "目标道路端点，head 为参考线起点，tail 为终点"
           },
           "dry_run": {
             "type": "boolean"

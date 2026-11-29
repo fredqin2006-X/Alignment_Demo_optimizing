@@ -1,9 +1,9 @@
 import { fileURLToPath } from "node:url";
 import { randomUUID } from "node:crypto";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
+import { spawn, spawnSync, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { once } from "node:events";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
@@ -11,6 +11,30 @@ import { CallToolResultSchema } from "@modelcontextprotocol/sdk/types.js";
 import { expect, test } from "vitest";
 import Ajv from "ajv";
 import { tools } from "../src/tools.js";
+
+test("product version injection accepts numeric versions and only the -dev suffix", async () => {
+  const root = await mkdtemp(join(tmpdir(), "alignment-version-"));
+  try {
+    const scripts = join(root, "src", "mcp-server", "scripts");
+    const script = join(scripts, "product-version.mjs");
+    const output = join(scripts, "..", "dist", "product-version.json");
+    await mkdir(scripts, { recursive: true });
+    await copyFile(new URL("../scripts/product-version.mjs", import.meta.url), script);
+    for (const version of ["1.0.0", "1.1.0-dev"]) {
+      await writeFile(join(root, "VERSION"), version + "\n");
+      const result = spawnSync(process.execPath, [script], { encoding: "utf8" });
+      expect(result.status, result.stderr).toBe(0);
+      expect(JSON.parse(await readFile(output, "utf8"))).toBe(version);
+    }
+    for (const version of ["1.1.0-rc1", "1.1.0-alpha", "1.1.0+build", "1.1.0-DEV"]) {
+      await writeFile(join(root, "VERSION"), version + "\n");
+      const result = spawnSync(process.execPath, [script], { encoding: "utf8" });
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain("Invalid product VERSION");
+      expect(JSON.parse(await readFile(output, "utf8"))).toBe("1.1.0-dev");
+    }
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
 
 test("write output validation preserves a truncated native success receipt", () => {
   const receipt = {
@@ -69,11 +93,17 @@ test("published schemas match every advertised MCP tool", async () => {
   });
   try {
     const doc = JSON.parse(await readFile(new URL("../../../docs/protocol-schemas.json", import.meta.url), "utf8"));
+    const contracts = JSON.parse(await readFile(new URL("../../bridge/build-contracts.json", import.meta.url), "utf8"));
+    const contract = contracts["7ead11e2085c690d2c08554a4160d4857c1eb9d7cc866b7bc2a436a44b042f6d"];
     const { tools } = await client.listTools();
     const status = (await client.callTool({ name: "game_status" })).structuredContent;
-    expect(client.getServerVersion()?.version).toBe("1.0.0");
-    expect(status?.product_version).toBe("1.0.0");
+    expect(client.getServerVersion()?.version).toBe("1.1.0-dev");
+    expect(status).toMatchObject({ product_version: "1.1.0-dev", contract_hit: true, allow_write: true,
+      level: "/Game/Maps/Levels/MapLevel05", contract_levels: ["MapLevel05"], contract_features: contract.features });
+    expect(contract.features).toEqual(expect.arrayContaining(["road_connect", "road_diverge"]));
+    expect(tools).toHaveLength(29);
     expect(tools.map(entry => entry.name).sort()).toEqual([...(status?.capabilities as string[])].sort());
+    expect(tools.find(entry => entry.name === "road_diverge")?.inputSchema.properties).toHaveProperty("destination");
     expect(tools.some(entry => ["vehicle_trial_start", "vehicle_trial_abort"].includes(entry.name))).toBe(false);
     for (const method of ["vehicle_trial_start", "vehicle_trial_abort"]) {
       const reply = await client.callTool({ name: method, arguments: method.endsWith("abort") ? { run_id: "missing" } : {} });
@@ -90,6 +120,20 @@ test("published schemas match every advertised MCP tool", async () => {
         spec.result, expect.objectContaining({ required: ["code", "message"] }),
       ] });
     }
+    const call = async (name: string, args: Record<string, unknown> = {}) => {
+      const reply = await client.callTool({ name, arguments: args });
+      expect(reply.isError, JSON.stringify(reply.structuredContent)).not.toBe(true);
+      return reply.structuredContent;
+    };
+    const from = await call("road_create", create);
+    const to = await call("road_create", { ...create, control_points: [{ x: 1200, y: 0, z: 0 }, { x: 1800, y: 0, z: 0 }] });
+    expect(await call("game_save")).toMatchObject({ checkpoint: { available: true } });
+    const args = { from_road_id: from?.road_id, to_road_id: to?.road_id, from_end: "tail", to_end: "head" };
+    expect(await call("road_connect", { ...args, dry_run: true })).toEqual({ dry_run: true, ready: true });
+    const receipt = await call("road_connect", args);
+    expect(receipt).toMatchObject({ effect: "applied", verification: "native_records", road_id: "mock-3", backup: null,
+      from_road_id: from?.road_id, to_road_id: to?.road_id, affected_road_ids: [from?.road_id, to?.road_id, "mock-3"] });
+    expect(await call("road_get", { road_id: receipt?.road_id })).toMatchObject({ road_id: "mock-3", length_m: 200 });
   } finally { await close(); }
 });
 

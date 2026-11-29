@@ -6,7 +6,7 @@
 
 安装 Node.js 20.19 或更高版本（含 npm）、Python 3，并准备好 Windows 的 `curl.exe` 和 `tar.exe`。首次构建会下载固定版本的 UE4SS、编译工具和 npm 依赖。仓库位置不同的机器应替换第一行。
 
-正式发布后执行 `git switch --detach v1.0.0`。候选验收使用本轮报告记录的制品提交。发布清单要求干净检出。
+安装正式版时执行 `git switch --detach v1.0.0`。开发或候选验收使用本轮报告记录的制品提交。制品清单要求干净检出。使用 `1.1.0-dev` 构建时，将下例的 `$release` 设为 `./build/release/1.1.0-dev/manifest.json`。
 
 ```powershell
 Set-Location E:/Codex-bulid/Alignment_Demo_optimizing
@@ -27,7 +27,7 @@ if ($LASTEXITCODE) { throw '游戏目录与基线不符，请核对上面的差�
 
 安装器在 `DSGame/Binaries/Win64/` 添加代理 DLL、UE4SS 和 `.alignment-bridge-install.json`。清单记录版本、读写模式、逐文件哈希与安装前已有的 UE4SS 路径。安装命令遇到外来的同名文件、残缺安装或不同版本和模式时停止并列出差异。`Installed` 模式核对游戏基线与安装清单，对指定的发布清单逐文件比对。
 
-**需要道路写入时**，首次安装加 `-AllowWrite`。同版、同配置且文件哈希一致时重复运行会报告已安装。切换模式或换用新构建时先退出并卸载，再按所需模式安装并核验。
+**需要道路写入时**，首次安装加 `-AllowWrite`。同版、同配置且文件哈希一致时重复运行会报告已安装。切换模式、升级或回退时先退出游戏并卸载，再安装目标制品并核验。
 
 ```powershell
 ./tools/install-bridge.ps1 -Root $game -UE4SS ./build/downloads/ue4ss -NativeDll ./build/bridge/alignment_native.dll -ReleaseManifest $release -AllowWrite
@@ -63,7 +63,17 @@ if ($LASTEXITCODE) { throw '游戏目录与基线不符，请核对上面的差�
 1. 记下终端输出的 `Fresh test user directory`。该命令直接启动 Steam 安装目录内的 Shipping EXE，传入全新的 `-UserDir`（仓库下的 `build/test-user-<GUID>/`）。每次运行都会另建目录。
 2. 到主菜单后调用 `game_status {}`，应返回 `mode: "menu"`。在游戏中选「开始」，新建「百里坦途」自由建造游戏。再次调用应返回 `mode: "level"` 和 `level: "/Game/Maps/Levels/MapLevel05"`。
 3. 先调用 `camera_get {}`、`road_list {}` 和 `view_screenshot {}`。新地图的道路数组可以为空。需要横断面时调用 `cross_section_templates {}` 枚举原生目录。已有道路时，从 `road_list` 取字符串编号，例如以 `{"road_id":"0"}` 调用 `road_get` 或 `cross_section_get`。截图回执含路径，MCP 客户端还会收到 PNG 图像。
-4. 写入前确认 `product_version: "1.0.0"`、`contract_hit: true`、`level_supported: true` 和 `allow_write: true`。此版契约覆盖一个 Steam 构建和一张可写地图。已连接时 `tools/list` 与当前 `capabilities` 一致。Steam 更新后，安装器和隔离启动脚本在未知 EXE 上返回 `E_VERSION_MISMATCH`。[版本契约](../src/bridge/build-contracts.json)
+4. 写入前确认 `product_version` 与手上的制品一致，正式版 `v1.0.0` 返回 `1.0.0`，当前开发构建返回 `1.1.0-dev`。同时确认 `contract_hit: true`、`level_supported: true` 和 `allow_write: true`。已连接时 `tools/list` 与当前 `capabilities` 一致。Steam 更新后，安装器和隔离启动脚本在未知 EXE 上返回 `E_VERSION_MISMATCH`。[版本契约](../src/bridge/build-contracts.json)
+
+## v1.1 开发版能力矩阵
+
+Steam build 26976905 的百里坦途自由建造（`MapLevel05`）在写入开启、运行时交通读取可用时公开 29 项工具。正式版 v1.0.0 的工具清单见其发布记录。[协议能力矩阵](PROTOCOL.md#发布能力矩阵) · [v1.0 发布报告](v1.0/RELEASE-REPORT.md)
+
+| 能力组 | 公开工具 |
+|---|---|
+| 基础能力（14） | `game_status`、`operation_get`、`camera_get`、`camera_set`、`camera_move`、`camera_orbit`、`camera_zoom`、`camera_focus`、`view_screenshot`、`road_list`、`road_get`、`terrain_sample`、`cross_section_templates`、`cross_section_get` |
+| 契约扩展（5） | `design_review`、`feedback_ack`、`traffic_verify`、`road_evaluate`、`vehicle_trial_get` |
+| 写入（10） | `cross_section_select`、`cross_section_apply`、`road_create`、`road_diverge`（含 `destination`）、`road_merge`、`road_connect`、`road_delete`、`edit_undo`、`game_save`、`game_reload_checkpoint` |
 
 ## 在测试地图操作道路
 
@@ -76,6 +86,20 @@ if ($LASTEXITCODE) { throw '游戏目录与基线不符，请核对上面的差�
 - **恢复本次会话的检查点。** 将 `checkpoint_id` 作为 `save_operation_id` 传给 `game_reload_checkpoint`。`reloaded: true` 表示载入已发生。`topology: "verified"` 才允许续写。其他结果附逐项差异，通过 `operation_get` 确认读回，或在明确收到未验证结果后重载。在分流、合流和整路换模板前先建可恢复检查点，这三种操作的 `edit_undo` 会在修改前返回 `E_GAME_STATE`。
 - **断线或超时。** 保留错误数据里的 `operation_id`。重新连接后将它传给 `operation_get`。先读 `receipt` 看原操作的结果，再读 `current_readback` 核对当前道路。实机测试的一次建路在客户端超时后已生效，重查可定位新道路，避免重复提交。[超时与重连记录](../evidence/mcp3/WP2/live/REPORT.md)
 - **入口匝道与逐路评估。** `road_merge` 创建入口匝道。提交后从 `road_get` 核对驶入方向、主路和匝道编号及原生里程。用 `road_evaluate {"road_id":"0"}` 查看道路版本、UTC 读数时刻、原生质量、工程量和设计日志。`vehicle_trial_get` 为原生试验的只读状态工具，发布契约关闭试验启停。[评估接口](PROTOCOL.md)
+
+## 连接两条道路的端点
+
+1. 确认 `game_status.capabilities` 有 `road_connect`。调用 `game_save {}`，确认 `checkpoint.available: true`，记下 `checkpoint.checkpoint_id`。
+2. 用 `road_get` 核对源、目标道路 ID 和两端。`head` 是参考线起点，`tail` 是终点。原生候选的源、目标 ID 和各自头尾标记必须精确匹配。可先加 `dry_run: true` 预检，随后去掉该字段提交。预检只确认提交前提，原生候选在实际调用时生成。
+
+```json
+{"name":"road_connect","arguments":{"from_road_id":"2","from_end":"tail","to_road_id":"3","to_end":"head"}}
+```
+
+3. 无匹配候选时，在错误的 `structuredContent.data` 查看 `submitted: false`。`cleanup_verified: true` 表示已核验原生选区清理和道路未变。值为 `false` 时先检查编辑器状态，必要时恢复写前检查点。
+4. 提交后用回执的 `road_id` 读取连接段。有原生记录或车道路径时，`verification` 记录读回依据。只有连接段写入、车道路径缺失且无匹配原生连接记录时，按 `effect: "partial"` 处理。`verification: "native_road_visible"` 和连接段 ID 表明局部写入发生，回执保留捕获到的原生告警。先核对原生交通图、反馈和写前检查点，再决定如何继续。
+
+`road_diverge` 的可选 `destination` 指定另一条目的主线，传其 `road_id`、鼻端里程 `s_nose_m` 和 `side`（`Left` 或 `Right`）。核对回执的 `requested_destination_road_id`、`connection_status`，并在读到目的端连接时核对 `native_destination_station_m`。[涡轮试验回执与检查点](../evidence/v1.0/Turbine/REPORT.md)
 
 ## 写入后审查游戏反馈
 
@@ -99,7 +123,7 @@ if ($LASTEXITCODE) { throw '游戏目录与基线不符，请核对上面的差�
 {"name":"feedback_ack","arguments":{"feedback_id":"op-62167E14-6A5D-4B46-B7D3-FC18887FC8C9-11/1","reason":"WP3 隔离档验证调用方接受记录"}}
 ```
 
-短匝道修正从写前检查点恢复。已经发生的部分效果会带 `effect: "partial"` 和实测的局部读回。写后范围无法核对时回执可为 `unknown`，用原操作 ID 查询并核对主路、匝道和连接。调用方需要游戏确认通过时，应检查 `verdict == "passed"`。单独的 `issues: []` 只代表没有待处理项。
+短匝道修正从写前检查点恢复。写后范围无法核对时回执可为 `unknown`，用原操作 ID 查询并核对主路、匝道和连接。`partial` 只确认局部生效，`not_evaluated` 表示缺少正向原生评估证据，`issues: []` 表示当前没有待处理项，“原生可达”只确认已查路线的连通性。这四种结果都未确认交付审查通过。
 
 ## 第二阶段实机回执
 

@@ -37,6 +37,7 @@ try {
     $makeBaseline = Join-Path $scripts 'make-manifest.ps1'
     $dev = Join-Path $scripts 'dev-env.ps1'
     $version = Join-Path $stage 'VERSION'
+    $invalidVersions = @('1.1.0-rc1', '1.1.0-alpha', '1.1.0+build', '1.1.0-DEV')
     Write-FixtureFile $version '1.0.0'
     $game = Join-Path $stage 'game'
     $win64 = Join-Path $game 'DSGame/Binaries/Win64'
@@ -72,6 +73,12 @@ try {
     $null = Invoke-ExpectedFailure { & $install @argsForInstall -AllowWrite } 'allow_write'
     Write-FixtureFile $version '1.1.0'
     $null = Invoke-ExpectedFailure { & $install @argsForInstall } "installed '1\.0\.0', requested '1\.1\.0'"
+    Write-FixtureFile $version '1.1.0-dev'
+    $null = Invoke-ExpectedFailure { & $install @argsForInstall } "installed '1\.0\.0', requested '1\.1\.0-dev'"
+    foreach ($invalidVersion in $invalidVersions) {
+        Write-FixtureFile $version $invalidVersion
+        $null = Invoke-ExpectedFailure { Get-ProductVersion $stage } 'Invalid root VERSION'
+    }
     Write-FixtureFile $version '1.0.0'
     Write-FixtureFile $dll 'new native bits at the same version'
     $null = Invoke-ExpectedFailure { & $install @argsForInstall } 'HASH ue4ss/Mods/AlignmentBridge/alignment_native.dll'
@@ -80,6 +87,14 @@ try {
     $output = & $verify -Root $game -Manifest $baseline -State Installed
     Assert-Fixture ($LASTEXITCODE -eq 0 -and ($output -match 'CHANGED 0 MISSING 0 ADDED [1-9]')) 'installed file-by-file verification'
     $originalMarker = [IO.File]::ReadAllText($marker)
+    Assert-Fixture ((Read-Ownership $win64).version -ceq '1.0.0') 'numeric installation manifest version'
+    foreach ($invalidVersion in $invalidVersions) {
+        $invalid = $originalMarker | ConvertFrom-Json -AsHashtable
+        $invalid.version = $invalidVersion
+        Write-FixtureFile $marker ($invalid | ConvertTo-Json -Depth 16)
+        $null = Invoke-ExpectedFailure { Read-Ownership $win64 } 'Invalid installation manifest'
+    }
+    Write-FixtureFile $marker $originalMarker
     $invalid = Read-Ownership $win64
     $invalid.files += @{path = 'ue4ss/../../../../Content/Paks/fixture.pak'; sha256 = Get-Sha256 $asset}
     Write-FixtureFile $marker ($invalid | ConvertTo-Json -Depth 16)
@@ -162,8 +177,15 @@ try {
         $modes[$mode] = @(Get-TreeRecords $payload)
     }
     $release = Join-Path $stage 'manifest.json'
-    Write-FixtureFile $release ([ordered]@{format = 1; version = '1.0.0'; source_commit = ('1' * 40)
-        build_contract_sha256 = Get-Sha256 $contract; installed_files = $modes} | ConvertTo-Json -Depth 16)
+    $releaseFixture = [ordered]@{format = 1; version = '1.0.0'; source_commit = ('1' * 40)
+        build_contract_sha256 = Get-Sha256 $contract; installed_files = $modes}
+    foreach ($invalidVersion in $invalidVersions) {
+        $releaseFixture.version = $invalidVersion
+        Write-FixtureFile $release ($releaseFixture | ConvertTo-Json -Depth 16)
+        $null = Invoke-ExpectedFailure { Read-ReleaseManifest $release $true } 'Invalid release manifest'
+    }
+    $releaseFixture.version = '1.0.0'
+    Write-FixtureFile $release ($releaseFixture | ConvertTo-Json -Depth 16)
     $null = & $install @argsForInstall -AllowWrite -ReleaseManifest $release
     $output = & $verify -Root $game -Manifest $baseline -State Installed -ReleaseManifest $release
     Assert-Fixture ($LASTEXITCODE -eq 0 -and ($output -match 'CHANGED 0 MISSING 0 ADDED [1-9]')) 'release payload matches installed game'
@@ -173,6 +195,30 @@ try {
     Write-FixtureFile $dll 'native bridge'
     Assert-TreeEquals $vanilla $game
     Write-Output 'PASS release payload verification and pre-publication tamper refusal'
+
+    Write-FixtureFile $version '1.1.0-dev'
+    $releaseFixture.version = '1.1.0-dev'
+    Write-FixtureFile $release ($releaseFixture | ConvertTo-Json -Depth 16)
+    $output = & $install @argsForInstall -AllowWrite -ReleaseManifest $release
+    Assert-Fixture ($output -match 'Installed AlignmentBridge 1\.1\.0-dev') 'development version install after uninstall'
+    Assert-Fixture ((Read-Ownership $win64).version -ceq '1.1.0-dev') 'development installation manifest version'
+    $development = @(Get-TreeRecords $game)
+    $output = & $install @argsForInstall -AllowWrite -ReleaseManifest $release
+    Assert-Fixture ($output -match 'AlignmentBridge 1\.1\.0-dev already installed') 'same development version reinstall'
+    Assert-TreeEquals $development $game
+    $output = & $verify -Root $game -Manifest $baseline -State Installed -ReleaseManifest $release
+    Assert-Fixture ($LASTEXITCODE -eq 0 -and ($output -match 'CHANGED 0 MISSING 0 ADDED [1-9]')) 'development release and ownership verification'
+    Write-FixtureFile $version '1.0.0'
+    $null = Invoke-ExpectedFailure { & $install @argsForInstall -AllowWrite } "installed '1\.1\.0-dev', requested '1\.0\.0'"
+    Assert-TreeEquals $development $game
+    $output = & $uninstall -Root $game
+    Assert-Fixture ($output -match 'Uninstalled owned AlignmentBridge 1\.1\.0-dev files') 'development version uninstall'
+    Assert-TreeEquals $vanilla $game
+    $null = & $install @argsForInstall
+    Assert-TreeEquals $installed $game
+    $null = & $uninstall -Root $game
+    Assert-TreeEquals $vanilla $game
+    Write-Output 'PASS version formats, development install and no-op reinstall, verified uninstall and rollback'
 
     $null = Invoke-ExpectedFailure { & $install @argsForInstall -Phase3Probe } 'Phase 3 probe requires its tested executable'
     $payload = [IO.Directory]::CreateDirectory((Join-Path $stage 'payload-phase3')).FullName

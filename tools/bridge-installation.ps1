@@ -3,12 +3,13 @@ $script:ownershipFile = '.alignment-bridge-install.json'
 $script:legacyMarker = 'ue4ss/.alignment-bridge-owned'
 $script:gameExecutable = 'DSGame-Win64-Shipping.exe'
 $script:baselinePrefix = 'DSGame/Binaries/Win64/'
+$script:productVersionPattern = '^[0-9]+\.[0-9]+\.[0-9]+(-dev)?\z'
 
 function Get-ProductVersion([string]$Repo) {
     $file = Join-Path $Repo 'VERSION'
     if (!(Test-Path -LiteralPath $file -PathType Leaf)) { throw 'Root VERSION is missing.' }
     $version = [IO.File]::ReadAllText($file).Trim()
-    if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "Invalid root VERSION: $version" }
+    if ($version -cnotmatch $script:productVersionPattern) { throw "Invalid root VERSION: $version" }
     return $version
 }
 
@@ -132,7 +133,7 @@ function Read-Ownership([string]$Win64) {
     Assert-PlainPath $file
     if (!(Get-PathItem $file)) { return }
     $data = Get-Content -LiteralPath $file -Raw | ConvertFrom-Json -AsHashtable
-    if ($data.format -ne 1 -or $data.version -notmatch '^\d+\.\d+\.\d+$' -or
+    if ($data.format -ne 1 -or $data.version -isnot [string] -or $data.version -cnotmatch $script:productVersionPattern -or
         $data.game_sha256 -notmatch '^[0-9a-f]{64}$' -or $data.allow_write -isnot [bool] -or
         $data.probe -cnotin @('none', 'phase2', 'phase3') -or
         ($null -ne $data.release_sha256 -and $data.release_sha256 -notmatch '^[0-9a-f]{64}$') -or
@@ -255,7 +256,7 @@ function Stage-BridgePayload(
 
 function Read-ReleaseManifest([string]$Manifest, [bool]$AllowWrite) {
     $release = Get-Content -LiteralPath $Manifest -Raw | ConvertFrom-Json -AsHashtable
-    if ($release.format -ne 1 -or $release.version -notmatch '^\d+\.\d+\.\d+$' -or
+    if ($release.format -ne 1 -or $release.version -isnot [string] -or $release.version -cnotmatch $script:productVersionPattern -or
         $release.source_commit -notmatch '^[0-9a-f]{40,64}$') { throw 'Invalid release manifest.' }
     $files = if ($AllowWrite) { ,$release.installed_files.write } else { ,$release.installed_files.read_only }
     Assert-FileRecords $files
