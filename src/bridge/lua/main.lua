@@ -317,7 +317,7 @@ local function dispatch(job)
         result.road_id = p.road_id
         return result
     end
-    if method == "road.create" or method == "road.diverge" or method == "road.merge" or method == "road.delete" or method == "road.connect" or
+    if method == "road.create" or method == "road.diverge" or method == "road.merge" or method == "road.delete" or method == "road.connect" or method == "road.profile_set" or
         method == "edit.undo" or method == "game.save" or method == "game.reload_checkpoint" or method == "cross_section.select" or method == "cross_section.apply" then
         if not pawn then fail("E_GAME_STATE", "当前没有自由建造关卡",
             method == "game.reload_checkpoint" and {load_attempted = false} or nil) end

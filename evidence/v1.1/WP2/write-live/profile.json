@@ -1,0 +1,42 @@
+{
+  "user": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\v1.1-wp2\\build\\test-user-1c50aae8-fcf6-4968-8861-eac6e0b6e4f9",
+  "pid": 37708,
+  "screenshots": [
+    {
+      "path": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\v1.1-wp2\\build\\test-user-1c50aae8-fcf6-4968-8861-eac6e0b6e4f9\\map-selection-639315284761528793.jpg",
+      "sha256": "59d503e832c17f8d5354a90482a4f5ce4d7d6f4c7c36bf0f603db596cee12ebe"
+    },
+    {
+      "path": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\v1.1-wp2\\build\\test-user-1c50aae8-fcf6-4968-8861-eac6e0b6e4f9\\maps-639315284743516961.jpg",
+      "sha256": "c9602f0736cd4c37dc8e6975a90d29a45762e1a0a1441a71346582783c618694"
+    },
+    {
+      "path": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\v1.1-wp2\\build\\test-user-1c50aae8-fcf6-4968-8861-eac6e0b6e4f9\\menu-639315284715206350.jpg",
+      "sha256": "27044a1c4f770096b93c0c6c4316d0e4519185f8b050bbcade8f826440c59f36"
+    },
+    {
+      "path": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\v1.1-wp2\\build\\test-user-1c50aae8-fcf6-4968-8861-eac6e0b6e4f9\\template-639315284962340211.jpg",
+      "sha256": "a1c5d20793295378b18b050cb0ef93efc77fa6ed290401e214c3f27b6029bbb0"
+    },
+    {
+      "path": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\v1.1-wp2\\build\\test-user-1c50aae8-fcf6-4968-8861-eac6e0b6e4f9\\template-639315285292837586.jpg",
+      "sha256": "b9c38b27f96f5a98276d4e4e6b4c69bdeca4d4f0f6139921ba1c76b93fbd985b"
+    },
+    {
+      "path": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\v1.1-wp2\\build\\test-user-1c50aae8-fcf6-4968-8861-eac6e0b6e4f9\\template-639315285949781466.jpg",
+      "sha256": "d3901e6479ddf8229e65e1740f18e261cbef5b3097f7cc931a8f30335f2d3323"
+    }
+  ],
+  "saves": [
+    {
+      "path": "Saved/DSRecord/Archive/Level_5/Manual_1.dsarchive",
+      "bytes": 2752606,
+      "sha256": "5F38B0F13D0F6512F1C9DA130D48BFC58E4089F65D4098BBA85B1933C849B77F"
+    },
+    {
+      "path": "Saved/DSRecord/Archive/Level_5/Manual_2.dsarchive",
+      "bytes": 3513231,
+      "sha256": "B4829D8EEB7C184EA22ABA9E082A320296072EEA027DCD4D306349A101E71969"
+    }
+  ]
+}

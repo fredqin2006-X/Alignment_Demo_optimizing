@@ -260,6 +260,15 @@ for _, failure in ipairs({unchanged("8"), unchanged("7", "A", "B"), {code = "E_T
     scoped(function() show(known[1]) end)
     assert(finish(false, failure).error.code ~= "E_GAME_REJECTED")
 end
+begin("road.profile_set", "7")
+local profile_refusal = "  该变坡点无法移动\n请调整位置  "
+warn(profile_refusal, "原生提示")
+show(profile_refusal)
+local profile_error = finish(false, {code = "E_NOT_APPLIED", data = {
+    before = {points = {{s_cm = 12000, z_cm = 2000}}},
+    after = {points = {{s_cm = 12000, z_cm = 2000}}},
+}}).error
+assert(profile_error.code == "E_GAME_REJECTED" and profile_error.message == profile_refusal)
 begin("cross_section.apply", "7")
 local invoked = false
 assert(not pcall(scoped, function() invoked = true end, 8))

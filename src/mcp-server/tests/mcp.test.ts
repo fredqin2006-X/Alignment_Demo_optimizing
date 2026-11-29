@@ -101,7 +101,7 @@ test("published schemas match every advertised MCP tool", async () => {
     expect(status).toMatchObject({ product_version: "1.1.0-dev", contract_hit: true, allow_write: true,
       level: "/Game/Maps/Levels/MapLevel05", contract_levels: ["MapLevel05"], contract_features: contract.features });
     expect(contract.features).toEqual(expect.arrayContaining(["road_connect", "road_diverge"]));
-    expect(tools).toHaveLength(31);
+    expect(tools).toHaveLength(32);
     expect(tools.map(entry => entry.name).sort()).toEqual([...(status?.capabilities as string[])].sort());
     expect(tools.find(entry => entry.name === "road_diverge")?.inputSchema.properties).toHaveProperty("destination");
     expect(tools.some(entry => ["vehicle_trial_start", "vehicle_trial_abort"].includes(entry.name))).toBe(false);
@@ -135,6 +135,18 @@ test("published schemas match every advertised MCP tool", async () => {
         points: [{ s_cm: 0, z_cm: 0 }, { s_cm: 100000, z_cm: 0 }],
         curves: [{ s_cm: 0, b: 0 }], radius: { status: "unavailable" } },
     });
+    const target = { road_id: from?.road_id };
+    expect(await call("road_profile_set", { ...target, action: "add", station_m: 500, dry_run: true }))
+      .toEqual({ dry_run: true, ready: true });
+    expect(await call("road_profile_set", { ...target, action: "add", station_m: 500 }))
+      .toMatchObject({ effect: "applied", profile: { points: [{ s_cm: 0 }, { s_cm: 50000 }, { s_cm: 100000 }] } });
+    expect(await call("road_profile_set", { ...target, action: "move", point_index: 1, elevation_m: 8 }))
+      .toMatchObject({ effect: "applied", profile: { points: [{ z_cm: 0 }, { z_cm: 800 }, { z_cm: 0 }] } });
+    expect(await call("road_profile_set", { ...target, action: "set_radius", point_index: 1, radius_m: 1500 }))
+      .toMatchObject({ effect: "applied", profile: { radius: { points: [{ radius_cm: 150000 }] } } });
+    expect((await client.callTool({ name: "edit_undo", arguments: { dry_run: true } })).structuredContent?.code).toBe("E_GAME_STATE");
+    expect(await call("road_profile_set", { ...target, action: "remove", point_index: 1 }))
+      .toMatchObject({ effect: "applied", profile: { points: [{ s_cm: 0 }, { s_cm: 100000 }] } });
     const to = await call("road_create", { ...create, control_points: [{ x: 1200, y: 0, z: 0 }, { x: 1800, y: 0, z: 0 }] });
     expect(await call("game_save")).toMatchObject({ checkpoint: { available: true } });
     const args = { from_road_id: from?.road_id, to_road_id: to?.road_id, from_end: "tail", to_end: "head" };

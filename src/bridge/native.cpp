@@ -249,6 +249,20 @@ RampPoint ramp_point(const RoadSnapshot& road, double s, bool left) {
 }
 
 json native_edit(const std::string& method, const json& params) {
+    if (method == "road.profile_set") {
+        const auto action = params.value("action", "");
+        const bool indexed = action == "move" || action == "remove" || action == "set_radius";
+        const char* scalar = action == "add" ? "station_m" : action == "move" ? "elevation_m" :
+            action == "set_radius" ? "radius_m" : nullptr;
+        if ((!indexed && action != "add") || !params.contains("road_id") || !params.at("road_id").is_string() ||
+            params.at("road_id").get_ref<const std::string&>().empty() ||
+            params.size() != 2 + (indexed ? 1 : 0) + (scalar ? 1 : 0) + params.count("dry_run") ||
+            (params.contains("dry_run") && !params.at("dry_run").is_boolean()) ||
+            (indexed && (!params.contains("point_index") || !params.at("point_index").is_number_integer())) ||
+            (scalar && (!params.contains(scalar) || !params.at(scalar).is_number())))
+            return {{"error", error("E_BAD_PARAMS", "纵断面编辑参数无效")}};
+        return game_request(method, params, !params.value("dry_run", false));
+    }
     if (method == "vehicle_trial.start" || method == "vehicle_trial.abort") {
         const bool abort = method == "vehicle_trial.abort";
         if (params.size() != (abort ? 1u : 0u) || (abort && (!params.contains("run_id") ||
