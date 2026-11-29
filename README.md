@@ -5,7 +5,7 @@
 ## 从源码运行
 
 1. 在 Windows x64 安装 PowerShell 7、Node.js 20.19 或更高版本（含 npm）和 Python 3，确保 Windows 自带的 `curl.exe`、`tar.exe` 可用。
-2. 检出本地标签 `v1.0.0`，在干净的仓库根目录生成清单。脚本校验原生依赖的 SHA-256，构建 Win64 桥接与 TypeScript 服务，并运行离线测试。[发布报告](docs/v1.0/RELEASE-REPORT.md)
+2. 检出发布标签（例如 `v1.1.0`），在干净的仓库根目录生成清单。脚本校验原生依赖的 SHA-256，构建 Win64 桥接与 TypeScript 服务，并运行离线测试。[发布报告](docs/v1.0/RELEASE-REPORT.md)
 
 ```powershell
 Set-Location E:/Codex-bulid/Alignment_Demo_optimizing
@@ -17,7 +17,7 @@ pwsh -File ./tools/release-manifest.ps1
 ```powershell
 $game = 'F:/SteamLibrary/steamapps/common/ALIGNMENT_Demo'
 $manifest = './tools/baseline/game-manifest.txt'
-$release = './build/release/1.0.0/manifest.json'
+$release = './build/release/1.1.0/manifest.json'
 ./tools/install-bridge.ps1 -Root $game -UE4SS ./build/downloads/ue4ss -NativeDll ./build/bridge/alignment_native.dll -ReleaseManifest $release
 ./tools/verify-install.ps1 -Root $game -Manifest $manifest -State Installed -ReleaseManifest $release
 ```
@@ -30,9 +30,9 @@ $release = './build/release/1.0.0/manifest.json'
 
 ## 能力与验收
 
-v1.0 面向 Steam build 26976905 的百里坦途自由建造。原生车辆试验读回仅提供状态，MCP 驱动的建造流程集中在道路和横断面。[v1.0 工作包与门禁](docs/v1.0/MCP-PLAN.md)
+v1.1 面向 Steam build 26976905 的百里坦途自由建造，写入开启时公开 34 项工具。在 v1.0 的道路、横断面、镜头和交通读取之上，v1.1 增加端点连接 `road_connect`、纵断面读写（`road_profile_get`、`road_profile_set`）、桥梁与隧道区段读写（`road_structure_get`、`road_structure_set`）和交叉几何事实 `road_crossings`。几何事实只报事实，不判合规。`road_diverge.destination` 为实验性参数，尚无两端连接均核实的样本。原生车辆试验只提供状态读回。[能力矩阵、调用步骤与已知限制](docs/USER-GUIDE.md) · [v1.1 开发计划](docs/v1.1/MCP-PLAN.md) · [v1.0 工作包与门禁](docs/v1.0/MCP-PLAN.md)
 
-v1.1 开发契约在同一构建和关卡公开 `road_connect`。`road_diverge.destination` 保留为实验性参数，尚无两端连接均核实的样本。端点连接需要核对写前检查点、匹配的原生候选和提交后的读回。[能力矩阵与调用步骤](docs/USER-GUIDE.md) · [v1.1 开发计划](docs/v1.1/MCP-PLAN.md)
+项目技能 `.claude/skills/alignment-mcp/` 给出建造工作流、立交布局方法和外观自查清单。
 
 `game_status.capabilities` 给出此刻可用的工具。桥接根据游戏 EXE 的实际 SHA-256、已适配能力、安装时的写入开关和当前关卡决定能否写入。选择活动横断面模板会影响随后新建的道路。对独立的已建整路换模板使用 `cross_section_apply`。读取已建道路的车道、护栏、标线和绿化带参数使用 `cross_section_get`。[使用手册与实测回执](docs/USER-GUIDE.md) · [构建契约](src/bridge/build-contracts.json)
 

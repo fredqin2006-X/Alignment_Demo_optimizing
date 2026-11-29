@@ -6,13 +6,13 @@
 
 安装 Node.js 20.19 或更高版本（含 npm）、Python 3，并准备好 Windows 的 `curl.exe` 和 `tar.exe`。首次构建会下载固定版本的 UE4SS、编译工具和 npm 依赖。仓库位置不同的机器应替换第一行。
 
-安装正式版时执行 `git switch --detach v1.0.0`。开发或候选验收使用本轮报告记录的制品提交。制品清单要求干净检出。使用 `1.1.0-dev` 构建时，将下例的 `$release` 设为 `./build/release/1.1.0-dev/manifest.json`。
+安装正式版时检出发布标签，例如 `git switch --detach v1.1.0`。发布候选验收使用 G2 交接单记录的冻结提交。制品清单要求干净检出。`$release` 取 `./build/release/<VERSION>/manifest.json`，开发构建为 `1.1.0-dev`。
 
 ```powershell
 Set-Location E:/Codex-bulid/Alignment_Demo_optimizing
 $game = 'F:/SteamLibrary/steamapps/common/ALIGNMENT_Demo'
 $manifest = './tools/baseline/game-manifest.txt'
-$release = './build/release/1.0.0/manifest.json'
+$release = './build/release/1.1.0/manifest.json'
 ./tools/release-manifest.ps1
 ```
 
@@ -63,11 +63,11 @@ if ($LASTEXITCODE) { throw '游戏目录与基线不符，请核对上面的差�
 1. 记下终端输出的 `Fresh test user directory`。该命令直接启动 Steam 安装目录内的 Shipping EXE，传入全新的 `-UserDir`（仓库下的 `build/test-user-<GUID>/`）。每次运行都会另建目录。
 2. 到主菜单后调用 `game_status {}`，应返回 `mode: "menu"`。在游戏中选「开始」，新建「百里坦途」自由建造游戏。再次调用应返回 `mode: "level"` 和 `level: "/Game/Maps/Levels/MapLevel05"`。
 3. 先调用 `camera_get {}`、`road_list {}` 和 `view_screenshot {}`。新地图的道路数组可以为空。需要横断面时调用 `cross_section_templates {}` 枚举原生目录。已有道路时，从 `road_list` 取字符串编号，例如以 `{"road_id":"0"}` 调用 `road_get` 或 `cross_section_get`。截图回执含路径，MCP 客户端还会收到 PNG 图像。
-4. 写入前确认 `product_version` 与手上的制品一致，正式版 `v1.0.0` 返回 `1.0.0`，当前开发构建返回 `1.1.0-dev`。同时确认 `contract_hit: true`、`level_supported: true` 和 `allow_write: true`。已连接时 `tools/list` 与当前 `capabilities` 一致。Steam 更新后，安装器和隔离启动脚本在未知 EXE 上返回 `E_VERSION_MISMATCH`。[版本契约](../src/bridge/build-contracts.json)
+4. 写入前确认 `product_version` 与手上的制品一致，正式版 `v1.1.0` 返回 `1.1.0`（`v1.0.0` 返回 `1.0.0`），开发构建返回带 `-dev` 后缀的版本。同时确认 `contract_hit: true`、`level_supported: true` 和 `allow_write: true`。已连接时 `tools/list` 与当前 `capabilities` 一致。Steam 更新后，安装器和隔离启动脚本在未知 EXE 上返回 `E_VERSION_MISMATCH`。[版本契约](../src/bridge/build-contracts.json)
 
-## v1.1 开发版能力矩阵
+## v1.1 能力矩阵
 
-Steam build 26976905 的百里坦途自由建造（`MapLevel05`）在写入开启、运行时交通读取可用时公开 34 项工具。正式版 v1.0.0 的工具清单见其发布记录。[协议能力矩阵](PROTOCOL.md#发布能力矩阵) · [v1.0 发布报告](v1.0/RELEASE-REPORT.md)
+Steam build 26976905 的百里坦途自由建造（`MapLevel05`）在写入开启、运行时交通读取可用时公开 34 项工具。`road_diverge.destination` 为实验性，其余限制见[已知限制](#已知限制)。正式版 v1.0.0 的工具清单见其发布记录。[协议能力矩阵](PROTOCOL.md#发布能力矩阵) · [v1.0 发布报告](v1.0/RELEASE-REPORT.md)
 
 | 能力组 | 公开工具 |
 |---|---|
@@ -138,6 +138,25 @@ Steam build 26976905 的百里坦途自由建造（`MapLevel05`）在写入开�
 | WP3 读取 | 在 MapLevel05 成功调用六个镜头工具、截图、地形采样、道路列表和交通读取。模板目录返回 86 项。[调用回执](../evidence/mcp/WP3/live-reads.jsonl) · [视口 PNG](../evidence/mcp/WP3/img_view.png) |
 | WP6 道路与保存 | 保存到手动槽 1，创建并读回道路 0。分流回执给出主线 0、匝道 1、原生连接里程约 100.27 m。另一轮创建道路 2 后撤销，再次列出道路只剩 0。删除测试也返回成功。[保存与建路](../evidence/mcp/WP6/trial-writes.jsonl) · [分流](../evidence/mcp/WP6/trial-ramp.jsonl) · [建路撤销](../evidence/mcp/WP6/trial-create-undo.jsonl) · [删除](../evidence/mcp/WP6/trial-delete.jsonl) |
 | WP5 横断面工具 | 已验证目录、道路车道明细、新建模板选择及独立整路换模板。原生拒绝的同次截图和回执见[Phase 2 报告](phase2/DEVELOPMENT-REPORT.md)。[WP5 交付记录](../evidence/mcp/WP5/REPORT.md)。 |
+
+## 已知限制
+
+以下各项在 v1.1 范围内不解决。每项写明当前行为和替代做法。[开发计划 §6 U16、U17](v1.1/MCP-PLAN.md)
+
+| 范围 | 当前行为 | 替代做法 |
+|---|---|---|
+| 目的端分流 `road_diverge.destination` | 实验性。至今 14 次实测没有两端连接均核实的样本：目的端缺失、方向相反或原生拒绝（U17） | 出口用 `road_diverge`，入口用 `road_merge`，剩余路端用 `road_connect` |
+| 撤销 | 纵断面、结构物、分流、合流和整路换模板的 `edit_undo` 在修改前返回 `E_GAME_STATE`。桥隧专用的原生撤销未经实机验证 | 写入前 `game_save`，需要撤销时载入写前检查点，等 `topology: "verified"` 后续写 |
+| 预览失败后的清理 | 目的端预览失败且 `cleanup_verified: false` 时，其他写入被阻止。不经重载直接续写尚未证实 | 按 `data.recovery.save_operation_ids` 载入检查点 |
+| 涵洞 | `road_structure_get` 能读出可辨识的涵洞，专用涵洞数组的分侧和里程未经实机校准。`road_structure_set` 只支持 `bridge` 和 `tunnel` | 涵洞只作读回参考 |
+| 占地与坡脚 | 坡脚多边形及其道路归属未证实，`road_crossings` 的 `footprint_overlap` 为 `unavailable` | 结合俯视、斜视截图复核桥下空间和填方 |
+| 原生提示 | 「缓和曲线构建失败」的触发条件未定位；`GradeDeny_Overlap` 等若干重叠、净空提示的显示阶段未实测。游戏没给等级的提示记为等级未知 | 以回执原文和 `design_review` 为准，不自行推断等级 |
+| 交付审查 | `design_review` 只有 `issues` 和 `not_evaluated` 两种结论；`passed` 需要当前道路版本的正向原生证据，现有构建读不到 | `issues: []`、`not_evaluated` 和“原生可达”都不等于审查通过 |
+| 稳定性 | v1.0 涡轮试验中游戏原生崩溃过一次（`EXCEPTION_ACCESS_VIOLATION`），之后未复现 | 长时间建造时定期 `game_save` |
+| 车辆试验 | `vehicle_trial_get` 只读，`vehicle_trial_start` 与 `vehicle_trial_abort` 不在发布契约内 | 试验启停不经 MCP，只读状态 |
+| 范围 | 只适配 Steam build 26976905 的百里坦途自由建造（`MapLevel05`）；同一时间一个客户端会话 | 未知构建只读，Steam 更新后按“旧版迁移与游戏更新”重新适配 |
+
+本版推迟：目的端分流的两端连接、其他关卡开放、跨构建写入、平面交叉口编辑、多级撤销、检查点覆槽、车辆试验写入。
 
 ## 排查与卸载
 
