@@ -67,12 +67,12 @@ if ($LASTEXITCODE) { throw '游戏目录与基线不符，请核对上面的差�
 
 ## v1.1 开发版能力矩阵
 
-Steam build 26976905 的百里坦途自由建造（`MapLevel05`）在写入开启、运行时交通读取可用时公开 30 项工具。正式版 v1.0.0 的工具清单见其发布记录。[协议能力矩阵](PROTOCOL.md#发布能力矩阵) · [v1.0 发布报告](v1.0/RELEASE-REPORT.md)
+Steam build 26976905 的百里坦途自由建造（`MapLevel05`）在写入开启、运行时交通读取可用时公开 31 项工具。正式版 v1.0.0 的工具清单见其发布记录。[协议能力矩阵](PROTOCOL.md#发布能力矩阵) · [v1.0 发布报告](v1.0/RELEASE-REPORT.md)
 
 | 能力组 | 公开工具 |
 |---|---|
 | 基础能力（14） | `game_status`、`operation_get`、`camera_get`、`camera_set`、`camera_move`、`camera_orbit`、`camera_zoom`、`camera_focus`、`view_screenshot`、`road_list`、`road_get`、`terrain_sample`、`cross_section_templates`、`cross_section_get` |
-| 契约扩展（6） | `design_review`、`feedback_ack`、`traffic_verify`、`road_evaluate`、`road_profile_get`、`vehicle_trial_get` |
+| 契约扩展（7） | `design_review`、`feedback_ack`、`traffic_verify`、`road_evaluate`、`road_profile_get`、`road_structure_get`、`vehicle_trial_get` |
 | 写入（10） | `cross_section_select`、`cross_section_apply`、`road_create`、`road_diverge`（含 `destination`）、`road_merge`、`road_connect`、`road_delete`、`edit_undo`、`game_save`、`game_reload_checkpoint` |
 
 ## 在测试地图操作道路

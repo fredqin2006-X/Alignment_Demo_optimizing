@@ -28,6 +28,21 @@ const roadProfile = road.extend({
     radius: unavailable,
   })]),
 });
+const missingStructureValue = z.literal("unavailable");
+const structureNumber = z.union([num, missingStructureValue]);
+const structureSegment = z.strictObject({
+  type: z.enum(["subgrade", "bridge", "culvert", "tunnel", "unavailable"]),
+  side: z.enum(["left", "right", "whole_road"]),
+  native_array: z.enum(["DataRows_Bridge_L", "DataRows_Bridge_R", "DataRows_Subgrade_L", "DataRows_Subgrade_R", "DataRows_Tunnel"]),
+  origin: z.enum(["native_auto", "native_manual", "unavailable"]),
+  start_m: structureNumber, end_m: structureNumber, center_m: structureNumber.optional(),
+  preset_key: z.string().optional(),
+  tunnel_type: structureNumber.optional(), door_type: structureNumber.optional(),
+});
+const roadStructure = road.extend({
+  source: z.literal("native"), station_unit: z.literal("m"),
+  segments: z.array(structureSegment), unavailable: z.array(z.string()),
+});
 const templateRow = z.strictObject({
   key: z.string(), native_class: z.int(), design_speed_kmh: num, total_width_m: num, section_expr: z.string(),
   TemplateName: z.string(), Standard: z.string(), RoadClass: z.int(), AccessType: z.int(), TypeCode: z.string(),
@@ -232,6 +247,7 @@ export const tools = {
     trialResult.extend(writeBase.shape), true),
   road_get: define("road.get", "读取道路、车道段和连接", road, roadDetail),
   road_profile_get: define("road.profile_get", "读取已同步道路的原生变坡点、切线、分段纵断面系数和单位", road, roadProfile),
+  road_structure_get: define("road.structure_get", "读取道路的原生路基、桥梁、涵洞和隧道里程区段及可用的类型信息", road, roadStructure),
   cross_section_templates: define("cross_section.templates", "列出原生横断面模板", noop, z.strictObject({
     templates: z.array(templateRow),
   })),
@@ -312,7 +328,7 @@ export const tools = {
 };
 
 export const toolEntries = Object.entries(tools);
-const optionalReadTools = new Set(["design_review", "feedback_ack", "road_evaluate", "road_profile_get", "vehicle_trial_get", "traffic_verify"]);
+const optionalReadTools = new Set(["design_review", "feedback_ack", "road_evaluate", "road_profile_get", "road_structure_get", "vehicle_trial_get", "traffic_verify"]);
 export const baseToolNames = new Set(toolEntries.filter(([name, spec]) => !spec.write && !optionalReadTools.has(name)).map(([name]) => name));
 export const schemas = (schema: z.ZodType) => z.toJSONSchema(schema, { target: "draft-7" });
 

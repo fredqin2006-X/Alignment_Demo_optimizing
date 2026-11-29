@@ -4728,6 +4728,169 @@
         "additionalProperties": false
       }
     },
+    "road.structure_get": {
+      "tool": "road_structure_get",
+      "write": false,
+      "params": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "road_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "road_id"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "road_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "source": {
+            "type": "string",
+            "const": "native"
+          },
+          "station_unit": {
+            "type": "string",
+            "const": "m"
+          },
+          "segments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "subgrade",
+                    "bridge",
+                    "culvert",
+                    "tunnel",
+                    "unavailable"
+                  ]
+                },
+                "side": {
+                  "type": "string",
+                  "enum": [
+                    "left",
+                    "right",
+                    "whole_road"
+                  ]
+                },
+                "native_array": {
+                  "type": "string",
+                  "enum": [
+                    "DataRows_Bridge_L",
+                    "DataRows_Bridge_R",
+                    "DataRows_Subgrade_L",
+                    "DataRows_Subgrade_R",
+                    "DataRows_Tunnel"
+                  ]
+                },
+                "origin": {
+                  "type": "string",
+                  "enum": [
+                    "native_auto",
+                    "native_manual",
+                    "unavailable"
+                  ]
+                },
+                "start_m": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "string",
+                      "const": "unavailable"
+                    }
+                  ]
+                },
+                "end_m": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "string",
+                      "const": "unavailable"
+                    }
+                  ]
+                },
+                "center_m": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "string",
+                      "const": "unavailable"
+                    }
+                  ]
+                },
+                "preset_key": {
+                  "type": "string"
+                },
+                "tunnel_type": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "string",
+                      "const": "unavailable"
+                    }
+                  ]
+                },
+                "door_type": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "string",
+                      "const": "unavailable"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "type",
+                "side",
+                "native_array",
+                "origin",
+                "start_m",
+                "end_m"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "unavailable": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "road_id",
+          "source",
+          "station_unit",
+          "segments",
+          "unavailable"
+        ],
+        "additionalProperties": false
+      }
+    },
     "cross_section.templates": {
       "tool": "cross_section_templates",
       "write": false,

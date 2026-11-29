@@ -483,6 +483,13 @@ json route(const json& request, bool& hello, const std::string& prefix, int64_t&
                 result["current_readback"] = {{"error", error("E_GAME_STATE", "当前读回与原操作回执合计超过帧长限制")}};
             }
         }
+    } else if (method == "road.structure_get") {
+        if (!contract().supports("road_structure_get"))
+            reply["error"] = error("E_GAME_STATE", "当前构建未开放结构物读取");
+        else if (params.size() != 1 || !params.contains("road_id") || !params.at("road_id").is_string() ||
+                params.at("road_id").get_ref<const std::string&>().empty())
+            reply["error"] = error("E_BAD_PARAMS", "结构物读取参数无效");
+        else reply.update(game_request(method, params));
     } else if (method == "road.evaluate" || method == "road.profile_get" || method == "vehicle_trial.get") {
         const bool profile = method == "road.profile_get";
         const bool road = profile || method == "road.evaluate";

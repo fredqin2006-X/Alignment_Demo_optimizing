@@ -49,7 +49,7 @@ BuildContract::json BuildContract::capabilities(bool allow_write, std::optional<
     json result = {"game_status", "operation_get", "camera_get", "camera_set", "camera_move", "camera_orbit", "camera_zoom",
         "camera_focus", "view_screenshot", "road_list", "road_get", "terrain_sample", "cross_section_templates", "cross_section_get"};
     if (!level || supports_level(*level)) {
-        for (const auto* feature : {"road_evaluate", "vehicle_trial_get", "road_profile_get"})
+        for (const auto* feature : {"road_evaluate", "vehicle_trial_get", "road_profile_get", "road_structure_get"})
             if (supports(feature)) result.push_back(feature);
     }
     for (auto name : {"design_review","feedback_ack"}) if (supports(name)) result.push_back(name);

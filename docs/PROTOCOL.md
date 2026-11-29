@@ -10,17 +10,19 @@
 
 ## 发布能力矩阵
 
-Steam build 26976905 的 `MapLevel05`（百里坦途）在写入开启且运行时交通读取可用时公开 30 项工具。构建以 EXE SHA-256 命中为准，实际列表以 `game_status.capabilities` 为准。[构建契约](../src/bridge/build-contracts.json)
+Steam build 26976905 的 `MapLevel05`（百里坦途）在写入开启且运行时交通读取可用时公开 31 项工具。构建以 EXE SHA-256 命中为准，实际列表以 `game_status.capabilities` 为准。[构建契约](../src/bridge/build-contracts.json)
 
 | 条件 | 工具 |
 |---|---|
 | 基础能力（14） | `game_status`、`operation_get`、`camera_get`、`camera_set`、`camera_move`、`camera_orbit`、`camera_zoom`、`camera_focus`、`view_screenshot`、`road_list`、`road_get`、`terrain_sample`、`cross_section_templates`、`cross_section_get` |
 | 构建契约命中（2） | `design_review`、`feedback_ack`（调用时需支持的关卡） |
 | 构建契约命中且交通读取可用（1） | `traffic_verify` |
-| 构建、关卡均命中（3） | `road_evaluate`、`road_profile_get`、`vehicle_trial_get` |
+| 构建、关卡均命中（4） | `road_evaluate`、`road_profile_get`、`road_structure_get`、`vehicle_trial_get` |
 | 构建、关卡均命中且开启写入（10） | `cross_section_select`、`cross_section_apply`、`road_create`、`road_diverge`（含 `destination`）、`road_merge`、`road_connect`、`road_delete`、`edit_undo`、`game_save`、`game_reload_checkpoint` |
 
 ## 单位与参数
+
+`road_structure_get {"road_id":"0"}` 返回该道路线形对象的原生区段，`station_unit` 为 `m`。每行保留原生数组 `native_array`、分侧 `side`、起终里程以及相应的预设或原生类型；隧道行属于全路。桥梁行的原生 `IsCulvert` 为真时返回涵洞类型，专用涵洞数组的分侧和里程仍待实机校准。`origin` 在原生生成路径无法确认时为 `unavailable`。缺失数组列入 `unavailable`，缺失的单项字段值同样标为 `unavailable`。
 
 - 三维坐标使用 `{x,y,z}`，单位 m，`UE_LEFT_HANDED_Z_UP_METERS`。水平范围用 `{min_x,min_y,max_x,max_y}`。桥接的坐标和航向换算在 `roadkit/coords.hpp`。
 - `camera_get`、`camera_set` 读取和设置位姿，`camera_move`、`camera_orbit`、`camera_zoom`、`camera_focus` 分别移动、旋转、缩放和聚焦。镜头位姿给出支点位置、yaw、pitch、臂长和 FOV。俯视 pitch 为负。视角坐标移动以当前 yaw/pitch 为基准。真实游戏可能在后续帧按地表调整支点高度。

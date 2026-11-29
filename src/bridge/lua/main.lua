@@ -13,6 +13,7 @@ local is_foreground = bind("is_foreground")
 local traffic_runtime = bind("traffic_runtime")
 local direct_connect_candidate = bind("direct_connect_candidate")
 local road_edit = assert(loadfile(scripts .. "road_edit.lua"))()
+local road_structure = assert(loadfile(scripts .. "road_structure.lua"))()
 local evaluate = assert(loadfile(scripts .. "road_evaluation.lua"))()
 local trial, poll_trial = assert(loadfile(scripts .. "vehicle_trial.lua"))()(clock_ms, bind("trial_token"))
 local pending_edit
@@ -298,6 +299,23 @@ local function dispatch(job)
             fail("E_GAME_STATE", "当前关卡未开放纵断面读取")
         end
         return road_edit.read_profile(pawn, p.road_id)
+    end
+    if method == "road.structure_get" then
+        local map = pawn and pawn:GetFullName():match("/Game/[%w_/%-]+")
+        if not map or not edit_api.level_supported(map) then
+            fail("E_GAME_STATE", "当前关卡未开放结构物读取")
+        end
+        local actor
+        for _, candidate in ipairs(road_edit.road_actors(map, pawn:GetWorld(), true)) do
+            if tostring(candidate.m_RightRoadID) == p.road_id then
+                if actor then fail("E_GAME_STATE", "当前世界中存在多个同编号道路对象") end
+                actor = candidate
+            end
+        end
+        if not actor then fail("E_NOT_FOUND", "当前世界中没有此道路") end
+        local result = road_structure.read(actor)
+        result.road_id = p.road_id
+        return result
     end
     if method == "road.create" or method == "road.diverge" or method == "road.merge" or method == "road.delete" or method == "road.connect" or
         method == "edit.undo" or method == "game.save" or method == "game.reload_checkpoint" or method == "cross_section.select" or method == "cross_section.apply" then

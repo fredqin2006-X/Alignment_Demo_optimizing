@@ -77,7 +77,7 @@ export class MockGame {
     return toolEntries.filter(([name, tool]) => {
       if (["design.review","feedback.ack"].includes(tool.method)) return contract?.features.includes(name);
       if (tool.method === "traffic.verify") return contract?.features.includes(name);
-      if (tool.method === "road.evaluate" || tool.method === "road.profile_get" || tool.method === "vehicle_trial.get")
+      if (["road.evaluate", "road.profile_get", "road.structure_get", "vehicle_trial.get"].includes(tool.method))
         return !!contract?.features.includes(name) && (!checkLevel || this.levelSupported);
       if (!tool.write) return true;
       return this.allowWrite && contract?.features.includes(name) && contract.levels.length > 0 &&
@@ -574,6 +574,14 @@ export class MockGame {
             radius: { status: "unavailable", reason: "no_independent_native_radius_readback" } }
           : { status: "unavailable", reason: "missing_elevation_rows" };
         return { ...result, profile };
+      }
+      case "road.structure_get": {
+        if (!this.levelSupported || !this.options.contract?.features.includes("road_structure_get"))
+          throw new RpcError("E_GAME_STATE", "当前构建或关卡未开放结构物读取");
+        const r = this.get(p.road_id);
+        return { road_id: r.road_id, source: "native", station_unit: "m", unavailable: [],
+          segments: [{ type: "subgrade", side: "right", native_array: "DataRows_Subgrade_R",
+            origin: "unavailable", start_m: 0, end_m: r.length_m }] };
       }
       case "cross_section.templates": return { templates: mockTemplates };
       case "cross_section.get": {
