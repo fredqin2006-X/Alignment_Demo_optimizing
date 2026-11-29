@@ -24,10 +24,4 @@
 
 ## 留给 G2
 
-把 `VERSION` 改为 `1.1.0` 时，下列测试和夹具写死了 `1.1.0-dev`，需同步改为接受冻结版本，否则全量离线测试会失败：
-
-- `src/mcp-server/tests/mcp.test.ts` 第 23、34、113、114 行
-- `src/bridge/CMakeLists.txt` 第 52 行的版本列表
-- `tools/test-install-bridge.ps1` 第 76、199、200、204 行
-
-这些属于制品改动，G2 改完后要在干净检出上重新跑全量离线测试并生成清单。
+更正（G2 复核）：上一版此处列出的 `src/mcp-server/tests/mcp.test.ts` 第 23、34 行、`src/bridge/CMakeLists.txt` 第 52 行和 `tools/test-install-bridge.ps1` 的几处，都在临时目录里写入自备的版本号，用来测试版本格式校验，与仓库的 `VERSION` 无关，不需要改。真正依赖仓库版本的只有 `mcp.test.ts` 中断言 `serverInfo.version` 与 `game_status.product_version` 的两行，G2 已改为读取 `VERSION`。

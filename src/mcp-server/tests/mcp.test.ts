@@ -108,10 +108,11 @@ test("published schemas match every advertised MCP tool", async () => {
     const doc = JSON.parse(await readFile(new URL("../../../docs/protocol-schemas.json", import.meta.url), "utf8"));
     const contracts = JSON.parse(await readFile(new URL("../../bridge/build-contracts.json", import.meta.url), "utf8"));
     const contract = contracts["7ead11e2085c690d2c08554a4160d4857c1eb9d7cc866b7bc2a436a44b042f6d"];
+    const productVersion = (await readFile(new URL("../../../VERSION", import.meta.url), "utf8")).trim();
     const { tools } = await client.listTools();
     const status = (await client.callTool({ name: "game_status" })).structuredContent;
-    expect(client.getServerVersion()?.version).toBe("1.1.0-dev");
-    expect(status).toMatchObject({ product_version: "1.1.0-dev", contract_hit: true, allow_write: true,
+    expect(client.getServerVersion()?.version).toBe(productVersion);
+    expect(status).toMatchObject({ product_version: productVersion, contract_hit: true, allow_write: true,
       level: "/Game/Maps/Levels/MapLevel05", contract_levels: ["MapLevel05"], contract_features: contract.features });
     expect(contract.features).toEqual(expect.arrayContaining(["road_connect", "road_diverge"]));
     expect(tools).toHaveLength(34);
