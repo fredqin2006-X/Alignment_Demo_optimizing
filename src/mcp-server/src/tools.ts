@@ -98,7 +98,7 @@ const diverge = road.extend({
   ramp_control_points: points,
 });
 const rampDestination = road.extend({ s_nose_m: num, side: z.enum(["Left", "Right"]) })
-  .describe("指定出口所连接的另一条主线及目的端鼻端里程和侧别");
+  .describe("实验性：指定出口所连接的另一条主线及目的端鼻端里程和侧别。v1.1 尚无两端连接均核实的样本，回执多为 partial；要连到另一条主线时，分别用 road_diverge、road_merge 建出入口，再用 road_connect 接剩余路端");
 export type RampDestination = z.infer<typeof rampDestination>;
 const camera = z.strictObject({ location: point, yaw: num, pitch: num, arm_length_m: positive, fov: num.gt(0).lt(180) });
 const arm = z.strictObject({ arm_length_m: positive.optional() });

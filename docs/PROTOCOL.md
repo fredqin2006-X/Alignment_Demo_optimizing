@@ -18,7 +18,7 @@ Steam build 26976905 的 `MapLevel05`（百里坦途）在写入开启且运行�
 | 构建契约命中（2） | `design_review`、`feedback_ack`（调用时需支持的关卡） |
 | 构建契约命中且交通读取可用（1） | `traffic_verify` |
 | 构建、关卡均命中（5） | `road_evaluate`、`road_profile_get`、`road_structure_get`、`road_crossings`、`vehicle_trial_get` |
-| 构建、关卡均命中且开启写入（12） | `cross_section_select`、`cross_section_apply`、`road_create`、`road_diverge`（含 `destination`）、`road_merge`、`road_connect`、`road_delete`、`road_profile_set`、`road_structure_set`、`edit_undo`、`game_save`、`game_reload_checkpoint` |
+| 构建、关卡均命中且开启写入（12） | `cross_section_select`、`cross_section_apply`、`road_create`、`road_diverge`（`destination` 为实验性）、`road_merge`、`road_connect`、`road_delete`、`road_profile_set`、`road_structure_set`、`edit_undo`、`game_save`、`game_reload_checkpoint` |
 
 ## 单位与参数
 
@@ -52,7 +52,7 @@ Steam build 26976905 的 `MapLevel05`（百里坦途）在写入开启且运行�
 | `cross_section_select` | 传 `template_key` 选择后续新建道路的活动模板。桥接在同一世界的空闲编辑器调用 `OnCrossSectionKeyChanged`。下一帧开始读取 `m_CreateParams.SelectedCrossSectionKey`，读到目标值才返回 `selected_key`、`previous_key`、`backup` 和 `game_messages`。调用期间编辑器变忙会中止提交。 |
 | `cross_section_apply` | 传 `road_id` 和 `template_key`，对该道路发起整路换模板。先核对原生选区和目标。原生确认框只有在可证明改动仅涉及目标时才确认；成功回执含 `road`、`cross_section`、前后键、备份与提示。能力由当前构建契约单独开启。 |
 | `road_create` | 传控制点、等级、设计速度、横断面及可选高程模式。用 `extend_road_id` 指定接续目标。成功返回 `road_id`。 |
-| `road_diverge` | 传主线编号、鼻端里程、车道数、匝道设计速度和控制点，可指定侧向与形式。可选 `destination` 用 `road_id`、`s_nose_m`、`side` 指定另一条目的主线。回执附 `requested_destination_road_id`，读到目的端连接时附 `native_destination_station_m`。 |
+| `road_diverge` | 传主线编号、鼻端里程、车道数、匝道设计速度和控制点，可指定侧向与形式。可选 `destination` 用 `road_id`、`s_nose_m`、`side` 指定另一条目的主线。回执附 `requested_destination_road_id`，读到目的端连接时附 `native_destination_station_m`。**`destination` 为实验性（U17）**：至今 14 次实测（v1.0 涡轮 4 次、v1.1 WP5 7 次、WP8 3 次）没有两端连接均核实的样本，结果为目的端缺失、方向相反或原生拒绝，不作为 v1.1 发布能力。 |
 | `road_merge` | 与分流共用原生布点，省略出口形式。核对驶入方向、主线、侧别与原生连接里程后返回 `applied`。两种工具发现新路但未核对完整时返回 `partial`、`connection_status` 与实际读回。入口在当前构建的 MapLevel05 开放。[合流实机与重载信息](../evidence/mcp3/WP5/REPORT.md) |
 | `road_connect` | 传 `from_road_id`、`from_end`、`to_road_id`、`to_end`，端点取 `head` 或 `tail`。原生候选必须精确匹配这四项。无匹配候选时错误数据含 `submitted: false` 及 `cleanup_verified`。提交后核对原生连接记录或车道路径，返回连接段 `road_id` 和 `verification`。只读到已写入路段且路径缺失时返回 `effect: "partial"`、`verification: "native_road_visible"`，并保留捕获到的原生告警。 |
 | `road_delete` | 按 `road_id` 删除，成功返回 `ok: true`。 |

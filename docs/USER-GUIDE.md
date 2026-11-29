@@ -73,7 +73,7 @@ Steam build 26976905 的百里坦途自由建造（`MapLevel05`）在写入开�
 |---|---|
 | 基础能力（14） | `game_status`、`operation_get`、`camera_get`、`camera_set`、`camera_move`、`camera_orbit`、`camera_zoom`、`camera_focus`、`view_screenshot`、`road_list`、`road_get`、`terrain_sample`、`cross_section_templates`、`cross_section_get` |
 | 契约扩展（8） | `design_review`、`feedback_ack`、`traffic_verify`、`road_evaluate`、`road_profile_get`、`road_structure_get`、`road_crossings`、`vehicle_trial_get` |
-| 写入（12） | `cross_section_select`、`cross_section_apply`、`road_create`、`road_diverge`（含 `destination`）、`road_merge`、`road_connect`、`road_delete`、`road_profile_set`、`road_structure_set`、`edit_undo`、`game_save`、`game_reload_checkpoint` |
+| 写入（12） | `cross_section_select`、`cross_section_apply`、`road_create`、`road_diverge`（`destination` 为实验性）、`road_merge`、`road_connect`、`road_delete`、`road_profile_set`、`road_structure_set`、`edit_undo`、`game_save`、`game_reload_checkpoint` |
 
 ## 在测试地图操作道路
 
@@ -103,7 +103,7 @@ Steam build 26976905 的百里坦途自由建造（`MapLevel05`）在写入开�
 3. 无匹配候选时，在错误的 `structuredContent.data` 查看 `submitted: false`。`cleanup_verified: true` 表示已核验原生选区清理和道路未变。值为 `false` 时先检查编辑器状态，必要时恢复写前检查点。
 4. 提交后用回执的 `road_id` 读取连接段。有原生记录或车道路径时，`verification` 记录读回依据。只有连接段写入、车道路径缺失且无匹配原生连接记录时，按 `effect: "partial"` 处理。`verification: "native_road_visible"` 和连接段 ID 表明局部写入发生，回执保留捕获到的原生告警。先核对原生交通图、反馈和写前检查点，再决定如何继续。
 
-`road_diverge` 的可选 `destination` 指定另一条目的主线，传其 `road_id`、鼻端里程 `s_nose_m` 和 `side`（`Left` 或 `Right`）。核对回执的 `requested_destination_road_id`、`connection_status`，并在读到目的端连接时核对 `native_destination_station_m`。预览失败时记录原生提示及 `cleanup_verified`。清理未核实会阻止续写，按 `data.recovery.save_operation_ids` 选择写前检查点调用 `game_reload_checkpoint`。重载核验为 `verified` 后重新读取道路并继续。没有新的编辑时重复重载返回 `E_GAME_STATE`，用 `data.reload_operation_id` 查询原操作。超时后同样查询原操作。[涡轮试验回执与检查点](../evidence/v1.0/Turbine/REPORT.md)
+`road_diverge` 的可选 `destination` 为**实验性**（U17）：至今没有两端连接均核实的样本，回执多为 `partial`。要连到另一条主线时，分别用 `road_diverge` 建出口、`road_merge` 建入口，再用 `road_connect` 接剩余路端。做实验时，`destination` 指定另一条目的主线，传其 `road_id`、鼻端里程 `s_nose_m` 和 `side`（`Left` 或 `Right`）。核对回执的 `requested_destination_road_id`、`connection_status`，并在读到目的端连接时核对 `native_destination_station_m`。预览失败时记录原生提示及 `cleanup_verified`。清理未核实会阻止续写，按 `data.recovery.save_operation_ids` 选择写前检查点调用 `game_reload_checkpoint`。重载核验为 `verified` 后重新读取道路并继续。没有新的编辑时重复重载返回 `E_GAME_STATE`，用 `data.reload_operation_id` 查询原操作。超时后同样查询原操作。[涡轮试验回执与检查点](../evidence/v1.0/Turbine/REPORT.md)
 
 双向主线的 `side` 指原生侧别，两侧实际行车方向可能相反。检查原生 `m_RoadOut`、`outIsSubHead` 及 `direction`，收到 `opposite_direction` 时先读回已提交的匝道。
 

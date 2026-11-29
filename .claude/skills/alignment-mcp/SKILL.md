@@ -48,7 +48,7 @@ description: 使用 ALIGNMENT Demo 的 MCP 工具读取和编辑道路、横断�
 
 ### 端点连接与目的端分流
 
-U14 已将 `road_connect` 和 `road_diverge.destination` 纳入 v1.1 发布契约，冻结制品仍须经 WP7 验收。
+U14 已将 `road_connect` 纳入 v1.1 发布契约。`road_diverge.destination` 按 U17 降为实验性：至今没有两端连接均核实的成功样本，结果为目的端缺失、方向相反或原生拒绝。
 实际调用须满足会话开场的工具交集条件，尤其要检查当前 `game_status.capabilities`。
 
 - `road_connect` 使用游戏原生端点连接。用读回确认 `from_road_id`、`to_road_id` 及各自的 `from_end`、`to_end`（`head` 或 `tail`）。
@@ -57,7 +57,8 @@ U14 已将 `road_connect` 和 `road_diverge.destination` 纳入 v1.1 发布契�
   清理未确认时，先确认编辑器和道路状态再继续。
 - 连接段已写入而原生车道路径缺失时，按 `partial` 处理，保留连接段 ID 和原生告警。
   读回已生成的道路，再决定修正或恢复。直接重复连接可能留下额外的连接段。
-- `road_diverge` 指定目的主线时使用 `destination`。检查 `requested_destination_road_id`、`native_destination_station_m` 与实际读回。
+- 要把匝道连到另一条主线，**不用 `destination`**：分别用 `road_diverge` 建出口、`road_merge` 建入口，再用 `road_connect` 接剩余路端。这是 v1.0 涡轮立交实际连通的做法。
+- 只在明确做实验时才给 `road_diverge` 传 `destination`。检查 `requested_destination_road_id`、`native_destination_station_m` 与实际读回。
   用 `road_get` 核对新匝道及两端道路，另用 `traffic_verify` 查询这条转向。生成匝道的 `partial` 回执应先记录实际接入、残留路段和原生反馈，再决定恢复或调整方案。
 - 双向主线的 `side` 是原生侧别。Left 与 Right 的实际行车方向可能相反，布点时结合该侧的方向和参考线里程；用 `m_RoadOut`、`outIsSubHead` 及 `direction` 核对原生驶出或驶入。WP8 复放左侧请求时读到原生入口，回执为 `opposite_direction`，改变侧别后游戏提示「匝道类型错误」。
 - 目的端分流预览失败且 `submitted: false` 时，记录原生提示和 `cleanup_verified`。
