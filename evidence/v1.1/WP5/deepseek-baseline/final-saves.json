@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Manual_1.dsarchive",
+    "bytes": 294916,
+    "sha256": "93ef778197af4595f284e5ad175d07c74ea438dacc7061ea261fc11b5b0e100c"
+  },
+  {
+    "name": "Manual_2.dsarchive",
+    "bytes": 3341810,
+    "sha256": "7fb7fc3a4c209d089025458f588b0a444316600e4b95f458fbcbcd61b9ef4adf"
+  },
+  {
+    "name": "Manual_3.dsarchive",
+    "bytes": 3960026,
+    "sha256": "490fd1b2db27f2c123a39e5784855ab2e7939e032b4a2804351507b9cbec16f7"
+  }
+]

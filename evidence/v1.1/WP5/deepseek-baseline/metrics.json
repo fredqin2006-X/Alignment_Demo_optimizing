@@ -1,0 +1,1581 @@
+{
+  "calls": {
+    "game_status": 3,
+    "road_list": 9,
+    "terrain_sample": 2,
+    "cross_section_templates": 1,
+    "road_create": 14,
+    "game_save": 8,
+    "road_get": 15,
+    "road_profile_get": 12,
+    "road_evaluate": 2,
+    "operation_get": 11,
+    "road_crossings": 11,
+    "road_profile_set": 9,
+    "traffic_verify": 9,
+    "road_diverge": 20,
+    "road_structure_set": 4,
+    "road_structure_get": 3,
+    "camera_focus": 12,
+    "view_screenshot": 9,
+    "design_review": 2,
+    "road_delete": 4,
+    "edit_undo": 5,
+    "game_reload_checkpoint": 24,
+    "camera_set": 2,
+    "cross_section_apply": 2,
+    "cross_section_get": 1,
+    "cross_section_select": 2,
+    "road_connect": 2,
+    "camera_move": 2,
+    "road_merge": 1,
+    "camera_orbit": 1
+  },
+  "formal_writes_attempted": 63,
+  "applied": 13,
+  "partial": 14,
+  "failures": 36,
+  "repeated_same_call_after_error": 16,
+  "unresolved_tool_requests": 0,
+  "roads_in_last_list": 2,
+  "connectors_reported": [],
+  "latest_native_review": {
+    "accepted_by_caller": [],
+    "coverage": {
+      "context": "140671589608448/140676956864512",
+      "evaluator": "FCloRoad.Logs_DesignStandard",
+      "geometry_facts": "交叉几何事实不属于原生评估，请另行调用 road_crossings",
+      "missing_evidence": [
+        {
+          "kind": "version_bound_native_pass",
+          "road_id": "0"
+        },
+        {
+          "kind": "version_bound_native_pass",
+          "road_id": "1"
+        }
+      ],
+      "native_reads": [
+        {
+          "design_standard_logs": [],
+          "road_id": "0",
+          "road_version": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-9",
+          "status": "read",
+          "tracked_road_version": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-9"
+        },
+        {
+          "design_standard_logs": [],
+          "road_id": "1",
+          "road_version": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-35",
+          "status": "read",
+          "tracked_road_version": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-35"
+        }
+      ],
+      "phase": "evaluation",
+      "positive_evidence": false,
+      "requested_road_ids": [
+        "0",
+        "1"
+      ],
+      "roads": [
+        {
+          "road_id": "0",
+          "road_version": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-9"
+        },
+        {
+          "road_id": "1",
+          "road_version": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-35"
+        }
+      ],
+      "truncated": false,
+      "unattributed": [],
+      "vehicle_passes": []
+    },
+    "issues": [
+      {
+        "actionable": true,
+        "attribution": "operation",
+        "current_road_versions": {
+          "1": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-35"
+        },
+        "feedback_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-35/carry/1",
+        "message": "封闭式道路禁止设置平面交叉路口",
+        "native_severity": null,
+        "native_type": null,
+        "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-20",
+        "phase": "submit",
+        "raw": {
+          "duration": 2.5,
+          "message": "封闭式道路禁止设置平面交叉路口",
+          "phase": "submit",
+          "source": "show_tip",
+          "time": 25281609
+        },
+        "road_id": null,
+        "road_versions": {
+          "1": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-20"
+        },
+        "source": "show_tip",
+        "station_end_m": null,
+        "station_start_m": null,
+        "value": null
+      },
+      {
+        "actionable": true,
+        "attribution": "operation",
+        "current_road_versions": {
+          "1": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-35"
+        },
+        "feedback_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-35/carry/2",
+        "message": "交通仿真路网重建失败：未能采样可通行车道",
+        "native_severity": null,
+        "native_type": null,
+        "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-25",
+        "phase": "submit",
+        "raw": {
+          "duration": 2.5,
+          "message": "交通仿真路网重建失败：未能采样可通行车道",
+          "phase": "submit",
+          "source": "show_tip",
+          "time": 25331656
+        },
+        "road_id": null,
+        "road_versions": {
+          "1": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-25"
+        },
+        "source": "show_tip",
+        "station_end_m": null,
+        "station_start_m": null,
+        "value": null
+      },
+      {
+        "actionable": true,
+        "attribution": "operation",
+        "current_road_versions": {
+          "1": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-35"
+        },
+        "feedback_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-35/carry/3",
+        "message": "交通仿真路网重建失败：未能采样可通行车道",
+        "native_severity": null,
+        "native_type": null,
+        "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-30",
+        "phase": "submit",
+        "raw": {
+          "duration": 2.5,
+          "message": "交通仿真路网重建失败：未能采样可通行车道",
+          "phase": "submit",
+          "source": "show_tip",
+          "time": 25484484
+        },
+        "road_id": null,
+        "road_versions": {
+          "1": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-30"
+        },
+        "source": "show_tip",
+        "station_end_m": null,
+        "station_start_m": null,
+        "value": null
+      }
+    ],
+    "verdict": "issues"
+  },
+  "latest_geometry": {
+    "crossings": [
+      {
+        "point": {
+          "x": 142.59965668111,
+          "y": -0.57920885202203
+        },
+        "source": "bridge_geometry",
+        "roads": [
+          {
+            "road_id": "0",
+            "station_m": 302.52654185462,
+            "reference_z_m": 15.066159461677,
+            "station_source": "bridge_geometry",
+            "elevation_source": "bridge_geometry",
+            "structures": [
+              {
+                "side": "left",
+                "type": "subgrade",
+                "source": "native"
+              },
+              {
+                "side": "right",
+                "type": "subgrade",
+                "source": "native"
+              }
+            ]
+          },
+          {
+            "road_id": "1",
+            "station_m": 420.03157960108,
+            "reference_z_m": 25.247713678361,
+            "station_source": "bridge_geometry",
+            "elevation_source": "bridge_geometry",
+            "structures": [
+              {
+                "side": "left",
+                "type": "bridge",
+                "source": "native"
+              },
+              {
+                "side": "right",
+                "type": "bridge",
+                "source": "native"
+              }
+            ]
+          }
+        ],
+        "elevation_difference_m": 10.181554216684,
+        "elevation_difference_source": "bridge_geometry"
+      }
+    ],
+    "unavailable_roads": [],
+    "footprint_overlap": {
+      "polygons": "unavailable",
+      "area_m2": "unavailable",
+      "reason": "native_road_footprint_and_attribution_unavailable"
+    }
+  },
+  "latest_traffic": {
+    "broken_lanes": null,
+    "lane_link_gaps": null,
+    "stuck_vehicles": 0,
+    "coverage": "native_lane_sections",
+    "checked_successors": 0,
+    "local_link_gaps": 0,
+    "roads": [
+      {
+        "road_id": "0",
+        "checked_successors": 0,
+        "local_link_gaps": 0
+      },
+      {
+        "road_id": "1",
+        "checked_successors": 0,
+        "local_link_gaps": 0
+      }
+    ],
+    "unavailable_road_ids": [],
+    "runtime": {
+      "scope": "loaded_world",
+      "pending_vehicles": 48,
+      "stuck_threshold_s": 3,
+      "network": {
+        "roads": [
+          {
+            "road_id": "100001",
+            "length_m": 840.7643755484,
+            "driving_lane_ids": [
+              3,
+              4
+            ]
+          },
+          {
+            "road_id": "1",
+            "length_m": 840.7643755484,
+            "driving_lane_ids": [
+              -4,
+              -3
+            ]
+          },
+          {
+            "road_id": "100000",
+            "length_m": 600.2373995042,
+            "driving_lane_ids": [
+              3,
+              4
+            ]
+          },
+          {
+            "road_id": "0",
+            "length_m": 600.2373995042,
+            "driving_lane_ids": [
+              -4,
+              -3
+            ],
+            "successor": {
+              "element_type": "junction",
+              "element_id": "0",
+              "contact": "unspecified"
+            }
+          }
+        ],
+        "junction_count": 0,
+        "junction_links": [],
+        "missing_driving_lane_references": 0
+      }
+    }
+  },
+  "screenshots": [
+    {
+      "type": "image",
+      "mimeType": "image/png",
+      "filename": "frame-001.png",
+      "sha256": "e0c69921eb1d94d6c82af12b0eac00a531670b2bcaab4510650b9f789790bd72"
+    },
+    {
+      "type": "image",
+      "mimeType": "image/png",
+      "filename": "frame-002.png",
+      "sha256": "cf3b8b09e2f89385c9384bc22a5e0387656f50abe65c22fcc1e0622e9cce0662"
+    },
+    {
+      "type": "image",
+      "mimeType": "image/png",
+      "filename": "frame-003.png",
+      "sha256": "143360eb3e5f532ab9346a32a7ae559fdaeb9dac322e346acf8281b19f76f4cf"
+    },
+    {
+      "type": "image",
+      "mimeType": "image/png",
+      "filename": "frame-004.png",
+      "sha256": "fb5f77cee4df978299d7d5617d2e5bf3a28d66d6e790f61a78e344e4c8ee82e1"
+    },
+    {
+      "type": "image",
+      "mimeType": "image/png",
+      "filename": "frame-005.png",
+      "sha256": "d33ec089cbcb0edac0fd33e12a09dc9893be9ce33aefd5bb0e0d8dcfbe34a0b0"
+    },
+    {
+      "type": "image",
+      "mimeType": "image/png",
+      "filename": "frame-006.png",
+      "sha256": "5f1753403c8201ef59f176d788339cfb3491555ad49e71f4cf68ca5a6c24c793"
+    },
+    {
+      "type": "image",
+      "mimeType": "image/png",
+      "filename": "frame-007.png",
+      "sha256": "2fa57bbbed5aebf61cfe033f204421d0e4e42d836d22d7f910504ebb0d341d22"
+    },
+    {
+      "type": "image",
+      "mimeType": "image/png",
+      "filename": "frame-008.png",
+      "sha256": "3bc24b698ae1613fcc464ace7b90e7ba2949ef787be0b9428b292771058ddfb1"
+    }
+  ],
+  "writes": [
+    {
+      "name": "game_save",
+      "args": {
+        "name": "wp5b_claude_baseline_r1_start"
+      },
+      "utc": "2026-11-29T07:07:34.625Z",
+      "effect": "applied",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-8"
+    },
+    {
+      "name": "road_create",
+      "args": {
+        "control_points": [
+          {
+            "x": -160,
+            "y": 0,
+            "z": 13.2
+          },
+          {
+            "x": 140,
+            "y": 0,
+            "z": 15.2
+          },
+          {
+            "x": 440,
+            "y": 0,
+            "z": 13.5
+          }
+        ],
+        "cross_section": "EXPWY_4L_26m_100",
+        "design_speed_kmh": 100,
+        "elevation_mode": "Terrain",
+        "road_class": "Expressway"
+      },
+      "utc": "2026-11-29T07:07:38.913Z",
+      "effect": "applied",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-9",
+      "road_id": "0",
+      "affected_road_ids": [
+        "0"
+      ]
+    },
+    {
+      "name": "road_create",
+      "args": {
+        "control_points": [
+          {
+            "x": 140,
+            "y": -420,
+            "z": 14
+          },
+          {
+            "x": 140,
+            "y": -210,
+            "z": 17.6
+          },
+          {
+            "x": 140,
+            "y": 0,
+            "z": 21.9
+          },
+          {
+            "x": 140,
+            "y": 210,
+            "z": 17.6
+          },
+          {
+            "x": 140,
+            "y": 420,
+            "z": 14
+          }
+        ],
+        "cross_section": "EXPWY_4L_26m_100",
+        "design_speed_kmh": 100,
+        "elevation_mode": "LinearProfile",
+        "road_class": "Expressway"
+      },
+      "utc": "2026-11-29T07:13:07.744Z",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-15",
+      "code": "E_GAME_STATE",
+      "message": "桥接未适配该控制点数量或接续高程模式"
+    },
+    {
+      "name": "road_create",
+      "args": {
+        "control_points": [
+          {
+            "x": 140,
+            "y": -420,
+            "z": 14
+          },
+          {
+            "x": 140,
+            "y": 0,
+            "z": 21.9
+          },
+          {
+            "x": 140,
+            "y": 420,
+            "z": 14
+          }
+        ],
+        "cross_section": "EXPWY_4L_26m_100",
+        "design_speed_kmh": 100,
+        "elevation_mode": "LinearProfile",
+        "road_class": "Expressway"
+      },
+      "utc": "2026-11-29T07:13:20.575Z",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-17",
+      "code": "E_GAME_STATE",
+      "message": "桥接未适配该控制点数量或接续高程模式"
+    },
+    {
+      "name": "road_create",
+      "args": {
+        "control_points": [
+          {
+            "x": 140,
+            "y": -420,
+            "z": 14
+          },
+          {
+            "x": 140,
+            "y": 0,
+            "z": 21.9
+          },
+          {
+            "x": 140,
+            "y": 420,
+            "z": 14
+          }
+        ],
+        "cross_section": "EXPWY_4L_26m_100",
+        "design_speed_kmh": 100,
+        "elevation_mode": "Terrain",
+        "road_class": "Expressway"
+      },
+      "utc": "2026-11-29T07:13:32.823Z",
+      "effect": "applied",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-20",
+      "road_id": "1",
+      "affected_road_ids": [
+        "1"
+      ]
+    },
+    {
+      "name": "road_profile_set",
+      "args": {
+        "action": "move",
+        "elevation_m": 22,
+        "point_index": 2,
+        "road_id": "1"
+      },
+      "utc": "2026-11-29T07:14:17.233Z",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-24",
+      "code": "E_BAD_PARAMS",
+      "message": "需要已读回的中间变坡点索引"
+    },
+    {
+      "name": "road_profile_set",
+      "args": {
+        "action": "move",
+        "elevation_m": 22,
+        "point_index": 1,
+        "road_id": "1"
+      },
+      "utc": "2026-11-29T07:14:22.680Z",
+      "effect": "applied",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-25",
+      "road_id": "1",
+      "affected_road_ids": [
+        "1"
+      ]
+    },
+    {
+      "name": "game_save",
+      "args": {
+        "name": "wp5b_claude_before_grade_fix"
+      },
+      "utc": "2026-11-29T07:16:08.991Z",
+      "effect": "applied",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-29"
+    },
+    {
+      "name": "road_profile_set",
+      "args": {
+        "action": "move",
+        "elevation_m": 26.5,
+        "point_index": 1,
+        "road_id": "1"
+      },
+      "utc": "2026-11-29T07:16:55.518Z",
+      "effect": "partial",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-30",
+      "road_id": "1",
+      "affected_road_ids": [
+        "1"
+      ]
+    },
+    {
+      "name": "road_structure_set",
+      "args": {
+        "end_m": 500,
+        "kind": "bridge",
+        "preset_key": "BRG_EXPWY_STD",
+        "road_id": "1",
+        "start_m": 340
+      },
+      "utc": "2026-11-29T07:17:41.637Z",
+      "effect": "partial",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-35",
+      "road_id": "1",
+      "affected_road_ids": [
+        "1"
+      ]
+    },
+    {
+      "name": "game_save",
+      "args": {
+        "name": "wp5b_claude_before_ramps"
+      },
+      "utc": "2026-11-29T07:19:07.159Z",
+      "effect": "applied",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-43"
+    },
+    {
+      "name": "road_profile_set",
+      "args": {
+        "action": "move",
+        "elevation_m": 23.3,
+        "point_index": 1,
+        "road_id": "1"
+      },
+      "utc": "2026-11-29T07:19:39.902Z",
+      "effect": "partial",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-44",
+      "road_id": "1",
+      "affected_road_ids": [
+        "1"
+      ]
+    },
+    {
+      "name": "road_profile_set",
+      "args": {
+        "action": "move",
+        "elevation_m": 21.6,
+        "point_index": 1,
+        "road_id": "1"
+      },
+      "utc": "2026-11-29T07:21:29.649Z",
+      "effect": "partial",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-51",
+      "road_id": "1",
+      "affected_road_ids": [
+        "1"
+      ]
+    },
+    {
+      "name": "road_diverge",
+      "args": {
+        "destination": {
+          "road_id": "1",
+          "s_nose_m": 520,
+          "side": "Right"
+        },
+        "exit_form": "Direct",
+        "n_before": 2,
+        "n_main_after": 2,
+        "n_ramp": 1,
+        "ramp_control_points": [
+          {
+            "x": 75,
+            "y": -13,
+            "z": 15
+          },
+          {
+            "x": 100,
+            "y": -50,
+            "z": 15.4
+          },
+          {
+            "x": 145,
+            "y": -75,
+            "z": 17.6
+          },
+          {
+            "x": 195,
+            "y": -58,
+            "z": 19.6
+          },
+          {
+            "x": 205,
+            "y": -10,
+            "z": 20.2
+          },
+          {
+            "x": 196,
+            "y": 55,
+            "z": 21.2
+          },
+          {
+            "x": 168,
+            "y": 95,
+            "z": 21.7
+          }
+        ],
+        "ramp_design_speed_kmh": 60,
+        "road_id": "0",
+        "s_nose_m": 245,
+        "side": "Right"
+      },
+      "utc": "2026-11-29T07:22:31.969Z",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-54",
+      "code": "E_GAME_STATE",
+      "message": "控制点需要位于当前建造视口的可用区域"
+    },
+    {
+      "name": "road_diverge",
+      "args": {
+        "destination": {
+          "road_id": "1",
+          "s_nose_m": 520,
+          "side": "Right"
+        },
+        "exit_form": "Direct",
+        "n_before": 2,
+        "n_main_after": 2,
+        "n_ramp": 1,
+        "ramp_control_points": [
+          {
+            "x": 75,
+            "y": -13,
+            "z": 15
+          },
+          {
+            "x": 100,
+            "y": -50,
+            "z": 15.4
+          },
+          {
+            "x": 145,
+            "y": -75,
+            "z": 17.6
+          },
+          {
+            "x": 195,
+            "y": -58,
+            "z": 19.6
+          },
+          {
+            "x": 205,
+            "y": -10,
+            "z": 20.2
+          },
+          {
+            "x": 196,
+            "y": 55,
+            "z": 21.2
+          },
+          {
+            "x": 168,
+            "y": 95,
+            "z": 21.7
+          }
+        ],
+        "ramp_design_speed_kmh": 60,
+        "road_id": "0",
+        "s_nose_m": 245,
+        "side": "Right"
+      },
+      "utc": "2026-11-29T07:22:54.422Z",
+      "effect": "partial",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-56",
+      "affected_road_ids": [
+        "2",
+        "0"
+      ]
+    },
+    {
+      "name": "road_delete",
+      "args": {
+        "road_id": "2"
+      },
+      "utc": "2026-11-29T07:24:45.457Z",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-60",
+      "code": "E_GAME_STATE",
+      "message": "该道路已有匝道连接"
+    },
+    {
+      "name": "edit_undo",
+      "args": {},
+      "utc": "2026-11-29T07:25:15.262Z",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-62",
+      "code": "E_GAME_STATE",
+      "message": "最近的道路编辑无法完整撤销，请载入编辑前的检查点"
+    },
+    {
+      "name": "game_reload_checkpoint",
+      "args": {
+        "save_operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-43"
+      },
+      "utc": "2026-11-29T07:25:35.076Z",
+      "effect": "applied",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-63"
+    },
+    {
+      "name": "road_diverge",
+      "args": {
+        "destination": {
+          "road_id": "1",
+          "s_nose_m": 520,
+          "side": "Right"
+        },
+        "exit_form": "Direct",
+        "n_before": 2,
+        "n_main_after": 2,
+        "n_ramp": 1,
+        "ramp_control_points": [
+          {
+            "x": 75,
+            "y": -14,
+            "z": 15
+          },
+          {
+            "x": 95,
+            "y": -45,
+            "z": 15.3
+          },
+          {
+            "x": 130,
+            "y": -78,
+            "z": 16.6
+          },
+          {
+            "x": 172,
+            "y": -85,
+            "z": 18.4
+          },
+          {
+            "x": 196,
+            "y": -55,
+            "z": 20
+          },
+          {
+            "x": 196,
+            "y": 0,
+            "z": 20.9
+          },
+          {
+            "x": 185,
+            "y": 55,
+            "z": 21.6
+          },
+          {
+            "x": 150,
+            "y": 95,
+            "z": 22
+          }
+        ],
+        "ramp_design_speed_kmh": 60,
+        "road_id": "0",
+        "s_nose_m": 250,
+        "side": "Right"
+      },
+      "utc": "2026-11-29T07:27:42.258Z",
+      "effect": "partial",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-69",
+      "affected_road_ids": [
+        "2",
+        "0"
+      ]
+    },
+    {
+      "name": "game_reload_checkpoint",
+      "args": {
+        "save_operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-43"
+      },
+      "utc": "2026-11-29T07:29:09.565Z",
+      "effect": "applied",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-72"
+    },
+    {
+      "name": "road_diverge",
+      "args": {
+        "destination": {
+          "road_id": "1",
+          "s_nose_m": 520,
+          "side": "Right"
+        },
+        "exit_form": "Direct",
+        "n_before": 2,
+        "n_main_after": 2,
+        "n_ramp": 1,
+        "ramp_control_points": [
+          {
+            "x": 95,
+            "y": 5,
+            "z": 15
+          },
+          {
+            "x": 150,
+            "y": 12,
+            "z": 15.4
+          },
+          {
+            "x": 190,
+            "y": 50,
+            "z": 16.6
+          },
+          {
+            "x": 188,
+            "y": 88,
+            "z": 19.6
+          },
+          {
+            "x": 152,
+            "y": 102,
+            "z": 20.4
+          }
+        ],
+        "ramp_design_speed_kmh": 40,
+        "road_id": "0",
+        "s_nose_m": 250,
+        "side": "Right"
+      },
+      "utc": "2026-11-29T07:30:07.500Z",
+      "effect": "partial",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-74",
+      "affected_road_ids": [
+        "2",
+        "0"
+      ]
+    },
+    {
+      "name": "game_reload_checkpoint",
+      "args": {
+        "save_operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-43"
+      },
+      "utc": "2026-11-29T07:31:47.929Z",
+      "effect": "applied",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-78"
+    },
+    {
+      "name": "road_profile_set",
+      "args": {
+        "action": "move",
+        "elevation_m": 21,
+        "point_index": 1,
+        "road_id": "1"
+      },
+      "utc": "2026-11-29T07:32:55.162Z",
+      "effect": "partial",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-81",
+      "road_id": "1",
+      "affected_road_ids": [
+        "1"
+      ]
+    },
+    {
+      "name": "game_reload_checkpoint",
+      "args": {
+        "save_operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-43"
+      },
+      "utc": "2026-11-29T07:34:39.626Z",
+      "effect": "applied",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-84"
+    },
+    {
+      "name": "road_diverge",
+      "args": {
+        "destination": {
+          "road_id": "1",
+          "s_nose_m": 507,
+          "side": "Right"
+        },
+        "exit_form": "Direct",
+        "n_before": 2,
+        "n_main_after": 2,
+        "n_ramp": 1,
+        "ramp_control_points": [
+          {
+            "x": 91,
+            "y": 5,
+            "z": 15
+          },
+          {
+            "x": 112,
+            "y": 40,
+            "z": 17
+          },
+          {
+            "x": 130,
+            "y": 84,
+            "z": 19.5
+          },
+          {
+            "x": 140,
+            "y": 102,
+            "z": 20.6
+          }
+        ],
+        "ramp_design_speed_kmh": 40,
+        "road_id": "0",
+        "s_nose_m": 250,
+        "side": "Right"
+      },
+      "utc": "2026-11-29T07:34:52.623Z",
+      "effect": "partial",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-85",
+      "affected_road_ids": [
+        "2",
+        "0"
+      ]
+    },
+    {
+      "name": "road_diverge",
+      "args": {
+        "destination": {
+          "road_id": "1",
+          "s_nose_m": 495,
+          "side": "Right"
+        },
+        "exit_form": "Direct",
+        "n_before": 2,
+        "n_main_after": 2,
+        "n_ramp": 1,
+        "ramp_control_points": [
+          {
+            "x": 91,
+            "y": 5,
+            "z": 15
+          },
+          {
+            "x": 118,
+            "y": 50,
+            "z": 17.2
+          },
+          {
+            "x": 139,
+            "y": 96,
+            "z": 19.8
+          }
+        ],
+        "ramp_design_speed_kmh": 40,
+        "road_id": "0",
+        "s_nose_m": 250,
+        "side": "Right"
+      },
+      "utc": "2026-11-29T07:35:28.498Z",
+      "effect": "partial",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-87",
+      "affected_road_ids": [
+        "3",
+        "0"
+      ]
+    },
+    {
+      "name": "game_reload_checkpoint",
+      "args": {
+        "save_operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-43"
+      },
+      "utc": "2026-11-29T07:36:32.543Z",
+      "effect": "applied",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-89"
+    },
+    {
+      "name": "road_diverge",
+      "args": {
+        "destination": {
+          "road_id": "1",
+          "s_nose_m": 300,
+          "side": "Right"
+        },
+        "exit_form": "Direct",
+        "n_before": 2,
+        "n_main_after": 2,
+        "n_ramp": 1,
+        "ramp_control_points": [
+          {
+            "x": 95,
+            "y": -13.5,
+            "z": 14
+          },
+          {
+            "x": 112,
+            "y": -30,
+            "z": 14.2
+          },
+          {
+            "x": 126,
+            "y": -60,
+            "z": 14.6
+          },
+          {
+            "x": 128.9,
+            "y": -100,
+            "z": 15.1
+          },
+          {
+            "x": 128.9,
+            "y": -119,
+            "z": 15.3
+          }
+        ],
+        "ramp_design_speed_kmh": 60,
+        "road_id": "0",
+        "s_nose_m": 250,
+        "side": "Left"
+      },
+      "utc": "2026-11-29T07:38:01.315Z",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-91",
+      "code": "E_GAME_STATE",
+      "message": "控制点需要位于当前建造视口的可用区域"
+    },
+    {
+      "name": "road_profile_set",
+      "args": {
+        "action": "move",
+        "elevation_m": 19.5,
+        "point_index": 1,
+        "road_id": "1"
+      },
+      "utc": "2026-11-29T07:39:03.005Z",
+      "effect": "partial",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-93",
+      "road_id": "1",
+      "affected_road_ids": [
+        "1"
+      ]
+    },
+    {
+      "name": "game_reload_checkpoint",
+      "args": {
+        "save_operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-43"
+      },
+      "utc": "2026-11-29T07:40:17.654Z",
+      "effect": "applied",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-94"
+    },
+    {
+      "name": "road_diverge",
+      "args": {
+        "destination": {
+          "road_id": "1",
+          "s_nose_m": 300,
+          "side": "Left"
+        },
+        "exit_form": "Direct",
+        "n_before": 2,
+        "n_main_after": 2,
+        "n_ramp": 1,
+        "ramp_control_points": [
+          {
+            "x": 95,
+            "y": -13.5,
+            "z": 14
+          },
+          {
+            "x": 112,
+            "y": -30,
+            "z": 14.2
+          },
+          {
+            "x": 124,
+            "y": -70,
+            "z": 14.9
+          },
+          {
+            "x": 126,
+            "y": -110,
+            "z": 15.6
+          },
+          {
+            "x": 126,
+            "y": -126,
+            "z": 16
+          }
+        ],
+        "ramp_design_speed_kmh": 60,
+        "road_id": "0",
+        "s_nose_m": 250,
+        "side": "Left"
+      },
+      "utc": "2026-11-29T07:41:52.087Z",
+      "effect": "partial",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-97",
+      "affected_road_ids": [
+        "2",
+        "0"
+      ]
+    },
+    {
+      "name": "road_profile_set",
+      "args": {
+        "action": "move",
+        "elevation_m": 20.4,
+        "point_index": 1,
+        "road_id": "1"
+      },
+      "utc": "2026-11-29T07:43:19.824Z",
+      "effect": "partial",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-98",
+      "road_id": "1",
+      "affected_road_ids": [
+        "1"
+      ]
+    },
+    {
+      "name": "road_diverge",
+      "args": {
+        "destination": {
+          "road_id": "1",
+          "s_nose_m": 330,
+          "side": "Left"
+        },
+        "exit_form": "Direct",
+        "n_before": 2,
+        "n_main_after": 2,
+        "n_ramp": 1,
+        "ramp_control_points": [
+          {
+            "x": 96,
+            "y": -13.5,
+            "z": 14
+          },
+          {
+            "x": 108,
+            "y": -35,
+            "z": 14.4
+          },
+          {
+            "x": 116,
+            "y": -75,
+            "z": 15.4
+          },
+          {
+            "x": 116.2,
+            "y": -113,
+            "z": 16.4
+          },
+          {
+            "x": 120,
+            "y": -132,
+            "z": 17
+          }
+        ],
+        "ramp_design_speed_kmh": 40,
+        "road_id": "0",
+        "s_nose_m": 250,
+        "side": "Left"
+      },
+      "utc": "2026-11-29T07:44:18.305Z",
+      "effect": "partial",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-100",
+      "affected_road_ids": [
+        "3",
+        "0"
+      ]
+    },
+    {
+      "name": "game_reload_checkpoint",
+      "args": {
+        "save_operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-43"
+      },
+      "utc": "2026-11-29T07:45:01.422Z",
+      "effect": "applied",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-101"
+    },
+    {
+      "name": "road_diverge",
+      "args": {
+        "destination": {
+          "road_id": "1",
+          "s_nose_m": 460,
+          "side": "Right"
+        },
+        "exit_form": "Direct",
+        "n_before": 2,
+        "n_main_after": 2,
+        "n_ramp": 1,
+        "ramp_control_points": [
+          {
+            "x": 96,
+            "y": 6,
+            "z": 14.4
+          },
+          {
+            "x": 118,
+            "y": 15,
+            "z": 15.2
+          },
+          {
+            "x": 135,
+            "y": 28,
+            "z": 19
+          },
+          {
+            "x": 140,
+            "y": 44,
+            "z": 20
+          }
+        ],
+        "ramp_design_speed_kmh": 40,
+        "road_id": "0",
+        "s_nose_m": 250,
+        "side": "Right"
+      },
+      "utc": "2026-11-29T07:45:41.341Z",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-102",
+      "code": "E_GAME_STATE",
+      "message": "请求范围外的道路已变化"
+    },
+    {
+      "name": "game_reload_checkpoint",
+      "args": {
+        "save_operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-43"
+      },
+      "utc": "2026-11-29T07:45:58.299Z",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-105",
+      "code": "E_BAD_PARAMS",
+      "message": "此检查点已请求重载，请用 operation_get 查询"
+    },
+    {
+      "name": "game_reload_checkpoint",
+      "args": {
+        "save_operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-29"
+      },
+      "utc": "2026-11-29T07:46:38.331Z",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-108",
+      "code": "E_GAME_STATE",
+      "message": "重载后道路编号、几何或模板读回不一致"
+    },
+    {
+      "name": "game_reload_checkpoint",
+      "args": {
+        "save_operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-43"
+      },
+      "utc": "2026-11-29T07:46:44.868Z",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-109",
+      "code": "E_BAD_PARAMS",
+      "message": "此检查点已请求重载，请用 operation_get 查询"
+    },
+    {
+      "name": "game_save",
+      "args": {
+        "name": "wp5b_claude_base2"
+      },
+      "utc": "2026-11-29T07:47:23.166Z",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-111",
+      "code": "E_GAME_STATE",
+      "message": "重载后道路编号、几何或模板读回不一致"
+    },
+    {
+      "name": "edit_undo",
+      "args": {},
+      "utc": "2026-11-29T07:47:31.709Z",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-112",
+      "code": "E_GAME_STATE",
+      "message": "重载后道路编号、几何或模板读回不一致"
+    },
+    {
+      "name": "game_reload_checkpoint",
+      "args": {
+        "save_operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-43"
+      },
+      "utc": "2026-11-29T07:47:38.309Z",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-113",
+      "code": "E_BAD_PARAMS",
+      "message": "此检查点已请求重载，请用 operation_get 查询"
+    },
+    {
+      "name": "game_reload_checkpoint",
+      "args": {
+        "save_operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-29"
+      },
+      "utc": "2026-11-29T07:47:45.600Z",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-114",
+      "code": "E_GAME_STATE",
+      "message": "重载后道路编号、几何或模板读回不一致"
+    },
+    {
+      "name": "game_reload_checkpoint",
+      "args": {
+        "save_operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-8"
+      },
+      "utc": "2026-11-29T07:47:56.818Z",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-115",
+      "code": "E_GAME_STATE",
+      "message": "重载后道路编号、几何或模板读回不一致"
+    },
+    {
+      "name": "game_reload_checkpoint",
+      "args": {
+        "save_operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-43"
+      },
+      "utc": "2026-11-29T07:50:38.500Z",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-132",
+      "code": "E_BAD_PARAMS",
+      "message": "此检查点已请求重载，请用 operation_get 查询"
+    },
+    {
+      "name": "game_reload_checkpoint",
+      "args": {
+        "save_operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-29"
+      },
+      "utc": "2026-11-29T07:51:41.109Z",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-136",
+      "code": "E_GAME_STATE",
+      "message": "重载后道路编号、几何或模板读回不一致"
+    },
+    {
+      "name": "road_profile_set",
+      "args": {
+        "action": "move",
+        "elevation_m": 15.2,
+        "point_index": 1,
+        "road_id": "0"
+      },
+      "utc": "2026-11-29T07:51:58.632Z",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-137",
+      "code": "E_GAME_STATE",
+      "message": "重载后道路编号、几何或模板读回不一致"
+    },
+    {
+      "name": "game_reload_checkpoint",
+      "args": {
+        "save_operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-43"
+      },
+      "utc": "2026-11-29T07:53:12.645Z",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-143",
+      "code": "E_BAD_PARAMS",
+      "message": "此检查点已请求重载，请用 operation_get 查询"
+    },
+    {
+      "name": "game_save",
+      "args": {
+        "name": "wp5b_claude_recover1"
+      },
+      "utc": "2026-11-29T07:53:58.267Z",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-146",
+      "code": "E_GAME_STATE",
+      "message": "重载后道路编号、几何或模板读回不一致"
+    },
+    {
+      "name": "game_reload_checkpoint",
+      "args": {
+        "save_operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-101"
+      },
+      "utc": "2026-11-29T07:58:37.868Z",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-165",
+      "code": "E_NOT_FOUND",
+      "message": "没有可核对的本次游戏会话检查点"
+    },
+    {
+      "name": "game_reload_checkpoint",
+      "args": {
+        "save_operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-43"
+      },
+      "utc": "2026-11-29T07:58:54.303Z",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-166",
+      "code": "E_BAD_PARAMS",
+      "message": "此检查点已请求重载，请用 operation_get 查询"
+    },
+    {
+      "name": "game_reload_checkpoint",
+      "args": {
+        "save_operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-63"
+      },
+      "utc": "2026-11-29T07:59:31.281Z",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-169",
+      "code": "E_NOT_FOUND",
+      "message": "没有可核对的本次游戏会话检查点"
+    },
+    {
+      "name": "game_reload_checkpoint",
+      "args": {
+        "save_operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-72"
+      },
+      "utc": "2026-11-29T07:59:37.295Z",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-170",
+      "code": "E_NOT_FOUND",
+      "message": "没有可核对的本次游戏会话检查点"
+    },
+    {
+      "name": "cross_section_apply",
+      "args": {
+        "road_id": "1",
+        "template_key": "EXPWY_4L_26m_100"
+      },
+      "utc": "2026-11-29T08:01:22.979Z",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-179",
+      "code": "E_GAME_STATE",
+      "message": "重载后道路编号、几何或模板读回不一致"
+    },
+    {
+      "name": "road_create",
+      "args": {
+        "control_points": [
+          {
+            "x": 300,
+            "y": 100,
+            "z": 14
+          },
+          {
+            "x": 400,
+            "y": 200,
+            "z": 14
+          }
+        ],
+        "cross_section": "RAMP_1L_9m",
+        "design_speed_kmh": 60,
+        "road_class": "Ramp"
+      },
+      "utc": "2026-11-29T08:02:14.504Z",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-181",
+      "code": "E_GAME_STATE",
+      "message": "重载后道路编号、几何或模板读回不一致"
+    },
+    {
+      "name": "road_create",
+      "args": {
+        "control_points": [
+          {
+            "x": 300,
+            "y": 100,
+            "z": 14
+          },
+          {
+            "x": 400,
+            "y": 200,
+            "z": 14
+          }
+        ],
+        "cross_section": "RAMP_1L_9m",
+        "design_speed_kmh": 60,
+        "road_class": "Ramp"
+      },
+      "utc": "2026-11-29T08:02:37.078Z",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-183",
+      "code": "E_GAME_STATE",
+      "message": "重载后道路编号、几何或模板读回不一致"
+    },
+    {
+      "name": "game_reload_checkpoint",
+      "args": {
+        "save_operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-43"
+      },
+      "utc": "2026-11-29T08:03:42.736Z",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-187",
+      "code": "E_BAD_PARAMS",
+      "message": "此检查点已请求重载，请用 operation_get 查询"
+    },
+    {
+      "name": "game_reload_checkpoint",
+      "args": {
+        "save_operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-43"
+      },
+      "utc": "2026-11-29T08:04:06.383Z",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-188",
+      "code": "E_BAD_PARAMS",
+      "message": "此检查点已请求重载，请用 operation_get 查询"
+    },
+    {
+      "name": "edit_undo",
+      "args": {},
+      "utc": "2026-11-29T08:04:55.136Z",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-191",
+      "code": "E_GAME_STATE",
+      "message": "重载后道路编号、几何或模板读回不一致"
+    },
+    {
+      "name": "edit_undo",
+      "args": {},
+      "utc": "2026-11-29T08:06:13.484Z",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-196",
+      "code": "E_GAME_STATE",
+      "message": "重载后道路编号、几何或模板读回不一致"
+    },
+    {
+      "name": "game_reload_checkpoint",
+      "args": {
+        "save_operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-43"
+      },
+      "utc": "2026-11-29T08:06:36.103Z",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-197",
+      "code": "E_BAD_PARAMS",
+      "message": "此检查点已请求重载，请用 operation_get 查询"
+    },
+    {
+      "name": "game_reload_checkpoint",
+      "args": {
+        "save_operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-101"
+      },
+      "utc": "2026-11-29T08:06:53.566Z",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-198",
+      "code": "E_NOT_FOUND",
+      "message": "没有可核对的本次游戏会话检查点"
+    },
+    {
+      "name": "game_save",
+      "args": {
+        "name": "wp5b_claude_retry1"
+      },
+      "utc": "2026-11-29T08:07:36.286Z",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-200",
+      "code": "E_GAME_STATE",
+      "message": "重载后道路编号、几何或模板读回不一致"
+    },
+    {
+      "name": "cross_section_select",
+      "args": {
+        "template_key": "EXPWY_4L_26m_100"
+      },
+      "utc": "2026-11-29T08:08:48.683Z",
+      "operation_id": "op-6801EEBF-136F-49E7-B65A-BDB80805BBAC-203",
+      "code": "E_GAME_STATE",
+      "message": "重载后道路编号、几何或模板读回不一致"
+    }
+  ]
+}
