@@ -9,3 +9,5 @@
 - 未经在会话中允许，默认不使用computer use来接管我的电脑
 - 调用本项目 MCP 读写游戏前，先读 `.claude/skills/alignment-mcp/SKILL.md`（Claude Code 自动加载；Codex 不扫描该目录，需直接读这个文件）
 - 每次完成开发计划后，提交本地git commit
+- 远程仓库：https://github.com/fredqin2006-X/Alignment_Demo_optimizing（公开）。每次本地 commit 后立即推送所在分支（`git push origin <分支>`），打标签后推送该标签（`git push origin <标签>`），保持本地与远程同步；推送失败时报告原因，不得用 `--force` 覆盖远程历史。经 Foreman 派出的执行方不 commit、不 push，由主持方验收提交后推送
+- 公开仓库：不提交密钥、令牌，不提交第三方作品（`Road-Construction-Training-Materials/` 等参考截图）和 `.clawbench/uploads/`

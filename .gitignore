@@ -8,3 +8,6 @@ probe/dumps/*
 !probe/dumps/DT_RoadDesignStandard.csv
 probe/traces/
 
+# 用户上传与第三方参考资料，不入库、不公开
+.clawbench/uploads/
+Road-Construction-Training-Materials/
