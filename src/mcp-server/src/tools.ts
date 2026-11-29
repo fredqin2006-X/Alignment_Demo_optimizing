@@ -25,7 +25,12 @@ const roadProfile = road.extend({
     status: z.literal("available"), use_hermite: z.boolean(),
     points: z.array(z.strictObject({ s_cm: num, z_cm: num, tangent_x_cm: num, tangent_y_cm: num })).min(2),
     curves: z.array(z.strictObject({ s_cm: num, a_cm: num, b: num, c_per_cm: num, d_per_cm2: num })).min(1),
-    radius: unavailable,
+    radius: z.discriminatedUnion("status", [unavailable, z.strictObject({
+      status: z.literal("available"),
+      points: z.array(z.discriminatedUnion("status", [unavailable.extend({ point_index: z.int().positive() }),
+        z.strictObject({ status: z.literal("available"), point_index: z.int().positive(),
+          radius_cm: num, min_cm: num.optional(), max_cm: num.optional() })])).min(1),
+    })]),
   })]),
 });
 const templateRow = z.strictObject({
@@ -232,6 +237,16 @@ export const tools = {
     trialResult.extend(writeBase.shape), true),
   road_get: define("road.get", "读取道路、车道段和连接", road, roadDetail),
   road_profile_get: define("road.profile_get", "读取已同步道路的原生变坡点、切线、分段纵断面系数和单位", road, roadProfile),
+  road_profile_set: define("road.profile_set", "通过原生编辑器新增或删除变坡点、修改标高或竖曲线半径。调用前先用 game_save 确认 checkpoint.available，编辑后检查原生读回",
+    z.discriminatedUnion("action", [
+      road.extend({ action: z.literal("add"), station_m: num, dry_run }),
+      road.extend({ action: z.literal("move"), point_index: z.int().positive(), elevation_m: num, dry_run }),
+      road.extend({ action: z.literal("remove"), point_index: z.int().positive(), dry_run }),
+      road.extend({ action: z.literal("set_radius"), point_index: z.int().positive(), radius_m: nonnegative, dry_run }),
+    ]), z.union([ready, backedUp.extend({
+      road_id: id, action: z.enum(["add", "move", "remove", "set_radius"]), profile: roadProfile.shape.profile,
+      game_messages: gameMessages.unwrap(), readback_error: z.strictObject({ message: z.string() }).optional(),
+    })]), true),
   cross_section_templates: define("cross_section.templates", "列出原生横断面模板", noop, z.strictObject({
     templates: z.array(templateRow),
   })),

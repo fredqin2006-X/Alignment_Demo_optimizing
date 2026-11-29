@@ -1151,8 +1151,25 @@ local function native_profile(road)
             b = profile_number(curve.B), c_per_cm = profile_number(curve.C), d_per_cm2 = profile_number(curve.D)}
     end)
     assert(#points >= 2 and #curves >= 1, "missing_elevation_rows")
-    return {status = "available", use_hermite = elevation.bUseHermite, points = points, curves = curves,
-        radius = {status = "unavailable", reason = "no_independent_native_radius_readback"}}
+    return {status = "available", use_hermite = elevation.bUseHermite, points = points, curves = curves}
+end
+
+local function profile_radius(builder, road_id, index)
+    local output, range = {}, {}
+    builder:GetElevationPoint_R(road_id, index, output, range)
+    assert(finite(output.OutR), "native_radius_unavailable")
+    return {point_index = index, status = "available", radius_cm = output.OutR,
+        min_cm = finite(range.X) and range.X or nil, max_cm = finite(range.Y) and range.Y or nil}
+end
+
+local function profile_radii(builder, road_id, points)
+    if #points <= 2 then return {status = "unavailable", reason = "no_interior_elevation_points"} end
+    local rows = {}
+    for index = 1, #points - 2 do
+        local ok, read = pcall(profile_radius, builder, road_id, index)
+        rows[#rows + 1] = ok and read or {point_index = index, status = "unavailable", reason = "native_radius_unavailable"}
+    end
+    return {status = "available", points = rows}
 end
 
 function M.read_profile(pawn, id)
@@ -1168,7 +1185,9 @@ function M.read_profile(pawn, id)
     local ok, profile = pcall(function()
         local road = core_road(builder, native_id)
         assert(road, "missing_core_road")
-        return native_profile(road)
+        local profile = native_profile(road)
+        profile.radius = profile_radii(builder, native_id, profile.points)
+        return profile
     end)
     return {road_id = id, observed_at_utc = os.date("!%Y-%m-%dT%H:%M:%SZ"),
         _feedback_context = tostring(world:GetAddress()) .. "/" .. tostring(builder:GetAddress()),
@@ -1189,6 +1208,247 @@ local function profile_stamp(road)
             curve.s_cm, curve.a_cm, curve.b, curve.c_per_cm, curve.d_per_cm2)
     end
     return table.concat(data, "|")
+end
+
+local function draw_sample(points, station)
+    local low, high
+    points:ForEach(function(_, ref)
+        local p = ref:get()
+        local s = p.S
+        if (s <= station and (not low or s > low.s)) or (s >= station and (not high or s < high.s)) then
+            local entry = {s = s, t = p.T, x = p.Point.X, y = p.Point.Y, z = p.Point.Z}
+            if s <= station and (not low or s > low.s) then low = entry end
+            if s >= station and (not high or s < high.s) then high = entry end
+        end
+    end)
+    if not low or not high then return end
+    if low.s == high.s then return low end
+    local fraction = (station - low.s) / (high.s - low.s)
+    local result = {}
+    for _, key in ipairs({"t", "x", "y", "z"}) do
+        result[key] = low[key] + (high[key] - low[key]) * fraction
+    end
+    return result
+end
+
+local function profile_position(actor, station, api)
+    local drawn = actor.m_RoadGeomDrawPoints_Right
+    local left = draw_sample(drawn.RoadGeomDrawPoints_L, station)
+    local right = draw_sample(drawn.RoadGeomDrawPoints_R, station)
+    if not left or not right or (left.t ~= 0 and left.t == right.t) then
+        fail("E_GAME_STATE", "该里程的原生参考线位置不可读")
+    end
+    local offset = left.t == 0 and 0 or left.t / (left.t - right.t)
+    local point = {}
+    for _, axis in ipairs({"x", "y", "z"}) do
+        point[axis] = api.metres(left[axis] + offset * (right[axis] - left[axis]))
+    end
+    return point
+end
+
+local function begin_profile_edit(p, builder, pawn, world, map, level, idle, api)
+    if not api.foreground() then fail("E_GAME_STATE", "游戏窗口需要保持前台") end
+    if level.m_OperationTypeFirst ~= 8 or idle.operation_mode == 0 then
+        fail("E_GAME_STATE", "请先在游戏道路面板选择一个模板，初始化原生编辑器")
+    end
+    local actors = actor_index(map, world)
+    local id = tonumber(p.road_id)
+    if not id or tostring(id) ~= p.road_id or not live(actors[id]) then fail("E_NOT_FOUND", "道路不存在") end
+    local road = core_road(builder, id)
+    if not road then fail("E_GAME_STATE", "道路纵断面不可读") end
+    local initial = native_profile(road)
+    local action = p.action
+    local native_point, station
+    if action == "add" then
+        station = p.station_m
+        if not finite(station) or api.cm(station) <= initial.points[1].s_cm or
+            api.cm(station) >= initial.points[#initial.points].s_cm then
+            fail("E_BAD_PARAMS", "变坡点里程须在道路起终点之间")
+        end
+    elseif action == "move" or action == "remove" or action == "set_radius" then
+        local index = p.point_index
+        if math.type(index) ~= "integer" or index < 1 or index >= #initial.points - 1 then
+            fail("E_BAD_PARAMS", "需要已读回的中间变坡点索引")
+        end
+        native_point = initial.points[index + 1]
+        station = api.metres(native_point.s_cm)
+        if action == "move" and not finite(p.elevation_m) then fail("E_BAD_PARAMS", "需要目标标高") end
+        if action == "set_radius" and (not finite(p.radius_m) or p.radius_m < 0) then
+            fail("E_BAD_PARAMS", "需要非负竖曲线半径")
+        end
+    else fail("E_BAD_PARAMS", "未知纵断面编辑动作") end
+    local aim = profile_position(actors[id], station, api)
+    if native_point then aim.z = api.metres(native_point.z_cm) end
+    pointer_position(pawn, {aim}, 1, api, "viewport_preflight")
+    if action == "move" then
+        pointer_position(pawn, {{x = aim.x, y = aim.y, z = p.elevation_m}}, 1, api, "viewport_preflight")
+    end
+    if p.dry_run then return {dry_run = true, ready = true} end
+    return {method = "road.profile_set", phase = "profile_select", params = p,
+        pawn = pawn, builder = builder, world = world, map = map, level = level, current_pawn = api.current_pawn,
+        id = id, before = actors, stamps = capture_stamps(builder, actors), initial = initial, aim = aim,
+        initial_stamp = profile_stamp(road),
+        original_mode = idle.operation_mode, mode = action == "add" and 14 or action == "remove" and 15 or 13}
+end
+
+local function profile_widget(state, point, api)
+    local selected, count = nil, 0
+    state.builder.m_ElevationEdit.m_WCs_Elevation:ForEach(function(_, ref)
+        count = count + 1
+        if count == state.params.point_index + 1 then selected = ref:get() end
+    end)
+    if count ~= #state.initial.points or not live(selected) then
+        fail("E_GAME_STATE", "原生变坡点控件未与点列对齐")
+    end
+    local loc = selected:K2_GetComponentLocation()
+    -- Position is a second identity witness for the ordinal in the editor's
+    -- native widget array. On the calibrated build the widget index can be -1.
+    if math.abs(loc.Z - point.z_cm) > 0.01 or math.abs(loc.X - api.cm(state.aim.x)) > 50 or
+        math.abs(loc.Y - api.cm(state.aim.y)) > 50 then
+        fail("E_GAME_STATE", "变坡点控件不在目标里程与标高")
+    end
+    return selected, {x = api.metres(loc.X), y = api.metres(loc.Y), z = api.metres(loc.Z)}
+end
+
+local function profile_after(state)
+    local result = native_profile(core_road(state.builder, state.id))
+    result.radius = profile_radii(state.builder, state.id, result.points)
+    return result
+end
+
+local function advance_profile(state, api)
+    local b, p, id = state.builder, state.params, state.id
+    if state.phase == "profile_readback" then
+        if b:GetEditRoadId() ~= -1 or not b:IsCanPushRoads() then
+            if api.clock() < state.ready then return end
+            fail("E_GAME_STATE", "原生纵断面提交后尚未退出选区", {submitted = true})
+        end
+        b:SetOperateType(state.original_mode)
+        require_editor_idle(b, "profile_readback", state.world)
+        check_scope(state, actor_index(state.map, state.world), id)
+        local after = profile_after(state)
+        local effect = profile_stamp(core_road(b, id)) == state.expected and state.request_matched and "applied" or "partial"
+        return {effect = effect, road_id = tostring(id), action = p.action, profile = after,
+            affected_road_ids = {tostring(id)}, readback_error = effect == "partial" and
+                {message = "原生读回与请求的点位或半径不完全一致"} or nil}
+    end
+    if not api.foreground() then fail("E_GAME_STATE", "游戏窗口需要保持前台") end
+    if api.clock() < (state.ready or 0) then return end
+    if state.phase == "profile_select" then
+        require_editor_idle(b, "profile_select", state.world)
+        check_scope(state, actor_index(state.map, state.world))
+        state.selected = true
+        b.m_Core.EditRoadId, b.m_Core.EditGeoIndex = id, 0
+        b:SetOperateType(13)
+        if state.mode ~= 13 then b:SetOperateType(state.mode) end
+        state.phase, state.ready = "profile_position", api.clock() + 200
+        return
+    end
+    if b:GetEditRoadId() ~= id or b:GetOperateType() ~= state.mode then
+        fail("E_GAME_STATE", "原生纵断面选中的道路或编辑模式已变化")
+    end
+    if state.phase == "profile_position" then
+        local start = state.aim
+        if p.action ~= "add" then state.widget, start = profile_widget(state, state.initial.points[p.point_index + 1], api) end
+        mouse(state.pawn, {start}, 1, api)
+        state.start = start
+        state.phase, state.ready = "profile_preview", api.clock() + 180
+        return
+    end
+    if state.phase == "profile_preview" then
+        state.has_started = true
+        if p.action == "add" then b:AddElevationPoint(false)
+        elseif p.action == "remove" then
+            b:EditElevation_Started(state.widget)
+            state.dragging = b:IsDragging()
+        else
+            if state.widget:GetUserWidgetObject():IsEditStake() ~= false then
+                fail("E_GAME_STATE", "原生控件当前选中里程轴，标高编辑未开始")
+            end
+            b:EditElevation_Started(state.widget)
+            if not b:IsDragging() then fail("E_GAME_STATE", "原生纵断面控件未进入拖动状态") end
+            state.dragging = true
+            if p.action == "move" then
+                state.target_z, state.adjustments = p.elevation_m, 0
+                mouse(state.pawn, {{x = state.start.x, y = state.start.y, z = state.target_z}}, 1, api)
+            end
+        end
+        state.phase, state.ready = "profile_apply", api.clock() + 180
+        return
+    end
+    if p.action == "add" then b:AddElevationPoint(true)
+    elseif p.action == "remove" then
+        if live(state.widget) then b:EditElevation_Completed(state.widget) end
+        state.dragging = false
+    else
+        if p.action == "move" then
+            b:EditElevation_Triggered()
+            local draft = native_profile(core_road(b, id))
+            local point = draft.points[p.point_index + 1]
+            local original = state.initial.points[p.point_index + 1]
+            if point and #draft.points == #state.initial.points and point.s_cm == original.s_cm then
+                local difference_m = p.elevation_m - api.metres(point.z_cm)
+                if math.abs(difference_m) > 0.25 and state.adjustments < 3 and
+                    point.z_cm ~= state.last_z_cm then
+                    state.adjustments = state.adjustments + 1
+                    state.last_z_cm = point.z_cm
+                    state.target_z = state.target_z + difference_m
+                    mouse(state.pawn, {{x = state.start.x, y = state.start.y, z = state.target_z}}, 1, api)
+                    state.ready = api.clock() + 130
+                    return
+                end
+            end
+        else b:SetElevationPoint_R(id, api.cm(p.radius_m), true) end
+        b:EditElevation_Completed(state.widget)
+        state.dragging = false
+    end
+    local after = profile_after(state)
+    local before = state.initial
+    local expected_count = #before.points + (p.action == "add" and 1 or p.action == "remove" and -1 or 0)
+    local expected_point = p.point_index and before.points[p.point_index + 1]
+    local updated_point = p.point_index and after.points[p.point_index + 1]
+    local function same_point(a, b) return a and b and a.s_cm == b.s_cm and a.z_cm == b.z_cm end
+    local matched = false
+    -- The native pointer works in whole viewport pixels.
+    local position_tolerance_cm = 25
+    if p.action == "add" then
+        local extra = 0
+        for index, point in ipairs(after.points) do
+            if same_point(before.points[index - extra], point) then
+                -- Original points keep their station and elevation.
+            elseif extra == 0 then
+                extra = 1
+                matched = math.abs(point.s_cm - api.cm(p.station_m)) <= position_tolerance_cm
+            else matched = false; break end
+        end
+    elseif p.action == "remove" then
+        matched = true
+        for i, point in ipairs(after.points) do
+            if not same_point(before.points[i + (i > p.point_index and 1 or 0)], point) then matched = false; break end
+        end
+    elseif p.action == "move" then
+        matched = updated_point and math.abs(updated_point.z_cm - api.cm(p.elevation_m)) <= position_tolerance_cm and
+            math.abs(updated_point.s_cm - expected_point.s_cm) <= 0.01
+    else
+        local radius = after.radius.points and after.radius.points[p.point_index]
+        matched = radius and radius.status == "available" and math.abs(radius.radius_cm - api.cm(p.radius_m)) <= 0.01
+    end
+    if p.action == "move" or p.action == "set_radius" then
+        for index, point in ipairs(after.points) do
+            if (p.action == "set_radius" or index ~= p.point_index + 1) and not same_point(before.points[index], point) then
+                matched = false
+            end
+        end
+    end
+    if #after.points ~= expected_count then not_applied(before, after) end
+    if p.action == "move" and same_point(expected_point, updated_point) then not_applied(before, after) end
+    local flags = {}
+    b:GetRoadsNeedSync(id, flags)
+    if #flags == 0 then not_applied(before, after) end
+    state.request_matched = matched
+    state.expected = profile_stamp(core_road(b, id))
+    submit(state, id)
+    state.phase, state.ready = "profile_readback", api.clock() + 5000
 end
 
 local function difference(rows, kind, field, road, detail, ramp, expected, observed)
@@ -1938,6 +2198,7 @@ function M.begin(job, pawn, api)
             key = p.template_key, before = selected_keys(builder), ready = api.clock() + 3000}
     end
     local editor = require_editor_idle(builder, "preflight", world)
+    if method == "road.profile_set" then return begin_profile_edit(p, builder, pawn, world, map, level, editor, api) end
     if method == "road.connect" then
         if not api.foreground() then fail("E_GAME_STATE", "游戏窗口需要保持前台") end
         local actors = actor_index(map, world)
@@ -2655,6 +2916,7 @@ function M.advance(state, api)
     if state.phase == "editor" and state.backup_checkpoint then match_slot(state.backup_checkpoint, state.level) end
     local before_edit = state.phase == "editor" or state.phase == "save_ready"
     if not active_editor(state, before_edit) then fail("E_GAME_STATE", "操作期间活动关卡或编辑器已切换") end
+    if state.method == "road.profile_set" then return advance_profile(state, api) end
     if state.method == "road.connect" then return advance_connect(state, api) end
     if state.method == "cross_section.apply" then
         local phase = state.phase
@@ -2905,6 +3167,32 @@ function M.complete(state, ok, details)
         return
     end
     local verified, active = pcall(active_editor, state)
+    if state.method == "road.profile_set" then
+        local cleanup_verified = false
+        if state.selected and verified and active and not ok then
+            local b = state.builder
+            local cleaned, unchanged = pcall(function()
+                if state.dragging and live(state.widget) and b:IsDragging() and b:GetEditRoadId() == state.id then
+                    b:EditElevation_Completed(state.widget)
+                end
+                if b:GetEditRoadId() == state.id then b:CancelOperate() end
+                if b:GetEditRoadId() == -1 then b:SetOperateType(state.original_mode) end
+                require_editor_idle(b, "profile_cleanup", state.world)
+                check_scope(state, actor_index(state.map, state.world), state.id)
+                return profile_stamp(core_road(b, state.id)) == state.initial_stamp
+            end)
+            cleanup_verified = cleaned and unchanged
+        end
+        if state.did_submit or (state.selected and not cleanup_verified) then
+            last_edit = {blocked = true, builder = state.builder, pawn = state.pawn:GetFullName(), operation = state.method}
+        end
+        if not ok and type(details) == "table" then
+            details.data = details.data or {}
+            details.data.submitted = state.did_submit == true
+            if state.selected and not state.did_submit then details.data.cleanup_verified = cleanup_verified end
+        end
+        return
+    end
     if state.method == "road.connect" then
         local cleanup_verified
         if verified and active and state.selected then

@@ -6,6 +6,7 @@ import { RpcError, gameBuild } from "../rpc.js";
 import { feedbackItem, toolEntries, type RampDestination } from "../tools.js";
 
 type Point = { x: number; y: number; z: number };
+type ProfilePoint = { s_cm: number; z_cm: number; radius_cm?: number };
 type Lane = { id: string; type: string; width_m: number };
 type CrossSection = { left: Lane[]; right: Lane[] };
 type Section = { s_start_m: number; s_end_m: number; xs: CrossSection };
@@ -14,6 +15,7 @@ type RampConnection = {
   native_station_m: number; direction: "entry" | "exit" | "unknown"; m_RoadOut?: boolean; outIsSubHead?: boolean;
 };
 type Road = {
+  profile?: ProfilePoint[];
   parent?: string;
   ramp_side?: string;
   connection?: RampConnection;
@@ -51,7 +53,33 @@ function mockActorLane(lane: Lane, fallbackId: number) {
 const driveCount = (xs: CrossSection) => [...xs.left, ...xs.right].filter(l => ["Driving", "Auxiliary", "Ramp"].includes(l.type)).length;
 const segment = (a: Point, b: Point) => Math.hypot(b.x - a.x, b.y - a.y);
 const writes = new Set(toolEntries.filter(([, tool]) => tool.write).map(([, tool]) => tool.method));
-const roadEdits = new Set(["road.create", "road.diverge", "road.merge", "road.connect", "road.delete", "edit.undo", "cross_section.apply"]);
+const roadEdits = new Set(["road.create", "road.diverge", "road.merge", "road.connect", "road.delete", "edit.undo", "cross_section.apply", "road.profile_set"]);
+
+function profilePoints(road: Road): ProfilePoint[] {
+  if (road.profile) return road.profile;
+  let station = 0;
+  return road.control_points.map((point, index, all) => {
+    if (index > 0) station += 100 * segment(all[index - 1], point);
+    return { s_cm: station, z_cm: 100 * point.z };
+  });
+}
+
+function readProfile(road: Road) {
+  const rows = profilePoints(road);
+  const points = rows.map(({ s_cm, z_cm }) => ({ s_cm, z_cm, tangent_x_cm: 0, tangent_y_cm: 0 }));
+  const curves = points.slice(0, -1).map((point, index) => {
+    const next = points[index + 1];
+    return { s_cm: point.s_cm, a_cm: point.z_cm, b: (next.z_cm - point.z_cm) / (next.s_cm - point.s_cm),
+      c_per_cm: 0, d_per_cm2: 0 };
+  });
+  if (!curves.length || curves.some(curve => !Number.isFinite(curve.b)))
+    return { status: "unavailable", reason: "missing_elevation_rows" };
+  const radius = rows.length <= 2 ? { status: "unavailable", reason: "no_interior_elevation_points" } :
+    { status: "available", points: rows.slice(1, -1).map((point, index) => ({
+      point_index: index + 1, status: "available", radius_cm: point.radius_cm ?? 0,
+    })) };
+  return { status: "available", use_hermite: false, points, curves, radius };
+}
 type Options = {
   digest: string;
   contract?: { features: string[]; levels: string[] };
@@ -266,6 +294,16 @@ export class MockGame {
     if (p.extend_road_id !== undefined) this.get(p.extend_road_id);
     if (method === "road.connect" && this.get(p.from_road_id) === this.get(p.to_road_id))
       throw new RpcError("E_BAD_PARAMS", "连接需要两条道路");
+    if (method === "road.profile_set") {
+      const rows = profilePoints(this.get(p.road_id));
+      if (p.action === "add") {
+        const station = Number(p.station_m) * 100;
+        if (station <= rows[0].s_cm || station >= rows.at(-1)!.s_cm)
+          throw new RpcError("E_BAD_PARAMS", "变坡点里程须在道路起终点之间");
+      } else if (Number(p.point_index) < 1 || Number(p.point_index) >= rows.length - 1) {
+        throw new RpcError("E_BAD_PARAMS", "需要已读回的中间变坡点索引");
+      }
+    }
     const destination = method === "road.diverge" ? p.destination as RampDestination | undefined : undefined;
     if (destination) this.get(destination.road_id);
     if (method === "road.create") this.section(p.cross_section);
@@ -301,6 +339,24 @@ export class MockGame {
       throw new RpcError("E_NOT_APPLIED", "游戏未执行该操作，也没有给出提示", { before: { roads }, after: { roads } });
     }
     switch (method) {
+      case "road.profile_set": {
+        const road = this.get(p.road_id);
+        const rows = profilePoints(road).map(point => ({ ...point }));
+        const index = Number(p.point_index);
+        if (p.action === "add") {
+          const s_cm = Number(p.station_m) * 100;
+          const next = rows.findIndex(point => point.s_cm >= s_cm);
+          if (rows[next].s_cm === s_cm)
+            throw new RpcError("E_NOT_APPLIED", "游戏未执行该操作，也没有给出提示");
+          const a = rows[next - 1], b = rows[next];
+          rows.splice(next, 0, { s_cm, z_cm: a.z_cm + (b.z_cm - a.z_cm) * (s_cm - a.s_cm) / (b.s_cm - a.s_cm) });
+        } else if (p.action === "move") rows[index].z_cm = Number(p.elevation_m) * 100;
+        else if (p.action === "remove") rows.splice(index, 1);
+        else rows[index].radius_cm = Number(p.radius_m) * 100;
+        road.profile = rows;
+        this.history.push({ blocked: true });
+        return { road_id: road.road_id, action: p.action, affected_road_ids: [road.road_id], profile: readProfile(road), backup, game_messages: [] };
+      }
       case "cross_section.select": {
         const previous_key = this.selectedKey;
         this.selectedKey = p.template_key as string;
@@ -559,21 +615,7 @@ export class MockGame {
         const r = this.get(p.road_id);
         const result = { road_id: r.road_id, source: "FCloRoad.Elevations", observed_at_utc: new Date().toISOString(),
           road_version: this.versions[r.road_id] ?? null };
-        let station = 0;
-        const points = r.control_points.map((point, index, all) => {
-          if (index > 0) station += 100 * segment(all[index - 1], point);
-          return { s_cm: station, z_cm: 100 * point.z, tangent_x_cm: 0, tangent_y_cm: 0 };
-        });
-        const curves = points.slice(0, -1).map((point, index) => {
-          const next = points[index + 1];
-          return { s_cm: point.s_cm, a_cm: point.z_cm, b: (next.z_cm - point.z_cm) / (next.s_cm - point.s_cm),
-            c_per_cm: 0, d_per_cm2: 0 };
-        });
-        const profile = curves.length && curves.every(curve => Number.isFinite(curve.b))
-          ? { status: "available", use_hermite: false, points, curves,
-            radius: { status: "unavailable", reason: "no_independent_native_radius_readback" } }
-          : { status: "unavailable", reason: "missing_elevation_rows" };
-        return { ...result, profile };
+        return { ...result, profile: readProfile(r) };
       }
       case "cross_section.templates": return { templates: mockTemplates };
       case "cross_section.get": {

@@ -18,6 +18,7 @@
       "feedback_ack",
       "road_evaluate",
       "road_profile_get",
+      "road_profile_set",
       "vehicle_trial_get",
       "road_merge"
     ]

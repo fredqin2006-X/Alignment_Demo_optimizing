@@ -10,7 +10,7 @@
 
 ## 发布能力矩阵
 
-Steam build 26976905 的 `MapLevel05`（百里坦途）在写入开启且运行时交通读取可用时公开 30 项工具。构建以 EXE SHA-256 命中为准，实际列表以 `game_status.capabilities` 为准。[构建契约](../src/bridge/build-contracts.json)
+Steam build 26976905 的 `MapLevel05`（百里坦途）在写入开启且运行时交通读取可用时公开 31 项工具。构建以 EXE SHA-256 命中为准，实际列表以 `game_status.capabilities` 为准。[构建契约](../src/bridge/build-contracts.json)
 
 | 条件 | 工具 |
 |---|---|
@@ -18,7 +18,7 @@ Steam build 26976905 的 `MapLevel05`（百里坦途）在写入开启且运行�
 | 构建契约命中（2） | `design_review`、`feedback_ack`（调用时需支持的关卡） |
 | 构建契约命中且交通读取可用（1） | `traffic_verify` |
 | 构建、关卡均命中（3） | `road_evaluate`、`road_profile_get`、`vehicle_trial_get` |
-| 构建、关卡均命中且开启写入（10） | `cross_section_select`、`cross_section_apply`、`road_create`、`road_diverge`（含 `destination`）、`road_merge`、`road_connect`、`road_delete`、`edit_undo`、`game_save`、`game_reload_checkpoint` |
+| 构建、关卡均命中且开启写入（11） | `cross_section_select`、`cross_section_apply`、`road_create`、`road_diverge`（含 `destination`）、`road_merge`、`road_connect`、`road_delete`、`road_profile_set`、`edit_undo`、`game_save`、`game_reload_checkpoint` |
 
 ## 单位与参数
 
@@ -26,8 +26,9 @@ Steam build 26976905 的 `MapLevel05`（百里坦途）在写入开启且运行�
 - `camera_get`、`camera_set` 读取和设置位姿，`camera_move`、`camera_orbit`、`camera_zoom`、`camera_focus` 分别移动、旋转、缩放和聚焦。镜头位姿给出支点位置、yaw、pitch、臂长和 FOV。俯视 pitch 为负。视角坐标移动以当前 yaw/pitch 为基准。真实游戏可能在后续帧按地表调整支点高度。
 - `game_status` 返回当前关卡、模式、构建字符串和可执行文件 SHA-256（`executable_sha256`，读取失败时为 null）。`contract_hit` 表示哈希命中，`executable_verified` 保留同一含义。`contract_features` 和 `contract_levels` 是该构建登记的扩展能力及可写关卡。`level_supported` 表示当前关卡命中。`allow_write` 表示当前配置和关卡至少开放一项写入，具体写入以 `capabilities` 为准。`road_list` 支持按平面范围和条数读取道路摘要。
 - `road_get` 返回原生 `template_key` 和 `ramp_connections`。匝道记录来自关卡连接对象，含匝道 ID 和连接里程。 `link_coverage: "lane_section_successors"` 表示原生 OpenDRIVE 车道段后继关系。两幅使用相同全长但不同分段时，在共有里程上合并。
-- `road_profile_get {"road_id":"0"}` 在编辑器空闲时读 `FCloRoad.Elevations`，返回桥接道路版本 `road_version` 与 `observed_at_utc`。保留原生点、段顺序和 `use_hermite`。点的 `s_cm`、`z_cm` 和 `tangent_x_cm`、`tangent_y_cm` 均为 cm。段按 `Z = a_cm + b·u + c_per_cm·u² + d_per_cm2·u³` 表示，`u` 为相对该段 `s_cm` 的距离（cm），`b` 为无量纲坡比。点列或段系数缺失时，`profile.status` 为 `unavailable`，并附原因。原生独立半径读回缺失时，`profile.radius` 标记为 `unavailable`。检查点比对点列、切线、段系数和模式，变化报告 `longitudinal_profile`。
+- `road_profile_get {"road_id":"0"}` 在编辑器空闲时读 `FCloRoad.Elevations`，返回桥接道路版本 `road_version` 与 `observed_at_utc`。保留原生点、段顺序和 `use_hermite`。点的 `s_cm`、`z_cm` 和 `tangent_x_cm`、`tangent_y_cm` 均为 cm。段按 `Z = a_cm + b·u + c_per_cm·u² + d_per_cm2·u³` 表示，`u` 为相对该段 `s_cm` 的距离（cm），`b` 为无量纲坡比。点列或段系数缺失时，`profile.status` 为 `unavailable`，并附原因。`profile.radius.points` 列出原生中间变坡点的 `point_index`、半径及能读到的原生范围，均以 cm 返回。原生点索引从 0 起，起点、终点之外的中间点从 1 起。无中间点或该点无法独立读取时标记为 `unavailable`。检查点比对点列、切线、段系数和模式，变化报告 `longitudinal_profile`。
 - 原生 OpenDRIVE 等待刷新时，`link_coverage: "editor_geometry"` 采用编辑器几何与游戏道路对象的横断面。此时宽度多项式和后继关系返回空数组。`road_get.width_polys` 表示从原生道路读取的宽度多项式。
+- `road_profile_set` 每次应用一个变坡点动作。用 `add` 和 `station_m` 在已有纵断面插点。用 `move`、`point_index` 和 `elevation_m` 修改原生中间点标高。用 `remove` 和 `point_index` 删除中间点，用 `set_radius`、`point_index` 和 `radius_m` 调整原生竖曲线半径。写入前用 `game_save` 获取可用检查点，并将目标里程或点置于游戏可用建造视口。原生指针使用整像素，附带的 `profile` 返回实际结果。加点里程或移点标高偏差超过 0.25 m 时返回 `partial`。原生是否接受写入以游戏为准。纵断面操作的 `edit_undo` 预检返回 `E_GAME_STATE`，可恢复写前检查点。
 - `traffic_verify` 在 `coverage: "native_lane_sections"` 下核对原生 OpenDRIVE 中相邻车道段行车道的前驱和后继。可传入主线、一级公路和匝道的道路 ID。 `local_link_gaps` 表示核对范围内的冲突与缺项，`unavailable_road_ids` 标识无可用快照的请求。
 - 支持运行时交通读取的构建上，`runtime.scope: "loaded_world"` 覆盖整个当前关卡。 `stuck_vehicles` 来自原生 `Traffic.DumpStuck` 的卡死三秒以上计数，`runtime.pending_vehicles` 是原生等待生成计数。 `runtime.network` 列出已烘焙的道路前驱、后继和交叉口车道连接，包括引擎生成的连接道路编号。 `missing_driving_lane_references` 统计已列出连接中找不到行车道编号的记录。 `broken_lanes` 和 `lane_link_gaps` 保留为 `null`，分别表示全网断链和车道端点几何缺口尚无完整测量。
 - `traffic_verify.lane_routes` 每次可查询最多 32 组 `from` 和 `to`。每个端点使用原生 OpenDRIVE 道路编号 `road_id` 和整数 `od_lane_id`。结果 `runtime.lane_routes` 按请求顺序返回游戏交通图的 A* 路径。`reachable: null` 表示一个或两个端点未在当前交通图中解析，`false` 表示两端存在但寻路未到达。`graph_path` 与端点的图编号允许使用有符号整数。对向道路编号以运行时路网回执为准。

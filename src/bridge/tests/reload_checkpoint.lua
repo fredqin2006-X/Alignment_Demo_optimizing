@@ -142,6 +142,17 @@ local function fixture(is_exit, main_only, duplicate_case)
     assert(profile.status == "available" and profile.points[2].z_cm == 1200)
     assert(profile.curves[1].b == 200 / length_cm and profile.radius.status == "unavailable")
     local elevations = roads[1].Elevations
+    table.insert(elevations.ControlPoints, 2, {S = 15000, Z = 1110, Tangent = {X = 3600, Y = 3600}})
+    function builder:GetElevationPoint_R(id, index, out, range)
+        assert(id == 1 and index == 1)
+        out.OutR, range.X, range.Y = 149362.35539032, 0, 597449.42156128
+    end
+    local radius = edit.read_profile(pawn, "1").profile.radius
+    assert(radius.status == "available" and radius.points[1].point_index == 1)
+    assert(radius.points[1].radius_cm == 149362.35539032 and radius.points[1].min_cm == 0)
+    builder.GetElevationPoint_R = nil
+    assert(edit.read_profile(pawn, "1").profile.radius.points[1].status == "unavailable")
+    table.remove(elevations.ControlPoints, 2)
     elevations.bUseHermite = nil
     assert(edit.read_profile(pawn, "1").profile.status == "unavailable")
     elevations.bUseHermite = false
