@@ -1,0 +1,16 @@
+{"at":"2026-11-29T11:29:14.437Z","event":"start","session_started_from_receipt":101,"session_started_at":"2026-11-29T11:18:12.669Z","target_at":"2026-11-29T12:18:12.669Z","baseline_checkpoint":"op-0868619E-7396-4FC8-8E17-7B7FC1B61389-77"}
+{"at":"2026-11-29T11:29:18.524Z","event":"native_preview_failed","receipt":195,"code":"E_GAME_STATE","original_messages":[{"duration":2,"message":"无效位置","phase":"preview","source":"show_tip","time":40626718}]}
+{"at":"2026-11-29T11:29:25.187Z","event":"stopped","reason":"Scratch checkpoint not available at 200","confirmed_writes":1,"verified_reloads":[175]}
+{"at":"2026-11-29T11:31:35.517Z","event":"resume","session_started_from_receipt":101,"session_started_at":"2026-11-29T11:18:12.669Z","target_at":"2026-11-29T12:18:12.669Z","baseline_checkpoint":"op-0868619E-7396-4FC8-8E17-7B7FC1B61389-77"}
+{"at":"2026-11-29T11:31:47.556Z","event":"longitudinal_and_structure_writes","save":207,"scratch_road":198,"profile_write":210,"profile_move":211,"profile_read":212,"bridge_write":215,"bridge_read":216,"bridge_effect":"partial"}
+{"at":"2026-11-29T11:31:47.907Z","event":"client_deadline_elapsed","name":"game_reload_checkpoint","deadline_ms":350}
+{"at":"2026-11-29T11:31:59.258Z","event":"deadline_recovery","original_operation_id":"op-0868619E-7396-4FC8-8E17-7B7FC1B61389-120","original_late_receipt":217,"disconnected":218,"reconnected_status":220,"recovered_receipt":221}
+{"at":"2026-11-29T11:31:59.353Z","event":"reload_verified","receipt":217,"road_list":222,"slot":6,"operation_id":"op-0868619E-7396-4FC8-8E17-7B7FC1B61389-120"}
+{"at":"2026-11-29T11:32:02.950Z","event":"pair_verified","index":1,"applied_writes":3,"create":224,"created_roads":225,"delete":226,"restored_roads":227}
+{"at":"2026-11-29T11:32:48.063Z","event":"heartbeat","status":228,"remaining_seconds":21}
+{"at":"2026-11-29T11:33:08.786Z","event":"heartbeat","status":229,"remaining_seconds":0}
+{"at":"2026-11-29T11:33:10.852Z","event":"pair_verified","index":2,"applied_writes":5,"create":231,"created_roads":232,"delete":233,"restored_roads":234}
+{"at":"2026-11-29T11:33:55.960Z","event":"heartbeat","status":235,"remaining_seconds":23}
+{"at":"2026-11-29T11:34:18.146Z","event":"heartbeat","status":236,"remaining_seconds":0}
+{"at":"2026-11-29T11:34:20.222Z","event":"pair_verified","index":3,"applied_writes":7,"create":238,"created_roads":239,"delete":240,"restored_roads":241}
+{"at":"2026-11-29T11:35:05.277Z","event":"stopped","reason":"Unexpected map, connection, or slot count at 242","confirmed_writes":7,"verified_reloads":[175,217]}
