@@ -711,6 +711,11 @@ json route(const json& request, bool& hello, const std::string& prefix, int64_t&
             const bool include_slots = method == "game.save" || method == "game.reload_checkpoint" || params.value("backup", json(nullptr)) == "slot";
             bridge::Operation operation{operation_id, method, include_slots, std::move(receipt), std::move(verified_reload_id)};
             checkpoints.observe_edit(operation);
+            if (operation.receipt.contains("error")) {
+                auto& data = operation.receipt.at("error")["data"];
+                if (data.value("recovery_required", false))
+                    data["recovery"] = {{"save_operation_ids", checkpoints.recovery_ids()}};
+            }
             // Reserve a small envelope for operation.get, including a readback error
             // when a large snapshot cannot travel alongside the original receipt.
             reply.update(operation.receipt);
@@ -721,6 +726,11 @@ json route(const json& request, bool& hello, const std::string& prefix, int64_t&
             operations.push_back(std::move(operation));
             if (operations.size() > 64) operations.pop_front();
             return reply;
+        }
+        if (receipt.contains("error") && receipt.at("error").contains("data")) {
+            auto& data = receipt.at("error").at("data");
+            if (data.is_object() && data.value("recovery_required", false))
+                data["recovery"] = {{"save_operation_ids", checkpoints.recovery_ids()}};
         }
         reply.update(receipt);
     } else reply["error"] = error("E_GAME_STATE", "桥接未适配该操作");

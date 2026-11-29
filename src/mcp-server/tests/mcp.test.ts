@@ -130,7 +130,7 @@ test("published schemas match every advertised MCP tool", async () => {
       expect(spec.tool).toBe(tool.name);
       expect(tool.inputSchema).toEqual({ ...spec.params, type: "object" });
       expect(tool.outputSchema).toEqual({ type: "object", anyOf: [
-        spec.result, expect.objectContaining({ required: ["code", "message"] }),
+        spec.result, doc.error,
       ] });
     }
     const call = async (name: string, args: Record<string, unknown> = {}) => {
@@ -289,7 +289,7 @@ test.each([false, true])("public checkpoint reload and operation recovery, incom
     if (incomplete) expect(reload).toMatchObject({ code: "E_TIMEOUT", data: { effect: "unknown" } });
     else expect(reload).toMatchObject({ ...target, reloaded: true, slot: save.slot, name: save.name, road_ids: [first.road_id] });
     expect(await call("game_reload_checkpoint", target)).toMatchObject({
-      code: incomplete ? "E_GAME_STATE" : "E_BAD_PARAMS", data: { reload_operation_id: op },
+      code: "E_GAME_STATE", data: { reload_operation_id: op },
     });
     expect(await call("operation_get", { operation_id: op })).toMatchObject({
       receipt: incomplete ? { error: { data: { effect: "unknown" } } } : { result: { reloaded: true } },
@@ -297,13 +297,13 @@ test.each([false, true])("public checkpoint reload and operation recovery, incom
     });
     if (!incomplete) {
       expect(await call("road_create", { ...create, dry_run: true })).toMatchObject({ ready: true });
-      expect(await call("game_reload_checkpoint", target)).toMatchObject({ code: "E_BAD_PARAMS", data: { reload_operation_id: op } });
+      expect(await call("game_reload_checkpoint", target)).toMatchObject({ code: "E_GAME_STATE", data: { reload_operation_id: op } });
       expect(await call("road_create", create)).toMatchObject({ effect: "applied" });
       const repeated = await call("game_reload_checkpoint", target);
       expect(repeated).toMatchObject({ ...target, reloaded: true, road_ids: [first.road_id] });
       expect(repeated.operation_id).not.toBe(op);
       expect(await call("game_reload_checkpoint", target)).toMatchObject({
-        code: "E_BAD_PARAMS", data: { reload_operation_id: repeated.operation_id },
+        code: "E_GAME_STATE", data: { reload_operation_id: repeated.operation_id },
       });
     }
   } finally { await close(); }

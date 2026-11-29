@@ -201,6 +201,18 @@ local function fixture(is_exit, main_only, duplicate_case)
         assert(#visible == 1 and visible[1] == replacement)
         assert(not next(edit.connections(map, true, world, builder))) -- the retired physical exit is still present
         assert(begin("game.save", {dry_run = true}).ready)
+        -- A failed preview can leave the editor core out of sync with the
+        -- committed actor even though the checkpoint itself is intact.
+        local geometry = main_road.Geometries[1]
+        local previous_start = geometry.BP.Pos
+        geometry.BP.Pos = {X = previous_start.X + 1000, Y = previous_start.Y}
+        builder.GetRoadsNeedSync = function(_, id, flags) flags[1] = {X = id, Y = 1} end
+        assert(not pcall(begin, "game.save", {dry_run = true}))
+        loading = reload("dirty-core")
+        assert(not advance(loading))
+        geometry.BP.Pos = previous_start
+        builder = editor(111)
+        assert(advance(loading, 500).topology == "verified")
         local write = begin("cross_section.select", {template_key = "target"})
         builder.OnCrossSectionKeyChanged = function(_, value)
             selection_calls = selection_calls + 1
@@ -210,7 +222,7 @@ local function fixture(is_exit, main_only, duplicate_case)
         assert(advance(write).selected_key == "target" and selection_calls == 1)
 
         local function expect_scope_error(reason, id)
-            local read = edit.operation_readback(pawn, false, "main-only")
+            local read = edit.operation_readback(pawn, false, "dirty-core")
             local diagnostic = read.topology_differences[1]
             assert(read.reloaded and read.topology == "unverified" and read.readback_error.message:find(reason, 1, true))
             assert(diagnostic.field == "actor_scope" and diagnostic.road_id == id and diagnostic.detail:find(reason, 1, true))

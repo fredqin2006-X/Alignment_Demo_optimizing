@@ -3,7 +3,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { CallToolRequestSchema, ListToolsRequestSchema, type CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { readFile, stat } from "node:fs/promises";
 import { isAbsolute } from "node:path";
-import { BridgeClient, RpcError, errorCodes, maxBytes, pipeName } from "./rpc.js";
+import { BridgeClient, RpcError, errorSchema, maxBytes, pipeName } from "./rpc.js";
 import { baseToolNames, schemas, toolEntries } from "./tools.js";
 import { productVersion } from "./product-version.js";
 
@@ -12,11 +12,6 @@ const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 const bridge = new BridgeClient(process.env.ALIGNMENT_PIPE ?? pipeName);
 const server = new Server({ name: "alignment-mcp", version: productVersion }, { capabilities: { tools: {} } });
 // MCP clients validate structuredContent on error replies as well as successes.
-const errorSchema = {
-  type: "object", required: ["code", "message"], additionalProperties: false,
-  properties: { code: { enum: [...errorCodes] }, message: { type: "string" }, data: {} },
-};
-
 function failure(error: RpcError): CallToolResult {
   const details = { code: error.code, message: error.message, data: error.data };
   return { content: [{ type: "text", text: error.code === "E_GAME_REJECTED" ? error.message : JSON.stringify(details) }], isError: true, structuredContent: details };

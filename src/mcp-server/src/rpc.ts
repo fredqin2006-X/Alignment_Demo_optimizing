@@ -11,6 +11,23 @@ export const errorCodes = [
   "E_GAME_STATE", "E_INTERNAL",
 ] as const;
 export type ErrorCode = typeof errorCodes[number];
+export const errorSchema = {
+  type: "object", required: ["code", "message"], additionalProperties: false,
+  properties: {
+    code: { enum: [...errorCodes] }, message: { type: "string" },
+    data: {
+      description: "错误数据因操作而异。预览清理未核实时 recovery_required 为 true，recovery.save_operation_ids 列出已登记且可再次请求载入的检查点。",
+      properties: {
+        submitted: { type: "boolean" }, preview_entered: { type: "boolean" },
+        cleanup_verified: { type: "boolean" }, inconsistent_road_ids: { type: "array", items: { type: "string" } },
+        recovery_required: { type: "boolean" },
+        recovery: { anyOf: [{ type: "string" }, { type: "object", required: ["save_operation_ids"],
+          properties: { save_operation_ids: { type: "array", items: { type: "string" } } } }] },
+        reload_operation_id: { type: "string", description: "E_GAME_STATE 时指向此前的重载操作，使用 operation_get 查询。" },
+      },
+    },
+  },
+};
 
 export class RpcError extends Error {
   constructor(readonly code: ErrorCode, message: string, readonly data?: unknown) {

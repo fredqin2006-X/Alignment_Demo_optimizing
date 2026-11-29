@@ -41,6 +41,29 @@ test("checkpoint registry and reload eligibility survive receipt eviction", () =
     road_ids: [main.road_id, ramp.ramp_road_id] });
 });
 
+test.each(["dirty", "restored"] as const)("destination preview failure permits checkpoint recovery (%s)", fault => {
+  const { options, call } = fixture();
+  const main = call("road.create", create);
+  const destination = call("road.create", create);
+  const target = { save_operation_id: call("game.save").operation_id };
+  const loaded = call("game.reload_checkpoint", target);
+  expect(loaded.topology).toBe("verified");
+  options.destinationPreviewFailure = fault;
+  expect(() => call("road.diverge", { road_id: main.road_id, s_nose_m: 160, ramp_design_speed_kmh: 70,
+    destination: { road_id: destination.road_id, s_nose_m: 150, side: "Right" },
+    ramp_control_points: [{ x: 160, y: 0, z: 0 }, { x: 180, y: 20, z: 0 }] })).toThrow(expect.objectContaining({
+    code: "E_GAME_REJECTED", message: "匝道类型错误",
+    data: expect.objectContaining({ submitted: false, cleanup_verified: fault === "restored" }),
+  }));
+  if (fault === "dirty") {
+    expect(() => call("game.save")).toThrow(expect.objectContaining({
+      code: "E_GAME_STATE", data: expect.objectContaining({ recovery: { save_operation_ids: [target.save_operation_id] } }),
+    }));
+  }
+  expect(call("game.reload_checkpoint", target)).toMatchObject({ reloaded: true, topology: "verified" });
+  expect(call("road.create", create)).toMatchObject({ effect: "applied" });
+});
+
 test("slot counts, pre-save failure, post-save registration failure, and stale identity", () => {
   const { game, options, call } = fixture();
   const slots = () => call("game.status").available_save_slots;

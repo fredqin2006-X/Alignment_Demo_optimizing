@@ -59,6 +59,9 @@ U14 已将 `road_connect` 和 `road_diverge.destination` 纳入 v1.1 发布契�
   读回已生成的道路，再决定修正或恢复。直接重复连接可能留下额外的连接段。
 - `road_diverge` 指定目的主线时使用 `destination`。检查 `requested_destination_road_id`、`native_destination_station_m` 与实际读回。
   用 `road_get` 核对新匝道及两端道路，另用 `traffic_verify` 查询这条转向。生成匝道的 `partial` 回执应先记录实际接入、残留路段和原生反馈，再决定恢复或调整方案。
+- 双向主线的 `side` 是原生侧别。Left 与 Right 的实际行车方向可能相反，布点时结合该侧的方向和参考线里程；用 `m_RoadOut`、`outIsSubHead` 及 `direction` 核对原生驶出或驶入。WP8 复放左侧请求时读到原生入口，回执为 `opposite_direction`，改变侧别后游戏提示「匝道类型错误」。
+- 目的端分流预览失败且 `submitted: false` 时，记录原生提示和 `cleanup_verified`。
+  清理未核实且 `recovery_required: true` 时，依据 `data.inconsistent_road_ids` 留存证据，并从 `data.recovery.save_operation_ids` 选择写前检查点载入。
 - 收到「请求范围外的道路已变化」时暂停写入。即使回执是 `submitted: false`，也应保留回执并重读该道路，对照写前的几何、模板和连接，再按「恢复与撤销」处理。
 
 ### 纵断面与桥隧
@@ -148,9 +151,10 @@ U14 已将 `road_connect` 和 `road_diverge.destination` 纳入 v1.1 发布契�
 - 调用 `game_reload_checkpoint` 时，将本会话的 `checkpoint.checkpoint_id` 填入请求的 `save_operation_id`。
   这个参数接收检查点 ID。查询重载操作则使用该次重载自己的 `operation_id`。
 - `reloaded: true` 表示原生载入已发生。`topology` 为 `mismatch` 或 `unverified` 时暂停续写，检查差异。
-  收到「此检查点已请求重载，请用 operation_get 查询」时，用 `data.reload_operation_id` 查询原重载。保留原回执和当前读回，依据当前状态决定是否还可继续。
+  收到 `E_GAME_STATE`「此检查点已请求重载，请用 operation_get 查询」时，用 `data.reload_operation_id` 查询原重载。保留原回执和当前读回，依据当前状态决定是否还可继续。
+  已确认重载后，新的原生预览即使失败也允许再次有意载入该检查点。结果未知的重载仍须先查原操作。
 - 写入或恢复报告道路编号、几何或模板不一致时，保留 `E_GAME_STATE` 回执及 `data`，对照写前记录。旧回执中的 `topology: "verified"` 只适用于该次重载后的已核验状态。
-  若恢复返回 `load_attempted: false`，本次尚未发出原生载入。当前状态仍无法核实，或原生载入前的检查持续拒绝时，停止该会话的游戏写入与重载重试，保留隔离存档并报告未达成。
+  若恢复返回 `load_attempted: false`，本次尚未发出原生载入。按错误数据检查槽身份、地图和编辑器状态。目的端分流清理未核实后仍可请求载入写前检查点，等 `topology: "verified"` 后再续写。
 
 恢复后重新核对道路 ID、横断面、纵断面、结构物和连接，并对本次交付范围重查审查状态。
 

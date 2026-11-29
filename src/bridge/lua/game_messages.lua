@@ -351,7 +351,7 @@ return function(register, clock, job_active, max_bytes)
     -- Pair each warning at most once. Iteration by widget observation selects
     -- the last corroborated visible message, even if hook delivery is reversed.
     local function correlate(window, data)
-        local pending, by_text = window.warnings, {}
+        local pending, by_text, preview_failures = window.warnings, {}, {}
         for i = pending.last, pending.first, -1 do
             local entry = pending[i]
             local raw = entry.value.message
@@ -362,6 +362,9 @@ return function(register, clock, job_active, max_bytes)
         for i = window.first, window.last do
             local entry = window.records[i]
             local msg = entry.value
+            if data.destination_preview_failed and entry.complete and msg.source == "fail_info" and msg.phase == "preview" then
+                preview_failures[msg.message] = true
+            end
             if entry.complete and (msg.source == "show_tip" or msg.ok_cancel == false) then
                 local warning = by_text[msg.message]
                 if warning then
@@ -369,6 +372,9 @@ return function(register, clock, job_active, max_bytes)
                     warning.matched = true
                     warning.value.matched_ui_time = msg.time
                     selected, kind = msg, warning.value.type
+                elseif data.destination_preview_failed and msg.source == "show_tip" and msg.phase == "preview"
+                    and preview_failures[msg.message] then
+                    selected, kind = msg, nil
                 elseif entry.apply_road and type(data.before) == "table" and type(data.after) == "table"
                     and tostring(data.before.road_id) == entry.apply_road and tostring(data.after.road_id) == entry.apply_road
                     and type(data.before.template_key) == "string" and data.before.template_key == data.after.template_key then
@@ -421,6 +427,8 @@ return function(register, clock, job_active, max_bytes)
                 data.type, data.dialog_action = kind, rejection.dialog_action
             elseif body.code == "E_NOT_APPLIED" and (#messages > 0 or #window.actions > 0) then
                 body.code, body.message = "E_GAME_STATE", "操作后未读回请求的变更"
+            elseif body.code == "E_NOT_APPLIED" and data.cleanup_verified == false then
+                body.code, body.message = "E_GAME_STATE", "未生成道路预览"
             end
         end
         if #window.actions > 0 then data.dialog_actions = window.actions end

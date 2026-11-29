@@ -4,6 +4,7 @@ local road_structure = assert(loadfile(scripts .. "road_structure.lua"))()
 local road_crossings = assert(loadfile(scripts .. "road_crossings.lua"))()
 local last_edit
 local last_reload
+local recovery_required
 
 local function fail(code, message, data)
     error({code = code, message = message, data = data}, 0)
@@ -928,7 +929,7 @@ end
 
 local busy_message = {pre_backup = "存档前编辑器状态已变化", post_backup = "保存期间编辑器状态已变化"}
 
-local function require_editor_idle(builder, phase, world, allowed_id, scoped_dialog)
+local function require_editor_idle(builder, phase, world, allowed_id, scoped_dialog, replacing_world)
     local params, mode = builder.m_CreateParams, builder:GetOperateType()
     local id = builder:GetEditRoadId()
     local ok, dragging = pcall(function() return builder:IsDragging() end)
@@ -945,6 +946,8 @@ local function require_editor_idle(builder, phase, world, allowed_id, scoped_dia
         or data.dragging ~= false or modals > (scoped_dialog and 1 or 0) then
         fail("E_GAME_STATE", busy_message[phase] or "请先完成当前编辑并关闭游戏对话框", data)
     end
+    -- A checkpoint replaces the dirty editor, including its pending road sync.
+    if replacing_world then return data end
     -- None/EditGeo can retain a completed Create gesture across submission or reload.
     -- WP6 can disregard that bit only for committed roads in the active editor's world.
     local committed = world and data.first_click and actor_index(nil, world)
@@ -2036,6 +2039,7 @@ local function verify_context(state, pawn, editor, proof)
         end
     end
     state.pending = false
+    if recovery_required and recovery_required.reload_id ~= state.id then recovery_required = nil end
     if first_verified then
         local has_origins = false
         for _, road in pairs(state.checkpoint.topology.roads) do has_origins = has_origins or road.structure_origins ~= nil end
@@ -2111,8 +2115,8 @@ end
 local function advance_reload(state, api)
     if state.phase == "load" then
         local ok, archive, item, actor_scope = pcall(function()
-            if not active_editor(state, true) then fail("E_GAME_STATE", "读档前活动编辑器已变化") end
-            require_editor_idle(state.builder, "reload", state.world)
+            if not active_editor(state) then fail("E_GAME_STATE", "读档前活动编辑器已变化") end
+            require_editor_idle(state.builder, "reload", state.world, nil, nil, true)
             local archive, item = match_slot(state.checkpoint, state.level)
             return archive, item, preload_actor_scope(state)
         end)
@@ -2471,8 +2475,12 @@ function M.begin(job, pawn, api)
     if not live(world) then fail("E_GAME_STATE", "当前没有建造关卡") end
     local level = world_level(world)
     local builder, count = M.editor_in_world(world)
+    if method ~= "game.reload_checkpoint" and recovery_required then
+        fail("E_GAME_STATE", "预览清理未能核实，请载入检查点恢复",
+            {recovery_required = true, inconsistent_road_ids = recovery_required.ids})
+    end
     verify_selection(level, builder, world)
-    if count > 1 or same_world_reload_scope(world, builder) then
+    if method ~= "game.reload_checkpoint" and (count > 1 or same_world_reload_scope(world, builder)) then
         verify_reloaded_core(builder, actor_index(map, world, true))
     end
     if last_reload and last_reload.pending then
@@ -2515,7 +2523,7 @@ function M.begin(job, pawn, api)
             pawn = pawn, map = map, current_pawn = api.current_pawn, capture_checkpoint = p.capture_checkpoint,
             key = p.template_key, before = selected_keys(builder), ready = api.clock() + 3000}
     end
-    local editor = require_editor_idle(builder, "preflight", world)
+    local editor = require_editor_idle(builder, "preflight", world, nil, nil, method == "game.reload_checkpoint")
     if method == "road.profile_set" then return begin_profile_edit(p, builder, pawn, world, map, level, editor, api) end
     if method == "road.structure_set" then return begin_structure_edit(p, builder, pawn, world, map, level, editor, api) end
     if method == "road.connect" then
@@ -2606,6 +2614,7 @@ function M.begin(job, pawn, api)
         parent_before = {geometry = road_stamp(builder, main, p.parent, true), lanes = section_stamp(main),
             connections = connection_stamp(map, p.parent, world, builder), sections = lane_section_count(main)}
     end
+    local destination_connections = p.destination_id and connection_stamp(map, p.destination_id, world, builder)
     local profile
     if deleting then
         if not api.remove_element then fail("E_GAME_STATE", "桥接未适配当前删除确认回调") end
@@ -2621,6 +2630,7 @@ function M.begin(job, pawn, api)
         world = world, current_pawn = api.current_pawn,
         before = before, stamps = capture_stamps(builder, before), uses_pointer = uses_pointer, branch = branch, extension = extension, profile = profile,
         deleting = deleting, undo = undo, native_undo = use_native, parent_before = parent_before,
+        destination_connections = destination_connections,
         index = 1}
 end
 
@@ -2950,6 +2960,34 @@ local function unchanged_preview(state)
     return before, after
 end
 
+local function destination_preview_failure(state)
+    local p = state.params
+    local actors = actor_index(state.map, state.world)
+    check_scope(state, actors, state.preview_id, p.parent, p.destination_id)
+    state.verify_missing_preview = true
+    fail("E_NOT_APPLIED", "游戏未执行该操作，也没有给出提示",
+        {destination_preview_failed = true, before = {road_ids = road_ids(state.stamps)}, after = {road_ids = road_ids(actors)}})
+end
+
+local function verify_destination_cleanup(state)
+    local p = state.params
+    local actors = actor_index(state.map, state.world)
+    local ids = {}
+    for _, id in ipairs({p.parent, p.destination_id, state.preview_id}) do
+        local ok, stamp = pcall(road_stamp, state.builder, actors[id], id)
+        local matches = ok and stamp == state.stamps[id]
+        if id == state.preview_id and not state.stamps[id] then
+            matches = not actors[id] and not core_road(state.builder, id)
+        elseif matches then
+            local before = id == p.parent and state.parent_before.connections or state.destination_connections
+            local read, connections = pcall(connection_stamp, state.map, id, state.world, state.builder)
+            matches = read and connections == before
+        end
+        if not matches then ids[#ids + 1] = tostring(id) end
+    end
+    return ids
+end
+
 local function preview_readback(state, api)
     local p, builder = state.params, state.builder
     local before, profile = state.before, state.profile
@@ -2966,6 +3004,7 @@ local function preview_readback(state, api)
     end)
     if created == nil then
         if api.clock() < state.ready then return end
+        if p.destination_id then destination_preview_failure(state) end
         local pre, post = unchanged_preview(state)
         state.verify_missing_preview = true
         not_applied(pre, post)
@@ -3398,12 +3437,14 @@ function M.advance(state, api)
     end
     local first_before = builder.m_CreateParams.bFirst_Click
     state.has_started = true
+    state.preview_entered = true
     -- Steam's creation gesture runs through the pawn's press and release handlers.
     state.pawn:BroadcastMouseLeftPressed({})
     state.pawn:BroadcastMouseLeftReleased({})
     if state.index == 1 then
         local hit = builder.m_CreateParams
         if first_before == false and hit.bFirst_Click == false then
+            if state.params.destination_id then destination_preview_failure(state) end
             local pre, post = unchanged_preview(state)
             pre.first_click, post.first_click = first_before, hit.bFirst_Click
             state.verify_missing_preview = true
@@ -3463,6 +3504,7 @@ function M.finish_observations(state, ok, result, observe)
             "selected_key", "template_key", "ok", "backup"}) do confirmed[key] = result[key] end
     return false, {code = "E_GAME_STATE", message = "操作已有原生回执，写后观察无法完成",
         data = {effect = "unknown", confirmed = confirmed, submitted = state.did_submit == true,
+            preview_entered = state.preview_entered == true or state.did_submit == true,
             observation_unavailable = true, recovery = "operation_get",
             saved = state.backup_checkpoint and true or nil, _checkpoint = state.backup_checkpoint}}
 end
@@ -3488,6 +3530,11 @@ function M.complete(state, ok, details)
             elseif not state.save_attempted then details.data.saved = false end
         end
         return
+    end
+    local entered = state.preview_entered or state.selected or state.did_submit or state.prepared or state.extension and state.has_started
+    if not ok and type(details) == "table" and entered then
+        details.data = details.data or {}
+        details.data.preview_entered = true
     end
     local verified, active = pcall(active_editor, state)
     if state.method == "road.structure_set" then
@@ -3608,7 +3655,29 @@ function M.complete(state, ok, details)
             cleaned = rollback_ok and result == true
             if state.extension then restored = cleaned end
         end
-        if state.verify_missing_preview and type(details) == "table" then
+        if state.params and state.params.destination_id and state.has_started and not state.did_submit and type(details) == "table" then
+            details.data = details.data or {}
+            local checked, ids = pcall(verify_destination_cleanup, state)
+            local all_ids = {tostring(state.params.parent), tostring(state.params.destination_id)}
+            if state.preview_id then all_ids[#all_ids + 1] = tostring(state.preview_id) end
+            ids = checked and ids or all_ids
+            local scope_ok, scope_error = pcall(function()
+                check_scope(state, actor_index(state.map, state.world), state.preview_id, state.params.parent, state.params.destination_id)
+            end)
+            if not scope_ok and type(scope_error) == "table" and scope_error.data and scope_error.data.road_id then
+                details.code, details.message = scope_error.code, scope_error.message
+                details.data.road_id = scope_error.data.road_id
+            end
+            local idle = cleaned and pcall(require_editor_idle, state.builder, "preview_cleanup", state.world)
+            details.data.cleanup_verified = idle == true and checked and #ids == 0 and scope_ok
+            if not details.data.cleanup_verified then
+                details.data.inconsistent_road_ids = ids
+                details.data.recovery_required = true
+                details.data.effect = "unknown"
+                recovery_required = {ids = ids, reload_id = last_reload and last_reload.id}
+                last_edit = nil
+            end
+        elseif state.verify_missing_preview and type(details) == "table" then
             if cleaned then
                 local verified, err = pcall(unchanged_preview, state)
                 if not verified then
@@ -3623,6 +3692,7 @@ function M.complete(state, ok, details)
         if type(details) == "table" then
             details.data = details.data or {}
             details.data.backup, details.data.submitted, details.data.rolled_back = state.backup_name, state.did_submit == true, restored
+            if entered then details.data.preview_entered = true end
         end
     end
 end

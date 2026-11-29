@@ -109,6 +109,13 @@ int main(int argc, char** argv) {
         "can restore an edited checkpoint without consulting the journal");
     check(checkpoints.reload(target, "retry", timeout, unreadable).at("error").at("data").at("reload_operation_id") == "restored"
         && calls == 1, "latest verified reload requires a fresh edit");
+    const json failed_preview = {{"error", {{"code","E_GAME_REJECTED"},{"data",{
+        {"effect","unknown"},{"submitted",false},{"preview_entered",true},{"cleanup_verified",false}}}}}};
+    checkpoints.observe_edit({"failed-preview", "road.diverge", false, failed_preview, {}});
+    check(checkpoints.reload(target, "restored-after-preview", verified, unreadable).contains("result"),
+        "a failed native preview permits another checkpoint reload");
+    check(checkpoints.reload(target, "duplicate-after-preview", timeout, unreadable).at("error").at("code") == "E_GAME_STATE",
+        "a duplicate reload is a state error");
     for (int i = 0; i < 65; ++i) checkpoints.observe_edit({std::to_string(i), "road.create", false, applied, {}});
     auto unverified = [](const json&) { return json{{"result", {{"reloaded",true},{"topology","unverified"}}}}; };
     check(checkpoints.reload(target, "missing-topology", unverified, unreadable).at("result").at("topology") == "unverified",

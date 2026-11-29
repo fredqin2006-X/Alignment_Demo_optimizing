@@ -20,7 +20,7 @@ struct Operation {
 inline bool changed_roads(const Operation& op) {
     if (op.method != "road.create" && op.method != "road.diverge" && op.method != "road.merge" &&
         op.method != "road.delete" && op.method != "edit.undo" && op.method != "cross_section.apply" &&
-        op.method != "road.profile_set" && op.method != "road.structure_set") return false;
+        op.method != "road.profile_set" && op.method != "road.structure_set" && op.method != "road.connect") return false;
     const auto result = op.receipt.find("result");
     const bool success = result != op.receipt.end();
     if (!success && (!op.receipt.contains("error") || !op.receipt.at("error").contains("data"))) return false;
@@ -64,11 +64,21 @@ public:
     }
 
     void observe_edit(const Operation& op) {
-        if (!changed_roads(op)) return;
+        const auto preview_entered = op.receipt.contains("error") &&
+            op.receipt.at("error").value("data", json::object()).value("preview_entered", false);
+        if (!changed_roads(op) && !preview_entered) return;
         for (auto& [id, entry] : entries) {
             if (entry.loaded || (!entry.reload_id.empty() && entry.reload_id == op.verified_reload_id))
                 entry.retry_allowed = true;
         }
+    }
+
+    json recovery_ids() const {
+        auto ids = json::array();
+        for (const auto& [id, entry] : entries) {
+            if (entry.reload_id.empty() || entry.retry_allowed) ids.push_back(id);
+        }
+        return ids;
     }
 
     template<class Dispatch, class Readback>
@@ -89,7 +99,7 @@ public:
             if (observed.contains("result")) observe_reload(entry.reload_id, observed.at("result"));
         }
         if (!entry.reload_id.empty() && !entry.retry_allowed)
-            return {{"error", {{"code","E_BAD_PARAMS"},{"message","此检查点已请求重载，请用 operation_get 查询"},
+            return {{"error", {{"code","E_GAME_STATE"},{"message","此检查点已请求重载，请用 operation_get 查询"},
                 {"data", {{"reload_operation_id", entry.reload_id}}}}}};
 
         const auto previous_id = entry.reload_id;

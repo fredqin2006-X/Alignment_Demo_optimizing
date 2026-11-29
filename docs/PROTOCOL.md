@@ -132,7 +132,11 @@ MCP 读取与镜头超时 5 s，普通写入超时 30 s。`edit_undo` 的 MCP �
 
 `game_status.available_save_slots` 是 0–7 或 null（空槽余量不可读）。保存前取不到快照时，错误发生在写槽前。原生已保存而登记失败时，`saved: true`，`checkpoint.available: false`，并提供 `reason`。显式 `backup: "slot"` 只有得到可恢复检查点才继续目标编辑。会话检查点登记独立于最近 64 条操作回执，读档前核对隔离档、地图、槽与原生存档身份。
 
-`game_reload_checkpoint({save_operation_id})` 接收 `checkpoint_id`。`reloaded: true` 表示原生载入完成，`topology` 分为 `verified`、`mismatch` 和 `unverified`，后两者附差异并阻止续写。核对范围包括道路 ID、模板、几何、断面分段、主匝道关系、方向、里程和车道后继。再次查询 `operation_get` 会复用这套核验。超时应查询原重载操作，结果未知期间禁止重放。一次核实后发生实质道路编辑，可有意回到同一检查点。
+`game_reload_checkpoint({save_operation_id})` 接收 `checkpoint_id`。`reloaded: true` 表示原生载入完成，`topology` 分为 `verified`、`mismatch` 和 `unverified`，后两者附差异并阻止续写。核对范围包括道路 ID、模板、几何、断面分段、主匝道关系、方向、里程和车道后继。再次查询 `operation_get` 会复用这套核验。超时应查询原重载操作，结果未知期间禁止重放。一次核实后发生实质道路编辑，或写入进入原生预览，即可有意回到同一检查点。没有新的编辑时重复请求重载返回 `E_GAME_STATE`，`data.reload_operation_id` 指向此前的重载操作。
+
+目的端分流未提交的预览失败保留捕获的原生拒绝原文和 `submitted: false`。`cleanup_verified: true` 表示已核对涉及道路的写前戳记与编辑器清理状态。`cleanup_verified: false` 时，`inconsistent_road_ids` 列出无法核实恢复的涉及道路，`recovery_required: true` 禁止其它写入。错误的 `data.recovery.save_operation_ids` 列出已登记且可再次请求载入的检查点 ID（载入时仍核对槽身份）。选择写前检查点重载，等到 `topology: "verified"` 后才能续写。载入前跳过核心与可见几何一致性检查，载入后仍完整核验。
+
+`road_diverge` 的 `side` 指原生侧别，双向主线两侧实际行车方向可能相反。请求出口的原生关系若读为入口，返回 `connection_status: "opposite_direction"` 与 `effect: "partial"`。
 
 MapLevel05 当前构建的道路写回执保留原有字段，新增 `affected_road_ids`、`feedback`、`review_state` 和 `evaluation`。道路版本为桥接本次游戏会话内的修订标识。每条反馈保留独立 ID、操作归属、来源、时序、游戏原文及原始类型。能从游戏证明时才填写道路、里程、数值和原生等级，其余字段为 null。日志函数名本身不提供等级。原生确认框及确认动作保存在回执中。有操作归属的未知等级界面提示进入待处理。
 

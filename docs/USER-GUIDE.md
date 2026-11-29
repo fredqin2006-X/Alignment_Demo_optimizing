@@ -103,7 +103,9 @@ Steam build 26976905 的百里坦途自由建造（`MapLevel05`）在写入开�
 3. 无匹配候选时，在错误的 `structuredContent.data` 查看 `submitted: false`。`cleanup_verified: true` 表示已核验原生选区清理和道路未变。值为 `false` 时先检查编辑器状态，必要时恢复写前检查点。
 4. 提交后用回执的 `road_id` 读取连接段。有原生记录或车道路径时，`verification` 记录读回依据。只有连接段写入、车道路径缺失且无匹配原生连接记录时，按 `effect: "partial"` 处理。`verification: "native_road_visible"` 和连接段 ID 表明局部写入发生，回执保留捕获到的原生告警。先核对原生交通图、反馈和写前检查点，再决定如何继续。
 
-`road_diverge` 的可选 `destination` 指定另一条目的主线，传其 `road_id`、鼻端里程 `s_nose_m` 和 `side`（`Left` 或 `Right`）。核对回执的 `requested_destination_road_id`、`connection_status`，并在读到目的端连接时核对 `native_destination_station_m`。[涡轮试验回执与检查点](../evidence/v1.0/Turbine/REPORT.md)
+`road_diverge` 的可选 `destination` 指定另一条目的主线，传其 `road_id`、鼻端里程 `s_nose_m` 和 `side`（`Left` 或 `Right`）。核对回执的 `requested_destination_road_id`、`connection_status`，并在读到目的端连接时核对 `native_destination_station_m`。预览失败时记录原生提示及 `cleanup_verified`。清理未核实会阻止续写，按 `data.recovery.save_operation_ids` 选择写前检查点调用 `game_reload_checkpoint`。重载核验为 `verified` 后重新读取道路并继续。没有新的编辑时重复重载返回 `E_GAME_STATE`，用 `data.reload_operation_id` 查询原操作。超时后同样查询原操作。[涡轮试验回执与检查点](../evidence/v1.0/Turbine/REPORT.md)
+
+双向主线的 `side` 指原生侧别，两侧实际行车方向可能相反。检查原生 `m_RoadOut`、`outIsSubHead` 及 `direction`，收到 `opposite_direction` 时先读回已提交的匝道。
 
 ## 写入后审查游戏反馈
 

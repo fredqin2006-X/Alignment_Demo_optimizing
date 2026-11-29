@@ -22,6 +22,7 @@ local function obj(id, fields)
 end
 
 local function trial(mode)
+    local destination_failure = mode == "destination_dirty" or mode == "destination_restored"
     local extension = mode:match("^extension_") ~= nil
     local creating = mode == "create" or mode == "create_refused" or mode == "create_offscreen" or extension
     local offscreen = ({
@@ -31,6 +32,8 @@ local function trial(mode)
     local refusal = ({
         create_refused = "  道路“出口”无法连接。\n请重新选择位置！  ",
         diverge_refused = " \t无法创建分流匝道！\r\n  道路“出口”连接失败。  ",
+        destination_dirty = "匝道类型错误",
+        destination_restored = "匝道类型错误",
     })[mode]
     local clock, clicks, releases, cancels = 0, 0, 0, 0
     local moved_at, pressed, foreground = nil, false, true
@@ -64,8 +67,10 @@ local function trial(mode)
             activations, b.op = activations + 1, 2
             b.m_CreateParams.bFirst_Click = mode == "stale_on_activation"
         end,
-        CancelOperate = function()
+        CancelOperate = function(b)
             cancels = cancels + 1
+            b.m_CreateParams.bFirst_Click = false
+            if mode == "destination_restored" then roads[2].Geometries[1] = nil end
             if mode == "cleanup_changed" then actors[1].m_SuccessorRoadIds = 1 end
         end})
     if extension then
@@ -117,6 +122,7 @@ local function trial(mode)
     if mode == "create_offscreen" then points[3] = {x = -140, y = -10, z = 15} end
     local backup = (refusal or extension) and "none" or "slot"
     local began, state = pcall(edit.begin, {method = method, params = {backup = backup, road_id = "0", side = "Right",
+        destination = destination_failure and {road_id = "1", side = "Right", s_nose_m = 50} or nil,
         native_class = 5, ramp_lanes = 1, template_key = creating and "RAMP" or "", design_speed_kmh = 70,
         extend_road_id = extension and "0" or nil, points = points}}, pawn, api)
     if offscreen and mode ~= "extension_anchor_offscreen" then
@@ -131,6 +137,13 @@ local function trial(mode)
         return
     end
     assert(began, type(state) == "table" and state.message or tostring(state))
+    if destination_failure then
+        local failure_text
+        builder.m_WC_FailInfo = {IsValid = yes, IsVisible = function() return failure_text ~= nil end,
+            GetUserWidgetObject = function() return {IsValid = yes, Text_Log = str(failure_text)} end}
+        messages.track(state)
+        state.report_failure = function() failure_text = refusal end
+    end
     if mode == "extension_anchor_offscreen" then
         -- The existing anchor uses the extension's geometry check, never the viewport.
         assert(not edit.advance(state, api) and state.phase == "extend_click")
@@ -159,8 +172,12 @@ local function trial(mode)
                 ui.m_TipsWidget.CanvasPanel.items[1] = widgets.widget({Text_Info = widgets.label("原文")})
             elseif refusal and #ui.m_TipsWidget.CanvasPanel.items == 0 then
                 local warning = hooks["/Script/DSGame.DSTools:Warning"]
-                warning(nil, refusal, "类型")
+                if destination_failure then state.report_failure() else warning(nil, refusal, "类型") end
                 ui.m_TipsWidget.CanvasPanel.items[1] = widgets.widget({Text_Info = widgets.label(refusal)})
+                if destination_failure then
+                    roads[2].Geometries[1] = {Type = 1, BS = 0, ES = 1000, DK = 0, DK2 = 0,
+                        BP = {Pos = {X = 100, Y = 0}}, EP = {Pos = {X = 1100, Y = 0}}}
+                end
             elseif mode == "connection" then
                 ramps[1] = obj(9, {m_ConnetData = {MainRoadId = {RoadId = 0},
                     SubRoadID = {RoadId = 2}, outMainRoadS = 220}})
@@ -208,10 +225,21 @@ local function trial(mode)
     assert(saves == (refusal and 0 or 1) and activations == 1)
     assert(result.data.backup == (not refusal and "slot7" or nil) and result.data.submitted == false and cancels == 1)
     assert(not pressed)
+    if destination_failure then
+        assert(result.code == "E_GAME_REJECTED" and result.message == refusal)
+        assert(result.data.cleanup_verified == (mode == "destination_restored"))
+        if mode == "destination_dirty" then
+            assert(result.data.inconsistent_road_ids[1] == "1")
+            local ready, blocked = pcall(edit.begin, {method = "game.save", params = {dry_run = true}}, pawn, api)
+            assert(not ready and blocked.data.recovery_required == true)
+        end
+        return
+    end
     if mode == "lost_focus" then
         assert(clicks == 0 and releases == 0 and result.code == "E_GAME_STATE")
         return
     end
+    assert(result.data.preview_entered == true)
     assert(clicks == (mode == "first_click" and 1 or 2))
     assert(releases == (mode == "first_click" and 0 or 1))
     if mode == "silent" or mode == "first_click" or mode == "tip" or creating or refusal then
@@ -237,6 +265,6 @@ end
 for _, mode in ipairs({"silent", "merge_silent", "tip", "connection", "geometry", "cleanup_changed", "first_click", "create", "lost_focus",
     "stale_idle", "stale_pre_backup", "stale_post_backup", "stale_on_activation", "create_refused", "diverge_refused",
     "viewport_first", "viewport_second", "create_offscreen", "viewport_after_backup", "viewport_wait_first", "viewport_wait_second",
-    "extension_offscreen", "extension_anchor_offscreen"}) do
+    "extension_offscreen", "extension_anchor_offscreen", "destination_restored", "destination_dirty"}) do
     trial(mode)
 end

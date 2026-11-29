@@ -102,6 +102,7 @@ type Options = {
   checkpointFault?: "snapshot_unavailable" | "slot_identity_unverified" | "topology_unavailable" | "lane_successors_changed";
   rampObservation?: "entry" | "exit" | "missing" | "unknown";
   missingRampDestination?: boolean;
+  destinationPreviewFailure?: "restored" | "dirty";
   partialRampUndo?: boolean;
 };
 
@@ -131,9 +132,14 @@ export class MockGame {
   private slots = new Map<number, { name: string; token: string }>();
   private editor = 1;
   private lastReload?: { id: string; checkpointId: string; pending: boolean; completed: boolean };
+  private recoveryRoads?: string[];
   private operations = new Map<string, { method: string; includeSlots: boolean; receipt: Request }>();
   private checkpoints = new Map<string, { roads: Map<string, Road>; slot: number; token: string; key: string; nextId: number;
     versions: MockGame["versions"]; issues: MockGame["issues"]; reloadId?: string; retryAllowed?: boolean }>();
+  private recovery() {
+    return { recovery_required: true, inconsistent_road_ids: this.recoveryRoads,
+      recovery: { save_operation_ids: [...this.checkpoints].filter(([, cp]) => !cp.reloadId || cp.retryAllowed).map(([id]) => id) } };
+  }
 
   private versions: Record<string,string> = {};
   private issues = new Map<string,{item:z.infer<typeof feedbackItem>; owner?:string; reason?:string; scope:Record<string,string>}>();
@@ -294,6 +300,8 @@ export class MockGame {
     if (!this.options.contract.features.includes(method.replace(".", "_")))
       throw new RpcError("E_GAME_STATE", "桥接未适配此构建的写入操作");
     if (!this.allowWrite) throw new RpcError("E_WRITE_DISABLED", "道路写入未开启");
+    if (this.recoveryRoads && method !== "game.reload_checkpoint")
+      throw new RpcError("E_GAME_STATE", "预览清理未能核实，请载入检查点恢复", this.recovery());
     if (this.lastReload?.pending && (method !== "game.reload_checkpoint" || this.options.incompleteReload))
       throw new RpcError("E_GAME_STATE", "上一检查点重载的拓扑尚未核实", { reload_operation_id: this.lastReload.id });
     if (method.startsWith("vehicle_trial.")) {
@@ -353,6 +361,15 @@ export class MockGame {
     if (method === this.options.notAppliedMethod) {
       const roads = [...this.roads.keys()];
       throw new RpcError("E_NOT_APPLIED", "游戏未执行该操作，也没有给出提示", { before: { roads }, after: { roads } });
+    }
+    if (destination && this.options.destinationPreviewFailure) {
+      for (const cp of this.checkpoints.values()) if (cp.reloadId) cp.retryAllowed = true;
+      const dirty = this.options.destinationPreviewFailure === "dirty";
+      if (dirty) this.recoveryRoads = [destination.road_id];
+      const message = "匝道类型错误";
+      throw new RpcError("E_GAME_REJECTED", message, { submitted: false, preview_entered: true,
+        cleanup_verified: !dirty, ...(dirty && { ...this.recovery(), effect: "unknown" }),
+        messages: [{ source: "fail_info", message, phase: "preview" }, { source: "show_tip", message, phase: "preview" }] });
     }
     switch (method) {
       case "road.structure_set": {
@@ -490,7 +507,7 @@ export class MockGame {
         const cp = this.checkpoints.get(p.save_operation_id);
         if (!cp) throw new RpcError("E_NOT_FOUND", "没有可核对的保存回执");
         if (cp.reloadId && !cp.retryAllowed)
-          throw new RpcError("E_BAD_PARAMS", "请查询原重载回执", { reload_operation_id: cp.reloadId });
+          throw new RpcError("E_GAME_STATE", "此检查点已请求重载，请用 operation_get 查询", { reload_operation_id: cp.reloadId });
         const savedSlot = this.slots.get(cp.slot);
         if (savedSlot?.token !== cp.token) throw new RpcError("E_GAME_STATE", "原保存槽已变化", { load_attempted: false });
         cp.reloadId = operationId;
@@ -511,6 +528,7 @@ export class MockGame {
         const { topology, topology_differences } = this.reloadReadback();
         this.lastReload.completed = true;
         this.lastReload.pending = topology !== "verified";
+        if (topology === "verified") this.recoveryRoads = undefined;
         cp.retryAllowed = this.lastReload.pending;
         for (const other of this.checkpoints.values()) if (other !== cp && other.reloadId) other.retryAllowed = true;
         return { reloaded: true, topology, topology_differences, checkpoint_id: p.save_operation_id,

@@ -338,7 +338,7 @@ export const tools = {
   })),
   road_create: define("road.create", "创建或接续道路", create.extend({ backup, dry_run }),
     z.union([ready, backedUp.extend({ road_id: id })]), true),
-  road_diverge: define("road.diverge", "为主线创建出口，按原生连接核对驶出方向。分流前先调用 game_save 并确认 checkpoint.available 为 true", diverge.extend({ backup, dry_run, destination: rampDestination.optional() }), divergeOutput, true),
+  road_diverge: define("road.diverge", "为主线创建出口，按原生连接核对驶出方向。双向主线的 side 为原生侧别，Left 与 Right 的行车方向可能相反；以 m_RoadOut、outIsSubHead 和读回方向为准。分流前先调用 game_save 并确认 checkpoint.available 为 true。目的端预览失败时检查 cleanup_verified；为 false 时按 data.recovery.save_operation_ids 载入检查点", diverge.extend({ backup, dry_run, destination: rampDestination.optional() }), divergeOutput, true),
   road_merge: define("road.merge", "为主线创建入口。首点吸附主线，后续控制点向上游布设，提交后核对驶入方向。合流前先调用 game_save 并确认 checkpoint.available 为 true",
     diverge.omit({ exit_form: true }).extend({ backup, dry_run }), rampOutput, true),
   road_connect: define("road.connect", "精确匹配原生端点连接候选。连接前先调用 game_save 并确认 checkpoint.available 为 true", z.strictObject({
@@ -359,7 +359,7 @@ export const tools = {
   game_save: define("game.save", "保存到空手动槽，检查 saved 和 checkpoint.available 后再使用检查点", z.strictObject({ name: id.optional(), dry_run }),
     z.union([ready, writeBase.extend({ saved: z.literal(true), name: id.optional(), slot: z.int().min(1).max(7), checkpoint,
       topology_differences: topologyDifferences.optional() })]), true),
-  game_reload_checkpoint: define("game.reload_checkpoint", "用本次会话的 checkpoint_id 重载。继续写入前检查 topology 是否为 verified。超时后用 operation_get 查询重载操作 ID",
+  game_reload_checkpoint: define("game.reload_checkpoint", "用本次会话的 checkpoint_id 重载，包括预览清理未核实后的恢复。继续写入前检查 topology 是否为 verified。超时或收到重复重载的 E_GAME_STATE 时用 operation_get 查询重载操作 ID",
     z.strictObject({ save_operation_id: id }), writeBase.extend({
       reloaded: z.literal(true), topology, topology_differences: topologyDifferences, checkpoint_id: id,
       save_operation_id: id, level: id, world: id, previous_world: id,
