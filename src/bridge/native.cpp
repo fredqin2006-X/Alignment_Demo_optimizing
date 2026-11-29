@@ -478,13 +478,15 @@ json route(const json& request, bool& hello, const std::string& prefix, int64_t&
         else {
             const auto targets = ledger.targets(key,params);
             auto sample = game_request("feedback.evaluate",{{"context",key},{"road_ids",targets}});
-            if (sample.contains("error")) {
-                auto review = ledger.review(key,params,json::array(),query_id);
+            const bool sample_failed = sample.contains("error");
+            auto review = ledger.review(key,params,sample_failed ? json::array() : sample.at("result").at("roads"),query_id);
+            if (contract().supports("road_crossings"))
+                review.at("coverage")["geometry_facts"] = "交叉几何事实不属于原生评估，请另行调用 road_crossings";
+            if (sample_failed) {
                 reply.update(sample);
                 reply["error"]["data"]["coverage"] = std::move(review.at("coverage"));
                 return reply;
             }
-            auto review = ledger.review(key,params,sample.at("result").at("roads"),query_id);
             if (!review.at("issues").empty())
                 reply["error"] = {{"code","E_DESIGN_REVIEW_PENDING"},{"message","仍有待处理的游戏反馈"},{"data",review}};
             else reply["result"] = std::move(review);
@@ -511,6 +513,24 @@ json route(const json& request, bool& hello, const std::string& prefix, int64_t&
                 result["current_readback"] = {{"error", error("E_GAME_STATE", "当前读回与原操作回执合计超过帧长限制")}};
             }
         }
+    } else if (method == "road.crossings") {
+        if (!contract().supports("road_crossings")) {
+            reply["error"] = error("E_GAME_STATE", "当前构建未开放交叉几何读取");
+        } else if (params.size() == 1 && params.contains("road_ids")) {
+            const auto& ids = params.at("road_ids");
+            if (!ids.is_array() || ids.size() < 2 || ids.size() > 1000 ||
+                !std::all_of(ids.begin(), ids.end(), [](const json& v){return v.is_string() && !v.get_ref<const std::string&>().empty();}))
+                reply["error"] = error("E_BAD_PARAMS", "需要至少两条道路编号");
+            else reply.update(game_request(method, params));
+        } else if (params.size() == 1 && params.contains("bbox")) {
+            const auto& box = params.at("bbox");
+            const auto has_coordinate = [&](const char* key){return box.contains(key) && box.at(key).is_number();};
+            if (!box.is_object() || box.size() != 4 || !has_coordinate("min_x") || !has_coordinate("min_y") ||
+                !has_coordinate("max_x") || !has_coordinate("max_y") ||
+                box.at("min_x") > box.at("max_x") || box.at("min_y") > box.at("max_y"))
+                reply["error"] = error("E_BAD_PARAMS", "交叉几何范围框无效");
+            else reply.update(game_request(method, params));
+        } else reply["error"] = error("E_BAD_PARAMS", "请选择道路编号或范围框");
     } else if (method == "road.structure_get") {
         if (!contract().supports("road_structure_get"))
             reply["error"] = error("E_GAME_STATE", "当前构建未开放结构物读取");

@@ -67,8 +67,8 @@ int main(int argc, char** argv) {
             else check(denial.at("code") == "E_GAME_STATE", "other write permitted");
         }
     }
-    candidate.features = {"road_evaluate", "vehicle_trial_get", "road_profile_get", "road_structure_get"};
-    for (const auto* feature : {"road_evaluate", "vehicle_trial_get", "road_profile_get", "road_structure_get"}) {
+    candidate.features = {"road_evaluate", "vehicle_trial_get", "road_profile_get", "road_structure_get", "road_crossings"};
+    for (const auto* feature : {"road_evaluate", "vehicle_trial_get", "road_profile_get", "road_structure_get", "road_crossings"}) {
         check(contains(candidate.capabilities(false, map), feature), "assessment read without writes");
         check(!contains(candidate.capabilities(true, ""), feature), "assessment outside level");
         check(!contains(unknown.capabilities(true, map), feature), "assessment unknown build");

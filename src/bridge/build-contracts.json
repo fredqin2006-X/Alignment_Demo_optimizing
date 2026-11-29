@@ -21,6 +21,7 @@
       "road_profile_set",
       "road_structure_get",
       "road_structure_set",
+      "road_crossings",
       "vehicle_trial_get",
       "road_merge"
     ]

@@ -1,0 +1,173 @@
+Verified UE4SS_v4.0.0.zip SHA-256 251ad0d1381a241750e036f5918cbf2b5d7ec58ebc608cb2dd09d459d0c81e45
+Verified RE-UE4SS-30afe5fff94a94c2313e220b2002059a080da9a0.tar.gz SHA-256 4e9e9c3a1b3918a6743a3a6d2879d35f2f28d3ed9418bc532b42981ae0e63eb1
+Verified cmake-3.31.12-windows-x86_64.zip SHA-256 0c4baa40f28b3f8225eb3fdf6946c987b4fe901403b4eaf2fbbd9378100aaa0c
+Verified winlibs-x86_64-posix-seh-gcc-16.2.0-mingw-w64ucrt-14.0.0-r3.7z SHA-256 db014a73b71907c6c778fd1c938056cddcae9023f89f8dfff7783d9e45baf975
+-- The C compiler identification is GNU 16.2.0
+-- The CXX compiler identification is GNU 16.2.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: E:/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp4/build/toolchain/mingw64/bin/gcc.exe - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: E:/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp4/build/toolchain/mingw64/bin/g++.exe - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (3.1s)
+-- Generating done (0.6s)
+-- Build files have been written to: E:/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp4/build/bridge
+[  1%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp4/build/ue4ss-source/LuaRaw/src/lapi.c.obj
+[  3%] Building CXX object CMakeFiles/build_contract.dir/build_contract.cpp.obj
+[  5%] Building CXX object roadkit/CMakeFiles/roadkit.dir/src/opendrive.cpp.obj
+[  7%] Building CXX object CMakeFiles/direct_connect_read_test.dir/tests/direct_connect_read.cpp.obj
+[  9%] Building CXX object CMakeFiles/bridge_response_frame.dir/tests/response_frame.cpp.obj
+[ 10%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp4/build/ue4ss-source/LuaRaw/src/lauxlib.c.obj
+[ 12%] Building CXX object roadkit/CMakeFiles/roadkit.dir/third_party/tinyxml2.cpp.obj
+[ 14%] Building CXX object CMakeFiles/direct_connect_read_test.dir/direct_connect_read.cpp.obj
+[ 16%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp4/build/ue4ss-source/LuaRaw/src/lbaselib.c.obj
+[ 18%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp4/build/ue4ss-source/LuaRaw/src/lcode.c.obj
+[ 20%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp4/build/ue4ss-source/LuaRaw/src/lcorolib.c.obj
+[ 21%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp4/build/ue4ss-source/LuaRaw/src/lctype.c.obj
+[ 23%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp4/build/ue4ss-source/LuaRaw/src/ldblib.c.obj
+[ 25%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp4/build/ue4ss-source/LuaRaw/src/ldebug.c.obj
+[ 27%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp4/build/ue4ss-source/LuaRaw/src/ldo.c.obj
+[ 29%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp4/build/ue4ss-source/LuaRaw/src/ldump.c.obj
+[ 30%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp4/build/ue4ss-source/LuaRaw/src/lfunc.c.obj
+[ 32%] Linking CXX executable direct_connect_read_test.exe
+[ 34%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp4/build/ue4ss-source/LuaRaw/src/lgc.c.obj
+[ 36%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp4/build/ue4ss-source/LuaRaw/src/linit.c.obj
+[ 38%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp4/build/ue4ss-source/LuaRaw/src/liolib.c.obj
+[ 38%] Built target direct_connect_read_test
+[ 40%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp4/build/ue4ss-source/LuaRaw/src/llex.c.obj
+[ 41%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp4/build/ue4ss-source/LuaRaw/src/lmathlib.c.obj
+[ 43%] Linking CXX static library libroadkit.a
+[ 45%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp4/build/ue4ss-source/LuaRaw/src/lmem.c.obj
+[ 47%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp4/build/ue4ss-source/LuaRaw/src/loadlib.c.obj
+[ 49%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp4/build/ue4ss-source/LuaRaw/src/lobject.c.obj
+[ 49%] Built target roadkit
+[ 50%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp4/build/ue4ss-source/LuaRaw/src/lopcodes.c.obj
+[ 52%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp4/build/ue4ss-source/LuaRaw/src/loslib.c.obj
+[ 54%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp4/build/ue4ss-source/LuaRaw/src/lparser.c.obj
+[ 56%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp4/build/ue4ss-source/LuaRaw/src/lstate.c.obj
+[ 58%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp4/build/ue4ss-source/LuaRaw/src/lstring.c.obj
+[ 60%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp4/build/ue4ss-source/LuaRaw/src/lstrlib.c.obj
+[ 61%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp4/build/ue4ss-source/LuaRaw/src/ltable.c.obj
+[ 63%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp4/build/ue4ss-source/LuaRaw/src/ltablib.c.obj
+[ 65%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp4/build/ue4ss-source/LuaRaw/src/ltm.c.obj
+[ 67%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp4/build/ue4ss-source/LuaRaw/src/luauser.c.obj
+[ 69%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp4/build/ue4ss-source/LuaRaw/src/lundump.c.obj
+[ 70%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp4/build/ue4ss-source/LuaRaw/src/lutf8lib.c.obj
+[ 72%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp4/build/ue4ss-source/LuaRaw/src/lvm.c.obj
+[ 74%] Building C object CMakeFiles/bridge_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp4/build/ue4ss-source/LuaRaw/src/lzio.c.obj
+[ 76%] Linking CXX static library libbuild_contract.a
+[ 76%] Built target build_contract
+[ 78%] Linking C static library libbridge_lua.a
+[ 80%] Building CXX object CMakeFiles/feedback_ledger_test.dir/tests/feedback_ledger.cpp.obj
+[ 81%] Building CXX object CMakeFiles/build_contract_test.dir/tests/build_contract_test.cpp.obj
+[ 81%] Built target bridge_lua
+[ 85%] Building CXX object CMakeFiles/alignment_native.dir/native.cpp.obj
+[ 85%] Building C object CMakeFiles/bridge_test_lua.dir/E_/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp4/build/ue4ss-source/LuaRaw/src/lua.c.obj
+[ 87%] Building CXX object CMakeFiles/alignment_native.dir/road_read.cpp.obj
+[ 89%] Building CXX object CMakeFiles/alignment_native.dir/traffic_read.cpp.obj
+[ 90%] Building CXX object CMakeFiles/alignment_native.dir/direct_connect_read.cpp.obj
+[ 92%] Linking C executable bridge_test_lua.exe
+[ 94%] Linking CXX executable bridge_response_frame.exe
+[ 94%] Built target bridge_test_lua
+[ 94%] Built target bridge_response_frame
+[ 96%] Linking CXX executable build_contract_test.exe
+[ 96%] Built target build_contract_test
+[ 98%] Linking CXX executable feedback_ledger_test.exe
+[ 98%] Built target feedback_ledger_test
+[100%] Linking CXX shared module alignment_native.dll
+[100%] Built target alignment_native
+Internal ctest changing into directory: E:/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp4/build/bridge
+Test project E:/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp4/build/bridge
+      Start  1: bridge_product_version
+ 1/19 Test  #1: bridge_product_version ...........   Passed    0.05 sec
+      Start  2: bridge_direct_connect_read
+ 2/19 Test  #2: bridge_direct_connect_read .......   Passed    0.02 sec
+      Start  3: bridge_feedback_ledger
+ 3/19 Test  #3: bridge_feedback_ledger ...........   Passed    0.01 sec
+      Start  4: bridge_build_contract
+ 4/19 Test  #4: bridge_build_contract ............   Passed    0.02 sec
+      Start  5: bridge_scoped_undo
+ 5/19 Test  #5: bridge_scoped_undo ...............   Passed    0.06 sec
+      Start  6: bridge_profile_readback
+ 6/19 Test  #6: bridge_profile_readback ..........   Passed    0.01 sec
+      Start  7: bridge_road_structure
+ 7/19 Test  #7: bridge_road_structure ............   Passed    0.01 sec
+      Start  8: bridge_road_crossings
+ 8/19 Test  #8: bridge_road_crossings ............   Passed    0.01 sec
+      Start  9: bridge_preflight
+ 9/19 Test  #9: bridge_preflight .................   Passed    0.02 sec
+      Start 10: bridge_apply_template
+10/19 Test #10: bridge_apply_template ............   Passed    0.09 sec
+      Start 11: bridge_cross_sections
+11/19 Test #11: bridge_cross_sections ............   Passed    0.01 sec
+      Start 12: bridge_select_template
+12/19 Test #12: bridge_select_template ...........   Passed    0.02 sec
+      Start 13: bridge_game_messages
+13/19 Test #13: bridge_game_messages .............   Passed    0.01 sec
+      Start 14: bridge_message_dispatch
+14/19 Test #14: bridge_message_dispatch ..........   Passed    0.02 sec
+      Start 15: bridge_missing_preview
+15/19 Test #15: bridge_missing_preview ...........   Passed    0.02 sec
+      Start 16: bridge_reload_checkpoint
+16/19 Test #16: bridge_reload_checkpoint .........   Passed    0.04 sec
+      Start 17: bridge_assessment
+17/19 Test #17: bridge_assessment ................   Passed    0.04 sec
+      Start 18: bridge_ramp_readback
+18/19 Test #18: bridge_ramp_readback .............   Passed    0.04 sec
+      Start 19: bridge_response_frame
+19/19 Test #19: bridge_response_frame ............   Passed    0.96 sec
+
+100% tests passed, 0 tests failed out of 19
+
+Total Test time (real) =   1.47 sec
+-- The CXX compiler identification is GNU 16.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: E:/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp4/build/toolchain/mingw64/bin/g++.exe - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (1.7s)
+-- Generating done (0.3s)
+-- Build files have been written to: E:/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp4/build/roadkit
+[ 20%] Building CXX object CMakeFiles/roadkit.dir/src/opendrive.cpp.obj
+[ 40%] Building CXX object CMakeFiles/roadkit.dir/third_party/tinyxml2.cpp.obj
+[ 60%] Linking CXX static library libroadkit.a
+[ 60%] Built target roadkit
+[ 80%] Building CXX object CMakeFiles/roadkit_tests.dir/tests/read_tests.cpp.obj
+[100%] Linking CXX executable roadkit_tests.exe
+[100%] Built target roadkit_tests
+Internal ctest changing into directory: E:/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp4/build/roadkit
+Test project E:/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp4/build/roadkit
+    Start 1: roadkit_tests
+1/1 Test #1: roadkit_tests ....................   Passed    0.02 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.02 sec
+
+added 143 packages in 6s
+
+> prebuild
+> node scripts/product-version.mjs
+
+
+> build
+> tsc
+
+
+> test
+> vitest run
+
+
+ RUN  v4.1.12 E:/Codex-bulid/Alignment_Demo_optimizing/build/v1.1-wp4/src/mcp-server
+
+
+ Test Files  8 passed (8)
+      Tests  69 passed (69)
+   Start at  14:43:44
+   Duration  40.08s (transform 248ms, setup 0ms, import 1.58s, tests 51.10s, environment 1ms)

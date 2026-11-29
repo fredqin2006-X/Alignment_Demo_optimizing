@@ -1,6 +1,7 @@
 local M = {}
 local scripts = debug.getinfo(1, "S").source:sub(2):match("^(.*[/\\])")
 local road_structure = assert(loadfile(scripts .. "road_structure.lua"))()
+local road_crossings = assert(loadfile(scripts .. "road_crossings.lua"))()
 local last_edit
 local last_reload
 
@@ -1256,6 +1257,60 @@ local function profile_position(actor, station, api)
         point[axis] = api.metres(left[axis] + offset * (right[axis] - left[axis]))
     end
     return point
+end
+
+local function crossing_edge(points, api)
+    local by_station, edge = {}, {}
+    points:ForEach(function(_, ref)
+        local p = ref:get()
+        assert(finite(p.S) and finite(p.T) and finite(p.Point.X) and finite(p.Point.Y))
+        local current = by_station[p.S]
+        if current then
+            assert(current.x == api.metres(p.Point.X) and current.y == api.metres(p.Point.Y) and current.t == p.T)
+            return
+        end
+        local point = {s = p.S, t = p.T, x = api.metres(p.Point.X), y = api.metres(p.Point.Y)}
+        by_station[p.S] = point
+        edge[#edge + 1] = point
+    end)
+    table.sort(edge, function(a, b) return a.s < b.s end)
+    return edge
+end
+
+function M.read_crossings(pawn, params, api)
+    local world = pawn and pawn:GetWorld()
+    if not live(world) then fail("E_GAME_STATE", "当前没有建造关卡") end
+    local builder = M.editor_in_world(world)
+    require_editor_idle(builder, "crossings_read", world)
+    local actors = actor_index(nil, world, true)
+    local ids = params.road_ids or {}
+    if not params.road_ids then
+        for id in pairs(actors) do ids[#ids + 1] = tostring(id) end
+        table.sort(ids)
+    end
+    local roads, missing, seen = {}, {}, {}
+    for _, id in ipairs(ids) do
+        if not seen[id] then
+            seen[id] = true
+            local native_id = tonumber(id)
+            local actor = actors[native_id]
+            if not actor or tostring(actor.m_RightRoadID) ~= id then
+                missing[#missing + 1] = {road_id = id, reason = "road_not_found"}
+            else
+                local ok, points = pcall(function()
+                    local draw = actor.m_RoadGeomDrawPoints_Right
+                    return road_crossings.reference_line(crossing_edge(draw.RoadGeomDrawPoints_L, api),
+                        crossing_edge(draw.RoadGeomDrawPoints_R, api))
+                end)
+                if ok and points then
+                    local profile_ok, profile = pcall(function() return native_profile(core_road(builder, native_id)) end)
+                    roads[#roads + 1] = {id = id, points = points, profile = profile_ok and profile or nil,
+                        structures = road_structure.read(actor)}
+                else missing[#missing + 1] = {road_id = id, reason = "native_reference_line_unavailable"} end
+            end
+        end
+    end
+    return road_crossings.find(roads, params.bbox, missing)
 end
 
 local function begin_profile_edit(p, builder, pawn, world, map, level, idle, api)

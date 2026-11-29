@@ -308,6 +308,13 @@ local function dispatch(job)
         end
         return road_edit.read_structure(pawn, p.road_id)
     end
+    if method == "road.crossings" then
+        local map = pawn and pawn:GetFullName():match("/Game/[%w_/%-]+")
+        if not map or not edit_api.level_supported(map) then
+            fail("E_GAME_STATE", "当前关卡未开放交叉几何读取")
+        end
+        return road_edit.read_crossings(pawn, p, edit_api)
+    end
     if method == "road.create" or method == "road.diverge" or method == "road.merge" or method == "road.delete" or method == "road.connect" or method == "road.profile_set" or
         method == "road.structure_set" or method == "edit.undo" or method == "game.save" or
         method == "game.reload_checkpoint" or method == "cross_section.select" or method == "cross_section.apply" then

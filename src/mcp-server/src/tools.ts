@@ -48,6 +48,21 @@ const roadStructure = road.extend({
   source: z.literal("native"), station_unit: z.literal("m"),
   segments: z.array(structureSegment), unavailable: z.array(z.string()),
 });
+const crossingSource = z.literal("bridge_geometry");
+const measuredSource = z.union([crossingSource, missingStructureValue]);
+const crossingRoad = road.extend({
+  station_m: num, reference_z_m: structureNumber, station_source: crossingSource, elevation_source: measuredSource,
+  elevation_unavailable_reason: id.optional(), structures_unavailable_reason: id.optional(),
+  structures: z.union([missingStructureValue, z.array(z.strictObject({
+    side: structureSegment.shape.side, type: z.enum(["subgrade", "bridge", "culvert", "tunnel"]), source: z.literal("native"),
+  })).min(1)]),
+});
+const roadCrossings = z.strictObject({
+  crossings: z.array(z.strictObject({ point: point2, source: crossingSource, roads: z.tuple([crossingRoad, crossingRoad]),
+    elevation_difference_m: structureNumber, elevation_difference_source: measuredSource })),
+  unavailable_roads: z.array(road.extend({ reason: id })),
+  footprint_overlap: z.strictObject({ polygons: missingStructureValue, area_m2: missingStructureValue, reason: id }),
+});
 const templateRow = z.strictObject({
   key: z.string(), native_class: z.int(), design_speed_kmh: num, total_width_m: num, section_expr: z.string(),
   TemplateName: z.string(), Standard: z.string(), RoadClass: z.int(), AccessType: z.int(), TypeCode: z.string(),
@@ -209,7 +224,7 @@ export const designReviewCoverage = z.strictObject({
   vehicle_passes:z.tuple([]),
   missing_evidence:z.array(z.strictObject({road_id:id.nullable(),kind:z.enum(["no_target_roads",
     "design_standard_log_read","version_bound_native_pass","truncated_feedback","unattributed_feedback"])})),
-  truncated:z.boolean(), unattributed:z.array(reviewItem),
+  truncated:z.boolean(), unattributed:z.array(reviewItem), geometry_facts:z.string().optional(),
 });
 
 export const tools = {
@@ -263,6 +278,8 @@ export const tools = {
       game_messages: gameMessages.unwrap(), readback_error: z.strictObject({ message: z.string() }).optional(),
     })]), true),
   road_structure_get: define("road.structure_get", "读取道路的原生路基、桥梁、涵洞和隧道里程区段及可用的类型信息", road, roadStructure),
+  road_crossings: define("road.crossings", "读取指定道路之间或世界范围框内的交点、原生结构物和两条道路的参考线高差",
+    z.union([z.strictObject({road_ids:z.array(id).min(2).max(1000)}), z.strictObject({bbox})]), roadCrossings),
   road_structure_set: define("road.structure_set", "通过原生桥隧面板布置桥梁或隧道区段。写入前保存可用检查点并将两个布点位置放入建造视口",
     z.discriminatedUnion("kind", [
       road.extend({ kind: z.literal("bridge"), start_m: nonnegative, end_m: positive, preset_key: id, dry_run }),
@@ -351,7 +368,7 @@ export const tools = {
 };
 
 export const toolEntries = Object.entries(tools);
-const optionalReadTools = new Set(["design_review", "feedback_ack", "road_evaluate", "road_profile_get", "road_structure_get", "vehicle_trial_get", "traffic_verify"]);
+const optionalReadTools = new Set(["design_review", "feedback_ack", "road_evaluate", "road_profile_get", "road_structure_get", "road_crossings", "vehicle_trial_get", "traffic_verify"]);
 export const baseToolNames = new Set(toolEntries.filter(([name, spec]) => !spec.write && !optionalReadTools.has(name)).map(([name]) => name));
 export const schemas = (schema: z.ZodType) => z.toJSONSchema(schema, { target: "draft-7" });
 

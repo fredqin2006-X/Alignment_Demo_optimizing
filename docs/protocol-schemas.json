@@ -736,6 +736,9 @@
                   ],
                   "additionalProperties": false
                 }
+              },
+              "geometry_facts": {
+                "type": "string"
               }
             },
             "required": [
@@ -5718,6 +5721,399 @@
           "station_unit",
           "segments",
           "unavailable"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "road.crossings": {
+      "tool": "road_crossings",
+      "write": false,
+      "params": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "road_ids": {
+                "minItems": 2,
+                "maxItems": 1000,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              }
+            },
+            "required": [
+              "road_ids"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "bbox": {
+                "type": "object",
+                "properties": {
+                  "min_x": {
+                    "type": "number"
+                  },
+                  "min_y": {
+                    "type": "number"
+                  },
+                  "max_x": {
+                    "type": "number"
+                  },
+                  "max_y": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "min_x",
+                  "min_y",
+                  "max_x",
+                  "max_y"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "bbox"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "result": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "crossings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "point": {
+                  "type": "object",
+                  "properties": {
+                    "x": {
+                      "type": "number"
+                    },
+                    "y": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "x",
+                    "y"
+                  ],
+                  "additionalProperties": false
+                },
+                "source": {
+                  "type": "string",
+                  "const": "bridge_geometry"
+                },
+                "roads": {
+                  "type": "array",
+                  "items": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "road_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "station_m": {
+                          "type": "number"
+                        },
+                        "reference_z_m": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "string",
+                              "const": "unavailable"
+                            }
+                          ]
+                        },
+                        "station_source": {
+                          "type": "string",
+                          "const": "bridge_geometry"
+                        },
+                        "elevation_source": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "const": "bridge_geometry"
+                            },
+                            {
+                              "type": "string",
+                              "const": "unavailable"
+                            }
+                          ]
+                        },
+                        "elevation_unavailable_reason": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "structures_unavailable_reason": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "structures": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "const": "unavailable"
+                            },
+                            {
+                              "minItems": 1,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "side": {
+                                    "type": "string",
+                                    "enum": [
+                                      "left",
+                                      "right",
+                                      "whole_road"
+                                    ]
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "subgrade",
+                                      "bridge",
+                                      "culvert",
+                                      "tunnel"
+                                    ]
+                                  },
+                                  "source": {
+                                    "type": "string",
+                                    "const": "native"
+                                  }
+                                },
+                                "required": [
+                                  "side",
+                                  "type",
+                                  "source"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "road_id",
+                        "station_m",
+                        "reference_z_m",
+                        "station_source",
+                        "elevation_source",
+                        "structures"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "road_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "station_m": {
+                          "type": "number"
+                        },
+                        "reference_z_m": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "string",
+                              "const": "unavailable"
+                            }
+                          ]
+                        },
+                        "station_source": {
+                          "type": "string",
+                          "const": "bridge_geometry"
+                        },
+                        "elevation_source": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "const": "bridge_geometry"
+                            },
+                            {
+                              "type": "string",
+                              "const": "unavailable"
+                            }
+                          ]
+                        },
+                        "elevation_unavailable_reason": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "structures_unavailable_reason": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "structures": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "const": "unavailable"
+                            },
+                            {
+                              "minItems": 1,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "side": {
+                                    "type": "string",
+                                    "enum": [
+                                      "left",
+                                      "right",
+                                      "whole_road"
+                                    ]
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "subgrade",
+                                      "bridge",
+                                      "culvert",
+                                      "tunnel"
+                                    ]
+                                  },
+                                  "source": {
+                                    "type": "string",
+                                    "const": "native"
+                                  }
+                                },
+                                "required": [
+                                  "side",
+                                  "type",
+                                  "source"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "road_id",
+                        "station_m",
+                        "reference_z_m",
+                        "station_source",
+                        "elevation_source",
+                        "structures"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "elevation_difference_m": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "string",
+                      "const": "unavailable"
+                    }
+                  ]
+                },
+                "elevation_difference_source": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "bridge_geometry"
+                    },
+                    {
+                      "type": "string",
+                      "const": "unavailable"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "point",
+                "source",
+                "roads",
+                "elevation_difference_m",
+                "elevation_difference_source"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "unavailable_roads": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "road_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "required": [
+                "road_id",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "footprint_overlap": {
+            "type": "object",
+            "properties": {
+              "polygons": {
+                "type": "string",
+                "const": "unavailable"
+              },
+              "area_m2": {
+                "type": "string",
+                "const": "unavailable"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "polygons",
+              "area_m2",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "crossings",
+          "unavailable_roads",
+          "footprint_overlap"
         ],
         "additionalProperties": false
       }

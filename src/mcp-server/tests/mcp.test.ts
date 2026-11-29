@@ -114,7 +114,7 @@ test("published schemas match every advertised MCP tool", async () => {
     expect(status).toMatchObject({ product_version: "1.1.0-dev", contract_hit: true, allow_write: true,
       level: "/Game/Maps/Levels/MapLevel05", contract_levels: ["MapLevel05"], contract_features: contract.features });
     expect(contract.features).toEqual(expect.arrayContaining(["road_connect", "road_diverge"]));
-    expect(tools).toHaveLength(33);
+    expect(tools).toHaveLength(34);
     expect(tools.map(entry => entry.name).sort()).toEqual([...(status?.capabilities as string[])].sort());
     expect(tools.find(entry => entry.name === "road_diverge")?.inputSchema.properties).toHaveProperty("destination");
     expect(tools.some(entry => ["vehicle_trial_start", "vehicle_trial_abort"].includes(entry.name))).toBe(false);
@@ -164,6 +164,11 @@ test("published schemas match every advertised MCP tool", async () => {
       .toMatchObject({ effect: "applied", added: [{ type: "bridge", side: "left" }, { type: "bridge", side: "right" }],
         structure: { road_id: from?.road_id, station_unit: "m" } });
     const to = await call("road_create", { ...create, control_points: [{ x: 1200, y: 0, z: 0 }, { x: 1800, y: 0, z: 0 }] });
+    expect(await call("road_crossings", { road_ids: [from?.road_id, to?.road_id] })).toMatchObject({
+      crossings: [], unavailable_roads: [{road_id: from?.road_id}, {road_id: to?.road_id}],
+      footprint_overlap: {polygons: "unavailable", area_m2: "unavailable"},
+    });
+    expect(await call("design_review")).toMatchObject({coverage: {geometry_facts: expect.stringContaining("road_crossings")}});
     expect(await call("game_save")).toMatchObject({ checkpoint: { available: true } });
     const args = { from_road_id: from?.road_id, to_road_id: to?.road_id, from_end: "tail", to_end: "head" };
     expect(await call("road_connect", { ...args, dry_run: true })).toEqual({ dry_run: true, ready: true });
@@ -185,6 +190,7 @@ test("the teaching map is outside the publish contract, including with writes en
     expect((await client.callTool({ name: "road_create", arguments: create })).structuredContent?.code).toBe("E_GAME_STATE");
     expect((await client.callTool({ name: "road_profile_get", arguments: { road_id: "0" } })).structuredContent?.code).toBe("E_GAME_STATE");
     expect((await client.callTool({ name: "road_structure_get", arguments: { road_id: "0" } })).structuredContent?.code).toBe("E_GAME_STATE");
+    expect((await client.callTool({ name: "road_crossings", arguments: { road_ids: ["0", "1"] } })).structuredContent?.code).toBe("E_GAME_STATE");
   } finally { await close(); }
 });
 

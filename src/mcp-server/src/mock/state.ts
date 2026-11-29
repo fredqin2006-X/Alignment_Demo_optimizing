@@ -114,7 +114,7 @@ export class MockGame {
     return toolEntries.filter(([name, tool]) => {
       if (["design.review","feedback.ack"].includes(tool.method)) return contract?.features.includes(name);
       if (tool.method === "traffic.verify") return contract?.features.includes(name);
-      if (["road.evaluate", "road.profile_get", "road.structure_get", "vehicle_trial.get"].includes(tool.method))
+      if (["road.evaluate", "road.profile_get", "road.structure_get", "road.crossings", "vehicle_trial.get"].includes(tool.method))
         return !!contract?.features.includes(name) && (!checkLevel || this.levelSupported);
       if (!tool.write) return true;
       return this.allowWrite && contract?.features.includes(name) && contract.levels.length > 0 &&
@@ -143,6 +143,8 @@ export class MockGame {
     const issues = relevant.filter(i=>!i.reason).map(i=>({...i.item,current_road_versions:i.scope}));
     const accepted = relevant.filter(i=>i.reason).map(i=>({...i.item,current_road_versions:i.scope,reason:i.reason}));
     const coverage = mockReviewCoverage(roads, this.versions, this.roads);
+    if (this.options.contract?.features.includes("road_crossings"))
+      coverage.geometry_facts = "交叉几何事实不属于原生评估，请另行调用 road_crossings";
     const result={verdict:issues.length?"issues":"not_evaluated",issues,accepted_by_caller:accepted,coverage};
     if(issues.length)throw new RpcError("E_DESIGN_REVIEW_PENDING","仍有待处理的游戏反馈",result);
     return result;
@@ -655,6 +657,14 @@ export class MockGame {
         if (!this.levelSupported || !this.options.contract?.features.includes("road_structure_get"))
           throw new RpcError("E_GAME_STATE", "当前构建或关卡未开放结构物读取");
         return readStructures(this.get(p.road_id));
+      }
+      case "road.crossings": {
+        if (!this.levelSupported || !this.options.contract?.features.includes("road_crossings"))
+          throw new RpcError("E_GAME_STATE", "当前构建或关卡未开放交叉几何读取");
+        const roadIds = (p.road_ids as string[] | undefined) ?? [...this.roads.keys()];
+        return { crossings: [], unavailable_roads: [...new Set(roadIds)].map(road_id => ({road_id,
+          reason: this.roads.has(road_id) ? "mock_native_reference_line_unavailable" : "road_not_found"})),
+          footprint_overlap: {polygons: "unavailable", area_m2: "unavailable", reason: "native_road_footprint_and_attribution_unavailable"} };
       }
       case "cross_section.templates": return { templates: mockTemplates };
       case "cross_section.get": {
