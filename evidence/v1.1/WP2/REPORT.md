@@ -7,4 +7,10 @@
 - 槽 1 保存并重载，得到 `topology: verified`，纵断面点列、切线、段系数及插值模式逐值相同。离线夹具单独改动纵断面切线时识别 `longitudinal_profile` 差异，缺少原生模式字段时报告该项不可用。[重载与再读](receipts.jsonl#L21) · [存档哈希](profile.json) · [夹具](../../../src/bridge/tests/reload_checkpoint.lua)
 - 离线桥接 17/17、RoadKit 1/1、MCP 68/68。实机验证后卸载开发版，安装前后基线均为 0/0/0，EXE SHA-256 一致，游戏与项目管道均已关闭。[离线结果](profile-read-offline.txt) · [卸载后基线](clean-after.txt) · [终态](final-state.json)
 
-WP2 的写入验收要求对已有主线通过 `road_profile_set` 改变交叉段标高，再核对保存、重载、原生拒绝和撤销预检。本轮读取样本通过建路产生，未达成该写入验收。
+## 原生新增变坡点试验
+
+在五次隔离新档试验中，前三次分别用程序设置道路选区、进入模式 13、先在游戏界面选路后进入模式 13，原生 `CanOperate(14)` 都返回 `false`，试验在加点前停止。第四次通过游戏原生按钮进入模式 14，`CanOperate(14)` 仍返回 `false`，但 `AddElevationPoint(false)` 预览、`AddElevationPoint(true)` 加点与原生提交均成功。该函数的返回值不足以判定加点能力。[前四次原生样本](native-add-trials.jsonl#L1)
+
+第五次在游戏界面选中道路 0 后，由桥接探针切换模式 13、14，调整游戏视口指针并调用原生加点和提交。点列从 2 个变成 3 个，新增点读回为 K301.5538、Z23.9878 m。同步标记仅含道路 0，提交后标记清空并退出选区。槽 2 重载返回 `topology: verified`，点列和系数逐值一致。原生模式切换、加点、提交及重载这条路径已经实测。起始选路仍经游戏界面，接入正式工具前还需验证自动选路，以及移动变坡点、调整半径、删除和撤销的完整事务。[第五次原生及 MCP 复核](native-add-trials.jsonl#L5) · [最后一次收尾](native-add-final-state.json)
+
+WP2 正式写入验收仍未达成。已证实的加点从既有纵断面取初始高程。对已有主线交叉段改高程还依赖原生控件的轴向拖动。WP1 确认了同一控件的开始与结束回调，独立证据复核确认截图和事件未记录可靠的拖动输入及捕获状态。反向分析工具已核对当次 EXE 身份，三处符号引用查询在客户端 300 秒期限内均未返回。当前公开能力以 `road_profile_get` 为准。[WP1 事件证据](../WP1/live/observations.jsonl#L107)
