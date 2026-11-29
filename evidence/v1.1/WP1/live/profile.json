@@ -1,0 +1,48 @@
+{
+  "user": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\v1.1-wp1\\build\\test-user-782b20d0-7543-479b-89c0-a2496521584f",
+  "pid": 42548,
+  "screenshots": [
+    {
+      "path": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\v1.1-wp1\\build\\test-user-782b20d0-7543-479b-89c0-a2496521584f\\map-selection-639315199573614104.jpg",
+      "sha256": "2c128d4cfda1bf1bff3e784975216af4f95d897d9259e310529d06907f2fef74"
+    },
+    {
+      "path": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\v1.1-wp1\\build\\test-user-782b20d0-7543-479b-89c0-a2496521584f\\maps-639315199553444823.jpg",
+      "sha256": "9b30ef47115e98125723e3248f16c5ced0247b0372c4298f0e7acceedadceb4a"
+    },
+    {
+      "path": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\v1.1-wp1\\build\\test-user-782b20d0-7543-479b-89c0-a2496521584f\\menu-639315199522670489.jpg",
+      "sha256": "e663d42138cc2cc75fec0003f033eff7c4b096c1e4131d6e8c10c920200ae91a"
+    },
+    {
+      "path": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\v1.1-wp1\\build\\test-user-782b20d0-7543-479b-89c0-a2496521584f\\template-639315199799451922.jpg",
+      "sha256": "c9dd6bd618095e89dfcb40a3ad8f8b69f5e75c9682d3075ec6112ca5fe21ad0c"
+    },
+    {
+      "path": "E:\\Codex-bulid\\Alignment_Demo_optimizing\\build\\v1.1-wp1\\build\\test-user-782b20d0-7543-479b-89c0-a2496521584f\\template-639315212708630926.jpg",
+      "sha256": "c2cf076fdb511723d28c5ef7d0db1038fafa8b5a6be400303eb31370ff239c85"
+    }
+  ],
+  "saves": [
+    {
+      "path": "Saved/DSRecord/Archive/Level_5/Manual_1.dsarchive",
+      "bytes": 4661603,
+      "sha256": "EC2EAE9FE2624B8B90794464E1F4078994C521FB5134131056A3C7A720C307BE"
+    },
+    {
+      "path": "Saved/DSRecord/Archive/Level_5/Manual_2.dsarchive",
+      "bytes": 5777471,
+      "sha256": "F505A5C71B6A5E8A22F140936C2C819615225CB5BF513F6A6B6611F3F7D4A0AD"
+    },
+    {
+      "path": "Saved/DSRecord/Archive/Level_5/Manual_3.dsarchive",
+      "bytes": 7250733,
+      "sha256": "BCD0573BECBB4F9B4EA7CC3FE99E89E0ACE632C375AC440CB705AC660D3E4654"
+    },
+    {
+      "path": "Saved/DSRecord/Archive/Level_5/Manual_4.dsarchive",
+      "bytes": 8270580,
+      "sha256": "218C3D9A614F1927F0B75F69A90B9489E8E22B393E99228B4F3689D32D4CB058"
+    }
+  ]
+}
