@@ -1,11 +1,11 @@
 ---
 name: alignment-mcp
-description: 使用 ALIGNMENT Demo 的 MCP 工具读取或编辑游戏道路、横断面或存档时使用，包括通过 road_create、road_diverge、road_merge、road_connect 和 design_review 建路、连接和交付审查。
+description: 使用 ALIGNMENT Demo 的 MCP 工具读取和编辑道路、横断面、纵断面与桥隧，复核交叉几何、车道连通、原生审查及存档恢复。
 ---
 
 # ALIGNMENT Demo MCP 工作流
 
-技能 v0.5。
+技能 v1。
 
 ## 会话开场
 
@@ -31,7 +31,7 @@ description: 使用 ALIGNMENT Demo 的 MCP 工具读取或编辑游戏道路、�
 ### 建立写前状态
 
 - 从 `road_get` 和 `cross_section_get` 记录目标及关联道路的状态，留作写后对照。
-- 分流 `road_diverge`、合流 `road_merge`、端点连接 `road_connect`、整路换模板 `cross_section_apply` 前，先调用 `game_save`。
+- 分流 `road_diverge`、合流 `road_merge`、端点连接 `road_connect`、整路换模板 `cross_section_apply`、纵断面 `road_profile_set` 和桥隧 `road_structure_set` 前，先调用 `game_save`。
   同时看到 `saved: true` 和 `checkpoint.available: true` 才继续，记下检查点 ID 与槽号。
 - 有控制点的编辑先按「取景」确认可用视口。工具支持 `dry_run` 时可先预检；就绪回执仅表示预检通过。
 
@@ -59,6 +59,19 @@ U14 已将 `road_connect` 和 `road_diverge.destination` 纳入 v1.1 发布契�
   读回已生成的道路，再决定修正或恢复。直接重复连接可能留下额外的连接段。
 - `road_diverge` 指定目的主线时使用 `destination`。检查 `requested_destination_road_id`、`native_destination_station_m` 与实际读回。
   请求中写明目的主线只表达预期目标，须核对真实接入结果。
+
+### 纵断面与桥隧
+
+1. 用 `road_profile_get` 查看变坡点、原生中间点索引、半径和曲线系数。读回中的里程、标高和半径是厘米。用 `road_profile_set` 写入，每次提交一个动作，`station_m`、`elevation_m` 和 `radius_m` 都用米。
+2. 用 `add` 和 `station_m` 在目标里程插点。重读确认点索引后，用 `move`、`point_index` 和 `elevation_m` 调整标高。用 `set_radius`、`point_index` 和 `radius_m` 调半径。改变中间点里程时，先核对旧点和目标新位置，再用 `remove` 和 `add`。每次增删后重新读取索引。从 `profile` 核对游戏最终采用的值。
+3. 用 `road_crossings` 查当前交点，并把上层道路交叉里程作为桥位依据。将整个待编辑区段放入前台建造视口。向 `road_structure_set` 提供 `road_id`、`kind`、`start_m` 和 `end_m`，桥梁还需要该道路适用的原生 `preset_key`。已验证的匝道预设是 `BRG_RAMP_STD`。用 `road_structure_get` 核对实际里程、类型及左右分侧。
+4. 游戏会调整桥隧区段端点。收到 `partial` 时先用原生读回检查目标交点实际位于哪种区段。需要调整已生效的放置时，恢复写前检查点并核实，再改变布点。
+
+### 交叉几何
+
+- 用 `road_crossings {"road_ids":["0","1"]}` 读两条道路间的交点，或用 `bbox` 核查一处节点。记录每处交点的两路 ID、里程、参考线标高及原生结构物。`elevation_difference_m` 按结果中第二条道路减第一条道路的方向报告。
+- 参考线高差用于比较两路位置。桥下净空需要下层路面及上层结构底缘的直接证据。几何读回中的坡脚重叠位置和面积为 `unavailable`，用同轮斜视图记录可见的坡脚与开口。
+- 读回缺项时记录 `unavailable` 和原因。`design_review` 负责原生审查。几何工具的读数只用于观察与交付取证。
 
 ### 超时与断线
 
@@ -97,7 +110,7 @@ U14 已将 `road_connect` 和 `road_diverge.destination` 纳入 v1.1 发布契�
 
 ## 建立交与复杂节点
 
-动手前先读 [立交布局与建造顺序](references/interchanges.md)。选定类型，写出每条来向的直行和转向分配，标明每条匝道的起终点、出入口次序及逐处跨越的上下层。
+动手前先读 [立交布局与建造顺序](references/interchanges.md)。选定类型，写出每条来向的直行和转向分配，标明每条匝道的起终点、出入口次序及逐处跨越的上下层。需要规划量级时查 [设计参考值](references/standards.md)。
 依照主线层次与纵断面、桥梁区段、匝道、端点连接的顺序安排建造。先核实所需形态有原生写入和读回证据；必需能力缺失时记录未达成，避免用控制点近似原生结构。
 画顺每条转向再提交，尽量少用连接段。交付前用同一最终状态的俯视和斜视按 [外观复核清单](references/visual-review.md) 逐项自查，并记录看不出的位置。
 
@@ -130,14 +143,14 @@ U14 已将 `road_connect` 和 `road_diverge.destination` 纳入 v1.1 发布契�
 
 ### 选择恢复方式
 
-- `edit_undo` 仅适用于支持完整恢复的最近一次编辑。分流、合流和整路换模板的撤销预检返回 `E_GAME_STATE`，改用写前检查点恢复。
+- `edit_undo` 仅适用于支持完整恢复的最近一次编辑。分流、合流、整路换模板、纵断面和桥隧的撤销预检返回 `E_GAME_STATE` 时，载入写前检查点。
 - 调用 `game_reload_checkpoint` 时，将本会话的 `checkpoint.checkpoint_id` 填入请求的 `save_operation_id`。
   这个参数接收检查点 ID。查询重载操作则使用该次重载自己的 `operation_id`。
 - `reloaded: true` 表示原生载入已发生。`topology` 为 `mismatch` 或 `unverified` 时暂停续写，检查差异。
   先用 `operation_get` 重新读回核验；若已明确原载入结束且仍未核实，可再次载入。
   取得 `topology: "verified"` 后再续写。仍无法核实时报告未达成。
 
-恢复后重新核对道路 ID、横断面和连接，并对本次交付范围重查审查状态。
+恢复后重新核对道路 ID、横断面、纵断面、结构物和连接，并对本次交付范围重查审查状态。
 
 ## 取景
 
@@ -155,12 +168,5 @@ U14 已将 `road_connect` 和 `road_diverge.destination` 纳入 v1.1 发布契�
 - 不进入、不写入 MapLevel04（「初见安芸」），也不在该教学关取证。
 - 不读取或修改玩家已有存档，不覆盖任何已占用的手动槽。
 - 不自行判定合规，不拿国标、项目规则或自设阈值拦截或改写请求。原生反馈原样交给调用方。
-- 按仓库根目录 `docs/v1.1/MCP-PLAN.md` §5 第 3 条措辞。`not_evaluated`、`issues: []` 和「原生可达」都不得写成「通过」或「合规」。
+- 按仓库根目录 `docs/v1.1/MCP-PLAN.md` §5.1 第 8 条措辞。`not_evaluated`、`issues: []` 和「原生可达」都不得写成「通过」或「合规」。
   几何只报告事实及证据缺口，避免「满足」「超限」等判断。证据支持到哪一项，就写到哪一项。
-
-## v1 待补
-
-- WP2 纵断面
-- WP3 结构物
-- WP4 交叉几何事实读回与占地证据
-- WP2–WP4 到位后的实测参考值和新能力用法
